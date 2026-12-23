@@ -1,0 +1,92 @@
+:root {
+  /* Surfaces — warm alabaster paper */
+  --surface-canvas: #faf9f6;
+  --surface-elevated: #ffffff;
+  --surface-subtle: #f2f0ea;
+  --surface-muted: #e6e2d9;
+  --surface-ink: #171714;
+  --surface-bar: rgba(250, 249, 246, 0.96);
+
+  /* Borders & hairlines */
+  --border-subtle: #ebe7df;
+  --border-default: #ddd8ce;
+  --border-strong: #c8c1b4;
+  --border-focus: #171714;
+
+  /* Ink */
+  --ink-primary: #171714;
+  --ink-secondary: #535048;
+  --ink-tertiary: #736f65;
+  --ink-muted: #989388;
+  --ink-inverse: #faf9f6;
+
+  /* 7 Chapter accents */
+  --ch-foundations: #0f766e;
+  --ch-foundations-soft: #e7f4f2;
+  --ch-foundations-border: #b8ddd7;
+
+  --ch-routines: #4d7c0f;
+  --ch-routines-soft: #eff6e3;
+  --ch-routines-border: #cbe0ab;
+
+  --ch-questions: #c2410c;
+  --ch-questions-soft: #fcf0e9;
+  --ch-questions-border: #f2cab3;
+
+  --ch-town: #6d28d9;
+  --ch-town-soft: #f2edfd;
+  --ch-town-border: #d5c4f8;
+
+  --ch-home: #047857;
+  --ch-home-soft: #e7f5ef;
+  --ch-home-border: #b4dfc9;
+
+  --ch-hobbies: #0369a1;
+  --ch-hobbies-soft: #e8f3fa;
+  --ch-hobbies-border: #b5d8ec;
+
+  --ch-abilities: #be123c;
+  --ch-abilities-soft: #fcedf0;
+  --ch-abilities-border: #f0bdc9;
+
+  /* Typography — zero-cost native monospace + fast editorial sans/serif */
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* Radii */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* Crisp shadows */
+  --shadow-xs: 0 1px 2px rgba(23, 23, 20, 0.04);
+  --shadow-sm: 0 2px 10px rgba(23, 23, 20, 0.06);
+  --shadow-sheet: 0 -10px 36px rgba(23, 23, 20, 0.14);
+
+  /* Mobile-first app chrome metrics */
+  --app-max-w: 520px;
+  --app-header-h: 56px;
+  --tab-bar-h: 64px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 140ms var(--ease-out);
+  --t-base: 240ms var(--ease-out);
+  --t-slow: 340ms var(--ease-out);
+}
