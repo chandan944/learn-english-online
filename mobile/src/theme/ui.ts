@@ -1,0 +1,166 @@
+import { StyleSheet } from 'react-native';
+import { COLORS, RADIUS } from '../theme/tokens';
+
+export const ui = StyleSheet.create({
+  card: {
+    backgroundColor: COLORS.elevated,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+    borderRadius: RADIUS.lg,
+    padding: 15,
+  },
+  btnPrimary: {
+    height: 46,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.ink,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingHorizontal: 16,
+  },
+  btnPrimaryText: {
+    color: COLORS.inkInverse,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  btnSecondary: {
+    height: 46,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.elevated,
+    borderWidth: 1,
+    borderColor: COLORS.borderDefault,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingHorizontal: 14,
+  },
+  btnSecondaryText: {
+    color: COLORS.ink,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  btnSmall: {
+    height: 34,
+    paddingHorizontal: 12,
+    borderRadius: RADIUS.sm,
+  },
+  kicker: {
+    fontSize: 11,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
+    color: COLORS.foundations,
+  },
+  screenTitle: {
+    fontSize: 28,
+    fontWeight: '700',
+    letterSpacing: -0.6,
+    color: COLORS.ink,
+  },
+  screenSub: {
+    fontSize: 13.5,
+    lineHeight: 20,
+    color: COLORS.inkSecondary,
+  },
+  chip: {
+    height: 32,
+    paddingHorizontal: 12,
+    borderRadius: RADIUS.pill,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+    backgroundColor: COLORS.elevated,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  chipActive: {
+    backgroundColor: COLORS.ink,
+    borderColor: COLORS.ink,
+  },
+  chipText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: COLORS.inkSecondary,
+  },
+  chipTextActive: {
+    color: COLORS.inkInverse,
+  },
+  feedbackOk: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.foundationsSoft,
+    borderWidth: 1,
+    borderColor: COLORS.foundationsBorder,
+  },
+  feedbackWarn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.questionsSoft,
+    borderWidth: 1,
+    borderColor: COLORS.questionsBorder,
+  },
+  feedbackTextOk: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '600',
+    color: COLORS.foundations,
+  },
+  feedbackTextWarn: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '600',
+    color: COLORS.questions,
+  },
+  badge: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.subtle,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+  },
+  badgeText: {
+    fontSize: 10.5,
+    fontWeight: '600',
+    color: COLORS.inkSecondary,
+  },
+  input: {
+    height: 44,
+    paddingHorizontal: 13,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: COLORS.borderDefault,
+    backgroundColor: COLORS.canvas,
+    color: COLORS.ink,
+    fontSize: 14,
+  },
+});
+
+export const resolveChapterColor = (chapterId: string) => {
+  switch (chapterId) {
+    case 'routines':
+      return { fg: COLORS.routines, bg: COLORS.routinesSoft, bd: COLORS.routinesBorder };
+    case 'questions':
+      return { fg: COLORS.questions, bg: COLORS.questionsSoft, bd: COLORS.questionsBorder };
+    case 'town':
+      return { fg: COLORS.town, bg: COLORS.townSoft, bd: COLORS.townBorder };
+    case 'home':
+      return { fg: COLORS.home, bg: COLORS.homeSoft, bd: COLORS.homeBorder };
+    case 'hobbies':
+      return { fg: COLORS.hobbies, bg: COLORS.hobbiesSoft, bd: COLORS.hobbiesBorder };
+    case 'abilities':
+      return { fg: COLORS.abilities, bg: COLORS.abilitiesSoft, bd: COLORS.abilitiesBorder };
+    default:
+      return { fg: COLORS.foundations, bg: COLORS.foundationsSoft, bd: COLORS.foundationsBorder };
+  }
+};
