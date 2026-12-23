@@ -68,6 +68,7 @@ export const App: React.FC = () => {
   const [editProfileOpen, setEditProfileOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [activeChatPeerId, setActiveChatPeerId] = useState<string | null>(null);
+  const [launchGameUnit, setLaunchGameUnit] = useState<string | null>(null);
   const [completedCodes, setCompletedCodes] = useState<Set<string>>(() =>
     progress.loadCompletedUnitCodes()
   );
@@ -111,6 +112,7 @@ export const App: React.FC = () => {
       haptics.trigger('light');
       setActiveTab(tab);
       if (tab !== 'chat') setActiveChatPeerId(null);
+      if (tab !== 'games') setLaunchGameUnit(null);
       window.scrollTo({ top: 0, behavior: 'auto' });
     },
     [haptics]
@@ -324,6 +326,9 @@ export const App: React.FC = () => {
           {activeTab === 'games' && (
             <Suspense fallback={null}>
               <GameLabScreen
+                initialUnitCode={launchGameUnit}
+                completedUnitCodes={completedCodes}
+                onClearInitialUnit={() => setLaunchGameUnit(null)}
                 onSpeak={handleSpeak}
                 onHaptic={(style) => haptics.trigger(style)}
                 onMarkUnitComplete={handleMarkUnitDone}
@@ -386,6 +391,10 @@ export const App: React.FC = () => {
             onClose={() => setSelectedUnit(null)}
             onToggleComplete={handleToggleComplete}
             onOpenGamePreview={() => {
+              const target = ['01', '02', '03', '04', '05'].includes(selectedUnit.code)
+                ? selectedUnit.code
+                : null;
+              setLaunchGameUnit(target);
               setSelectedUnit(null);
               handleSelectTab('games');
             }}

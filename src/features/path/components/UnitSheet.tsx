@@ -67,7 +67,11 @@ export const UnitSheet: React.FC<UnitSheetProps> = ({
             className="btn btn--primary btn--grow"
             onClick={onOpenGamePreview}
           >
-            <span>{unit.code === '01' ? 'Play Unit 01' : 'Open Game Lab'}</span>
+            <span>
+              {['01', '02', '03', '04', '05'].includes(unit.code)
+                ? `Play Unit ${unit.code}`
+                : 'Open Game Hub'}
+            </span>
             <IconArrowRight size={15} />
           </button>
         </div>

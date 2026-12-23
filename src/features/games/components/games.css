@@ -667,3 +667,332 @@
   font-size: 16px;
   color: var(--ink-primary);
 }
+
+/* =====================================================================
+   Multi-Unit Visual Game Hub & Rich SVG Stages (Units 02-05)
+   ===================================================================== */
+.hub-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hub-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+  text-align: left;
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--t-fast), border-color var(--t-fast);
+}
+
+.hub-card:active {
+  transform: scale(0.985);
+}
+
+.hub-card--done {
+  border-color: var(--ch-foundations-border);
+}
+
+.hub-card__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.hub-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-tertiary);
+}
+
+.hub-card__title {
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.hub-card__sub {
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+}
+
+.flag-svg,
+.concept-svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.concept-svg {
+  width: 100%;
+  height: auto;
+}
+
+.visual-hero-strip {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-canvas);
+  border: 1px solid var(--border-subtle);
+}
+
+.visual-hero-strip__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.flag-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.flag-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px;
+  border-radius: var(--radius-md);
+  background: var(--surface-canvas);
+  border: 1.5px solid var(--border-subtle);
+  transition: transform var(--t-fast), border-color var(--t-fast);
+}
+
+.flag-tile:active {
+  transform: scale(0.97);
+}
+
+.flag-tile--active {
+  border-color: var(--ch-foundations);
+  background: var(--ch-foundations-soft);
+}
+
+.flag-tile__name {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.flip-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.flip-card {
+  min-height: 82px;
+  padding: 12px 10px;
+  border-radius: var(--radius-md);
+  background: var(--surface-canvas);
+  border: 1.5px solid var(--border-default);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: transform var(--t-fast), background-color var(--t-fast), border-color var(--t-fast);
+}
+
+.flip-card:active {
+  transform: scale(0.97);
+}
+
+.flip-card--back {
+  background: var(--ch-foundations-soft);
+  border-color: var(--ch-foundations);
+}
+
+.flip-card__label {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.flip-card__tag {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-tertiary);
+}
+
+.quiz-flag-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-canvas);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Unit 03 Cake & Stress Lab */
+.cake-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--ch-questions-soft);
+  border: 1px solid var(--ch-questions-border);
+}
+
+.cake-stage__sentence {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  color: var(--ink-primary);
+  text-align: center;
+}
+
+.age-slider {
+  width: 100%;
+  accent-color: var(--ch-questions);
+}
+
+.stress-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stress-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.stress-card {
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: var(--surface-canvas);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.stress-card:active {
+  background: var(--surface-muted);
+}
+
+.stress-num {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.stress-bars {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.syl-chip {
+  font-size: 10.5px;
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-tertiary);
+}
+
+.syl-chip--strong {
+  background: var(--ch-questions);
+  border-color: var(--ch-questions);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* Unit 04 Family Tree & Pets */
+.tree-diagram {
+  padding: 14px 10px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-canvas);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.tree-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.tree-row--4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.tree-connector {
+  width: 2px;
+  height: 12px;
+  background: var(--border-strong);
+}
+
+.tree-node {
+  min-height: 36px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  border: 1.5px solid var(--tn-c, var(--border-default));
+  background: var(--surface-elevated);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  text-align: center;
+}
+
+.tree-node--active {
+  background: var(--tn-bg, var(--ch-foundations-soft));
+  color: var(--tn-c, var(--ch-foundations));
+  box-shadow: 0 0 0 2px var(--tn-c, var(--ch-foundations));
+}
+
+.pet-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pet-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 4px;
+  border-radius: var(--radius-md);
+  background: var(--surface-canvas);
+  border: 1.5px solid var(--border-subtle);
+}
+
+.pet-tile:active {
+  transform: scale(0.96);
+}
+
+.pet-tile--active,
+.pet-tile--ok {
+  border-color: var(--ch-foundations);
+  background: var(--ch-foundations-soft);
+}
+
+.pet-tile--wrong {
+  border-color: var(--ch-questions);
+  background: var(--ch-questions-soft);
+}
