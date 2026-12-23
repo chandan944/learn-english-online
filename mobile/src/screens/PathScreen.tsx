@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Image,
   Modal,
   Pressable,
   ScrollView,
@@ -26,6 +27,7 @@ import { COLORS, RADIUS } from '../theme/tokens';
 import { resolveChapterColor, ui } from '../theme/ui';
 
 const PLAYABLE = new Set(['01', '02', '03', '04', '05']);
+const HERO_ART = require('../../assets/illustrations/hero-welcome.jpg');
 
 interface PathScreenProps {
   completedCodes: string[];
@@ -76,51 +78,54 @@ export const PathScreen: React.FC<PathScreenProps> = ({
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
       >
-        {/* Continue Card */}
-        <View
-          style={[
-            styles.hero,
-            { backgroundColor: currentTheme.bg, borderColor: currentTheme.bd },
-          ]}
-        >
-          <View style={styles.rowBetween}>
-            <Text style={[styles.eyebrow, { color: currentTheme.fg }]}>
-              LEVEL 1 · NEXT UP
-            </Text>
-            <Text style={styles.monoMeta}>
-              {doneSet.size}/{LEVEL_1_UNITS.length} ({pct}%)
-            </Text>
-          </View>
-          <Text style={styles.heroTitle}>
-            Unit {currentUnit.code}: {currentUnit.title}
-          </Text>
-          <Text style={styles.heroSub}>{currentUnit.subtitle}</Text>
-          <View style={styles.track}>
-            <View
-              style={[
-                styles.trackFill,
-                {
-                  backgroundColor: currentTheme.fg,
-                  width: `${Math.max(pct, doneSet.size > 0 ? 4 : 2)}%`,
-                },
-              ]}
-            />
-          </View>
-          <Pressable
-            style={ui.btnPrimary}
-            onPress={() => {
-              tapHaptic('light');
-              if (PLAYABLE.has(currentUnit.code)) onLaunchUnitGame(currentUnit.code);
-              else setSelected(currentUnit);
-            }}
+        {/* Illustrated Hero Continue Card */}
+        <View style={styles.heroCardOuter}>
+          <Image source={HERO_ART} style={styles.heroArt} resizeMode="cover" />
+          <View
+            style={[
+              styles.hero,
+              { backgroundColor: COLORS.elevated, borderColor: 'transparent', borderTopLeftRadius: 0, borderTopRightRadius: 0 },
+            ]}
           >
-            <IconPlay size={13} color={COLORS.inkInverse} />
-            <Text style={ui.btnPrimaryText}>
-              {PLAYABLE.has(currentUnit.code)
-                ? `Play Unit ${currentUnit.code}`
-                : `Open Unit ${currentUnit.code}`}
+            <View style={styles.rowBetween}>
+              <Text style={[styles.eyebrow, { color: currentTheme.fg }]}>
+                LEVEL 1 · NEXT UP
+              </Text>
+              <Text style={styles.monoMeta}>
+                {doneSet.size}/{LEVEL_1_UNITS.length} ({pct}%)
+              </Text>
+            </View>
+            <Text style={styles.heroTitle}>
+              Unit {currentUnit.code}: {currentUnit.title}
             </Text>
-          </Pressable>
+            <Text style={styles.heroSub}>{currentUnit.subtitle}</Text>
+            <View style={styles.track}>
+              <View
+                style={[
+                  styles.trackFill,
+                  {
+                    backgroundColor: currentTheme.fg,
+                    width: `${Math.max(pct, doneSet.size > 0 ? 4 : 2)}%`,
+                  },
+                ]}
+              />
+            </View>
+            <Pressable
+              style={ui.btnPrimary}
+              onPress={() => {
+                tapHaptic('light');
+                if (PLAYABLE.has(currentUnit.code)) onLaunchUnitGame(currentUnit.code);
+                else setSelected(currentUnit);
+              }}
+            >
+              <IconPlay size={13} color={COLORS.inkInverse} />
+              <Text style={ui.btnPrimaryText}>
+                {PLAYABLE.has(currentUnit.code)
+                  ? `Play Unit ${currentUnit.code}`
+                  : `Open Unit ${currentUnit.code}`}
+              </Text>
+            </Pressable>
+          </View>
         </View>
 
         {/* Horizontal Chapter Filter + Mode Toggle */}
@@ -490,7 +495,9 @@ export const PathScreen: React.FC<PathScreenProps> = ({
 
 const styles = StyleSheet.create({
   scroll: { padding: 16, paddingBottom: 28, gap: 18 },
-  hero: { borderWidth: 1, borderRadius: RADIUS.xl, padding: 18, gap: 10 },
+  heroCardOuter: { borderRadius: RADIUS.xl, overflow: 'hidden', borderWidth: 1, borderColor: COLORS.borderSubtle, backgroundColor: COLORS.elevated },
+  heroArt: { width: '100%', height: 172 },
+  hero: { padding: 16, gap: 9 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   eyebrow: { fontSize: 10.5, fontWeight: '700', letterSpacing: 0.7 },
   monoMeta: { fontSize: 11.5, fontWeight: '600', color: COLORS.inkTertiary },
