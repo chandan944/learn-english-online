@@ -8,6 +8,16 @@ import {
   Unit10SceneBanner,
   Unit11SceneBanner,
 } from '../components/Chapter2Visuals';
+import {
+  Unit12SceneBanner,
+  Unit13SceneBanner,
+  Unit14SceneBanner,
+  Unit15SceneBanner,
+  Unit16SceneBanner,
+  Unit17SceneBanner,
+  Unit18SceneBanner,
+  Unit19SceneBanner,
+} from '../components/Chapter3Visuals';
 import { IconCheck, IconChevronRight, IconMessage } from '../components/Icons';
 import {
   Unit03SceneBanner,
@@ -28,6 +38,14 @@ import { Unit08TheseThose } from './games/Unit08TheseThose';
 import { Unit09Jobs } from './games/Unit09Jobs';
 import { Unit10Workplaces } from './games/Unit10Workplaces';
 import { Unit11TellingTime } from './games/Unit11TellingTime';
+import { Unit12Routines } from './games/Unit12Routines';
+import { Unit13PresentSimple } from './games/Unit13PresentSimple';
+import { Unit14Week } from './games/Unit14Week';
+import { Unit15NegativesToBe } from './games/Unit15NegativesToBe';
+import { Unit16MoreNegatives } from './games/Unit16MoreNegatives';
+import { Unit17SimpleQuestions } from './games/Unit17SimpleQuestions';
+import { Unit18ShortAnswers } from './games/Unit18ShortAnswers';
+import { Unit19OpenQuestions } from './games/Unit19OpenQuestions';
 
 const UNIT_01_ART = require('../../assets/illustrations/unit01-intro.jpg');
 const UNIT_02_ART = require('../../assets/illustrations/unit02-world.jpg');
@@ -44,9 +62,17 @@ const HUB_ITEMS = [
   { code: '09', ch: 'CH 02', title: 'Jobs', sub: '12 jobs deck, irregular plurals & clue quiz', meta: '3 games' },
   { code: '10', ch: 'CH 02', title: 'Talking about your job', sub: 'a/an rule, inside/outside sort & work with builder', meta: '3 games' },
   { code: '11', ch: 'CH 02', title: 'Telling the time', sub: 'Live rotating SVG clock, day/night & clock quiz', meta: '3 games' },
+  { code: '12', ch: 'CH 02', title: 'Daily routines', sub: '7 sky gradients, 16 routine actions & timeline order', meta: '3 games' },
+  { code: '13', ch: 'CH 02', title: 'Describing your day', sub: '-s/-es pronunciation, fix drill & routine flowchart', meta: '3 games' },
+  { code: '14', ch: 'CH 02', title: 'Describing your week', sub: '7-day calendar strip, frequency ticks & check', meta: '3 games' },
+  { code: '15', ch: 'CH 03', title: 'Negatives with "to be"', sub: 'Dual short forms, error fix & not rule', meta: '2 games' },
+  { code: '16', ch: 'CH 03', title: 'More negatives', sub: "don't / doesn't gap-fill & world workers reading", meta: '3 games' },
+  { code: '17', ch: 'CH 03', title: 'Simple questions', sub: 'Swap diagram, rising intonation wave & Do/Does', meta: '2 games' },
+  { code: '18', ch: 'CH 03', title: 'Answering questions', sub: '5-round short reply echo match', meta: '1 game' },
+  { code: '19', ch: 'CH 03', title: 'Asking questions', sub: '7 Wh- words deck & 6-pair reply matcher', meta: '2 games' },
 ];
 
-const renderCover = (code: string, h = 132) => {
+const renderCover = (code: string, h = 128) => {
   switch (code) {
     case '01': return <Image source={UNIT_01_ART} style={{ width: '100%', height: h }} resizeMode="cover" />;
     case '02': return <Image source={UNIT_02_ART} style={{ width: '100%', height: h }} resizeMode="cover" />;
@@ -58,7 +84,15 @@ const renderCover = (code: string, h = 132) => {
     case '08': return <Unit08SceneBanner height={h} />;
     case '09': return <Unit09SceneBanner height={h} />;
     case '10': return <Unit10SceneBanner height={h} />;
-    default: return <Unit11SceneBanner height={h} />;
+    case '11': return <Unit11SceneBanner height={h} />;
+    case '12': return <Unit12SceneBanner height={h} />;
+    case '13': return <Unit13SceneBanner height={h} />;
+    case '14': return <Unit14SceneBanner height={h} />;
+    case '15': return <Unit15SceneBanner height={h} />;
+    case '16': return <Unit16SceneBanner height={h} />;
+    case '17': return <Unit17SceneBanner height={h} />;
+    case '18': return <Unit18SceneBanner height={h} />;
+    default: return <Unit19SceneBanner height={h} />;
   }
 };
 
@@ -79,7 +113,11 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
 }) => {
   const [active, setActive] = useState<string | null>(initialUnit);
   const [doneCode, setDoneCode] = useState<string | null>(null);
+  const [chFilter, setChFilter] = useState<'ALL' | 'CH 01' | 'CH 02' | 'CH 03'>('ALL');
   const doneSet = new Set(completedCodes);
+
+  const visibleItems =
+    chFilter === 'ALL' ? HUB_ITEMS : HUB_ITEMS.filter((i) => i.ch === chFilter);
 
   const finish = (code: string) => {
     tapHaptic('success');
@@ -111,7 +149,7 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
               <Text style={ui.btnSecondaryText}>Practice in Chat</Text>
             </Pressable>
             <Pressable style={ui.btnSecondary} onPress={() => { setDoneCode(null); setActive(null); onClearInitial(); }}>
-              <Text style={ui.btnSecondaryText}>All 11 Visual Units</Text>
+              <Text style={ui.btnSecondaryText}>All 19 Visual Units</Text>
             </Pressable>
           </View>
         </View>
@@ -123,25 +161,32 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
     return (
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <View style={{ gap: 4 }}>
-          <Text style={ui.kicker}>Visual Studio · 38 Interactive Games</Text>
-          <Text style={ui.screenTitle}>Play Units 01–11</Text>
+          <Text style={ui.kicker}>Visual Studio · 57 Interactive Games</Text>
+          <Text style={ui.screenTitle}>Play Units 01–19</Text>
           <Text style={ui.screenSub}>
-            Complete Chapter 1 (01–08) plus Jobs, Workplaces & Live Analog Clock (09–11).
+            Chapters 1, 2, and 3 complete — 100% offline with bespoke artwork & SVGs.
           </Text>
         </View>
 
-        {HUB_ITEMS.map((item) => {
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+          {(['ALL', 'CH 01', 'CH 02', 'CH 03'] as const).map((f) => (
+            <Pressable key={f} style={[ui.chip, chFilter === f && ui.chipActive]} onPress={() => setChFilter(f)}>
+              <Text style={[ui.chipText, chFilter === f && ui.chipTextActive]}>
+                {f === 'ALL' ? 'All · 19' : f}
+              </Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+
+        {visibleItems.map((item) => {
           const isDone = doneSet.has(item.code);
           return (
             <Pressable
               key={item.code}
               style={[styles.hubCard, isDone && { borderColor: COLORS.foundationsBorder }]}
-              onPress={() => {
-                tapHaptic('light');
-                setActive(item.code);
-              }}
+              onPress={() => { tapHaptic('light'); setActive(item.code); }}
             >
-              <View style={styles.coverWrap}>{renderCover(item.code, 130)}</View>
+              <View style={styles.coverWrap}>{renderCover(item.code, 128)}</View>
               <View style={styles.hubBody}>
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={styles.meta}>
@@ -161,21 +206,14 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
 
   return (
     <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-      <Pressable
-        style={styles.backRow}
-        onPress={() => {
-          tapHaptic('light');
-          setActive(null);
-          onClearInitial();
-        }}
-      >
-        <Text style={styles.backText}>All 11 Visual Units</Text>
+      <Pressable style={styles.backRow} onPress={() => { tapHaptic('light'); setActive(null); onClearInitial(); }}>
+        <Text style={styles.backText}>All 19 Visual Units</Text>
       </Pressable>
 
       {active === '01' && <Unit01Game banner={UNIT_01_ART} onFinish={() => finish('01')} />}
       {active === '02' && <Unit02Countries banner={UNIT_02_ART} onFinish={() => finish('02')} />}
       {active !== '01' && active !== '02' && (
-        <View style={styles.sceneBanner}>{renderCover(active, 168)}</View>
+        <View style={styles.sceneBanner}>{renderCover(active, 152)}</View>
       )}
       {active === '03' && <Unit03Ages onFinish={() => finish('03')} />}
       {active === '04' && <Unit04FamilyPets onFinish={() => finish('04')} />}
@@ -186,6 +224,14 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
       {active === '09' && <Unit09Jobs onFinish={() => finish('09')} />}
       {active === '10' && <Unit10Workplaces onFinish={() => finish('10')} />}
       {active === '11' && <Unit11TellingTime onFinish={() => finish('11')} />}
+      {active === '12' && <Unit12Routines onFinish={() => finish('12')} />}
+      {active === '13' && <Unit13PresentSimple onFinish={() => finish('13')} />}
+      {active === '14' && <Unit14Week onFinish={() => finish('14')} />}
+      {active === '15' && <Unit15NegativesToBe onFinish={() => finish('15')} />}
+      {active === '16' && <Unit16MoreNegatives onFinish={() => finish('16')} />}
+      {active === '17' && <Unit17SimpleQuestions onFinish={() => finish('17')} />}
+      {active === '18' && <Unit18ShortAnswers onFinish={() => finish('18')} />}
+      {active === '19' && <Unit19OpenQuestions onFinish={() => finish('19')} />}
     </ScrollView>
   );
 };
@@ -193,8 +239,8 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
 const styles = StyleSheet.create({
   scroll: { padding: 16, paddingBottom: 30, gap: 13 },
   hubCard: { borderRadius: RADIUS.xl, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderSubtle, overflow: 'hidden' },
-  coverWrap: { height: 130, width: '100%', overflow: 'hidden', backgroundColor: COLORS.subtle },
-  sceneBanner: { height: 168, borderRadius: RADIUS.xl, overflow: 'hidden', borderWidth: 1, borderColor: COLORS.borderSubtle },
+  coverWrap: { height: 128, width: '100%', overflow: 'hidden', backgroundColor: COLORS.subtle },
+  sceneBanner: { height: 152, borderRadius: RADIUS.xl, overflow: 'hidden', borderWidth: 1, borderColor: COLORS.borderSubtle },
   hubBody: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14 },
   meta: { fontSize: 10.5, fontWeight: '700', color: COLORS.foundations, letterSpacing: 0.5 },
   title: { fontSize: 16, fontWeight: '700', color: COLORS.ink, letterSpacing: -0.2 },

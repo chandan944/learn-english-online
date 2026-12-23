@@ -26,7 +26,11 @@ import type { ChapterId, CurriculumUnit } from '../data/pathTypes';
 import { COLORS, RADIUS } from '../theme/tokens';
 import { resolveChapterColor, ui } from '../theme/ui';
 
-const PLAYABLE = new Set(['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11']);
+const PLAYABLE = new Set([
+  '01', '02', '03', '04', '05', '06', '07', '08',
+  '09', '10', '11', '12', '13', '14',
+  '15', '16', '17', '18', '19',
+]);
 const HERO_ART = require('../../assets/illustrations/hero-welcome.jpg');
 
 interface PathScreenProps {
