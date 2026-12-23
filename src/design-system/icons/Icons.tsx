@@ -280,6 +280,46 @@ export const IconExternal: React.FC<IconProps> = ({ size = 14, strokeWidth = 1.7
   </svg>
 );
 
+export const IconArrowLeft: React.FC<IconProps> = ({ size = 18, strokeWidth = 1.85, className }) => (
+  <svg {...baseProps(size, strokeWidth, className)}>
+    <path d="M19 12H5M10.5 6.5 5 12l5.5 5.5" />
+  </svg>
+);
+
+export const IconSend: React.FC<IconProps> = ({ size = 17, strokeWidth = 1.85, className }) => (
+  <svg {...baseProps(size, strokeWidth, className)}>
+    <path d="m21 3-9.5 18-2.8-7.7L1 10.5 21 3z" />
+    <path d="M21 3 8.7 13.3" />
+  </svg>
+);
+
+export const IconPlus: React.FC<IconProps> = ({ size = 16, strokeWidth = 2, className }) => (
+  <svg {...baseProps(size, strokeWidth, className)}>
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+);
+
+export const IconDownload: React.FC<IconProps> = ({ size = 15, strokeWidth = 1.8, className }) => (
+  <svg {...baseProps(size, strokeWidth, className)}>
+    <path d="M12 4v11m0 0-4-4m4 4 4-4" />
+    <path d="M4.5 17.5V19a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-1.5" />
+  </svg>
+);
+
+export const IconLogOut: React.FC<IconProps> = ({ size = 15, strokeWidth = 1.8, className }) => (
+  <svg {...baseProps(size, strokeWidth, className)}>
+    <path d="M9 20H5.5A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4H9" />
+    <path d="m16 16 4-4-4-4M20 12H9" />
+  </svg>
+);
+
+export const IconShield: React.FC<IconProps> = ({ size = 14, strokeWidth = 1.8, className }) => (
+  <svg {...baseProps(size, strokeWidth, className)}>
+    <path d="M12 3.5 5.5 6.2v5.3c0 4.2 2.8 7.8 6.5 9 3.7-1.2 6.5-4.8 6.5-9V6.2L12 3.5z" />
+    <path d="m9.5 12.2 1.8 1.8 3.4-3.6" />
+  </svg>
+);
+
 export const IconProgressRing: React.FC<{
   progress: number;
   size?: number;

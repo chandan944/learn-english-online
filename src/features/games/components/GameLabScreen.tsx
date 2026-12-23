@@ -14,6 +14,7 @@ interface GameLabScreenProps {
   onHaptic: (style?: 'light' | 'success') => void;
   onMarkUnitComplete: (unitCode: string) => void;
   onBackToPath: () => void;
+  onPracticeInChat: () => void;
 }
 
 export const GameLabScreen: React.FC<GameLabScreenProps> = ({
@@ -21,6 +22,7 @@ export const GameLabScreen: React.FC<GameLabScreenProps> = ({
   onHaptic,
   onMarkUnitComplete,
   onBackToPath,
+  onPracticeInChat,
 }) => {
   const pack = UNIT_01_GAME_PACK;
   const [stepIndex, setStepIndex] = useState(0);
@@ -85,11 +87,14 @@ export const GameLabScreen: React.FC<GameLabScreenProps> = ({
           </p>
           <div className="complete-prompt">“{pack.chatPrompt}”</div>
           <div className="stack-actions" style={{ width: '100%' }}>
-            <button type="button" className="btn btn--secondary btn--block" onClick={handleCopyPrompt}>
+            <button type="button" className="btn btn--primary btn--block" onClick={onPracticeInChat}>
               <IconMessage size={15} />
-              <span>{copiedPrompt ? 'Prompt copied' : 'Copy prompt for friends'}</span>
+              <span>Practice in Chat</span>
             </button>
-            <button type="button" className="btn btn--primary btn--block" onClick={onBackToPath}>
+            <button type="button" className="btn btn--secondary btn--block" onClick={handleCopyPrompt}>
+              <span>{copiedPrompt ? 'Prompt copied' : 'Copy prompt text'}</span>
+            </button>
+            <button type="button" className="btn btn--secondary btn--block" onClick={onBackToPath}>
               <span>Back to Learning Path</span>
               <IconArrowRight size={15} />
             </button>

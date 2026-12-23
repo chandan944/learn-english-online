@@ -1,15 +1,21 @@
-import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PathScreen } from '../features/path/components/PathScreen';
 import type { CurriculumUnit } from '../features/path/types';
+import { buildPracticeReply } from '../features/social/data/starterPeers';
+import {
+  exportBackupJson,
+  loadSocialState,
+  saveSocialState,
+} from '../features/social/store/localSocialStore';
+import type { MyProfile, SocialState } from '../features/social/types';
+import { firebaseAuthService, type AuthSessionUser } from '../services/firebase/firebaseAuth';
 import { useServices } from './AppProviders';
 import { AppHeader } from './components/AppHeader';
 import { BottomTabBar } from './components/BottomTabBar';
 import { APP_TABS, type AppTab } from './navigation';
 
 const UnitSheet = lazy(() =>
-  import('../features/path/components/UnitSheet').then((m) => ({
-    default: m.UnitSheet,
-  }))
+  import('../features/path/components/UnitSheet').then((m) => ({ default: m.UnitSheet }))
 );
 const UnitSearchSheet = lazy(() =>
   import('../features/path/components/UnitSearchSheet').then((m) => ({
@@ -26,14 +32,29 @@ const GameLabScreen = lazy(() =>
     default: m.GameLabScreen,
   }))
 );
-const FeaturePreviewScreen = lazy(() =>
-  import('../features/roadmap/components/FeaturePreviewScreen').then((m) => ({
-    default: m.FeaturePreviewScreen,
+const FriendsScreen = lazy(() =>
+  import('../features/social/components/FriendsScreen').then((m) => ({
+    default: m.FriendsScreen,
+  }))
+);
+const ChatScreen = lazy(() =>
+  import('../features/social/components/ChatScreen').then((m) => ({
+    default: m.ChatScreen,
+  }))
+);
+const ProfileEditSheet = lazy(() =>
+  import('../features/social/components/ProfileEditSheet').then((m) => ({
+    default: m.ProfileEditSheet,
+  }))
+);
+const AuthSheet = lazy(() =>
+  import('../features/social/components/AuthSheet').then((m) => ({
+    default: m.AuthSheet,
   }))
 );
 
 export const App: React.FC = () => {
-  const { curriculum, progress, audio, haptics } = useServices();
+  const { curriculum, progress, storage, audio, haptics } = useServices();
 
   const tracks = useMemo(() => curriculum.getTracks(), [curriculum]);
   const chapters = useMemo(() => curriculum.getLevel1Chapters(), [curriculum]);
@@ -44,13 +65,30 @@ export const App: React.FC = () => {
   const [activeTrackId, setActiveTrackId] = useState<string>('level-1');
   const [selectedUnit, setSelectedUnit] = useState<CurriculumUnit | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [editProfileOpen, setEditProfileOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [activeChatPeerId, setActiveChatPeerId] = useState<string | null>(null);
   const [completedCodes, setCompletedCodes] = useState<Set<string>>(() =>
     progress.loadCompletedUnitCodes()
   );
+  const [social, setSocial] = useState<SocialState>(() => loadSocialState(storage));
+  const replyTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     progress.saveCompletedUnitCodes(completedCodes);
   }, [progress, completedCodes]);
+
+  useEffect(() => {
+    saveSocialState(storage, social);
+  }, [storage, social]);
+
+  useEffect(() => {
+    return () => {
+      if (replyTimerRef.current !== null) {
+        window.clearTimeout(replyTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -59,17 +97,20 @@ export const App: React.FC = () => {
         setSearchOpen((prev) => !prev);
       } else if (e.key === 'Escape') {
         if (searchOpen) setSearchOpen(false);
+        else if (authOpen) setAuthOpen(false);
+        else if (editProfileOpen) setEditProfileOpen(false);
         else if (selectedUnit) setSelectedUnit(null);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [searchOpen, selectedUnit]);
+  }, [searchOpen, authOpen, editProfileOpen, selectedUnit]);
 
   const handleSelectTab = useCallback(
     (tab: AppTab) => {
       haptics.trigger('light');
       setActiveTab(tab);
+      if (tab !== 'chat') setActiveChatPeerId(null);
       window.scrollTo({ top: 0, behavior: 'auto' });
     },
     [haptics]
@@ -100,17 +141,14 @@ export const App: React.FC = () => {
     [haptics]
   );
 
-  const handleMarkUnitDone = useCallback(
-    (unitCode: string) => {
-      setCompletedCodes((prev) => {
-        if (prev.has(unitCode)) return prev;
-        const next = new Set(prev);
-        next.add(unitCode);
-        return next;
-      });
-    },
-    []
-  );
+  const handleMarkUnitDone = useCallback((unitCode: string) => {
+    setCompletedCodes((prev) => {
+      if (prev.has(unitCode)) return prev;
+      const next = new Set(prev);
+      next.add(unitCode);
+      return next;
+    });
+  }, []);
 
   const handleSpeak = useCallback(
     (text: string) => {
@@ -120,7 +158,135 @@ export const App: React.FC = () => {
     [audio, haptics]
   );
 
+  const handleSaveProfile = useCallback(
+    (patch: Pick<MyProfile, 'displayName' | 'handle' | 'avatarId' | 'dailyGoal' | 'bio'>) => {
+      haptics.trigger('success');
+      setSocial((prev) => ({
+        ...prev,
+        profile: { ...prev.profile, ...patch },
+      }));
+    },
+    [haptics]
+  );
+
+  const handleAuthenticated = useCallback(
+    (user: AuthSessionUser) => {
+      haptics.trigger('success');
+      setSocial((prev) => ({
+        ...prev,
+        profile: {
+          ...prev.profile,
+          authUid: user.uid,
+          email: user.email ?? undefined,
+          displayName: user.displayName || prev.profile.displayName,
+          isSignedIn: true,
+        },
+      }));
+    },
+    [haptics]
+  );
+
+  const handleSignOut = useCallback(async () => {
+    await firebaseAuthService.signOut();
+    haptics.trigger('light');
+    setSocial((prev) => ({
+      ...prev,
+      profile: {
+        ...prev.profile,
+        authUid: undefined,
+        email: undefined,
+        isSignedIn: false,
+      },
+    }));
+  }, [haptics]);
+
+  const handleExportBackup = useCallback(() => {
+    const content = exportBackupJson(social, completedCodes);
+    const blob = new Blob([content], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'learn-english-online-backup.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    haptics.trigger('success');
+  }, [social, completedCodes, haptics]);
+
+  const handleUpdatePeerRelation = useCallback(
+    (peerId: string, relation: 'friend' | 'outgoing' | 'suggested') => {
+      haptics.trigger(relation === 'friend' ? 'success' : 'light');
+      setSocial((prev) => ({
+        ...prev,
+        peers: prev.peers.map((p) => (p.id === peerId ? { ...p, relation } : p)),
+      }));
+    },
+    [haptics]
+  );
+
+  const handleOpenChatWithPeer = useCallback(
+    (peerId: string | null) => {
+      haptics.trigger('light');
+      setActiveTab('chat');
+      setActiveChatPeerId(peerId);
+      if (peerId) {
+        setSocial((prev) => ({
+          ...prev,
+          unreadByPeer: { ...prev.unreadByPeer, [peerId]: 0 },
+        }));
+      }
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    },
+    [haptics]
+  );
+
+  const handleSendMessage = useCallback(
+    (peerId: string, body: string) => {
+      const now = Date.now();
+      haptics.trigger('light');
+      setSocial((prev) => ({
+        ...prev,
+        messages: [
+          ...prev.messages,
+          { id: `m-${now}`, peerId, sender: 'me', body, createdAt: now },
+        ],
+      }));
+
+      const peer = social.peers.find((p) => p.id === peerId);
+      if (peer?.isDemoPeer) {
+        if (replyTimerRef.current !== null) {
+          window.clearTimeout(replyTimerRef.current);
+        }
+        replyTimerRef.current = window.setTimeout(() => {
+          const replyText = buildPracticeReply(peer, body);
+          const replyTime = Date.now();
+          setSocial((prev) => ({
+            ...prev,
+            messages: [
+              ...prev.messages,
+              {
+                id: `r-${replyTime}`,
+                peerId,
+                sender: 'peer',
+                body: replyText,
+                createdAt: replyTime,
+              },
+            ],
+          }));
+        }, 650);
+      }
+    },
+    [social.peers, haptics]
+  );
+
   const currentTabMeta = APP_TABS.find((t) => t.id === activeTab) ?? APP_TABS[0];
+  const unreadChatCount = useMemo(
+    () => Object.values(social.unreadByPeer).reduce((acc, n) => acc + n, 0),
+    [social.unreadByPeer]
+  );
+  const pendingRequestsCount = useMemo(
+    () => social.peers.filter((p) => p.relation === 'incoming').length,
+    [social.peers]
+  );
 
   return (
     <div className="app-viewport">
@@ -128,8 +294,8 @@ export const App: React.FC = () => {
         <AppHeader
           activeTab={activeTab}
           title={currentTabMeta.headerTitle}
-          dailyCompleted={Math.min(3, completedCodes.size)}
-          dailyGoal={3}
+          dailyCompleted={Math.min(social.profile.dailyGoal, completedCodes.size)}
+          dailyGoal={social.profile.dailyGoal}
           onOpenSearch={() => setSearchOpen(true)}
           onGoHome={() => handleSelectTab('path')}
         />
@@ -162,22 +328,51 @@ export const App: React.FC = () => {
                 onHaptic={(style) => haptics.trigger(style)}
                 onMarkUnitComplete={handleMarkUnitDone}
                 onBackToPath={() => handleSelectTab('path')}
+                onPracticeInChat={() => handleOpenChatWithPeer('peer-maya')}
               />
             </Suspense>
           )}
 
-          {(activeTab === 'friends' || activeTab === 'chat') && (
+          {activeTab === 'friends' && (
             <Suspense fallback={null}>
-              <FeaturePreviewScreen
-                tab={activeTab}
-                onGoToPath={() => handleSelectTab('path')}
-                onInspectUnitOne={() => handleSelectTab('games')}
+              <FriendsScreen
+                profile={social.profile}
+                peers={social.peers}
+                completedCount={completedCodes.size}
+                onEditProfile={() => setEditProfileOpen(true)}
+                onOpenAuth={() => setAuthOpen(true)}
+                onSignOut={handleSignOut}
+                onExportBackup={handleExportBackup}
+                onAcceptRequest={(id) => handleUpdatePeerRelation(id, 'friend')}
+                onDeclineRequest={(id) => handleUpdatePeerRelation(id, 'suggested')}
+                onAddFriend={(id) => handleUpdatePeerRelation(id, 'outgoing')}
+                onOpenChat={(id) => handleOpenChatWithPeer(id)}
+              />
+            </Suspense>
+          )}
+
+          {activeTab === 'chat' && (
+            <Suspense fallback={null}>
+              <ChatScreen
+                peers={social.peers}
+                messages={social.messages}
+                unreadByPeer={social.unreadByPeer}
+                activePeerId={activeChatPeerId}
+                unitPrompt={units[0].chatPrompt}
+                onSelectPeer={handleOpenChatWithPeer}
+                onSendMessage={handleSendMessage}
+                onSpeak={handleSpeak}
               />
             </Suspense>
           )}
         </main>
 
-        <BottomTabBar activeTab={activeTab} onSelectTab={handleSelectTab} />
+        <BottomTabBar
+          activeTab={activeTab}
+          unreadChatCount={unreadChatCount}
+          pendingRequestsCount={pendingRequestsCount}
+          onSelectTab={handleSelectTab}
+        />
       </div>
 
       {selectedUnit && (
@@ -210,6 +405,27 @@ export const App: React.FC = () => {
               setActiveTrackId('level-1');
               handleSelectUnit(unit);
             }}
+          />
+        </Suspense>
+      )}
+
+      {editProfileOpen && (
+        <Suspense fallback={null}>
+          <ProfileEditSheet
+            open={editProfileOpen}
+            profile={social.profile}
+            onClose={() => setEditProfileOpen(false)}
+            onSave={handleSaveProfile}
+          />
+        </Suspense>
+      )}
+
+      {authOpen && (
+        <Suspense fallback={null}>
+          <AuthSheet
+            open={authOpen}
+            onClose={() => setAuthOpen(false)}
+            onAuthenticated={handleAuthenticated}
           />
         </Suspense>
       )}

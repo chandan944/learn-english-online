@@ -159,6 +159,7 @@
 }
 
 .tab-btn__icon-wrap {
+  position: relative;
   width: 44px;
   height: 28px;
   border-radius: var(--radius-pill);
@@ -166,6 +167,24 @@
   align-items: center;
   justify-content: center;
   transition: background-color var(--t-fast), color var(--t-fast);
+}
+
+.tab-badge {
+  position: absolute;
+  top: -2px;
+  right: 3px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--ch-foundations);
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--surface-canvas);
 }
 
 .tab-btn--active {
