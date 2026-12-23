@@ -20,6 +20,15 @@ import {
 } from '../components/Chapter3Visuals';
 import { IconCheck, IconChevronRight, IconMessage } from '../components/Icons';
 import {
+  Unit20SceneBanner,
+  Unit21SceneBanner,
+  Unit22SceneBanner,
+  Unit23SceneBanner,
+  Unit24SceneBanner,
+  Unit25SceneBanner,
+  Unit26SceneBanner,
+} from '../components/TownVisuals';
+import {
   Unit03SceneBanner,
   Unit04SceneBanner,
   Unit05SceneBanner,
@@ -46,6 +55,13 @@ import { Unit16MoreNegatives } from './games/Unit16MoreNegatives';
 import { Unit17SimpleQuestions } from './games/Unit17SimpleQuestions';
 import { Unit18ShortAnswers } from './games/Unit18ShortAnswers';
 import { Unit19OpenQuestions } from './games/Unit19OpenQuestions';
+import { Unit20Town } from './games/Unit20Town';
+import { Unit21ThereIsAre } from './games/Unit21ThereIsAre';
+import { Unit22Articles } from './games/Unit22Articles';
+import { Unit23Directions } from './games/Unit23Directions';
+import { Unit24AndBut } from './games/Unit24AndBut';
+import { Unit25Adjectives } from './games/Unit25Adjectives';
+import { Unit26Because } from './games/Unit26Because';
 
 const UNIT_01_ART = require('../../assets/illustrations/unit01-intro.jpg');
 const UNIT_02_ART = require('../../assets/illustrations/unit02-world.jpg');
@@ -70,6 +86,13 @@ const HUB_ITEMS = [
   { code: '17', ch: 'CH 03', title: 'Simple questions', sub: 'Swap diagram, rising intonation wave & Do/Does', meta: '2 games' },
   { code: '18', ch: 'CH 03', title: 'Answering questions', sub: '5-round short reply echo match', meta: '1 game' },
   { code: '19', ch: 'CH 03', title: 'Asking questions', sub: '7 Wh- words deck & 6-pair reply matcher', meta: '2 games' },
+  { code: '20', ch: 'CH 04', title: 'Around town', sub: '16 bespoke SVG town places & match quiz', meta: '2 games' },
+  { code: '21', ch: 'CH 04', title: 'Talking about your town', sub: 'Building counter, gaps & Littleton email reading', meta: '3 games' },
+  { code: '22', ch: 'CH 04', title: 'Using "a" and "the"', sub: 'General vs specific, some/any & short replies', meta: '3 games' },
+  { code: '23', ch: 'CH 04', title: 'Orders and directions', sub: 'Live GPS street map, positions & negative imperatives', meta: '3 games' },
+  { code: '24', ch: 'CH 04', title: 'Joining sentences', sub: 'and/but conjunctions & Oxford comma list check', meta: '2 games' },
+  { code: '25', ch: 'CH 04', title: 'Describing places', sub: 'Adjective opposites, 8 scenery SVGs & quantities', meta: '3 games' },
+  { code: '26', ch: 'CH 04', title: 'Giving reasons', sub: '5-round cause-and-effect "because" matcher', meta: '1 game' },
 ];
 
 const renderCover = (code: string, h = 128) => {
@@ -92,7 +115,14 @@ const renderCover = (code: string, h = 128) => {
     case '16': return <Unit16SceneBanner height={h} />;
     case '17': return <Unit17SceneBanner height={h} />;
     case '18': return <Unit18SceneBanner height={h} />;
-    default: return <Unit19SceneBanner height={h} />;
+    case '19': return <Unit19SceneBanner height={h} />;
+    case '20': return <Unit20SceneBanner height={h} />;
+    case '21': return <Unit21SceneBanner height={h} />;
+    case '22': return <Unit22SceneBanner height={h} />;
+    case '23': return <Unit23SceneBanner height={h} />;
+    case '24': return <Unit24SceneBanner height={h} />;
+    case '25': return <Unit25SceneBanner height={h} />;
+    default: return <Unit26SceneBanner height={h} />;
   }
 };
 
@@ -113,7 +143,7 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
 }) => {
   const [active, setActive] = useState<string | null>(initialUnit);
   const [doneCode, setDoneCode] = useState<string | null>(null);
-  const [chFilter, setChFilter] = useState<'ALL' | 'CH 01' | 'CH 02' | 'CH 03'>('ALL');
+  const [chFilter, setChFilter] = useState<'ALL' | 'CH 01' | 'CH 02' | 'CH 03' | 'CH 04'>('ALL');
   const doneSet = new Set(completedCodes);
 
   const visibleItems =
@@ -149,7 +179,7 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
               <Text style={ui.btnSecondaryText}>Practice in Chat</Text>
             </Pressable>
             <Pressable style={ui.btnSecondary} onPress={() => { setDoneCode(null); setActive(null); onClearInitial(); }}>
-              <Text style={ui.btnSecondaryText}>All 19 Visual Units</Text>
+              <Text style={ui.btnSecondaryText}>All 26 Visual Units</Text>
             </Pressable>
           </View>
         </View>
@@ -161,18 +191,18 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
     return (
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <View style={{ gap: 4 }}>
-          <Text style={ui.kicker}>Visual Studio · 57 Interactive Games</Text>
-          <Text style={ui.screenTitle}>Play Units 01–19</Text>
+          <Text style={ui.kicker}>Visual Studio · 74 Interactive Games</Text>
+          <Text style={ui.screenTitle}>Play Units 01–26</Text>
           <Text style={ui.screenSub}>
-            Chapters 1, 2, and 3 complete — 100% offline with bespoke artwork & SVGs.
+            Chapters 1–4 complete — 100% offline with bespoke artwork, street maps & SVGs.
           </Text>
         </View>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-          {(['ALL', 'CH 01', 'CH 02', 'CH 03'] as const).map((f) => (
+          {(['ALL', 'CH 01', 'CH 02', 'CH 03', 'CH 04'] as const).map((f) => (
             <Pressable key={f} style={[ui.chip, chFilter === f && ui.chipActive]} onPress={() => setChFilter(f)}>
               <Text style={[ui.chipText, chFilter === f && ui.chipTextActive]}>
-                {f === 'ALL' ? 'All · 19' : f}
+                {f === 'ALL' ? 'All · 26' : f}
               </Text>
             </Pressable>
           ))}
@@ -207,7 +237,7 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
   return (
     <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
       <Pressable style={styles.backRow} onPress={() => { tapHaptic('light'); setActive(null); onClearInitial(); }}>
-        <Text style={styles.backText}>All 19 Visual Units</Text>
+        <Text style={styles.backText}>All 26 Visual Units</Text>
       </Pressable>
 
       {active === '01' && <Unit01Game banner={UNIT_01_ART} onFinish={() => finish('01')} />}
@@ -232,6 +262,13 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
       {active === '17' && <Unit17SimpleQuestions onFinish={() => finish('17')} />}
       {active === '18' && <Unit18ShortAnswers onFinish={() => finish('18')} />}
       {active === '19' && <Unit19OpenQuestions onFinish={() => finish('19')} />}
+      {active === '20' && <Unit20Town onFinish={() => finish('20')} />}
+      {active === '21' && <Unit21ThereIsAre onFinish={() => finish('21')} />}
+      {active === '22' && <Unit22Articles onFinish={() => finish('22')} />}
+      {active === '23' && <Unit23Directions onFinish={() => finish('23')} />}
+      {active === '24' && <Unit24AndBut onFinish={() => finish('24')} />}
+      {active === '25' && <Unit25Adjectives onFinish={() => finish('25')} />}
+      {active === '26' && <Unit26Because onFinish={() => finish('26')} />}
     </ScrollView>
   );
 };
