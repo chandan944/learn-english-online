@@ -55,7 +55,19 @@ export type VocabSvgId =
   | 'television'
   | 'film_reel'
   | 'theater_masks'
-  | 'anchor';
+  | 'anchor'
+  | 'ladder'
+  | 'toolbox'
+  | 'wheelbarrow'
+  | 'hose'
+  | 'lawn_mower'
+  | 'rake'
+  | 'shears'
+  | 'paintbrush'
+  | 'paint_roller'
+  | 'nail_bolt'
+  | 'watering_can'
+  | 'ax';
 
 /** 36 Flat-Vector Vocabulary Builder SVGs (Fruit/Veg, Snacks, Medicine & Science/Tech). */
 export const VocabThemeSvg: React.FC<{ id: VocabSvgId; size?: number }> = ({ id, size = 54 }) => {
@@ -467,6 +479,139 @@ export const VocabThemeSvg: React.FC<{ id: VocabSvgId; size?: number }> = ({ id,
           <Line x1="32" y1="21" x2="32" y2="48" stroke="#0369A1" strokeWidth="3.5" />
           <Line x1="24" y1="27" x2="40" y2="27" stroke="#0369A1" strokeWidth="3" strokeLinecap="round" />
           <Path d="M18 39c4 10 24 10 28 0" stroke="#0369A1" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+        </Svg>
+      );
+    case 'ladder':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+          <Rect width="64" height="64" rx="16" fill="#FEF3C7" />
+          <Line x1="22" y1="12" x2="18" y2="52" stroke="#92400E" strokeWidth="3.5" strokeLinecap="round" />
+          <Line x1="42" y1="12" x2="46" y2="52" stroke="#92400E" strokeWidth="3.5" strokeLinecap="round" />
+          <Line x1="21.5" y1="20" x2="42.5" y2="20" stroke="#B45309" strokeWidth="3" strokeLinecap="round" />
+          <Line x1="20.5" y1="29" x2="43.5" y2="29" stroke="#B45309" strokeWidth="3" strokeLinecap="round" />
+          <Line x1="19.5" y1="38" x2="44.5" y2="38" stroke="#B45309" strokeWidth="3" strokeLinecap="round" />
+          <Line x1="18.5" y1="47" x2="45.5" y2="47" stroke="#B45309" strokeWidth="3" strokeLinecap="round" />
+        </Svg>
+      );
+    case 'toolbox':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+          <Rect width="64" height="64" rx="16" fill="#FEE2E2" />
+          <Path d="M24 23v-4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4" stroke="#475569" strokeWidth="3" fill="none" />
+          <Rect x="14" y="23" width="36" height="24" rx="4" fill="#DC2626" />
+          <Line x1="14" y1="33" x2="50" y2="33" stroke="#991B1B" strokeWidth="2.5" />
+          <Rect x="29" y="30" width="6" height="6" rx="1.5" fill="#FDE047" />
+        </Svg>
+      );
+    case 'wheelbarrow':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+          <Rect width="64" height="64" rx="16" fill="#DCFCE7" />
+          <Path d="M13 24h26l6 14H22l-5-14Z" fill="#15803D" />
+          <Line x1="13" y1="24" x2="9" y2="21" stroke="#334155" strokeWidth="3" strokeLinecap="round" />
+          <Line x1="22" y1="38" x2="20" y2="47" stroke="#334155" strokeWidth="3" strokeLinecap="round" />
+          <Line x1="36" y1="38" x2="45" y2="44" stroke="#334155" strokeWidth="3" strokeLinecap="round" />
+          <Circle cx="46" cy="44" r="5.5" fill="#1E293B" />
+          <Circle cx="46" cy="44" r="2.2" fill="#E2E8F0" />
+        </Svg>
+      );
+    case 'hose':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+          <Rect width="64" height="64" rx="16" fill="#DCFCE7" />
+          <Circle cx="30" cy="34" r="14" stroke="#16A34A" strokeWidth="4.5" fill="none" />
+          <Circle cx="30" cy="34" r="8.5" stroke="#22C55E" strokeWidth="3.5" fill="none" />
+          <Path d="M40 24l10-8" stroke="#16A34A" strokeWidth="3.5" strokeLinecap="round" />
+          <Rect x="47" y="13" width="6" height="4" rx="1" fill="#F59E0B" />
+          <Line x1="54" y1="12" x2="57" y2="10" stroke="#0EA5E9" strokeWidth="2" strokeLinecap="round" />
+          <Line x1="55" y1="16" x2="58" y2="17" stroke="#0EA5E9" strokeWidth="2" strokeLinecap="round" />
+        </Svg>
+      );
+    case 'lawn_mower':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+          <Rect width="64" height="64" rx="16" fill="#ECFDF5" />
+          <Line x1="16" y1="16" x2="27" y2="38" stroke="#475569" strokeWidth="3" strokeLinecap="round" />
+          <Line x1="13" y1="16" x2="21" y2="14" stroke="#0F172A" strokeWidth="3.5" strokeLinecap="round" />
+          <Rect x="24" y="34" width="24" height="10" rx="4" fill="#DC2626" />
+          <Rect x="30" y="29" width="12" height="6" rx="2" fill="#334155" />
+          <Circle cx="26" cy="46" r="5" fill="#1E293B" />
+          <Circle cx="46" cy="46" r="4" fill="#1E293B" />
+        </Svg>
+      );
+    case 'rake':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+          <Rect width="64" height="64" rx="16" fill="#FEF3C7" />
+          <Line x1="32" y1="12" x2="32" y2="41" stroke="#B45309" strokeWidth="3.5" strokeLinecap="round" />
+          <Line x1="18" y1="41" x2="46" y2="41" stroke="#475569" strokeWidth="3.5" strokeLinecap="round" />
+          <Line x1="19" y1="41" x2="19" y2="50" stroke="#475569" strokeWidth="2.5" strokeLinecap="round" />
+          <Line x1="25.5" y1="41" x2="25.5" y2="50" stroke="#475569" strokeWidth="2.5" strokeLinecap="round" />
+          <Line x1="32" y1="41" x2="32" y2="50" stroke="#475569" strokeWidth="2.5" strokeLinecap="round" />
+          <Line x1="38.5" y1="41" x2="38.5" y2="50" stroke="#475569" strokeWidth="2.5" strokeLinecap="round" />
+          <Line x1="45" y1="41" x2="45" y2="50" stroke="#475569" strokeWidth="2.5" strokeLinecap="round" />
+        </Svg>
+      );
+    case 'shears':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+          <Rect width="64" height="64" rx="16" fill="#DCFCE7" />
+          <Path d="M25 14l9 18h-4l-7-15Z" fill="#64748B" />
+          <Path d="M39 14l-9 18h4l7-15Z" fill="#94A3B8" />
+          <Circle cx="32" cy="33" r="3" fill="#1E293B" />
+          <Line x1="30" y1="35" x2="22" y2="49" stroke="#16A34A" strokeWidth="4.5" strokeLinecap="round" />
+          <Line x1="34" y1="35" x2="42" y2="49" stroke="#16A34A" strokeWidth="4.5" strokeLinecap="round" />
+        </Svg>
+      );
+    case 'paintbrush':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+          <Rect width="64" height="64" rx="16" fill="#E0F2FE" />
+          <Rect x="21" y="13" width="22" height="14" rx="2" fill="#F59E0B" />
+          <Path d="M21 13h22v5H21Z" fill="#0284C7" />
+          <Rect x="21" y="27" width="22" height="5" fill="#94A3B8" />
+          <Path d="M28 32h8l-1 19a3 3 0 0 1-6 0Z" fill="#B45309" />
+        </Svg>
+      );
+    case 'paint_roller':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+          <Rect width="64" height="64" rx="16" fill="#F3E8FF" />
+          <Rect x="16" y="14" width="28" height="12" rx="4" fill="#9333EA" />
+          <Path d="M44 20h4v9H32v8" stroke="#475569" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <Rect x="29" y="37" width="6" height="14" rx="2.5" fill="#0F172A" />
+        </Svg>
+      );
+    case 'nail_bolt':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+          <Rect width="64" height="64" rx="16" fill="#F1F5F9" />
+          <Line x1="17" y1="18" x2="29" y2="18" stroke="#475569" strokeWidth="3.5" strokeLinecap="round" />
+          <Path d="M21 18h4v26l-2 5-2-5Z" fill="#64748B" />
+          <Rect x="36" y="16" width="12" height="6" rx="1.5" fill="#334155" />
+          <Rect x="39" y="22" width="6" height="24" rx="1.5" fill="#94A3B8" />
+          <Line x1="39" y1="28" x2="45" y2="30" stroke="#475569" strokeWidth="2" />
+          <Line x1="39" y1="34" x2="45" y2="36" stroke="#475569" strokeWidth="2" />
+          <Line x1="39" y1="40" x2="45" y2="42" stroke="#475569" strokeWidth="2" />
+        </Svg>
+      );
+    case 'watering_can':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+          <Rect width="64" height="64" rx="16" fill="#E0F2FE" />
+          <Rect x="18" y="27" width="22" height="20" rx="4" fill="#0284C7" />
+          <Path d="M23 27c0-7 14-7 14 0" stroke="#0369A1" strokeWidth="3" fill="none" />
+          <Line x1="40" y1="40" x2="51" y2="27" stroke="#0284C7" strokeWidth="4" strokeLinecap="round" />
+          <Circle cx="52" cy="26" r="3" fill="#38BDF8" />
+        </Svg>
+      );
+    case 'ax':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+          <Rect width="64" height="64" rx="16" fill="#FEF2F2" />
+          <Line x1="20" y1="50" x2="42" y2="16" stroke="#B45309" strokeWidth="4.5" strokeLinecap="round" />
+          <Path d="M34 15l14 7c-3 6-7 9-12 9l-5-11Z" fill="#475569" />
+          <Path d="M44 20l4 2c-2 4-4 6-6 7" stroke="#E2E8F0" strokeWidth="2" strokeLinecap="round" fill="none" />
         </Svg>
       );
     case 'atom':

@@ -3,6 +3,12 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { IllustratedWordSvg, type WordIconRef } from '../../components/IllustratedWord';
 import { speakText, tapHaptic } from '../../core/adapters';
+import {
+  ConditionalMeterSvg,
+  InversionFlipSvg,
+  PassiveShiftSvg,
+  PastPerfectTimelineSvg,
+} from '../../components/AdvancedVisuals';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -38,6 +44,10 @@ const L4_UNITS: SyllabusUnit[] = [
 export const AdvancedStudio: React.FC<{ level: '3' | '4' }> = ({ level }) => {
   const [ans, setAns] = useState<Record<number, string>>({});
   const [tab, setTab] = useState<'lab' | 'syllabus'>('lab');
+  const [timelineFocus, setTimelineFocus] = useState<'perfect' | 'continuous' | 'simple'>('perfect');
+  const [isPassive, setIsPassive] = useState(true);
+  const [condTier, setCondTier] = useState<0 | 1 | 2 | 3>(2);
+  const [isInverted, setIsInverted] = useState(true);
 
   const syllabus = level === '3' ? L3_UNITS : L4_UNITS;
 
@@ -77,6 +87,192 @@ export const AdvancedStudio: React.FC<{ level: '3' | '4' }> = ({ level }) => {
         </Pressable>
       </ScrollView>
 
+      {tab === 'lab' && (
+        <View style={[ui.card, { gap: 12 }]}>
+          <Text style={advStyles.eyebrow}>
+            {level === '3' ? 'B1 VISUAL GRAMMAR ARCHITECTURE' : 'C1 SYNTAX TRANSFORMATION LAB'}
+          </Text>
+
+          {level === '3' ? (
+            <>
+              <View style={{ gap: 8 }}>
+                <View style={advStyles.rowBetween}>
+                  <Text style={advStyles.blockTitle}>Past Tenses Timeline</Text>
+                  <Pressable
+                    style={advStyles.listenBtn}
+                    onPress={() => {
+                      tapHaptic();
+                      speakText(
+                        timelineFocus === 'perfect'
+                          ? 'She had already packed before the taxi arrived.'
+                          : timelineFocus === 'continuous'
+                          ? 'Rain was pouring while they waited outside.'
+                          : 'The taxi arrived at nine sharp.'
+                      );
+                    }}
+                  >
+                    <IconVolume size={15} color={COLORS.hobbies} />
+                  </Pressable>
+                </View>
+                <PastPerfectTimelineSvg focus={timelineFocus} />
+                <View style={advStyles.pillRow}>
+                  {(
+                    [
+                      ['perfect', 'Earlier: had + V3'],
+                      ['continuous', 'Ongoing: was + -ing'],
+                      ['simple', 'Event: V2'],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <Pressable
+                      key={key}
+                      onPress={() => {
+                        tapHaptic();
+                        setTimelineFocus(key);
+                      }}
+                      style={[advStyles.pill, timelineFocus === key && advStyles.pillActive]}
+                    >
+                      <Text style={[advStyles.pillTxt, timelineFocus === key && advStyles.pillTxtActive]}>
+                        {label}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+
+              <View style={advStyles.divider} />
+
+              <View style={{ gap: 8 }}>
+                <View style={advStyles.rowBetween}>
+                  <Text style={advStyles.blockTitle}>Active vs Passive Object Fronting</Text>
+                  <Pressable
+                    style={advStyles.listenBtn}
+                    onPress={() => {
+                      tapHaptic();
+                      speakText(isPassive ? 'This cake was baked by Maya.' : 'Maya baked this cake.');
+                    }}
+                  >
+                    <IconVolume size={15} color={COLORS.hobbies} />
+                  </Pressable>
+                </View>
+                <PassiveShiftSvg passive={isPassive} />
+                <View style={advStyles.pillRow}>
+                  <Pressable
+                    onPress={() => {
+                      tapHaptic();
+                      setIsPassive(false);
+                    }}
+                    style={[advStyles.pill, !isPassive && advStyles.pillActive]}
+                  >
+                    <Text style={[advStyles.pillTxt, !isPassive && advStyles.pillTxtActive]}>
+                      Active Focus
+                    </Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={() => {
+                      tapHaptic();
+                      setIsPassive(true);
+                    }}
+                    style={[advStyles.pill, isPassive && advStyles.pillActive]}
+                  >
+                    <Text style={[advStyles.pillTxt, isPassive && advStyles.pillTxtActive]}>
+                      Passive Focus
+                    </Text>
+                  </Pressable>
+                </View>
+              </View>
+            </>
+          ) : (
+            <View style={{ gap: 8 }}>
+              <View style={advStyles.rowBetween}>
+                <Text style={advStyles.blockTitle}>C1 Negative Adverb Inversion</Text>
+                <Pressable
+                  style={advStyles.listenBtn}
+                  onPress={() => {
+                    tapHaptic();
+                    speakText(isInverted ? 'Never have I seen such craft.' : 'I have never seen such craft.');
+                  }}
+                >
+                  <IconVolume size={15} color={COLORS.hobbies} />
+                </Pressable>
+              </View>
+              <InversionFlipSvg inverted={isInverted} />
+              <View style={advStyles.pillRow}>
+                <Pressable
+                  onPress={() => {
+                    tapHaptic();
+                    setIsInverted(false);
+                  }}
+                  style={[advStyles.pill, !isInverted && advStyles.pillActive]}
+                >
+                  <Text style={[advStyles.pillTxt, !isInverted && advStyles.pillTxtActive]}>
+                    Standard Order
+                  </Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => {
+                    tapHaptic();
+                    setIsInverted(true);
+                  }}
+                  style={[advStyles.pill, isInverted && advStyles.pillActive]}
+                >
+                  <Text style={[advStyles.pillTxt, isInverted && advStyles.pillTxtActive]}>
+                    C1 Inversion
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+          )}
+
+          <View style={advStyles.divider} />
+
+          <View style={{ gap: 8 }}>
+            <View style={advStyles.rowBetween}>
+              <Text style={advStyles.blockTitle}>Conditional Probability Meter</Text>
+              <Pressable
+                style={advStyles.listenBtn}
+                onPress={() => {
+                  tapHaptic();
+                  speakText(
+                    condTier === 0
+                      ? 'If you heat water, it boils.'
+                      : condTier === 1
+                      ? 'If it rains later, we will stay inside.'
+                      : condTier === 2
+                      ? 'If I had a studio, I would record every day.'
+                      : 'If she had left earlier, she would have caught the train.'
+                  );
+                }}
+              >
+                <IconVolume size={15} color={COLORS.hobbies} />
+              </Pressable>
+            </View>
+            <ConditionalMeterSvg tier={condTier} />
+            <View style={advStyles.pillRow}>
+              {(
+                [
+                  [0, '0 Fact'],
+                  [1, '1 Likely'],
+                  [2, '2 Imagine'],
+                  [3, '3 Regret'],
+                ] as const
+              ).map(([tier, label]) => (
+                <Pressable
+                  key={tier}
+                  onPress={() => {
+                    tapHaptic();
+                    setCondTier(tier);
+                  }}
+                  style={[advStyles.pill, condTier === tier && advStyles.pillActive]}
+                >
+                  <Text style={[advStyles.pillTxt, condTier === tier && advStyles.pillTxtActive]}>
+                    {label}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        </View>
+      )}
       {tab === 'lab' &&
         labs.map((m, i) => (
           <View key={m.title} style={[ui.card, { gap: 9 }]}>
@@ -147,4 +343,36 @@ const styles = StyleSheet.create({
   uRow: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 9, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   ok: { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
+});
+
+const advStyles = StyleSheet.create({
+  eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.hobbies, letterSpacing: 0.6 },
+  blockTitle: { fontSize: 14, fontWeight: '700', color: COLORS.ink },
+  rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  listenBtn: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: COLORS.canvas,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  pill: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.canvas,
+    borderWidth: 1.5,
+    borderColor: COLORS.borderDefault,
+  },
+  pillActive: {
+    backgroundColor: COLORS.hobbies,
+    borderColor: COLORS.hobbies,
+  },
+  pillTxt: { fontSize: 11.5, fontWeight: '700', color: COLORS.ink },
+  pillTxtActive: { color: '#FFFFFF' },
+  divider: { height: 1, backgroundColor: COLORS.borderSubtle },
 });

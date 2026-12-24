@@ -333,6 +333,18 @@ export const VISUAL_DICTIONARY_WORDS: VocabFlashEntry[] = [
   { word: 'Film', category: 'Clothes & Hobbies', uk: 'Movie (US)', hint: 'Cinema feature and documentary.', icon: 'vb:film_reel' },
   { word: 'Theater', category: 'Clothes & Hobbies', uk: 'Theatre (UK)', hint: 'Stage for live drama and plays.', icon: 'vb:theater_masks' },
   { word: 'Anchor', category: 'Space & Travel', hint: 'Keeps ships moored safely in port.', icon: 'vb:anchor' },
+  { word: 'Ladder', category: 'Home & Food', hint: 'Climb high shelves or painted ceilings.', icon: 'vb:ladder' },
+  { word: 'Toolbox', category: 'Home & Food', hint: 'Organizes hand tools in one carry case.', icon: 'vb:toolbox' },
+  { word: 'Wheelbarrow', category: 'Weather & Earth', hint: 'Single-wheel cart for soil and compost.', icon: 'vb:wheelbarrow' },
+  { word: 'Hose', category: 'Weather & Earth', uk: 'Hosepipe (UK)', hint: 'Flexible garden pipe to water flowers.', icon: 'vb:hose' },
+  { word: 'Lawn Mower', category: 'Weather & Earth', hint: 'Trims the garden lawn evenly.', icon: 'vb:lawn_mower' },
+  { word: 'Rake', category: 'Weather & Earth', hint: 'Collects fallen leaves and smooths soil.', icon: 'vb:rake' },
+  { word: 'Shears', category: 'Weather & Earth', hint: 'Trims shrubs and tall garden hedges.', icon: 'vb:shears' },
+  { word: 'Paintbrush', category: 'Home & Food', hint: 'Brushes smooth paint onto wood or trim.', icon: 'vb:paintbrush' },
+  { word: 'Paint Roller', category: 'Home & Food', hint: 'Covers wide room walls rapidly.', icon: 'vb:paint_roller' },
+  { word: 'Nail & Bolt', category: 'Home & Food', hint: 'Metal fasteners holding timber or frames.', icon: 'vb:nail_bolt' },
+  { word: 'Watering Can', category: 'Weather & Earth', hint: 'Pours gentle water over potted plants.', icon: 'vb:watering_can' },
+  { word: 'Ax', category: 'Home & Food', uk: 'Axe (UK)', hint: 'Splits timber logs with a sharp blade.', icon: 'vb:ax' },
 ];
 
 /** Everyday Words & Phrases across 8 high-frequency scenarios (from 1,500 Words & Phrases). */
