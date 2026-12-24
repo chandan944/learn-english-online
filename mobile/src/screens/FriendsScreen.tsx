@@ -290,39 +290,51 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
 
         <View style={{ gap: 8 }}>
           <Text style={styles.sectionLabel}>FRIENDS ({friends.length})</Text>
-          {friends.map((p) => (
-            <View key={p.id} style={styles.peerRow}>
-              <AvatarSvg id={p.avatarId} size={42} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.peerName}>
-                  {p.displayName} <Text style={styles.unitPill}>U{p.unitCode}</Text>
-                </Text>
-                <Text style={styles.peerSub} numberOfLines={1}>{p.focus}</Text>
-              </View>
-              <Pressable
-                style={[ui.btnSecondary, ui.btnSmall]}
-                onPress={() => {
-                  tapHaptic('light');
-                  onOpenChat(p.id);
-                }}
-              >
-                <IconMessage size={14} color={COLORS.ink} />
-                <Text style={[ui.btnSecondaryText, { fontSize: 12 }]}>Chat</Text>
-              </Pressable>
+          {friends.length === 0 ? (
+            <View style={styles.emptyCard}>
+              <Text style={styles.peerName}>No friends connected yet</Text>
+              <Text style={styles.peerSub}>
+                Add registered learners below or accept incoming requests to chat one-on-one.
+              </Text>
             </View>
-          ))}
+          ) : (
+            friends.map((p) => (
+              <View key={p.id} style={styles.peerRow}>
+                <AvatarSvg id={p.avatarId} size={42} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.peerName}>
+                    {p.displayName} <Text style={styles.unitPill}>{p.handle} · U{p.unitCode}</Text>
+                  </Text>
+                  <Text style={styles.peerSub} numberOfLines={1}>{p.focus}</Text>
+                </View>
+                <Pressable
+                  style={[ui.btnSecondary, ui.btnSmall]}
+                  onPress={() => {
+                    tapHaptic('light');
+                    onOpenChat(p.id);
+                  }}
+                >
+                  <IconMessage size={14} color={COLORS.ink} />
+                  <Text style={[ui.btnSecondaryText, { fontSize: 12 }]}>Chat</Text>
+                </Pressable>
+              </View>
+            ))
+          )}
         </View>
 
         <View style={{ gap: 8 }}>
-          <Text style={styles.sectionLabel}>FIND LEARNERS</Text>
+          <Text style={styles.sectionLabel}>FIND LEARNERS ({discover.length})</Text>
           <View style={styles.searchWrap}>
             <IconSearch size={15} color={COLORS.inkTertiary} />
             <TextInput
               style={{ flex: 1, fontSize: 14, color: COLORS.ink }}
-              placeholder="Search name, @handle, or topic..."
+              placeholder="Search learner name or @handle..."
               placeholderTextColor={COLORS.inkMuted}
               value={query}
-              onChangeText={setQuery}
+              onChangeText={(txt) => {
+                setQuery(txt);
+                if (cloudSession?.edgeUrl) onSearchCloud(txt);
+              }}
             />
             {cloudSession?.edgeUrl ? (
               <Pressable
@@ -332,35 +344,47 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                   onSearchCloud(query);
                 }}
               >
-                <Text style={[ui.btnSecondaryText, { fontSize: 11.5 }]}>Find</Text>
+                <Text style={[ui.btnSecondaryText, { fontSize: 11.5 }]}>Refresh</Text>
               </Pressable>
             ) : null}
           </View>
-          {discover.map((p) => (
-            <View key={p.id} style={styles.peerRow}>
-              <AvatarSvg id={p.avatarId} size={42} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.peerName}>{p.displayName}</Text>
-                <Text style={styles.peerSub} numberOfLines={1}>{p.focus}</Text>
-              </View>
-              {p.relation === 'outgoing' ? (
-                <View style={ui.badge}>
-                  <Text style={ui.badgeText}>Requested</Text>
-                </View>
-              ) : (
-                <Pressable
-                  style={[ui.btnPrimary, ui.btnSmall]}
-                  onPress={() => {
-                    tapHaptic('light');
-                    onRelationChange(p.id, 'outgoing');
-                  }}
-                >
-                  <IconPlus size={12} color={COLORS.inkInverse} />
-                  <Text style={[ui.btnPrimaryText, { fontSize: 12 }]}>Add</Text>
-                </Pressable>
-              )}
+          {discover.length === 0 ? (
+            <View style={styles.emptyCard}>
+              <Text style={styles.peerSub}>
+                {cloudSession?.edgeUrl
+                  ? 'No other registered learners found yet. Share the app with a friend to connect!'
+                  : 'Tap Sign In above to discover learners and send friend requests.'}
+              </Text>
             </View>
-          ))}
+          ) : (
+            discover.map((p) => (
+              <View key={p.id} style={styles.peerRow}>
+                <AvatarSvg id={p.avatarId} size={42} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.peerName}>
+                    {p.displayName} <Text style={styles.unitPill}>{p.handle}</Text>
+                  </Text>
+                  <Text style={styles.peerSub} numberOfLines={1}>{p.focus}</Text>
+                </View>
+                {p.relation === 'outgoing' ? (
+                  <View style={ui.badge}>
+                    <Text style={ui.badgeText}>Requested</Text>
+                  </View>
+                ) : (
+                  <Pressable
+                    style={[ui.btnPrimary, ui.btnSmall]}
+                    onPress={() => {
+                      tapHaptic('light');
+                      onRelationChange(p.id, 'outgoing');
+                    }}
+                  >
+                    <IconPlus size={12} color={COLORS.inkInverse} />
+                    <Text style={[ui.btnPrimaryText, { fontSize: 12 }]}>Add</Text>
+                  </Pressable>
+                )}
+              </View>
+            ))
+          )}
         </View>
       </ScrollView>
 
@@ -450,6 +474,7 @@ const styles = StyleSheet.create({
   peerName: { fontSize: 14.5, fontWeight: '600', color: COLORS.ink },
   unitPill: { fontSize: 11, fontWeight: '700', color: COLORS.foundations },
   peerSub: { fontSize: 12, color: COLORS.inkSecondary },
+  emptyCard: { padding: 14, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderSubtle, gap: 4 },
   peerBtns: { flexDirection: 'row', gap: 6 },
   searchWrap: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 42, paddingHorizontal: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderDefault },
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(23,23,20,0.36)', justifyContent: 'flex-end' },

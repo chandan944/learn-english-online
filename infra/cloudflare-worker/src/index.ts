@@ -169,7 +169,7 @@ export default {
       return json({ items: results }, 200, origin, 60);
     }
 
-    // Search public learner cards (cached 30s at edge to spare D1 reads)
+    // Search public learner cards (live directory lookup)
     if (request.method === 'GET' && pathname === '/profiles/search') {
       const q = (url.searchParams.get('q') || '').trim().toLowerCase();
       const pattern = `%${q}%`;
@@ -177,12 +177,12 @@ export default {
         `SELECT id, handle, display_name, avatar_id, level, unit_code, xp, streak_days, version
          FROM learners
          WHERE lower(handle) LIKE ?1 OR lower(display_name) LIKE ?1
-         ORDER BY xp DESC
-         LIMIT 20`
+         ORDER BY updated_at DESC
+         LIMIT 30`
       )
         .bind(pattern)
         .all();
-      return json({ items: results }, 200, origin, 30);
+      return json({ items: results }, 200, origin, 0);
     }
 
     // All routes below require a cryptographically verified Firebase Auth ID token
@@ -353,6 +353,7 @@ export default {
     // Delta-only message pull (phone stores full thread history forever locally)
     if (request.method === 'GET' && pathname === '/chat/pull') {
       const since = Number(url.searchParams.get('since') || '0');
+      const windowStart = Math.max(0, since - 1000);
       const { results } = await env.DB.prepare(
         `SELECT id, thread_id, sender_id, recipient_id, body, unit_prompt_code, created_at
          FROM messages
@@ -360,7 +361,7 @@ export default {
          ORDER BY created_at ASC
          LIMIT 100`
       )
-        .bind(uid, since)
+        .bind(uid, windowStart)
         .all();
       return json({ messages: results }, 200, origin);
     }

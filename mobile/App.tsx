@@ -17,6 +17,7 @@ import { loadJson, saveJson, tapHaptic } from './src/core/adapters';
 import {
   authenticateFirebase,
   loadCloudSession,
+  pullCloudDeltaOnly,
   saveCloudSession,
   searchCloudDirectory,
   sendCloudChat,
@@ -25,8 +26,7 @@ import {
 } from './src/core/cloudSync';
 import {
   INITIAL_SOCIAL,
-  isLocalPracticePeer,
-  replyForPeer,
+  LEGACY_BOT_IDS,
   type CloudSession,
   type MyProfile,
   type PeerProfile,
@@ -72,7 +72,37 @@ export default function App() {
   const [bootReady, setBootReady] = useState(false);
   const [hasOnboarded, setHasOnboarded] = useState(false);
   const [onboardingStep, setOnboardingStep] = useState<number | null>(null);
-  const replyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const activeChatRef = useRef<string | null>(null);
+  activeChatRef.current = tab === 'chat' ? chatPeerId : null;
+
+  const applyDeltaMerge = (
+    remotePeers: PeerProfile[],
+    newMessages: SocialData['messages']
+  ) => {
+    setSocial((prev) => {
+      const nextPeers = remotePeers;
+      const seenMsgIds = new Set(prev.messages.map((m) => m.id));
+      const nextUnread = { ...prev.unread };
+      const added: typeof prev.messages = [];
+      for (const m of newMessages) {
+        if (!seenMsgIds.has(m.id)) {
+          seenMsgIds.add(m.id);
+          added.push(m);
+          if (m.sender === 'peer' && activeChatRef.current !== m.peerId) {
+            nextUnread[m.peerId] = (nextUnread[m.peerId] ?? 0) + 1;
+          }
+        }
+      }
+      const next: SocialData = {
+        ...prev,
+        peers: nextPeers,
+        messages: [...prev.messages, ...added],
+        unread: nextUnread,
+      };
+      void saveJson(SOCIAL_KEY, next);
+      return next;
+    });
+  };
 
   const runCloudSync = async (
     sessionArg?: CloudSession | null,
@@ -91,39 +121,23 @@ export default function App() {
       );
       setCloudSession(res.session);
       setCloudLeaderRows(res.leaderboard);
-      setSocial((prev) => {
-        const localBuddies = prev.peers.filter((p) => isLocalPracticePeer(p.id));
-        const remoteMap = new Map(res.remotePeers.map((p) => [p.id, p]));
-        for (const p of prev.peers) {
-          if (!isLocalPracticePeer(p.id) && !remoteMap.has(p.id)) {
-            remoteMap.set(p.id, p);
-          }
-        }
-        const seenMsgIds = new Set(prev.messages.map((m) => m.id));
-        const nextUnread = { ...prev.unread };
-        const added: typeof prev.messages = [];
-        for (const m of res.newMessages) {
-          if (!seenMsgIds.has(m.id)) {
-            seenMsgIds.add(m.id);
-            added.push(m);
-            if (m.sender === 'peer') {
-              nextUnread[m.peerId] = (nextUnread[m.peerId] ?? 0) + 1;
-            }
-          }
-        }
-        const next: SocialData = {
-          ...prev,
-          peers: [...localBuddies, ...remoteMap.values()],
-          messages: [...prev.messages, ...added],
-          unread: nextUnread,
-        };
-        void saveJson(SOCIAL_KEY, next);
-        return next;
-      });
+      setCloudSearchPeers(res.directoryPeers);
+      applyDeltaMerge(res.remotePeers, res.newMessages);
       setCloudStatus('synced');
     } catch (e) {
       setCloudStatus('error');
       setCloudError(e instanceof Error ? e.message : 'Cloud sync failed.');
+    }
+  };
+
+  const runLightweightPull = async () => {
+    if (!cloudSession?.edgeUrl) return;
+    try {
+      const res = await pullCloudDeltaOnly(cloudSession);
+      setCloudSession(res.session);
+      applyDeltaMerge(res.remotePeers, res.newMessages);
+    } catch {
+      // ignore transient poll failures
     }
   };
 
@@ -136,21 +150,25 @@ export default function App() {
         loadJson<boolean>(ONBOARDED_KEY, false),
       ]);
       setCompleted(c);
-      const mergedPeers = s.peers.map((p) => ({
-        ...p,
-        xp: p.xp ?? INITIAL_SOCIAL.peers.find((d) => d.id === p.id)?.xp ?? 300,
-      }));
+      const cleanPeers = s.peers.filter((p) => !LEGACY_BOT_IDS.has(p.id));
+      const cleanMsgs = s.messages.filter((m) => !LEGACY_BOT_IDS.has(m.peerId));
+      const cleanUnread: Record<string, number> = {};
+      for (const [k, v] of Object.entries(s.unread || {})) {
+        if (!LEGACY_BOT_IDS.has(k)) cleanUnread[k] = v;
+      }
       const nextSocial: SocialData = {
-        ...s,
         profile: {
           ...INITIAL_SOCIAL.profile,
           ...s.profile,
           xp: s.profile.xp ?? Math.max(120, c.length * 50),
           streakDays: s.profile.streakDays ?? 1,
         },
-        peers: mergedPeers,
+        peers: cleanPeers,
+        messages: cleanMsgs,
+        unread: cleanUnread,
       };
       setSocial(nextSocial);
+      void saveJson(SOCIAL_KEY, nextSocial);
       setHasOnboarded(onboarded);
       if (!onboarded) {
         setOnboardingStep(0);
@@ -163,10 +181,26 @@ export default function App() {
       }
       setBootReady(true);
     })();
-    return () => {
-      if (replyTimer.current) clearTimeout(replyTimer.current);
-    };
   }, []);
+
+  useEffect(() => {
+    if (!cloudSession?.edgeUrl) return;
+    if (tab === 'chat') {
+      void runLightweightPull();
+      const id = setInterval(() => {
+        void runLightweightPull();
+      }, 4000);
+      return () => clearInterval(id);
+    }
+    if (tab === 'friends') {
+      void runCloudSync();
+      const id = setInterval(() => {
+        void runCloudSync();
+      }, 10000);
+      return () => clearInterval(id);
+    }
+    return undefined;
+  }, [tab, cloudSession?.uid, cloudSession?.edgeUrl]);
 
   const persistCompleted = (next: string[]) => {
     setCompleted(next);
@@ -220,11 +254,19 @@ export default function App() {
   };
 
   const changeRelation = (peerId: string, relation: PeerProfile['relation']) => {
-    persistSocial({
-      ...social,
-      peers: social.peers.map((p) => (p.id === peerId ? { ...p, relation } : p)),
+    setSocial((prev) => {
+      const exists = prev.peers.some((p) => p.id === peerId);
+      const candidate = cloudSearchPeers.find((p) => p.id === peerId);
+      const nextPeers = exists
+        ? prev.peers.map((p) => (p.id === peerId ? { ...p, relation } : p))
+        : candidate
+        ? [...prev.peers, { ...candidate, relation }]
+        : prev.peers;
+      const next: SocialData = { ...prev, peers: nextPeers };
+      void saveJson(SOCIAL_KEY, next);
+      return next;
     });
-    if (!isLocalPracticePeer(peerId) && cloudSession?.edgeUrl) {
+    if (cloudSession?.edgeUrl) {
       const action =
         relation === 'outgoing'
           ? 'request'
@@ -336,34 +378,19 @@ export default function App() {
     };
     persistSocial(withMine);
 
-    const peer = withMine.peers.find((p) => p.id === peerId);
-    if (peer && isLocalPracticePeer(peerId)) {
-      if (replyTimer.current) clearTimeout(replyTimer.current);
-      replyTimer.current = setTimeout(() => {
-        setSocial((prev) => {
-          const next: SocialData = {
-            ...prev,
-            messages: [
-              ...prev.messages,
-              {
-                id: `r-${Date.now()}`,
-                peerId,
-                sender: 'peer',
-                body: replyForPeer(peer, body),
-                createdAt: Date.now(),
-              },
-            ],
-          };
-          void saveJson(SOCIAL_KEY, next);
-          return next;
-        });
-      }, 650);
-    } else if (cloudSession?.edgeUrl) {
+    if (cloudSession?.edgeUrl) {
       void sendCloudChat(cloudSession, msgId, peerId, body)
-        .then((res) => setCloudSession(res.session))
-        .catch(() => {});
+        .then((res) => {
+          setCloudSession(res.session);
+          void saveCloudSession(res.session);
+        })
+        .catch(() => {
+          setCloudError('Message saved offline; tap refresh once connected.');
+        });
     }
   };
+
+  const firstFriendId = social.peers.find((p) => p.relation === 'friend')?.id ?? null;
 
   const unreadCount = useMemo(
     () => Object.values(social.unread).reduce((a, b) => a + b, 0),
@@ -451,7 +478,7 @@ export default function App() {
               searchOpen={searchOpen}
               onCloseSearch={() => setSearchOpen(false)}
               onToggleComplete={toggleComplete}
-              onPracticeInChat={(phrase) => openChat('peer-maya', phrase)}
+              onPracticeInChat={(phrase) => openChat(firstFriendId, phrase)}
               onLaunchUnitGame={(code) => {
                 setGameTarget(code);
                 setTab('games');
@@ -465,7 +492,7 @@ export default function App() {
               completedCodes={completed}
               onClearInitial={() => setGameTarget(null)}
               onMarkComplete={markComplete}
-              onPracticeInChat={() => openChat('peer-maya')}
+              onPracticeInChat={() => openChat(firstFriendId)}
             />
           )}
           {tab === 'friends' && (
@@ -496,8 +523,9 @@ export default function App() {
               activePeerId={chatPeerId}
               activePrompt={chatPrompt}
               cloudActive={Boolean(cloudSession?.edgeUrl)}
-              onSyncNow={() => { void runCloudSync(); }}
+              onSyncNow={() => { void runLightweightPull(); }}
               onClearPrompt={() => setChatPrompt(null)}
+              onOpenFriends={() => setTab('friends')}
               onSelectPeer={openChat}
               onSend={sendMessage}
             />
@@ -507,7 +535,7 @@ export default function App() {
               completedCodes={completed}
               onMarkComplete={markComplete}
               onOpenLevel1Games={() => setTab('games')}
-              onPracticeInChat={(phrase) => openChat('peer-maya', phrase)}
+              onPracticeInChat={(phrase) => openChat(firstFriendId, phrase)}
             />
           )}
         </View>

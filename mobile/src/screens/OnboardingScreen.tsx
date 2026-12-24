@@ -529,20 +529,20 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                 style={[ui.btnSecondary, busy && { opacity: 0.6 }]}
                 disabled={busy}
                 onPress={() => {
-                  void handleGuestStart('offline');
+                  void handleGuestStart('cloud-guest');
                 }}
               >
-                <Text style={ui.btnSecondaryText}>Continue as Guest (No Sign-Up Needed)</Text>
+                <Text style={ui.btnSecondaryText}>Continue as Guest (Chat & Learn)</Text>
               </Pressable>
 
               <Pressable
                 style={styles.guestCloudLink}
                 disabled={busy}
                 onPress={() => {
-                  void handleGuestStart('cloud-guest');
+                  void handleGuestStart('offline');
                 }}
               >
-                <Text style={styles.guestCloudTxt}>Or try Instant Cloud Guest Sync (1-Tap)</Text>
+                <Text style={styles.guestCloudTxt}>Or stay Offline Only (No Cloud Sync)</Text>
               </Pressable>
             </View>
           )}

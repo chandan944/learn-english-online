@@ -235,6 +235,7 @@ const rowToPeer = (
 export interface CloudSyncResult {
   session: CloudSession;
   remotePeers: PeerProfile[];
+  directoryPeers: PeerProfile[];
   leaderboard: Array<{ id: string; name: string; avatarId: AvatarId; xp: number }>;
   newMessages: ChatMsg[];
   syncedAt: number;
@@ -246,31 +247,36 @@ export const syncCloudAll = async (
   completedCodes: string[]
 ): Promise<CloudSyncResult> => {
   const highestCode = completedCodes[completedCodes.length - 1] ?? '01';
-  const upserted = await edgeFetch<{ ok: boolean }>(rawSession, '/profiles/upsert', {
-    method: 'POST',
-    body: JSON.stringify({
-      handle: profile.handle,
-      displayName: profile.displayName,
-      avatarId: profile.avatarId,
-      level: 1,
-      unitCode: highestCode,
-      dailyGoal: profile.dailyGoal,
-      xp: profile.xp ?? Math.max(120, completedCodes.length * 50),
-      streakDays: profile.streakDays ?? 1,
-      progressMask: completedCodes.join(','),
-    }),
-  });
+  const upserted = await edgeFetch<{ ok: boolean; handle?: string }>(
+    rawSession,
+    '/profiles/upsert',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        handle: profile.handle,
+        displayName: profile.displayName,
+        avatarId: profile.avatarId,
+        level: 1,
+        unitCode: highestCode,
+        dailyGoal: profile.dailyGoal,
+        xp: profile.xp ?? Math.max(120, completedCodes.length * 50),
+        streakDays: profile.streakDays ?? 1,
+        progressMask: completedCodes.join(','),
+      }),
+    }
+  );
 
   const session = upserted.session;
   const base = normalizeEdgeUrl(session.edgeUrl);
 
-  const [friendsRes, lbRes, pullRes] = await Promise.all([
+  const [friendsRes, lbRes, dirRes, pullRes] = await Promise.all([
     edgeFetch<{
       friends: RawLearnerRow[];
       incoming: RawLearnerRow[];
       outgoing: RawLearnerRow[];
     }>(session, '/friends/list'),
     fetch(`${base}/leaderboard`).then((r) => r.json() as Promise<{ items?: RawLearnerRow[] }>),
+    fetch(`${base}/profiles/search?q=`).then((r) => r.json() as Promise<{ items?: RawLearnerRow[] }>),
     edgeFetch<{ messages: RawMessageRow[] }>(
       session,
       `/chat/pull?since=${session.lastSyncedAt || 0}`
@@ -282,6 +288,11 @@ export const syncCloudAll = async (
     ...(friendsRes.data.incoming ?? []).map((r) => rowToPeer(r, 'incoming')),
     ...(friendsRes.data.outgoing ?? []).map((r) => rowToPeer(r, 'outgoing')),
   ];
+
+  const knownIds = new Set([session.uid, ...remotePeers.map((p) => p.id)]);
+  const directoryPeers: PeerProfile[] = (dirRes.items ?? [])
+    .filter((r) => !knownIds.has(r.id))
+    .map((r) => rowToPeer(r, 'suggested'));
 
   const leaderboard = (lbRes.items ?? []).map((r) => ({
     id: r.id,
@@ -312,10 +323,58 @@ export const syncCloudAll = async (
   return {
     session: updatedSession,
     remotePeers,
+    directoryPeers,
     leaderboard,
     newMessages,
     syncedAt: Date.now(),
   };
+};
+
+/** Lightweight delta pull used by live chat polling (no unnecessary DB writes). */
+export const pullCloudDeltaOnly = async (
+  rawSession: CloudSession
+): Promise<{
+  session: CloudSession;
+  remotePeers: PeerProfile[];
+  newMessages: ChatMsg[];
+}> => {
+  const [friendsRes, pullRes] = await Promise.all([
+    edgeFetch<{
+      friends: RawLearnerRow[];
+      incoming: RawLearnerRow[];
+      outgoing: RawLearnerRow[];
+    }>(rawSession, '/friends/list'),
+    edgeFetch<{ messages: RawMessageRow[] }>(
+      rawSession,
+      `/chat/pull?since=${rawSession.lastSyncedAt || 0}`
+    ),
+  ]);
+
+  const remotePeers: PeerProfile[] = [
+    ...(friendsRes.data.friends ?? []).map((r) => rowToPeer(r, 'friend')),
+    ...(friendsRes.data.incoming ?? []).map((r) => rowToPeer(r, 'incoming')),
+    ...(friendsRes.data.outgoing ?? []).map((r) => rowToPeer(r, 'outgoing')),
+  ];
+
+  let maxTime = pullRes.session.lastSyncedAt || 0;
+  const newMessages: ChatMsg[] = (pullRes.data.messages ?? []).map((m) => {
+    const mine = m.sender_id === pullRes.session.uid;
+    if (m.created_at > maxTime) maxTime = m.created_at;
+    return {
+      id: m.id,
+      peerId: mine ? m.recipient_id : m.sender_id,
+      sender: mine ? 'me' : 'peer',
+      body: m.body,
+      createdAt: m.created_at,
+    };
+  });
+
+  const updatedSession: CloudSession = {
+    ...pullRes.session,
+    lastSyncedAt: maxTime,
+  };
+  await saveCloudSession(updatedSession);
+  return { session: updatedSession, remotePeers, newMessages };
 };
 
 export const searchCloudDirectory = async (
