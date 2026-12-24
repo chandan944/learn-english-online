@@ -82,7 +82,7 @@ export const PhrasesStudio: React.FC<{ onPracticeInChat: (phrase?: string) => vo
         {(['polite', 'casual'] as const).map((t) => (
           <Pressable key={t} style={[ui.chip, tone === t && ui.chipActive]} onPress={() => setTone(t)}>
             <Text style={[ui.chipText, tone === t && ui.chipTextActive]}>
-              {t === 'polite' ? 'Polite / Natural' : 'Casual / Fast'}
+              {t === 'polite' ? 'Polite' : 'Casual'}
             </Text>
           </Pressable>
         ))}
@@ -92,7 +92,7 @@ export const PhrasesStudio: React.FC<{ onPracticeInChat: (phrase?: string) => vo
         {SCENARIOS.map((s) => (
           <Pressable key={s} style={[ui.chip, scenario === s && ui.chipActive]} onPress={() => { tapHaptic('light'); setScenario(s); }}>
             <Text style={[ui.chipText, scenario === s && ui.chipTextActive]}>
-              {s === 'All' ? `All · ${EVERYDAY_PHRASES.length}` : s === 'Idioms' ? 'Work Idioms' : s}
+              {s === 'All' ? `All (${EVERYDAY_PHRASES.length})` : s === 'Idioms' ? 'Idioms' : s}
             </Text>
           </Pressable>
         ))}
@@ -134,7 +134,7 @@ export const PhrasesStudio: React.FC<{ onPracticeInChat: (phrase?: string) => vo
           {(scenario === 'Directions' || scenario === 'All') && (
             <View style={[ui.card, { gap: 9 }]}>
               <View style={styles.rowBetween}>
-                <Text style={styles.title}>Interactive Compass & Route Map</Text>
+                <Text style={styles.title}>Directions Map</Text>
                 <Pressable
                   onPress={() => {
                     tapHaptic();
@@ -206,7 +206,7 @@ export const PhrasesStudio: React.FC<{ onPracticeInChat: (phrase?: string) => vo
                   </Pressable>
                   <Pressable style={[ui.btnPrimary, ui.btnSmall, { flex: 1 }]} onPress={() => onPracticeInChat(line)}>
                     <IconMessage size={14} color={COLORS.inkInverse} />
-                    <Text style={ui.btnPrimaryText}>Send in Chat</Text>
+                    <Text style={ui.btnPrimaryText}>Send to Friend</Text>
                   </Pressable>
                 </View>
               </View>
@@ -235,7 +235,7 @@ export const GrammarStudio: React.FC = () => {
           onPress={() => { tapHaptic('light'); setViewMode('blueprints'); }}
         >
           <Text style={[ui.chipText, viewMode === 'blueprints' && ui.chipTextActive]}>
-            Snap Blueprints ({solvedCount}/{GRAMMAR_BLUEPRINTS.length})
+            Grammar Cards ({solvedCount}/{GRAMMAR_BLUEPRINTS.length})
           </Text>
         </Pressable>
         <Pressable
@@ -243,7 +243,7 @@ export const GrammarStudio: React.FC = () => {
           onPress={() => { tapHaptic('light'); setViewMode('map'); }}
         >
           <Text style={[ui.chipText, viewMode === 'map' && ui.chipTextActive]}>
-            Full U1-U120 Book Index
+            All Topics (120)
           </Text>
         </Pressable>
       </View>
@@ -288,7 +288,7 @@ export const GrammarStudio: React.FC = () => {
           {(lv === 'ALL' || lv === 'L3') && (
             <View style={[ui.card, { gap: 9 }]}>
               <View style={styles.rowBetween}>
-                <Text style={styles.title}>Unit 61 Modal Deduction Certainty</Text>
+                <Text style={styles.title}>How Sure Are You?</Text>
                 <Pressable
                   onPress={() => {
                     tapHaptic();

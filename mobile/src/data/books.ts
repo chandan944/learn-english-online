@@ -3,8 +3,8 @@ import type { LibraryBook } from './libraryTypes';
 export const LIBRARY_BOOKS: LibraryBook[] = [
   {
     id: 'level-1',
-    title: 'Level 1 — Beginner Course Book',
-    subtitle: 'All 48 units playable across 7 visual chapters',
+    title: 'Book 1 · First Words',
+    subtitle: 'Hello, family, numbers and basics.',
     fileName: 'LEVEL 1.pdf',
     sizeLabel: '12.3 MB',
     pagesLabel: '184 pages',
@@ -16,8 +16,8 @@ export const LIBRARY_BOOKS: LibraryBook[] = [
   },
   {
     id: 'level-2',
-    title: 'Level 2 — Beginner Course Book',
-    subtitle: 'All 49 units live across 25 dedicated interactive visual game screens',
+    title: 'Book 2 · Daily Life',
+    subtitle: 'Feelings, food, travel and past stories.',
     fileName: 'LEVEL 2.pdf',
     sizeLabel: '12.0 MB',
     pagesLabel: '184 pages',
@@ -29,8 +29,8 @@ export const LIBRARY_BOOKS: LibraryBook[] = [
   },
   {
     id: 'vocab-builder',
-    title: 'English Vocabulary Builder',
-    subtitle: 'All 78 themed modules + 112 Illustrated Cards & Odd-One-Out Drills',
+    title: 'Words by Topic',
+    subtitle: '112 picture cards and quick word games.',
     fileName: 'VOCABULARY BUILDER.pdf',
     sizeLabel: '17.9 MB',
     pagesLabel: '362 pages',
@@ -42,8 +42,8 @@ export const LIBRARY_BOOKS: LibraryBook[] = [
   },
   {
     id: 'dictionary',
-    title: 'Illustrated English Dictionary',
-    subtitle: 'Searchable Picture Dictionary with 112 bespoke SVG illustrations',
+    title: 'Picture Dictionary',
+    subtitle: 'Tap any picture word to hear it aloud.',
     fileName: 'ILLUSTRATION DICTIONARY.pdf',
     sizeLabel: '60.6 MB',
     pagesLabel: 'Full volume',
@@ -55,8 +55,8 @@ export const LIBRARY_BOOKS: LibraryBook[] = [
   },
   {
     id: 'everyday-1500',
-    title: '1,500 Everyday Words & Phrases',
-    subtitle: '30 real-life scenarios, interactive Compass Map & 10 idiomatic drills',
+    title: 'Everyday Phrases',
+    subtitle: 'Real talk for cafes, travel and directions.',
     fileName: '1500 WORDS & PHRASES.pdf',
     sizeLabel: '105.7 MB',
     pagesLabel: 'Full volume',
@@ -68,8 +68,8 @@ export const LIBRARY_BOOKS: LibraryBook[] = [
   },
   {
     id: 'grammar-guide',
-    title: 'Grammar Guide & Practice Book',
-    subtitle: '20 Color-coded Snap Blueprints + full 120-unit DK visual syllabus',
+    title: 'Visual Grammar',
+    subtitle: 'Color blocks showing how sentences work.',
     fileName: 'GRAMMAR GUIDE.pdf',
     sizeLabel: '144.7 MB',
     pagesLabel: 'Full volume',
@@ -81,8 +81,8 @@ export const LIBRARY_BOOKS: LibraryBook[] = [
   },
   {
     id: 'level-3',
-    title: 'Level 3 — Intermediate Course Book',
-    subtitle: '5 Playable B1 Visual Games, 12 syllabus modules & 6 interactive labs',
+    title: 'Book 3 · Conversations',
+    subtitle: '5 playable stories and easy modal games.',
     fileName: 'LEVEL 3.pdf',
     sizeLabel: '132.1 MB',
     pagesLabel: 'Full volume',
@@ -94,8 +94,8 @@ export const LIBRARY_BOOKS: LibraryBook[] = [
   },
   {
     id: 'level-4',
-    title: 'Level 4 — Advanced Course Book',
-    subtitle: '5 Playable C1 Visual Games, 12 syllabus modules & 6 interactive labs',
+    title: 'Book 4 · Fluent Speaking',
+    subtitle: '5 advanced speaking and meeting games.',
     fileName: 'LEVEL 4.pdf',
     sizeLabel: '138.8 MB',
     pagesLabel: 'Full volume',

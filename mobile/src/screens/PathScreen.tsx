@@ -24,10 +24,7 @@ import { speakText, tapHaptic } from '../core/adapters';
 import { Unit20SceneBanner } from '../components/TownVisuals';
 import { Unit36SceneBanner } from '../components/Chapter6Visuals';
 import { Unit48SceneBanner } from '../components/Chapter7Visuals';
-import { DictionaryStudio } from './studios/DictionaryStudio';
-import { GrammarStudio, Level2to4Studio, PhrasesStudio } from './studios/PhrasesGrammarStudio';
-import { VocabAtlasStudio } from './studios/VocabAtlasStudio';
-import { GAME_MECHANIC_META, LEVEL_1_CHAPTERS, LEVEL_1_UNITS } from '../data/level1';
+import { LEVEL_1_CHAPTERS, LEVEL_1_UNITS } from '../data/level1';
 import type { ChapterId, CurriculumUnit } from '../data/pathTypes';
 import { COLORS, RADIUS } from '../theme/tokens';
 import { resolveChapterColor, ui } from '../theme/ui';
@@ -41,24 +38,12 @@ const PLAYABLE = new Set([
   '36', '37', '38', '39', '40', '41', '42',
   '43', '44', '45', '46', '47', '48',
 ]);
+
 const HERO_ART = require('../../assets/illustrations/hero-welcome.jpg');
 const UNIT01_ART = require('../../assets/illustrations/unit01-intro.jpg');
 const CH2_ART = require('../../assets/illustrations/ch2-routines.jpg');
 const CH3_ART = require('../../assets/illustrations/ch3-questions.jpg');
 const CH5_ART = require('../../assets/illustrations/ch5-home-food.jpg');
-
-type TrackChoice = 'l1' | 'l2' | 'vocab' | 'dict' | 'phrases' | 'grammar' | 'l3' | 'l4';
-
-const TRACK_PILLS: Array<{ id: TrackChoice; label: string }> = [
-  { id: 'l1', label: 'Level 1 · 48' },
-  { id: 'l2', label: 'Level 2 · 49' },
-  { id: 'vocab', label: 'Vocab · 78' },
-  { id: 'dict', label: 'Picture Dict' },
-  { id: 'phrases', label: '1,500 Phrases' },
-  { id: 'grammar', label: 'Grammar Lab' },
-  { id: 'l3', label: 'Level 3 · B1' },
-  { id: 'l4', label: 'Level 4 · C1' },
-];
 
 interface PathScreenProps {
   completedCodes: string[];
@@ -77,7 +62,6 @@ export const PathScreen: React.FC<PathScreenProps> = ({
   onLaunchUnitGame,
   onPracticeInChat,
 }) => {
-  const [track, setTrack] = useState<TrackChoice>('l1');
   const [filter, setFilter] = useState<ChapterId | 'all'>('all');
   const [mode, setMode] = useState<'path' | 'grid'>('path');
   const [selected, setSelected] = useState<CurriculumUnit | null>(null);
@@ -112,34 +96,31 @@ export const PathScreen: React.FC<PathScreenProps> = ({
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
       >
-        {/* Illustrated Hero Continue Card */}
+        {/* Next Lesson Hero Card */}
         <View style={styles.heroCardOuter}>
           <Image source={HERO_ART} style={styles.heroArt} resizeMode="cover" />
-          <View
-            style={[
-              styles.hero,
-              { backgroundColor: COLORS.elevated, borderColor: 'transparent', borderTopLeftRadius: 0, borderTopRightRadius: 0 },
-            ]}
-          >
+          <View style={styles.hero}>
             <View style={styles.rowBetween}>
-              <Text style={[styles.eyebrow, { color: currentTheme.fg }]}>
-                LEVEL 1 · NEXT UP
-              </Text>
-              <Text style={styles.monoMeta}>
-                {doneSet.size}/{LEVEL_1_UNITS.length} ({pct}%)
-              </Text>
+              <Text style={[styles.eyebrow, { color: currentTheme.fg }]}>NEXT LESSON</Text>
+              <Pressable
+                style={styles.speakMini}
+                onPress={() => {
+                  tapHaptic('light');
+                  speakText(currentUnit.title);
+                }}
+              >
+                <IconVolume size={15} color={currentTheme.fg} />
+                <Text style={[styles.speakMiniTxt, { color: currentTheme.fg }]}>Listen</Text>
+              </Pressable>
             </View>
-            <Text style={styles.heroTitle}>
-              Unit {currentUnit.code}: {currentUnit.title}
-            </Text>
-            <Text style={styles.heroSub}>{currentUnit.subtitle}</Text>
+            <Text style={styles.heroTitle}>{currentUnit.title}</Text>
             <View style={styles.track}>
               <View
                 style={[
                   styles.trackFill,
                   {
                     backgroundColor: currentTheme.fg,
-                    width: `${Math.max(pct, doneSet.size > 0 ? 4 : 2)}%`,
+                    width: `${Math.max(pct, doneSet.size > 0 ? 4 : 3)}%`,
                   },
                 ]}
               />
@@ -153,45 +134,12 @@ export const PathScreen: React.FC<PathScreenProps> = ({
               }}
             >
               <IconPlay size={13} color={COLORS.inkInverse} />
-              <Text style={ui.btnPrimaryText}>
-                {PLAYABLE.has(currentUnit.code)
-                  ? `Play Unit ${currentUnit.code}`
-                  : `Open Unit ${currentUnit.code}`}
-              </Text>
+              <Text style={ui.btnPrimaryText}>Start Lesson {currentUnit.code}</Text>
             </Pressable>
           </View>
         </View>
 
-        {/* Multi-Book Curriculum Track Switcher */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsRow}>
-          {TRACK_PILLS.map((tp) => (
-            <Pressable
-              key={tp.id}
-              style={[ui.chip, track === tp.id && ui.chipActive]}
-              onPress={() => { tapHaptic('light'); setTrack(tp.id); }}
-            >
-              <Text style={[ui.chipText, track === tp.id && ui.chipTextActive]}>{tp.label}</Text>
-            </Pressable>
-          ))}
-        </ScrollView>
-
-        {track !== 'l1' && (
-          <View style={{ gap: 12 }}>
-            {track === 'vocab' && <VocabAtlasStudio />}
-            {track === 'dict' && <DictionaryStudio />}
-            {track === 'phrases' && (
-              <PhrasesStudio onPracticeInChat={onPracticeInChat ?? (() => setTrack('l1'))} />
-            )}
-            {track === 'grammar' && <GrammarStudio />}
-            {track === 'l2' && <Level2to4Studio level="2" />}
-            {track === 'l3' && <Level2to4Studio level="3" />}
-            {track === 'l4' && <Level2to4Studio level="4" />}
-          </View>
-        )}
-
-        {track === 'l1' && (
-          <>
-        {/* Horizontal Chapter Filter + Mode Toggle */}
+        {/* Simple Chapter Filter + View Toggle */}
         <View style={styles.controls}>
           <ScrollView
             horizontal
@@ -205,9 +153,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                 setFilter('all');
               }}
             >
-              <Text style={[ui.chipText, filter === 'all' && ui.chipTextActive]}>
-                All · 48
-              </Text>
+              <Text style={[ui.chipText, filter === 'all' && ui.chipTextActive]}>All</Text>
             </Pressable>
             {LEVEL_1_CHAPTERS.map((ch) => {
               const t = resolveChapterColor(ch.id);
@@ -233,26 +179,20 @@ export const PathScreen: React.FC<PathScreenProps> = ({
           <View style={styles.modeSwitch}>
             <Pressable
               style={[styles.modeBtn, mode === 'path' && styles.modeBtnActive]}
-              onPress={() => {
-                tapHaptic('light');
-                setMode('path');
-              }}
+              onPress={() => setMode('path')}
             >
               <IconList size={15} color={mode === 'path' ? COLORS.ink : COLORS.inkTertiary} />
             </Pressable>
             <Pressable
               style={[styles.modeBtn, mode === 'grid' && styles.modeBtnActive]}
-              onPress={() => {
-                tapHaptic('light');
-                setMode('grid');
-              }}
+              onPress={() => setMode('grid')}
             >
               <IconGrid size={15} color={mode === 'grid' ? COLORS.ink : COLORS.inkTertiary} />
             </Pressable>
           </View>
         </View>
 
-        {/* Chapters */}
+        {/* Chapters & Lessons */}
         {visibleChapters.map((ch) => {
           const t = resolveChapterColor(ch.id);
           const list = LEVEL_1_UNITS.filter((u) => u.chapterId === ch.id);
@@ -263,21 +203,14 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                 {ch.id === 'foundations' && <Image source={UNIT01_ART} style={styles.chapterArtImg} resizeMode="cover" />}
                 {ch.id === 'routines' && <Image source={CH2_ART} style={styles.chapterArtImg} resizeMode="cover" />}
                 {ch.id === 'questions' && <Image source={CH3_ART} style={styles.chapterArtImg} resizeMode="cover" />}
-                {ch.id === 'town' && <Unit20SceneBanner height={86} />}
+                {ch.id === 'town' && <Unit20SceneBanner height={82} />}
                 {ch.id === 'home' && <Image source={CH5_ART} style={styles.chapterArtImg} resizeMode="cover" />}
-                {ch.id === 'hobbies' && <Unit36SceneBanner height={86} />}
-                {ch.id === 'abilities' && <Unit48SceneBanner height={86} />}
+                {ch.id === 'hobbies' && <Unit36SceneBanner height={82} />}
+                {ch.id === 'abilities' && <Unit48SceneBanner height={82} />}
               </View>
               <View style={styles.rowBetween}>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.eyebrow, { color: t.fg }]}>
-                    CHAPTER 0{ch.index} · {ch.unitRange}
-                  </Text>
-                  <Text style={styles.chapterTitle}>{ch.title}</Text>
-                </View>
-                <Text style={styles.monoMeta}>
-                  {done}/{list.length}
-                </Text>
+                <Text style={styles.chapterTitle}>{ch.index}. {ch.title}</Text>
+                <Text style={styles.monoMeta}>{done}/{list.length}</Text>
               </View>
               <View style={styles.chapterTrack}>
                 <View
@@ -312,12 +245,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                           {isDone ? (
                             <IconCheck size={13} color={t.fg} />
                           ) : (
-                            <Text
-                              style={[
-                                styles.nodeText,
-                                isNext && { color: '#FFFFFF' },
-                              ]}
-                            >
+                            <Text style={[styles.nodeText, isNext && { color: '#FFFFFF' }]}>
                               {unit.code}
                             </Text>
                           )}
@@ -329,34 +257,21 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                           ]}
                         >
                           <View style={{ flex: 1 }}>
-                            <View style={styles.tagRow}>
-                              <View
-                                style={[
-                                  styles.kindBadge,
-                                  unit.kind === 'core'
-                                    ? { backgroundColor: t.bg, borderColor: t.bd }
-                                    : { backgroundColor: COLORS.subtle, borderColor: COLORS.borderSubtle },
-                                ]}
-                              >
-                                <Text
-                                  style={[
-                                    styles.kindText,
-                                    { color: unit.kind === 'core' ? t.fg : COLORS.inkSecondary },
-                                  ]}
-                                >
-                                  {unit.kind === 'core' ? 'Core' : 'Vocab'}
-                                </Text>
-                              </View>
-                              {PLAYABLE.has(unit.code) && (
-                                <Text style={[styles.playableTag, { color: t.fg }]}>PLAYABLE</Text>
-                              )}
-                              <Text style={styles.timeText}>{unit.estimatedMinutes}m</Text>
-                            </View>
                             <Text style={styles.unitTitle}>{unit.title}</Text>
                             <Text style={styles.unitSub} numberOfLines={1}>
                               {unit.subtitle}
                             </Text>
                           </View>
+                          <Pressable
+                            style={styles.soundTap}
+                            onPress={() => {
+                              tapHaptic('light');
+                              speakText(unit.title);
+                            }}
+                            hitSlop={8}
+                          >
+                            <IconVolume size={15} color={t.fg} />
+                          </Pressable>
                           <IconChevronRight size={15} color={COLORS.inkMuted} />
                         </View>
                       </Pressable>
@@ -386,7 +301,6 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                         <Text style={styles.tileTitle} numberOfLines={2}>
                           {unit.title}
                         </Text>
-                        <Text style={styles.timeText}>{unit.estimatedMinutes}m</Text>
                       </Pressable>
                     );
                   })}
@@ -395,11 +309,9 @@ export const PathScreen: React.FC<PathScreenProps> = ({
             </View>
           );
         })}
-          </>
-        )}
       </ScrollView>
 
-      {/* Native Unit Inspector Modal */}
+      {/* Simple Lesson Preview Sheet */}
       <Modal
         visible={Boolean(selected)}
         transparent
@@ -415,82 +327,63 @@ export const PathScreen: React.FC<PathScreenProps> = ({
               <View style={styles.sheet}>
                 <View style={styles.handle} />
                 <View style={styles.sheetHead}>
-                  <View style={[styles.kindBadge, { backgroundColor: t.bg, borderColor: t.bd }]}>
-                    <Text style={[styles.kindText, { color: t.fg }]}>
-                      UNIT {selected.code} · {selected.kind === 'core' ? 'CORE' : 'VOCAB'}
-                    </Text>
-                  </View>
+                  <Text style={[styles.eyebrow, { color: t.fg }]}>LESSON {selected.code}</Text>
                   <Pressable onPress={() => setSelected(null)} hitSlop={10}>
                     <IconClose size={20} color={COLORS.ink} />
                   </Pressable>
                 </View>
 
-                <ScrollView contentContainerStyle={{ gap: 14, paddingBottom: 16 }}>
+                <View style={styles.rowBetween}>
+                  <Text style={[styles.sheetTitle, { flex: 1 }]}>{selected.title}</Text>
+                  <Pressable
+                    style={[styles.speakBtn, { backgroundColor: t.bg, borderColor: t.bd }]}
+                    onPress={() => {
+                      tapHaptic('light');
+                      speakText(`${selected.title}. ${selected.chatPrompt}`);
+                    }}
+                  >
+                    <IconVolume size={18} color={t.fg} />
+                  </Pressable>
+                </View>
+                <Text style={ui.screenSub}>{selected.subtitle}</Text>
+
+                <Pressable
+                  style={[styles.promptBox, { backgroundColor: t.bg, borderColor: t.bd }]}
+                  onPress={() => speakText(selected.chatPrompt)}
+                >
                   <View style={styles.rowBetween}>
-                    <Text style={[styles.sheetTitle, { flex: 1 }]}>{selected.title}</Text>
-                    <Pressable
-                      style={[styles.speakBtn, { backgroundColor: t.bg, borderColor: t.bd }]}
-                      onPress={() => {
-                        tapHaptic('light');
-                        speakText(selected.title);
-                      }}
-                    >
-                      <IconVolume size={17} color={t.fg} />
-                    </Pressable>
-                  </View>
-                  <Text style={ui.screenSub}>{selected.subtitle}</Text>
-
-                  <View style={styles.specBox}>
-                    <Text style={styles.specLine}>
-                      <Text style={styles.specKey}>Source: </Text>
-                      Level 1 · p. {selected.pageRef}
-                    </Text>
-                    {selected.skill && (
-                      <Text style={styles.specLine}>
-                        <Text style={styles.specKey}>Outcome: </Text>
-                        {selected.skill}
-                      </Text>
-                    )}
-                    {selected.vocabulary && (
-                      <Text style={styles.specLine}>
-                        <Text style={styles.specKey}>Vocabulary: </Text>
-                        {selected.vocabulary}
-                      </Text>
-                    )}
-                  </View>
-
-                  <View style={{ gap: 8 }}>
-                    <Text style={styles.sectionLabel}>MINI-GAMES</Text>
-                    {selected.mechanics.map((m) => (
-                      <View key={m} style={styles.mechRow}>
-                        <Text style={styles.mechTitle}>{GAME_MECHANIC_META[m].label}</Text>
-                        <Text style={styles.mechDesc}>{GAME_MECHANIC_META[m].description}</Text>
-                      </View>
-                    ))}
-                  </View>
-
-                  <View style={[styles.promptBox, { backgroundColor: t.bg, borderColor: t.bd }]}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                       <IconMessage size={13} color={t.fg} />
-                      <Text style={[styles.eyebrow, { color: t.fg }]}>CHAT PROMPT</Text>
+                      <Text style={[styles.eyebrow, { color: t.fg }]}>TRY SAYING</Text>
                     </View>
-                    <Text style={styles.promptQuote}>“{selected.chatPrompt}”</Text>
+                    {onPracticeInChat && (
+                      <Pressable
+                        onPress={() => {
+                          const p = selected.chatPrompt;
+                          setSelected(null);
+                          onPracticeInChat(p);
+                        }}
+                      >
+                        <Text style={[styles.eyebrow, { color: t.fg }]}>Send to Friend</Text>
+                      </Pressable>
+                    )}
                   </View>
-                </ScrollView>
+                  <Text style={styles.promptQuote}>“{selected.chatPrompt}”</Text>
+                </Pressable>
 
                 <View style={styles.sheetActions}>
                   <Pressable
-                    style={[ui.btnSecondary, { flex: 0.44 }]}
+                    style={[ui.btnSecondary, { flex: 0.4 }]}
                     onPress={() => {
                       tapHaptic(isDone ? 'light' : 'success');
                       onToggleComplete(selected.code);
                     }}
                   >
                     <IconCheck size={14} color={isDone ? COLORS.foundations : COLORS.ink} />
-                    <Text style={ui.btnSecondaryText}>{isDone ? 'Done' : 'Mark done'}</Text>
+                    <Text style={ui.btnSecondaryText}>{isDone ? 'Done' : 'Check'}</Text>
                   </Pressable>
                   <Pressable
-                    style={[ui.btnPrimary, { flex: 0.56 }]}
+                    style={[ui.btnPrimary, { flex: 0.6 }]}
                     onPress={() => {
                       const target = PLAYABLE.has(selected.code) ? selected.code : null;
                       setSelected(null);
@@ -498,9 +391,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                     }}
                   >
                     <IconPlay size={12} color={COLORS.inkInverse} />
-                    <Text style={ui.btnPrimaryText}>
-                      {PLAYABLE.has(selected.code) ? `Play Unit ${selected.code}` : 'Open Game Hub'}
-                    </Text>
+                    <Text style={ui.btnPrimaryText}>Play Game</Text>
                   </Pressable>
                 </View>
               </View>
@@ -521,7 +412,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
           <View style={[styles.sheet, { flex: 0.8 }]}>
             <View style={styles.handle} />
             <View style={styles.sheetHead}>
-              <Text style={styles.chapterTitle}>Find a Unit</Text>
+              <Text style={styles.chapterTitle}>Find a Lesson</Text>
               <Pressable onPress={onCloseSearch} hitSlop={10}>
                 <IconClose size={20} color={COLORS.ink} />
               </Pressable>
@@ -530,7 +421,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
               <IconSearch size={16} color={COLORS.inkTertiary} />
               <TextInput
                 style={{ flex: 1, fontSize: 14, color: COLORS.ink }}
-                placeholder="Search 48 units (food, flags, 01...)"
+                placeholder="Search (hello, food, family...)"
                 placeholderTextColor={COLORS.inkMuted}
                 value={query}
                 onChangeText={setQuery}
@@ -570,13 +461,14 @@ export const PathScreen: React.FC<PathScreenProps> = ({
 const styles = StyleSheet.create({
   scroll: { padding: 16, paddingBottom: 28, gap: 18 },
   heroCardOuter: { borderRadius: RADIUS.xl, overflow: 'hidden', borderWidth: 1, borderColor: COLORS.borderSubtle, backgroundColor: COLORS.elevated },
-  heroArt: { width: '100%', height: 172 },
-  hero: { padding: 16, gap: 9 },
+  heroArt: { width: '100%', height: 158 },
+  hero: { padding: 15, gap: 10 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   eyebrow: { fontSize: 10.5, fontWeight: '700', letterSpacing: 0.7 },
+  speakMini: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  speakMiniTxt: { fontSize: 12, fontWeight: '700' },
   monoMeta: { fontSize: 11.5, fontWeight: '600', color: COLORS.inkTertiary },
-  heroTitle: { fontSize: 22, fontWeight: '700', letterSpacing: -0.4, color: COLORS.ink },
-  heroSub: { fontSize: 13.5, color: COLORS.inkSecondary },
+  heroTitle: { fontSize: 21, fontWeight: '700', letterSpacing: -0.4, color: COLORS.ink },
   track: { height: 5, borderRadius: RADIUS.pill, backgroundColor: 'rgba(23,23,20,0.08)', overflow: 'hidden' },
   chapterTrack: { height: 3, borderRadius: RADIUS.pill, backgroundColor: COLORS.muted, overflow: 'hidden', marginVertical: 8 },
   trackFill: { height: '100%', borderRadius: RADIUS.pill },
@@ -587,19 +479,15 @@ const styles = StyleSheet.create({
   modeBtn: { width: 30, height: 26, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
   modeBtnActive: { backgroundColor: COLORS.elevated },
   chapterSection: { gap: 2 },
-  chapterArtWrap: { height: 86, borderRadius: RADIUS.lg, overflow: 'hidden', borderWidth: 1, borderColor: COLORS.borderSubtle, marginBottom: 6 },
-  chapterArtImg: { width: '100%', height: 86 },
-  chapterTitle: { fontSize: 16, fontWeight: '700', color: COLORS.ink, letterSpacing: -0.2 },
+  chapterArtWrap: { height: 82, borderRadius: RADIUS.lg, overflow: 'hidden', borderWidth: 1, borderColor: COLORS.borderSubtle, marginBottom: 6 },
+  chapterArtImg: { width: '100%', height: 82 },
+  chapterTitle: { fontSize: 16.5, fontWeight: '700', color: COLORS.ink, letterSpacing: -0.2 },
   railRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   node: { width: 32, height: 32, borderRadius: 16, borderWidth: 1.5, borderColor: COLORS.borderDefault, backgroundColor: COLORS.elevated, alignItems: 'center', justifyContent: 'center' },
   nodeText: { fontSize: 11, fontWeight: '700', color: COLORS.inkSecondary },
-  unitCard: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 13, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderSubtle },
-  tagRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 3 },
-  kindBadge: { paddingHorizontal: 6, paddingVertical: 1.5, borderRadius: RADIUS.pill, borderWidth: 1 },
-  kindText: { fontSize: 9.5, fontWeight: '700' },
-  playableTag: { fontSize: 9.5, fontWeight: '800', letterSpacing: 0.4 },
-  timeText: { fontSize: 11, color: COLORS.inkTertiary },
-  unitTitle: { fontSize: 14.5, fontWeight: '600', color: COLORS.ink },
+  unitCard: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 9, padding: 13, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderSubtle },
+  soundTap: { width: 30, height: 30, borderRadius: 15, backgroundColor: COLORS.canvas, alignItems: 'center', justifyContent: 'center' },
+  unitTitle: { fontSize: 15, fontWeight: '600', color: COLORS.ink },
   unitSub: { fontSize: 12.5, color: COLORS.inkSecondary, marginTop: 1 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tile: { width: '48.6%', padding: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderSubtle, gap: 6 },
@@ -610,14 +498,7 @@ const styles = StyleSheet.create({
   handle: { alignSelf: 'center', width: 38, height: 4, borderRadius: 2, backgroundColor: COLORS.borderStrong, marginBottom: 4 },
   sheetHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   sheetTitle: { fontSize: 22, fontWeight: '700', color: COLORS.ink, letterSpacing: -0.4 },
-  speakBtn: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  specBox: { padding: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle, gap: 6 },
-  specLine: { fontSize: 13, color: COLORS.ink },
-  specKey: { fontWeight: '700', color: COLORS.inkSecondary },
-  sectionLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 0.7, color: COLORS.inkMuted },
-  mechRow: { padding: 11, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle, gap: 2 },
-  mechTitle: { fontSize: 13.5, fontWeight: '700', color: COLORS.ink },
-  mechDesc: { fontSize: 12, color: COLORS.inkSecondary },
+  speakBtn: { width: 42, height: 42, borderRadius: 21, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   promptBox: { padding: 14, borderRadius: RADIUS.md, borderWidth: 1, gap: 6 },
   promptQuote: { fontSize: 15, fontStyle: 'italic', color: COLORS.ink, lineHeight: 21 },
   sheetActions: { flexDirection: 'row', gap: 10, paddingTop: 6, borderTopWidth: 1, borderTopColor: COLORS.borderSubtle },

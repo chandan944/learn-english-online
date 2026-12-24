@@ -29,7 +29,7 @@ export const DictionaryStudio: React.FC = () => {
         <IconSearch size={16} color={COLORS.inkTertiary} />
         <TextInput
           style={{ flex: 1, fontSize: 14, color: COLORS.ink }}
-          placeholder="Search picture dictionary (whale, volcano, toaster...)"
+          placeholder="Search words (cat, sun, water...)"
           placeholderTextColor={COLORS.inkMuted}
           value={query}
           onChangeText={setQuery}

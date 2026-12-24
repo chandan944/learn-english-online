@@ -77,7 +77,7 @@ export const Level34GameShell: React.FC<Level34GameShellProps> = ({
       {snap && (
         <View style={styles.snapCard}>
           <View style={styles.headRow}>
-            <Text style={styles.eyebrow}>SYNTAX SNAP BUILDER</Text>
+            <Text style={styles.eyebrow}>STEP 1 · BUILD SENTENCE</Text>
             {built.length > 0 && (
               <Pressable onPress={() => setBuilt([])}>
                 <Text style={styles.resetTxt}>Reset</Text>
@@ -118,14 +118,14 @@ export const Level34GameShell: React.FC<Level34GameShellProps> = ({
           {snapSolved && (
             <View style={ui.feedbackOk}>
               <IconCheck size={13} color={COLORS.foundations} />
-              <Text style={ui.feedbackTextOk}>Exact syntax sequence locked in!</Text>
+              <Text style={ui.feedbackTextOk}>Nice job! Correct order.</Text>
             </View>
           )}
         </View>
       )}
 
       <View style={styles.qHeader}>
-        <Text style={styles.eyebrow}>INTERACTIVE CHECKS</Text>
+        <Text style={styles.eyebrow}>STEP 2 · QUICK QUIZ</Text>
         <Text style={styles.countTxt}>
           {doneCount}/{questions.length} solved
         </Text>
@@ -165,7 +165,7 @@ export const Level34GameShell: React.FC<Level34GameShellProps> = ({
       {allComplete && (
         <View style={ui.feedbackOk}>
           <IconCheck size={14} color={COLORS.foundations} />
-          <Text style={ui.feedbackTextOk}>All challenges mastered! Ready to claim +50 XP.</Text>
+          <Text style={ui.feedbackTextOk}>All finished! Tap below to claim +50 points.</Text>
         </View>
       )}
 

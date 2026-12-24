@@ -47,11 +47,11 @@ const SOCIAL_KEY = 'leo.social.v1';
 const ONBOARDED_KEY = 'leo.onboarded.v1';
 
 const TABS: Array<{ id: TabId; label: string; title: string }> = [
-  { id: 'path', label: 'Path', title: 'Learn English online' },
-  { id: 'games', label: 'Games', title: 'Game Lab' },
+  { id: 'path', label: 'Learn', title: 'Learn English' },
+  { id: 'games', label: 'Games', title: 'Games' },
   { id: 'friends', label: 'Friends', title: 'Friends' },
-  { id: 'chat', label: 'Chat', title: 'Chat' },
-  { id: 'books', label: 'Books', title: 'Library' },
+  { id: 'chat', label: 'Chat', title: 'Chats' },
+  { id: 'books', label: 'Books', title: 'Books' },
 ];
 
 export default function App() {

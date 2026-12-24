@@ -150,17 +150,17 @@ export const AdvancedStudio: React.FC<{
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
         <Pressable style={[ui.chip, tab === 'games' && ui.chipActive]} onPress={() => setTab('games')}>
           <Text style={[ui.chipText, tab === 'games' && ui.chipTextActive]}>
-            Play Games ({gameList.filter((g) => doneSet.has(g.code)).length}/{gameList.length})
+            Games ({gameList.filter((g) => doneSet.has(g.code)).length}/{gameList.length})
           </Text>
         </Pressable>
         <Pressable style={[ui.chip, tab === 'lab' && ui.chipActive]} onPress={() => setTab('lab')}>
           <Text style={[ui.chipText, tab === 'lab' && ui.chipTextActive]}>
-            Visual Lab ({solved}/{labs.length})
+            Diagrams ({solved}/{labs.length})
           </Text>
         </Pressable>
         <Pressable style={[ui.chip, tab === 'syllabus' && ui.chipActive]} onPress={() => setTab('syllabus')}>
           <Text style={[ui.chipText, tab === 'syllabus' && ui.chipTextActive]}>
-            {level === '3' ? 'B1 Syllabus (12)' : 'C1 Syllabus (12)'}
+            Units ({syllabus.length})
           </Text>
         </Pressable>
       </ScrollView>
@@ -181,7 +181,7 @@ export const AdvancedStudio: React.FC<{
                 <IllustratedWordSvg icon={g.icon} size={50} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={styles.eyebrow}>
-                    {g.code} · {isDone ? 'COMPLETED' : 'INTERACTIVE MISSION'}
+                    {isDone ? 'DONE' : 'GAME'}
                   </Text>
                   <Text style={styles.title}>{g.title}</Text>
                   <Text style={ui.screenSub}>{g.focus}</Text>
@@ -197,9 +197,7 @@ export const AdvancedStudio: React.FC<{
 
       {tab === 'lab' && (
         <View style={[ui.card, { gap: 12 }]}>
-          <Text style={advStyles.eyebrow}>
-            {level === '3' ? 'B1 VISUAL GRAMMAR ARCHITECTURE' : 'C1 SYNTAX TRANSFORMATION LAB'}
-          </Text>
+          <Text style={advStyles.eyebrow}>INTERACTIVE DIAGRAMS</Text>
 
           {level === '3' ? (
             <>

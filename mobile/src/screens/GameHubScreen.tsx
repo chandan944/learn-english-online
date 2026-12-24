@@ -284,13 +284,15 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
 }) => {
   const [active, setActive] = useState<string | null>(initialUnit);
   const [doneCode, setDoneCode] = useState<string | null>(null);
-  const [chFilter, setChFilter] = useState<
-    'ALL' | 'CH 01' | 'CH 02' | 'CH 03' | 'CH 04' | 'CH 05' | 'CH 06' | 'CH 07' | 'L3 B1' | 'L4 C1'
-  >('ALL');
+  const [chFilter, setChFilter] = useState<'ALL' | 'BEGINNER' | 'L3 B1' | 'L4 C1'>('ALL');
   const doneSet = new Set(completedCodes);
 
   const visibleItems =
-    chFilter === 'ALL' ? HUB_ITEMS : HUB_ITEMS.filter((i) => i.ch === chFilter);
+    chFilter === 'ALL'
+      ? HUB_ITEMS
+      : chFilter === 'BEGINNER'
+      ? HUB_ITEMS.filter((i) => i.ch.startsWith('CH'))
+      : HUB_ITEMS.filter((i) => i.ch === chFilter);
 
   const finish = (code: string) => {
     tapHaptic('success');
@@ -307,23 +309,23 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
           <View style={styles.doneCircle}>
             <IconCheck size={26} color="#FFFFFF" strokeWidth={2.6} />
           </View>
-          <Text style={ui.kicker}>Milestone Saved Offline</Text>
-          <Text style={styles.doneTitle}>Unit {doneCode} complete</Text>
+          <Text style={ui.kicker}>WELL DONE</Text>
+          <Text style={styles.doneTitle}>Lesson {doneCode} finished</Text>
           <Text style={[ui.screenSub, { textAlign: 'center' }]}>
-            Saved locally on your phone via AsyncStorage ($0 cloud cost).
+            You earned +50 points! Keep going.
           </Text>
           <View style={{ width: '100%', gap: 9, marginTop: 6 }}>
             {next && (
               <Pressable style={ui.btnPrimary} onPress={() => { setDoneCode(null); setActive(next.code); }}>
-                <Text style={ui.btnPrimaryText}>Play Unit {next.code}: {next.title}</Text>
+                <Text style={ui.btnPrimaryText}>Next: {next.title}</Text>
               </Pressable>
             )}
             <Pressable style={ui.btnSecondary} onPress={onPracticeInChat}>
               <IconMessage size={15} color={COLORS.ink} />
-              <Text style={ui.btnSecondaryText}>Practice in Chat</Text>
+              <Text style={ui.btnSecondaryText}>Say Hi to a Friend</Text>
             </Pressable>
             <Pressable style={ui.btnSecondary} onPress={() => { setDoneCode(null); setActive(null); onClearInitial(); }}>
-              <Text style={ui.btnSecondaryText}>All 58 Visual Units</Text>
+              <Text style={ui.btnSecondaryText}>Back to Games</Text>
             </Pressable>
           </View>
         </View>
@@ -335,19 +337,21 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
     return (
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <View style={{ gap: 4 }}>
-          <Text style={ui.kicker}>Visual Studio · 158+ Interactive Challenges</Text>
-          <Text style={ui.screenTitle}>Play Levels 1, 3 & 4</Text>
-          <Text style={ui.screenSub}>
-            48 Level 1 units plus 10 Level 3 (B1) and Level 4 (C1) visual interactive games with 200+ SVGs.
-          </Text>
+          <Text style={ui.screenTitle}>Games</Text>
+          <Text style={ui.screenSub}>Tap any card below to play and learn.</Text>
         </View>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-          {(['ALL', 'CH 01', 'CH 02', 'CH 03', 'CH 04', 'CH 05', 'CH 06', 'CH 07', 'L3 B1', 'L4 C1'] as const).map((f) => (
-            <Pressable key={f} style={[ui.chip, chFilter === f && ui.chipActive]} onPress={() => setChFilter(f)}>
-              <Text style={[ui.chipText, chFilter === f && ui.chipTextActive]}>
-                {f === 'ALL' ? 'All · 58' : f}
-              </Text>
+          {(
+            [
+              ['ALL', 'All'],
+              ['BEGINNER', 'Beginner'],
+              ['L3 B1', 'Intermediate'],
+              ['L4 C1', 'Advanced'],
+            ] as const
+          ).map(([id, label]) => (
+            <Pressable key={id} style={[ui.chip, chFilter === id && ui.chipActive]} onPress={() => setChFilter(id)}>
+              <Text style={[ui.chipText, chFilter === id && ui.chipTextActive]}>{label}</Text>
             </Pressable>
           ))}
         </ScrollView>
@@ -364,10 +368,9 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
               <View style={styles.hubBody}>
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={styles.meta}>
-                    {item.ch} · UNIT {item.code} · {item.meta}{isDone ? ' · DONE' : ''}
+                    LESSON {item.code}{isDone ? ' · DONE' : ''}
                   </Text>
                   <Text style={styles.title}>{item.title}</Text>
-                  <Text style={styles.sub}>{item.sub}</Text>
                 </View>
                 <IconChevronRight size={18} color={COLORS.inkMuted} />
               </View>
@@ -381,7 +384,7 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
   return (
     <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
       <Pressable style={styles.backRow} onPress={() => { tapHaptic('light'); setActive(null); onClearInitial(); }}>
-        <Text style={styles.backText}>All 58 Visual Units</Text>
+        <Text style={styles.backText}>All Games</Text>
       </Pressable>
 
       {active === '01' && <Unit01Game banner={UNIT_01_ART} onFinish={() => finish('01')} />}

@@ -24,9 +24,9 @@ import { COLORS, RADIUS } from '../theme/tokens';
 import { ui } from '../theme/ui';
 
 const HELPERS = [
-  { label: 'Greet', text: 'Hi! How is your English practice going today?' },
-  { label: 'Ask name', text: "Nice to meet you! Where are you joining from?" },
-  { label: 'Study invite', text: 'Want to practice a few phrases together?' },
+  { label: 'Hi!', text: 'Hi! How are you?' },
+  { label: 'Good', text: 'I am good, thanks!' },
+  { label: 'Practice?', text: 'Want to practice English?' },
 ];
 
 const formatClock = (epochMs: number): string => {
@@ -236,7 +236,6 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       <View style={{ gap: 4 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View>
-            <Text style={ui.kicker}>USER-TO-USER MESSAGES</Text>
             <Text style={ui.screenTitle}>Chats</Text>
           </View>
           {cloudActive && onSyncNow ? (
@@ -253,7 +252,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           ) : null}
         </View>
         <Text style={styles.sub}>
-          Chat directly with friends you connect with across Learn English online.
+          Send messages directly to friends. Tap Hear to listen slowly.
         </Text>
       </View>
 

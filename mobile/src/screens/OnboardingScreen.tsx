@@ -45,14 +45,14 @@ interface OnboardingScreenProps {
 }
 
 const BOOK_PREVIEWS = [
-  { code: 'L1', desc: 'Level 1 Beginner: 48 units & 128 visual games.' },
-  { code: 'L2', desc: 'Level 2 Elementary: 25 hands-on story & modal games.' },
-  { code: 'L3', desc: 'Level 3 Intermediate: B1 timelines & passive diagrams.' },
-  { code: 'L4', desc: 'Level 4 Advanced: C1 inversion & conditionals lab.' },
-  { code: 'VB', desc: 'Vocabulary Builder: 78 themes & US/UK word drills.' },
-  { code: 'DICT', desc: 'Illustrated Dictionary: 112 searchable custom SVGs.' },
-  { code: '1500', desc: 'Everyday Phrases: 30 real scenarios + Compass Map.' },
-  { code: 'GRAM', desc: 'Grammar Guide: 20 block blueprints across 120 units.' },
+  { code: 'Book 1', desc: 'First words, hello & family.' },
+  { code: 'Book 2', desc: 'Shopping, travel & daily life.' },
+  { code: 'Book 3', desc: 'Stories, work & longer talks.' },
+  { code: 'Book 4', desc: 'Fluent speaking & writing.' },
+  { code: 'Words', desc: 'Topics with clear pictures.' },
+  { code: 'Pictures', desc: 'Tap any picture to hear.' },
+  { code: 'Phrases', desc: 'Real lines for cafes & trips.' },
+  { code: 'Grammar', desc: 'Easy color word blocks.' },
 ];
 
 export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
@@ -91,7 +91,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
       handle: initialProfile.handle && initialProfile.handle !== '@learner' ? initialProfile.handle : `@${rawHandle}`,
       avatarId: draftAvatar,
       dailyGoal: goal,
-      bio: `Level ${track} track · Building calm daily English fluency.`,
+      bio: 'Learning English step by step.',
     };
   };
 
@@ -112,9 +112,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
   const handleGooglePress = () => {
     tapHaptic('light');
     if (!DEFAULT_GOOGLE_CLIENT_ID) {
-      setAuthErr(
-        'Google Sign-In requires a Web Client ID in your build config. Use Email & Password or Continue as Guest right below.'
-      );
+      setAuthErr('Google Sign-In is not set up yet. Use Email or Guest below.');
       return;
     }
     setAuthErr('Opening Google Sign-In...');
@@ -122,7 +120,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
 
   const handleEmailSubmit = async () => {
     if (!email.trim() || password.length < 6) {
-      setAuthErr('Enter a valid email and a password of at least 6 characters.');
+      setAuthErr('Enter an email and password (6+ characters).');
       return;
     }
     setAuthErr(null);
@@ -147,7 +145,6 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        {/* Top Progress Header */}
         <View style={styles.topBar}>
           {step > 0 || onCancel ? (
             <Pressable style={styles.backBtn} onPress={back} hitSlop={8}>
@@ -163,7 +160,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
             <View style={styles.progTrack}>
               <View style={[styles.progFill, { width: `${progressPct}%` }]} />
             </View>
-            <Text style={styles.progText}>{step + 1} / 10</Text>
+            <Text style={styles.progText}>{step + 1}/10</Text>
           </View>
 
           {step < 9 ? (
@@ -191,20 +188,19 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
           {step === 0 && (
             <View style={styles.slide}>
               <HeroJourneySvg />
-              <Text style={ui.kicker}>WELCOME TO LEARN ENGLISH ONLINE</Text>
-              <Text style={ui.screenTitle}>Visual English fluency, step by step.</Text>
+              <Text style={ui.screenTitle}>Learn English easily.</Text>
               <Text style={ui.screenSub}>
-                Zero boring flashcards. Master vocabulary, grammar patterns, and real conversations through interactive scenes and audio.
+                Pictures, voice, short games, and friends. No confusing menus.
               </Text>
               <Pressable
                 style={styles.listenRow}
                 onPress={() => {
                   tapHaptic('light');
-                  speakText('Welcome to Learn English online! Tap next to begin your visual journey.');
+                  speakText('Learn English easily. Pictures, voice, and friends.');
                 }}
               >
                 <IconVolume size={16} color={COLORS.foundations} />
-                <Text style={styles.listenTxt}>Hear welcome greeting</Text>
+                <Text style={styles.listenTxt}>Listen</Text>
               </Pressable>
             </View>
           )}
@@ -212,8 +208,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
           {step === 1 && (
             <View style={styles.slide}>
               <EightBooksAtlasSvg activeIndex={bookIdx} />
-              <Text style={ui.kicker}>8 ILLUSTRATED VOLUMES</Text>
-              <Text style={ui.screenTitle}>Every book turned into playable labs.</Text>
+              <Text style={ui.screenTitle}>8 simple books inside.</Text>
               <View style={styles.chipWrap}>
                 {BOOK_PREVIEWS.map((b, idx) => (
                   <Pressable
@@ -222,6 +217,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                     onPress={() => {
                       tapHaptic('light');
                       setBookIdx(idx);
+                      speakText(`${b.code}. ${b.desc}`);
                     }}
                   >
                     <Text style={[ui.chipText, bookIdx === idx && ui.chipTextActive]}>{b.code}</Text>
@@ -237,14 +233,13 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
           {step === 2 && (
             <View style={styles.slide}>
               <DailyGoalRingSvg goal={goal} />
-              <Text style={ui.kicker}>DAILY MOMENTUM</Text>
-              <Text style={ui.screenTitle}>Pick a calm daily rhythm.</Text>
+              <Text style={ui.screenTitle}>Pick a daily goal.</Text>
               <View style={{ gap: 8 }}>
                 {(
                   [
-                    [1, '1 Unit / day', '5 min daily · Casual pace'],
-                    [3, '3 Units / day', '15 min daily · Recommended'],
-                    [5, '5 Units / day', '25 min daily · Rapid fluency'],
+                    [1, '5 minutes a day', '1 short lesson'],
+                    [3, '15 minutes a day', '3 short lessons'],
+                    [5, '25 minutes a day', '5 lessons'],
                   ] as const
                 ).map(([gVal, title, sub]) => (
                   <Pressable
@@ -253,6 +248,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                     onPress={() => {
                       tapHaptic('light');
                       setGoal(gVal);
+                      speakText(title);
                     }}
                   >
                     <View style={{ flex: 1 }}>
@@ -269,15 +265,14 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
           {step === 3 && (
             <View style={styles.slide}>
               <TrackCompassSvg level={track} />
-              <Text style={ui.kicker}>YOUR LEVEL</Text>
-              <Text style={ui.screenTitle}>Where should we start?</Text>
+              <Text style={ui.screenTitle}>How much English do you know?</Text>
               <View style={styles.grid2}>
                 {(
                   [
-                    ['A1', 'Foundations', 'Greetings, times, cafe & routines'],
-                    ['A2', 'Elementary', 'Travel, past tense & everyday life'],
-                    ['B1', 'Intermediate', 'Modals, passive & story tenses'],
-                    ['C1', 'Advanced', 'Inversion, nuance & business flow'],
+                    ['A1', 'Brand New', 'Hello, numbers & basics'],
+                    ['A2', 'A Little', 'Travel, food & past'],
+                    ['B1', 'Can Talk', 'Stories & everyday chat'],
+                    ['C1', 'Fluent', 'Work & deep topics'],
                   ] as const
                 ).map(([lvl, label, desc]) => (
                   <Pressable
@@ -286,9 +281,9 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                     onPress={() => {
                       tapHaptic('light');
                       setTrack(lvl);
+                      speakText(`${label}. ${desc}`);
                     }}
                   >
-                    <Text style={styles.trackKicker}>{lvl}</Text>
                     <Text style={styles.choiceTitle}>{label}</Text>
                     <Text style={styles.miniSub}>{desc}</Text>
                   </Pressable>
@@ -300,9 +295,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
           {step === 4 && (
             <View style={styles.slide}>
               <PictureQuizArtSvg solved={picSolved} />
-              <Text style={ui.kicker}>INTERACTIVE PREVIEW 1 OF 2</Text>
-              <Text style={ui.screenTitle}>See it. Hear it. Remember it.</Text>
-              <Text style={ui.screenSub}>Tap the English word matching the illustration above:</Text>
+              <Text style={ui.screenTitle}>Tap the matching word.</Text>
               <View style={{ gap: 8 }}>
                 {(['Passport', 'Compass', 'Umbrella'] as const).map((opt) => {
                   const chosen = picSolved !== null && opt === 'Compass';
@@ -317,7 +310,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                         const ok = opt === 'Compass';
                         setPicSolved(ok);
                         tapHaptic(ok ? 'success' : 'light');
-                        if (ok) speakText('Compass. Shows direction when traveling.');
+                        speakText(opt);
                       }}
                     >
                       <Text style={styles.choiceTitle}>{opt}</Text>
@@ -332,11 +325,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
           {step === 5 && (
             <View style={styles.slide}>
               <SnapGrammarTrackSvg choice={gramChoice} />
-              <Text style={ui.kicker}>INTERACTIVE PREVIEW 2 OF 2</Text>
-              <Text style={ui.screenTitle}>Color-coded Snap Grammar.</Text>
-              <Text style={ui.screenSub}>
-                Complete the visual block sentence without memorizing dry tables:
-              </Text>
+              <Text style={ui.screenTitle}>Tap the missing word.</Text>
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 {(['am', 'is', 'are'] as const).map((word) => {
                   const isCur = gramChoice === word;
@@ -350,7 +339,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                       onPress={() => {
                         setGramChoice(word);
                         tapHaptic(word === 'is' ? 'success' : 'light');
-                        if (word === 'is') speakText('She is wearing a coat.');
+                        speakText(word === 'is' ? 'She is wearing a coat.' : word);
                       }}
                     >
                       <Text style={styles.choiceTitle}>{word}</Text>
@@ -364,20 +353,19 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
           {step === 6 && (
             <View style={styles.slide}>
               <BuddyDialogueSvg topic={chatTopic} />
-              <Text style={ui.kicker}>STUDY CIRCLE & CHAT</Text>
-              <Text style={ui.screenTitle}>Practice real dialogues together.</Text>
+              <Text style={ui.screenTitle}>Chat with friends.</Text>
               <Text style={ui.screenSub}>
-                Tap a scenario below to preview how study buddies keep conversations flowing:
+                Add real learners and practice simple messages together.
               </Text>
               <View style={styles.chipWrap}>
-                {(['Cafe', 'Travel', 'Meetings', 'Weekend'] as const).map((t) => (
+                {(['Cafe', 'Travel', 'Work', 'Daily'] as const).map((t) => (
                   <Pressable
                     key={t}
                     style={[ui.chip, chatTopic === t && ui.chipActive]}
                     onPress={() => {
                       tapHaptic('light');
                       setChatTopic(t);
-                      speakText(`Sure! Ready to practice ${t}.`);
+                      speakText(t);
                     }}
                   >
                     <Text style={[ui.chipText, chatTopic === t && ui.chipTextActive]}>{t}</Text>
@@ -390,8 +378,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
           {step === 7 && (
             <View style={styles.slide}>
               <IdentityStageSvg name={draftName} />
-              <Text style={ui.kicker}>YOUR LEARNER IDENTITY</Text>
-              <Text style={ui.screenTitle}>Pick an avatar and name.</Text>
+              <Text style={ui.screenTitle}>Pick a photo and name.</Text>
               <View style={styles.avatarRow}>
                 {ALL_AVATARS.map((id) => (
                   <Pressable
@@ -408,7 +395,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
               </View>
               <TextInput
                 style={ui.input}
-                placeholder="Your display name (e.g. Chandan)"
+                placeholder="Your name"
                 placeholderTextColor={COLORS.inkMuted}
                 value={draftName}
                 onChangeText={setDraftName}
@@ -419,13 +406,12 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
           {step === 8 && (
             <View style={styles.slide}>
               <PrivacyVaultSvg />
-              <Text style={ui.kicker}>LOCAL-FIRST PRIVACY</Text>
-              <Text style={ui.screenTitle}>Zero ads. Instant phone speed.</Text>
+              <Text style={ui.screenTitle}>Free & private.</Text>
               <View style={{ gap: 8 }}>
                 {[
-                  ['Works offline anytime', 'Lessons, dictionary SVGs & audio live on your device.'],
-                  ['Full chat history is yours', 'Stored privately on your phone with instant open speed.'],
-                  ['Free cloud backup optional', 'Sign in on the next step only if you want multi-device sync.'],
+                  ['No ads', 'Clean screens without distractions.'],
+                  ['Hear every word', 'Tap speaker icons to listen anytime.'],
+                  ['Works everywhere', 'Fast even on slow internet.'],
                 ].map(([h, b]) => (
                   <View key={h} style={styles.infoBox}>
                     <Text style={styles.choiceTitle}>{h}</Text>
@@ -439,10 +425,8 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
           {step === 9 && (
             <View style={styles.slide}>
               <AuthGatewaySvg avatarId={draftAvatar} />
-              <Text style={ui.kicker}>GET STARTED</Text>
-              <Text style={ui.screenTitle}>Choose how you want to join.</Text>
+              <Text style={ui.screenTitle}>Start now.</Text>
 
-              {/* Google Sign-In */}
               <Pressable
                 style={[ui.btnSecondary, { gap: 10 }]}
                 disabled={busy}
@@ -452,19 +436,17 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                 <Text style={ui.btnSecondaryText}>Continue with Google</Text>
               </Pressable>
 
-              {/* Divider */}
               <View style={styles.orRow}>
                 <View style={styles.orLine} />
-                <Text style={styles.orTxt}>OR WITH EMAIL</Text>
+                <Text style={styles.orTxt}>OR EMAIL</Text>
                 <View style={styles.orLine} />
               </View>
 
-              {/* Email / Password Card */}
               <View style={[ui.card, { gap: 10 }]}>
                 <View style={{ flexDirection: 'row', gap: 8 }}>
                   {(
                     [
-                      ['signup', 'Create Account'],
+                      ['signup', 'New Account'],
                       ['signin', 'Sign In'],
                     ] as const
                   ).map(([tKey, tLbl]) => (
@@ -489,7 +471,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
 
                 <TextInput
                   style={ui.input}
-                  placeholder="Email address"
+                  placeholder="Email"
                   placeholderTextColor={COLORS.inkMuted}
                   autoCapitalize="none"
                   keyboardType="email-address"
@@ -515,16 +497,11 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                   }}
                 >
                   <Text style={ui.btnPrimaryText}>
-                    {busy
-                      ? 'Please wait...'
-                      : authTab === 'signin'
-                      ? 'Sign In & Start Learning'
-                      : 'Create Free Account'}
+                    {busy ? 'Please wait...' : authTab === 'signin' ? 'Sign In' : 'Create Account'}
                   </Text>
                 </Pressable>
               </View>
 
-              {/* Guest Access */}
               <Pressable
                 style={[ui.btnSecondary, busy && { opacity: 0.6 }]}
                 disabled={busy}
@@ -532,7 +509,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                   void handleGuestStart('cloud-guest');
                 }}
               >
-                <Text style={ui.btnSecondaryText}>Continue as Guest (Chat & Learn)</Text>
+                <Text style={ui.btnSecondaryText}>Start as Guest</Text>
               </Pressable>
 
               <Pressable
@@ -542,19 +519,16 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                   void handleGuestStart('offline');
                 }}
               >
-                <Text style={styles.guestCloudTxt}>Or stay Offline Only (No Cloud Sync)</Text>
+                <Text style={styles.guestCloudTxt}>Use Offline Only</Text>
               </Pressable>
             </View>
           )}
         </ScrollView>
 
-        {/* Bottom Primary Continue Footer (Slides 1..9) */}
         {step < 9 && (
           <View style={styles.footer}>
             <Pressable style={ui.btnPrimary} onPress={next}>
-              <Text style={ui.btnPrimaryText}>
-                {step === 8 ? 'Continue to Sign In / Guest' : 'Continue'}
-              </Text>
+              <Text style={ui.btnPrimaryText}>Next</Text>
               <IconChevronRight size={17} color={COLORS.inkInverse} />
             </Pressable>
           </View>
@@ -596,14 +570,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.foundationsSoft,
     borderWidth: 1,
     borderColor: COLORS.foundationsBorder,
   },
-  listenTxt: { fontSize: 12.5, fontWeight: '700', color: COLORS.foundations },
+  listenTxt: { fontSize: 13, fontWeight: '700', color: COLORS.foundations },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   infoBox: {
     padding: 13,
@@ -613,7 +587,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.borderSubtle,
     gap: 3,
   },
-  infoTxt: { fontSize: 13.5, fontWeight: '600', color: COLORS.ink, lineHeight: 20 },
+  infoTxt: { fontSize: 14, fontWeight: '600', color: COLORS.ink, lineHeight: 20 },
   choiceCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -628,19 +602,18 @@ const styles = StyleSheet.create({
     borderColor: COLORS.foundations,
     backgroundColor: COLORS.foundationsSoft,
   },
-  choiceTitle: { fontSize: 14.5, fontWeight: '700', color: COLORS.ink },
+  choiceTitle: { fontSize: 15, fontWeight: '700', color: COLORS.ink },
   grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
   trackTile: {
     width: '48.5%',
-    padding: 13,
+    padding: 14,
     borderRadius: RADIUS.md,
     backgroundColor: COLORS.elevated,
     borderWidth: 1.5,
     borderColor: COLORS.borderSubtle,
-    gap: 3,
+    gap: 4,
   },
-  trackKicker: { fontSize: 11, fontWeight: '800', color: COLORS.town },
-  miniSub: { fontSize: 11.5, color: COLORS.inkSecondary, lineHeight: 16 },
+  miniSub: { fontSize: 12, color: COLORS.inkSecondary, lineHeight: 17 },
   okCard: { borderColor: COLORS.home, backgroundColor: COLORS.homeSoft },
   badCard: { borderColor: COLORS.abilities, backgroundColor: COLORS.abilitiesSoft },
   snapBtn: {
@@ -669,7 +642,7 @@ const styles = StyleSheet.create({
   orTxt: { fontSize: 10.5, fontWeight: '700', color: COLORS.inkMuted, letterSpacing: 0.6 },
   errTxt: { fontSize: 12, color: COLORS.abilities, fontWeight: '600' },
   guestCloudLink: { alignItems: 'center', paddingVertical: 4 },
-  guestCloudTxt: { fontSize: 12.5, fontWeight: '600', color: COLORS.foundations },
+  guestCloudTxt: { fontSize: 12.5, fontWeight: '600', color: COLORS.inkTertiary },
   footer: {
     paddingHorizontal: 18,
     paddingVertical: 12,

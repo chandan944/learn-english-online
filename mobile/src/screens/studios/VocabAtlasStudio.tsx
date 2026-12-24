@@ -74,10 +74,10 @@ export const VocabAtlasStudio: React.FC = () => {
     <View style={{ gap: 12 }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
         {[
-          ['cards', `Visual Cards (${VISUAL_DICTIONARY_WORDS.length})`],
-          ['quiz', 'Endless Picture Quiz'],
-          ['drills', 'Odd One Out & US/UK'],
-          ['syllabus', 'All 78 Units (13 Themes)'],
+          ['cards', `Pictures (${VISUAL_DICTIONARY_WORDS.length})`],
+          ['quiz', 'Picture Quiz'],
+          ['drills', 'Word Game'],
+          ['syllabus', 'All Topics'],
         ].map(([id, lbl]) => (
           <Pressable
             key={id}

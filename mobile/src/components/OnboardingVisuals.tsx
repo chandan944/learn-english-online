@@ -107,7 +107,7 @@ export const EightBooksAtlasSvg: React.FC<{ activeIndex: number }> = ({ activeIn
         );
       })}
       <SvgText x="160" y="170" textAnchor="middle" fontSize="10" fontWeight="800" fill="#535048">
-        ALL 8 ILLUSTRATED ENGLISH VOLUMES UNLOCKED
+        8 FREE PICTURE ENGLISH BOOKS
       </SvgText>
     </Svg>
   );
@@ -197,7 +197,7 @@ export const TrackCompassSvg: React.FC<{ level: 'A1' | 'A2' | 'B1' | 'C1' }> = (
         );
       })}
       <SvgText x="160" y="170" textAnchor="middle" fontSize="10" fontWeight="800" fill="#6D28D9">
-        ADAPTIVE START TRACK: LEVEL {level} SELECTED
+        LEVEL {level} CHOSEN
       </SvgText>
     </Svg>
   );
@@ -275,7 +275,7 @@ export const BuddyDialogueSvg: React.FC<{ topic: string }> = ({ topic }) => (
     <SvgText x="136" y="122" fontSize="10" fontWeight="700" fill="#FFFFFF">Sure! Ready to practice {topic}.</SvgText>
 
     <SvgText x="160" y="158" textAnchor="middle" fontSize="10" fontWeight="800" fill="#0F766E">
-      REAL FRIEND CHAT + INSTANT VOICE PLAYBACK
+      REAL FRIEND CHAT + LISTEN TO VOICE
     </SvgText>
   </Svg>
 );
@@ -285,7 +285,7 @@ export const IdentityStageSvg: React.FC<{ name: string }> = ({ name }) => (
   <Svg width="100%" height={116} viewBox="0 0 320 116">
     <Rect width="320" height="116" rx="18" fill="#F2F0EA" />
     <Rect x="22" y="18" width="276" height="80" rx="16" fill="#FFFFFF" stroke="#DDD8CE" strokeWidth="1.5" />
-    <SvgText x="44" y="48" fontSize="10" fontWeight="800" fill="#0F766E">LEARNER BADGE PREVIEW</SvgText>
+    <SvgText x="44" y="48" fontSize="10" fontWeight="800" fill="#0F766E">YOUR CARD</SvgText>
     <SvgText x="44" y="70" fontSize="17" fontWeight="800" fill="#171714">
       {(name.trim() || 'Guest Learner').slice(0, 22)}
     </SvgText>
@@ -320,9 +320,9 @@ export const AuthGatewaySvg: React.FC<{ avatarId: AvatarId }> = ({ avatarId }) =
     <SvgText x="64" y="59" textAnchor="middle" fontSize="11" fontWeight="800" fill="#0F766E">
       {avatarId.toUpperCase()}
     </SvgText>
-    <SvgText x="114" y="46" fontSize="15" fontWeight="800" fill="#171714">Ready to Begin</SvgText>
+    <SvgText x="114" y="46" fontSize="15" fontWeight="800" fill="#171714">Ready to Start</SvgText>
     <SvgText x="114" y="66" fontSize="10.5" fontWeight="600" fill="#535048">
-      Sign in with Google, Email, or jump in as Guest.
+      Pick Google, Email, or Guest below.
     </SvgText>
   </Svg>
 );

@@ -139,9 +139,9 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
               <Text style={styles.offlineText}>
                 {cloudSession
                   ? cloudStatus === 'syncing'
-                    ? 'Syncing progress...'
-                    : cloudSession.email || 'Cloud Guest Account'
-                  : 'Guest Mode · Saved on phone'}
+                    ? 'Updating...'
+                    : cloudSession.email || 'Signed In'
+                  : 'Guest'}
               </Text>
             </View>
             <View style={{ flexDirection: 'row', gap: 6 }}>
@@ -177,15 +177,6 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                   <Text style={[ui.btnPrimaryText, { fontSize: 11.5 }]}>Sign In</Text>
                 </Pressable>
               )}
-              <Pressable
-                style={[ui.btnSecondary, ui.btnSmall]}
-                onPress={() => {
-                  tapHaptic('light');
-                  onReplayTour();
-                }}
-              >
-                <Text style={[ui.btnSecondaryText, { fontSize: 11.5 }]}>Tour</Text>
-              </Pressable>
             </View>
           </View>
           {cloudError && <Text style={styles.errTxt}>{cloudError}</Text>}
@@ -195,11 +186,11 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                 <StreakFlameSvg active={myStreak >= 1} size={17} />
                 <Text style={styles.statVal}>{myStreak}d</Text>
               </View>
-              <Text style={styles.statKey}>Streak</Text>
+              <Text style={styles.statKey}>Days</Text>
             </View>
             {[
-              [String(myXp), 'XP'],
-              [String(completedCount), 'Units'],
+              [String(myXp), 'Points'],
+              [String(completedCount), 'Lessons'],
               [String(friends.length), 'Friends'],
             ].map(([v, k]) => (
               <View key={k} style={styles.statBox}>
@@ -212,7 +203,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
 
         {/* Earned SVG Badges */}
         <View style={[ui.card, { gap: 10 }]}>
-          <Text style={styles.sectionLabel}>ACHIEVEMENT BADGES</Text>
+          <Text style={styles.sectionLabel}>BADGES</Text>
           <View style={styles.badgeGrid}>
             {badges.map((b) => (
               <View key={b.id} style={styles.badgeItem}>
@@ -227,7 +218,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
 
         {/* Study Circle Leaderboard */}
         <View style={[ui.card, { gap: 9 }]}>
-          <Text style={styles.sectionLabel}>STUDY CIRCLE LEADERBOARD</Text>
+          <Text style={styles.sectionLabel}>TOP LEARNERS</Text>
           {leaderboard.map((row, idx) => (
             <View key={row.id} style={[styles.lbRow, row.isMe && styles.lbMe]}>
               <Text style={styles.lbRank}>#{idx + 1}</Text>
@@ -323,7 +314,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
         </View>
 
         <View style={{ gap: 8 }}>
-          <Text style={styles.sectionLabel}>FIND LEARNERS ({discover.length})</Text>
+          <Text style={styles.sectionLabel}>ADD FRIENDS ({discover.length})</Text>
           <View style={styles.searchWrap}>
             <IconSearch size={15} color={COLORS.inkTertiary} />
             <TextInput
@@ -386,6 +377,16 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
             ))
           )}
         </View>
+
+        <Pressable
+          style={[ui.btnSecondary, ui.btnSmall, { alignSelf: 'center', marginTop: 4 }]}
+          onPress={() => {
+            tapHaptic('light');
+            onReplayTour();
+          }}
+        >
+          <Text style={[ui.btnSecondaryText, { fontSize: 12 }]}>View Welcome Guide</Text>
+        </Pressable>
       </ScrollView>
 
       <Modal visible={editOpen} transparent animationType="slide" onRequestClose={() => setEditOpen(false)}>
