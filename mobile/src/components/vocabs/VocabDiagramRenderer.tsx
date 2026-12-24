@@ -1480,6 +1480,244 @@ const Cat18ColorsMaterialsDiagram: React.FC<{
   </Svg>
 );
 
+const Cat19ShoppingStoreDiagram: React.FC<{
+  onPick: (word: string) => void;
+}> = ({ onPick }) => (
+  <Svg width="100%" height={198} viewBox="0 0 360 198">
+    {/* Left Panel: Shop & Market */}
+    <Rect x={6} y={6} width={170} height={124} rx={12} fill="#E7F4F2" stroke="#0F766E" strokeWidth={1.5} />
+    <SvgText x={91} y={22} textAnchor="middle" fill="#0F766E" fontSize={10} fontWeight="800">
+      Local Shops
+    </SvgText>
+
+    {/* Shop Awning Building */}
+    <Path d="M18 46 L24 32 H76 L82 46 Z" fill="#0F766E" onPress={() => onPick('Shop')} />
+    <Rect x={22} y={46} width={56} height={38} fill="#FFFFFF" stroke="#0F766E" strokeWidth={1.6} onPress={() => onPick('Shop')} />
+    <Rect x={30} y={54} width={18} height={16} fill="#BAE6FD" />
+    <Rect x={54} y={56} width={14} height={28} fill="#334155" />
+    <Rect x={16} y={92} width={64} height={20} rx={7} fill="#0F766E" onPress={() => onPick('Shop')} />
+    <SvgText x={48} y={105} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Shop')}>
+      Shop
+    </SvgText>
+
+    {/* Market Stall */}
+    <Path d="M96 46 L104 32 H160 L166 46 Z" fill="#DC2626" onPress={() => onPick('Market')} />
+    <Rect x={102} y={64} width={58} height={20} rx={2} fill="#D97706" onPress={() => onPick('Market')} />
+    <Circle cx={116} cy={58} r={5} fill="#16A34A" />
+    <Circle cx={132} cy={58} r={5} fill="#FACC15" />
+    <Circle cx={148} cy={58} r={5} fill="#EA580C" />
+    <Rect x={96} y={92} width={68} height={20} rx={7} fill="#DC2626" onPress={() => onPick('Market')} />
+    <SvgText x={130} y={105} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Market')}>
+      Market
+    </SvgText>
+
+    {/* Right Panel: Cart & Checkout */}
+    <Rect x={184} y={6} width={170} height={124} rx={12} fill="#EFF6FF" stroke="#0369A1" strokeWidth={1.5} />
+    <SvgText x={269} y={22} textAnchor="middle" fill="#0369A1" fontSize={10} fontWeight="800">
+      Cart and Price Check
+    </SvgText>
+
+    <Path d="M198 42 H210 L218 72 H250 L256 50 H214" fill="none" stroke="#0369A1" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" onPress={() => onPick('Cart')} />
+    <Circle cx={222} cy={80} r={4.5} fill="#1E293B" />
+    <Circle cx={246} cy={80} r={4.5} fill="#1E293B" />
+    <Rect x={196} y={92} width={64} height={20} rx={7} fill="#0369A1" onPress={() => onPick('Cart')} />
+    <SvgText x={228} y={105} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Cart')}>
+      Cart
+    </SvgText>
+
+    <Rect x={274} y={40} width={66} height={36} rx={7} fill="#16A34A" onPress={() => onPick('Price')} />
+    <SvgText x={307} y={63} textAnchor="middle" fill="#FFFFFF" fontSize={14} fontWeight="800" onPress={() => onPick('Price')}>
+      $10
+    </SvgText>
+    <Rect x={274} y={92} width={66} height={20} rx={7} fill="#16A34A" onPress={() => onPick('Price')} />
+    <SvgText x={307} y={105} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Price')}>
+      Price
+    </SvgText>
+
+    {/* Bottom Strip */}
+    <Rect x={6} y={138} width={348} height={54} rx={12} fill="#F8FAFC" stroke="#CBD5E1" strokeWidth={1.5} />
+    <SvgText x={180} y={154} textAnchor="middle" fill="#475569" fontSize={9} fontWeight="700">
+      Promotions, Checkout and Shipping
+    </SvgText>
+
+    <Rect x={14} y={160} width={78} height={22} rx={8} fill="#DCFCE7" onPress={() => onPick('Discount')} />
+    <SvgText x={53} y={174} textAnchor="middle" fill="#15803D" fontSize={9.5} fontWeight="800" onPress={() => onPick('Discount')}>
+      Discount
+    </SvgText>
+
+    <Rect x={100} y={160} width={76} height={22} rx={8} fill="#E0F2FE" onPress={() => onPick('Receipt')} />
+    <SvgText x={138} y={174} textAnchor="middle" fill="#0369A1" fontSize={9.5} fontWeight="800" onPress={() => onPick('Receipt')}>
+      Receipt
+    </SvgText>
+
+    <Rect x={184} y={160} width={78} height={22} rx={8} fill="#FEF3C7" onPress={() => onPick('Coupon')} />
+    <SvgText x={223} y={174} textAnchor="middle" fill="#92400E" fontSize={9.5} fontWeight="800" onPress={() => onPick('Coupon')}>
+      Coupon
+    </SvgText>
+
+    <Rect x={270} y={160} width={76} height={22} rx={8} fill="#FFF7ED" onPress={() => onPick('Delivery')} />
+    <SvgText x={308} y={174} textAnchor="middle" fill="#C2410C" fontSize={9.5} fontWeight="800" onPress={() => onPick('Delivery')}>
+      Delivery
+    </SvgText>
+  </Svg>
+);
+
+const Cat20MoneyBankDiagram: React.FC<{
+  onPick: (word: string) => void;
+}> = ({ onPick }) => (
+  <Svg width="100%" height={198} viewBox="0 0 360 198">
+    {/* Left Panel: Payment Methods */}
+    <Rect x={6} y={6} width={170} height={186} rx={12} fill="#ECFDF5" stroke="#4D7C0F" strokeWidth={1.5} />
+    <SvgText x={91} y={22} textAnchor="middle" fill="#3F6212" fontSize={10} fontWeight="800">
+      Cash, Coin and Cards
+    </SvgText>
+
+    {/* Cash */}
+    <Rect x={18} y={42} width={58} height={32} rx={4} fill="#16A34A" onPress={() => onPick('Cash')} />
+    <Circle cx={47} cy={58} r={8} fill="#DCFCE7" />
+    <Rect x={16} y={88} width={60} height={20} rx={7} fill="#16A34A" onPress={() => onPick('Cash')} />
+    <SvgText x={46} y={101} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Cash')}>
+      Cash
+    </SvgText>
+
+    {/* Coin */}
+    <Circle cx={126} cy={58} r={18} fill="#FACC15" stroke="#B45309" strokeWidth={2.5} onPress={() => onPick('Coin')} />
+    <SvgText x={126} y={63} textAnchor="middle" fill="#78350F" fontSize={14} fontWeight="800" onPress={() => onPick('Coin')}>
+      $
+    </SvgText>
+    <Rect x={96} y={88} width={64} height={20} rx={7} fill="#CA8A04" onPress={() => onPick('Coin')} />
+    <SvgText x={128} y={101} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Coin')}>
+      Coin
+    </SvgText>
+
+    <Rect x={16} y={124} width={72} height={24} rx={8} fill="#2563EB" onPress={() => onPick('Card')} />
+    <SvgText x={52} y={139} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Card')}>
+      Card
+    </SvgText>
+    <Rect x={94} y={124} width={72} height={24} rx={8} fill="#78350F" onPress={() => onPick('Wallet')} />
+    <SvgText x={130} y={139} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Wallet')}>
+      Wallet
+    </SvgText>
+    <Rect x={16} y={156} width={150} height={24} rx={7} fill="#FFFFFF" stroke="#4D7C0F" strokeWidth={1.2} onPress={() => onPick('Currency')} />
+    <SvgText x={91} y={171} textAnchor="middle" fill="#3F6212" fontSize={9} fontWeight="800" onPress={() => onPick('Currency')}>
+      Dollar, Euro and Pound
+    </SvgText>
+
+    {/* Right Panel: Banking & Saving */}
+    <Rect x={184} y={6} width={170} height={186} rx={12} fill="#EFF6FF" stroke="#0369A1" strokeWidth={1.5} />
+    <SvgText x={269} y={22} textAnchor="middle" fill="#0369A1" fontSize={10} fontWeight="800">
+      Banking and Saving
+    </SvgText>
+
+    {/* Pillared Bank */}
+    <Path d="M214 52 L269 30 L324 52 Z" fill="#4D7C0F" onPress={() => onPick('Bank')} />
+    <Rect x={228} y={52} width={10} height={30} fill="#65A30D" />
+    <Rect x={264} y={52} width={10} height={30} fill="#65A30D" />
+    <Rect x={300} y={52} width={10} height={30} fill="#65A30D" />
+    <Rect x={214} y={82} width={110} height={6} fill="#3F6212" />
+
+    <Rect x={196} y={96} width={68} height={20} rx={7} fill="#4D7C0F" onPress={() => onPick('Bank')} />
+    <SvgText x={230} y={109} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Bank')}>
+      Bank
+    </SvgText>
+    <Rect x={274} y={96} width={68} height={20} rx={7} fill="#0369A1" onPress={() => onPick('ATM')} />
+    <SvgText x={308} y={109} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('ATM')}>
+      ATM
+    </SvgText>
+
+    <Rect x={194} y={128} width={72} height={24} rx={8} fill="#16A34A" onPress={() => onPick('Save')} />
+    <SvgText x={230} y={143} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Save')}>
+      Save
+    </SvgText>
+    <Rect x={272} y={128} width={72} height={24} rx={8} fill="#DB2777" onPress={() => onPick('Piggy bank')} />
+    <SvgText x={308} y={143} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Piggy bank')}>
+      Piggy bank
+    </SvgText>
+    <Rect x={194} y={158} width={150} height={22} rx={7} fill="#FFFFFF" stroke="#0369A1" strokeWidth={1.2} onPress={() => onPick('Deposit')} />
+    <SvgText x={269} y={172} textAnchor="middle" fill="#0369A1" fontSize={9} fontWeight="800" onPress={() => onPick('Deposit')}>
+      Deposit and Withdraw
+    </SvgText>
+  </Svg>
+);
+
+const Cat21TownBuildingsDiagram: React.FC<{
+  onPick: (word: string) => void;
+}> = ({ onPick }) => (
+  <Svg width="100%" height={198} viewBox="0 0 360 198">
+    {/* Town Block Map */}
+    <Rect x={6} y={6} width={348} height={186} rx={12} fill="#EFF6FF" stroke="#C2410C" strokeWidth={1.5} />
+    <SvgText x={180} y={22} textAnchor="middle" fill="#9A3412" fontSize={10} fontWeight="800">
+      Town Block Street Map
+    </SvgText>
+
+    {/* Upper Row Buildings */}
+    {/* School */}
+    <Path d="M20 52 L54 30 L88 52 V88 H20 Z" fill="#DC2626" onPress={() => onPick('School')} />
+    <Circle cx={54} cy={46} r={6} fill="#FFFFFF" />
+    <Rect x={46} y={68} width={16} height={20} fill="#78350F" />
+    <Rect x={18} y={92} width={72} height={18} rx={6} fill="#DC2626" onPress={() => onPick('School')} />
+    <SvgText x={54} y={104} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('School')}>
+      School
+    </SvgText>
+
+    {/* Library */}
+    <Rect x={106} y={36} width={68} height={52} rx={4} fill="#B45309" onPress={() => onPick('Library')} />
+    <Rect x={118} y={48} width={10} height={24} fill="#DC2626" />
+    <Rect x={134} y={44} width={10} height={28} fill="#0284C7" />
+    <Rect x={150} y={48} width={10} height={24} fill="#16A34A" />
+    <Rect x={104} y={92} width={72} height={18} rx={6} fill="#92400E" onPress={() => onPick('Library')} />
+    <SvgText x={140} y={104} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Library')}>
+      Library
+    </SvgText>
+
+    {/* Park */}
+    <Rect x={190} y={36} width={68} height={52} rx={8} fill="#DCFCE7" stroke="#16A34A" strokeWidth={1.6} onPress={() => onPick('Park')} />
+    <Circle cx={212} cy={56} r={11} fill="#16A34A" />
+    <Rect x={228} y={68} width={22} height={5} fill="#92400E" />
+    <Rect x={188} y={92} width={72} height={18} rx={6} fill="#16A34A" onPress={() => onPick('Park')} />
+    <SvgText x={224} y={104} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Park')}>
+      Park
+    </SvgText>
+
+    {/* Museum */}
+    <Path d="M270 50 L306 30 L342 50 Z" fill="#6D28D9" onPress={() => onPick('Museum')} />
+    <Rect x={274} y={50} width={64} height={38} fill="#FFFFFF" stroke="#6D28D9" strokeWidth={1.8} onPress={() => onPick('Museum')} />
+    <Rect x={298} y={64} width={16} height={24} fill="#6D28D9" />
+    <Rect x={270} y={92} width={72} height={18} rx={6} fill="#6D28D9" onPress={() => onPick('Museum')} />
+    <SvgText x={306} y={104} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Museum')}>
+      Museum
+    </SvgText>
+
+    {/* Street Roadway Strip */}
+    <Rect x={14} y={118} width={332} height={30} rx={6} fill="#334155" onPress={() => onPick('Street')} />
+    <Line x1={26} y1={133} x2={334} y2={133} stroke="#FACC15" strokeWidth={2.5} strokeDasharray="10 8" />
+    <SvgText x={180} y={136} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Street')}>
+      Main Street
+    </SvgText>
+
+    {/* Bottom Civic Badges */}
+    <Rect x={16} y={158} width={78} height={22} rx={8} fill="#FEF3C7" onPress={() => onPick('Bakery')} />
+    <SvgText x={55} y={172} textAnchor="middle" fill="#92400E" fontSize={9} fontWeight="800" onPress={() => onPick('Bakery')}>
+      Bakery
+    </SvgText>
+
+    <Rect x={102} y={158} width={78} height={22} rx={8} fill="#DCFCE7" onPress={() => onPick('Post office')} />
+    <SvgText x={141} y={172} textAnchor="middle" fill="#15803D" fontSize={9} fontWeight="800" onPress={() => onPick('Post office')}>
+      Post office
+    </SvgText>
+
+    <Rect x={188} y={158} width={76} height={22} rx={8} fill="#E0F2FE" onPress={() => onPick('Cinema')} />
+    <SvgText x={226} y={172} textAnchor="middle" fill="#0369A1" fontSize={9} fontWeight="800" onPress={() => onPick('Cinema')}>
+      Cinema
+    </SvgText>
+
+    <Rect x={272} y={158} width={72} height={22} rx={8} fill="#FEE2E2" onPress={() => onPick('City')} />
+    <SvgText x={308} y={172} textAnchor="middle" fill="#B91C1C" fontSize={9} fontWeight="800" onPress={() => onPick('City')}>
+      City
+    </SvgText>
+  </Svg>
+);
+
 export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> = ({
   category,
   onSelectWord,
@@ -1538,6 +1776,12 @@ export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> =
           <Cat17WearablesCareDiagram onPick={handlePick} />
         ) : category.id === 'cat18' ? (
           <Cat18ColorsMaterialsDiagram onPick={handlePick} />
+        ) : category.id === 'cat19' ? (
+          <Cat19ShoppingStoreDiagram onPick={handlePick} />
+        ) : category.id === 'cat20' ? (
+          <Cat20MoneyBankDiagram onPick={handlePick} />
+        ) : category.id === 'cat21' ? (
+          <Cat21TownBuildingsDiagram onPick={handlePick} />
         ) : (
           <View style={uiCardBox.comingBox}>
             <Text style={uiCardBox.comingTitle}>
