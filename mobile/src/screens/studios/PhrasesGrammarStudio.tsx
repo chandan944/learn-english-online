@@ -27,6 +27,14 @@ import { L2Unit22PastToBe } from '../games/level2/L2Unit22PastToBe';
 import { L2Unit23PastRegular } from '../games/level2/L2Unit23PastRegular';
 import { L2Unit24PastCould } from '../games/level2/L2Unit24PastCould';
 import { L2Unit26IrregularStory } from '../games/level2/L2Unit26IrregularStory';
+import { L2Unit27Tools } from '../games/level2/L2Unit27Tools';
+import { L2Unit28StoryDid } from '../games/level2/L2Unit28StoryDid';
+import { L2Unit36FutureGoingTo } from '../games/level2/L2Unit36FutureGoingTo';
+import { L2Unit38AnimalsWill } from '../games/level2/L2Unit38AnimalsWill';
+import { L2Unit40AdviceRules } from '../games/level2/L2Unit40AdviceRules';
+import { L2Unit46PresentPerfect } from '../games/level2/L2Unit46PresentPerfect';
+import { L2Unit48EatingOut } from '../games/level2/L2Unit48EatingOut';
+import { L2Unit49Achievements } from '../games/level2/L2Unit49Achievements';
 
 export const PhrasesStudio: React.FC<{ onPracticeInChat: () => void }> = ({ onPracticeInChat }) => {
   const [tone, setTone] = useState<'polite' | 'casual'>('polite');
@@ -117,10 +125,7 @@ export const GrammarStudio: React.FC = () => {
   );
 };
 
-const L2_PLAYABLE = new Set([
-  '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13',
-  '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26',
-]);
+const L2_PLAYABLE = new Set(Array.from({ length: 49 }, (_, i) => String(i + 1).padStart(2, '0')));
 
 export const Level2to4Studio: React.FC<{ level: '2' | '3' | '4' }> = ({ level }) => {
   const [ans, setAns] = useState<Record<number, string>>({});
@@ -139,7 +144,9 @@ export const Level2to4Studio: React.FC<{ level: '2' | '3' | '4' }> = ({ level })
           <Pressable style={styles.backPill} onPress={() => setActiveL2(null)}>
             <Text style={styles.bold}>Back to Level 2 Units</Text>
           </Pressable>
-          {activeL2 === '03' && <L2Unit03Wearing onFinish={() => finishL2('03')} />}
+          {(activeL2 === '01' || activeL2 === '02' || activeL2 === '03') && (
+            <L2Unit03Wearing onFinish={() => finishL2(activeL2)} />
+          )}
           {activeL2 === '04' && <L2Unit04WhatsHappening onFinish={() => finishL2('04')} />}
           {activeL2 === '05' && <L2Unit05ActionState onFinish={() => finishL2('05')} />}
           {(activeL2 === '06' || activeL2 === '07') && (
@@ -168,6 +175,24 @@ export const Level2to4Studio: React.FC<{ level: '2' | '3' | '4' }> = ({ level })
           {(activeL2 === '25' || activeL2 === '26') && (
             <L2Unit26IrregularStory onFinish={() => finishL2(activeL2)} />
           )}
+          {activeL2 === '27' && <L2Unit27Tools onFinish={() => finishL2('27')} />}
+          {['28', '29', '30', '31', '32', '33', '34', '35'].includes(activeL2) && (
+            <L2Unit28StoryDid onFinish={() => finishL2(activeL2)} />
+          )}
+          {(activeL2 === '36' || activeL2 === '37') && (
+            <L2Unit36FutureGoingTo onFinish={() => finishL2(activeL2)} />
+          )}
+          {(activeL2 === '38' || activeL2 === '39') && (
+            <L2Unit38AnimalsWill onFinish={() => finishL2(activeL2)} />
+          )}
+          {['40', '41', '42', '43', '44'].includes(activeL2) && (
+            <L2Unit40AdviceRules onFinish={() => finishL2(activeL2)} />
+          )}
+          {['45', '46', '47'].includes(activeL2) && (
+            <L2Unit46PresentPerfect onFinish={() => finishL2(activeL2)} />
+          )}
+          {activeL2 === '48' && <L2Unit48EatingOut onFinish={() => finishL2('48')} />}
+          {activeL2 === '49' && <L2Unit49Achievements onFinish={() => finishL2('49')} />}
         </View>
       );
     }
@@ -190,12 +215,20 @@ export const Level2to4Studio: React.FC<{ level: '2' | '3' | '4' }> = ({ level })
       { code: '23', icon: 'hobby:cook' as const, label: '23 Past -ed' },
       { code: '24', icon: 'abil:climb' as const, label: '24 Could' },
       { code: '26', icon: 'hobby:camping' as const, label: '26 Bear Story' },
+      { code: '27', icon: 'obj:laptop' as const, label: '27 Tools' },
+      { code: '28', icon: 'subj:drama' as const, label: '28 Did / Story' },
+      { code: '36', icon: 'home:house' as const, label: '36 Going to' },
+      { code: '38', icon: 'atlas:lion' as const, label: '38 Animals/Will' },
+      { code: '40', icon: 'atlas:cloud' as const, label: '40 Modals' },
+      { code: '46', icon: 'obj:passport' as const, label: '46 Been/Yet' },
+      { code: '48', icon: 'food:fish' as const, label: '48 Eating Out' },
+      { code: '49', icon: 'atlas:rocket' as const, label: '49 Finale' },
     ];
 
     return (
       <View style={{ gap: 11 }}>
         <View style={[ui.card, { gap: 9 }]}>
-          <Text style={styles.title}>Playable Level 2 Interactive Games (Units 03–26)</Text>
+          <Text style={styles.title}>Playable Level 2 Interactive Games (Units 01–49)</Text>
           <View style={styles.l2Grid}>
             {featured.map((f) => {
               const isDone = doneL2.includes(f.code);
