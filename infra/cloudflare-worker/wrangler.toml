@@ -5,7 +5,7 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "learn-english-online-db"
-database_id = "4030bede-106b-4373-93d9-fad57d40120d"
+database_id = "273c4090-5dd5-4767-b47b-f56cf194331b"
 
 [vars]
 ALLOWED_ORIGIN = "*"
