@@ -10,6 +10,14 @@ import {
 } from '../../data/multiBooks';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
+import { L2Unit03Wearing } from '../games/level2/L2Unit03Wearing';
+import { L2Unit04WhatsHappening } from '../games/level2/L2Unit04WhatsHappening';
+import { L2Unit05ActionState } from '../games/level2/L2Unit05ActionState';
+import { L2Unit06Feelings } from '../games/level2/L2Unit06Feelings';
+import { L2Unit08Transport } from '../games/level2/L2Unit08Transport';
+import { L2Unit09Exceptions } from '../games/level2/L2Unit09Exceptions';
+import { L2Unit10BodyHealth } from '../games/level2/L2Unit10BodyHealth';
+import { L2Unit12Weather } from '../games/level2/L2Unit12Weather';
 
 export const PhrasesStudio: React.FC<{ onPracticeInChat: () => void }> = ({ onPracticeInChat }) => {
   const [tone, setTone] = useState<'polite' | 'casual'>('polite');
@@ -100,50 +108,101 @@ export const GrammarStudio: React.FC = () => {
   );
 };
 
+const L2_PLAYABLE = new Set(['03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13']);
+
 export const Level2to4Studio: React.FC<{ level: '2' | '3' | '4' }> = ({ level }) => {
   const [ans, setAns] = useState<Record<number, string>>({});
+  const [activeL2, setActiveL2] = useState<string | null>(null);
+  const [doneL2, setDoneL2] = useState<string[]>([]);
 
   if (level === '2') {
-    const miniDrills = [
-      { icon: 'atlas:headache' as const, q: 'Health: "Mary\'s back ___."', opts: ['hurts', 'pain'], ans: 'hurts' },
-      { icon: 'atlas:storm' as const, q: 'Weather: "Look at the dark clouds. It\'s ___."', opts: ['cloudy', 'cloud'], ans: 'cloudy' },
-      { icon: 'food:burger' as const, q: 'Irregular Past: "Yesterday we ___ lunch together."', opts: ['ate', 'eated'], ans: 'ate' },
-      { icon: 'atlas:planet' as const, q: 'Superlative: "Jupiter is the ___ planet."', opts: ['biggest', 'most big'], ans: 'biggest' },
+    if (activeL2) {
+      const finishL2 = (code: string) => {
+        tapHaptic('success');
+        if (!doneL2.includes(code)) setDoneL2((p) => [...p, code]);
+        setActiveL2(null);
+      };
+      return (
+        <View style={{ gap: 11 }}>
+          <Pressable style={styles.backPill} onPress={() => setActiveL2(null)}>
+            <Text style={styles.bold}>Back to Level 2 Units</Text>
+          </Pressable>
+          {activeL2 === '03' && <L2Unit03Wearing onFinish={() => finishL2('03')} />}
+          {activeL2 === '04' && <L2Unit04WhatsHappening onFinish={() => finishL2('04')} />}
+          {activeL2 === '05' && <L2Unit05ActionState onFinish={() => finishL2('05')} />}
+          {(activeL2 === '06' || activeL2 === '07') && (
+            <L2Unit06Feelings onFinish={() => finishL2(activeL2)} />
+          )}
+          {activeL2 === '08' && <L2Unit08Transport onFinish={() => finishL2('08')} />}
+          {activeL2 === '09' && <L2Unit09Exceptions onFinish={() => finishL2('09')} />}
+          {(activeL2 === '10' || activeL2 === '11') && (
+            <L2Unit10BodyHealth onFinish={() => finishL2(activeL2)} />
+          )}
+          {(activeL2 === '12' || activeL2 === '13') && (
+            <L2Unit12Weather onFinish={() => finishL2(activeL2)} />
+          )}
+        </View>
+      );
+    }
+
+    const featured = [
+      { code: '03', icon: 'cloth:coat' as const, label: '03 Wearing' },
+      { code: '04', icon: 'obj:tablet' as const, label: '04 Gadgets' },
+      { code: '05', icon: 'atlas:heart_organ' as const, label: '05 Action/State' },
+      { code: '06', icon: 'atlas:sun' as const, label: '06 Feelings' },
+      { code: '08', icon: 'atlas:helicopter' as const, label: '08 Transport' },
+      { code: '09', icon: 'sport:cycling' as const, label: '09 Exceptions' },
+      { code: '10', icon: 'atlas:hand' as const, label: '10 Body/Health' },
+      { code: '12', icon: 'atlas:storm' as const, label: '12 Weather' },
     ];
+
     return (
       <View style={{ gap: 11 }}>
         <View style={[ui.card, { gap: 9 }]}>
-          <Text style={styles.title}>Level 2 Flagship Visual Drills</Text>
-          {miniDrills.map((d, i) => (
-            <View key={d.q} style={styles.drillRow}>
-              <IllustratedWordSvg icon={d.icon} size={46} />
-              <View style={{ flex: 1, gap: 5 }}>
-                <Text style={styles.bold}>{d.q}</Text>
-                <View style={{ flexDirection: 'row', gap: 7 }}>
-                  {d.opts.map((o) => (
-                    <Pressable key={o} style={[styles.btn, ans[i] === o && (o === d.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: o })); tapHaptic(o === d.ans ? 'success' : 'light'); }}>
-                      <Text style={styles.bold}>{o}</Text>
-                    </Pressable>
-                  ))}
-                </View>
-              </View>
-            </View>
-          ))}
+          <Text style={styles.title}>Playable Level 2 Interactive Games (Units 03–13)</Text>
+          <View style={styles.l2Grid}>
+            {featured.map((f) => {
+              const isDone = doneL2.includes(f.code);
+              return (
+                <Pressable
+                  key={f.code}
+                  style={[styles.l2Tile, isDone && styles.ok]}
+                  onPress={() => { tapHaptic('light'); setActiveL2(f.code); }}
+                >
+                  <IllustratedWordSvg icon={f.icon} size={46} />
+                  <Text style={styles.l2Lbl} numberOfLines={1}>{f.label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
         </View>
 
         <View style={[ui.card, { gap: 8 }]}>
           <Text style={styles.title}>All {LEVEL_2_UNITS.length} Level 2 Course Units</Text>
-          {LEVEL_2_UNITS.map((u) => (
-            <Pressable key={u.code} style={styles.uRow} onPress={() => speakText(`${u.title}. ${u.focus}`)}>
-              <IllustratedWordSvg icon={u.icon} size={40} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.eyebrow}>UNIT {u.code} · {u.section.toUpperCase()}</Text>
-                <Text style={styles.bold}>{u.title}</Text>
-                <Text style={ui.screenSub}>{u.focus}</Text>
-              </View>
-              <IconVolume size={15} color={COLORS.routines} />
-            </Pressable>
-          ))}
+          {LEVEL_2_UNITS.map((u) => {
+            const playable = L2_PLAYABLE.has(u.code);
+            return (
+              <Pressable
+                key={u.code}
+                style={[styles.uRow, playable && { borderColor: COLORS.routinesBorder }]}
+                onPress={() => {
+                  tapHaptic('light');
+                  if (playable) setActiveL2(u.code);
+                  else speakText(`${u.title}. ${u.focus}`);
+                }}
+              >
+                <IllustratedWordSvg icon={u.icon} size={40} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.eyebrow}>
+                    UNIT {u.code} · {u.section.toUpperCase()}{playable ? ' · PLAYABLE' : ''}
+                  </Text>
+                  <Text style={styles.bold}>{u.title}</Text>
+                  <Text style={ui.screenSub}>{u.focus}</Text>
+                </View>
+                <IconVolume size={15} color={COLORS.routines} />
+              </Pressable>
+            );
+          })}
         </View>
       </View>
     );
@@ -210,6 +269,10 @@ const styles = StyleSheet.create({
   btn: { flex: 1, height: 37, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
   drillRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 6, borderTopWidth: 1, borderTopColor: COLORS.borderSubtle },
   uRow: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 9, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
+  backPill: { alignSelf: 'flex-start', paddingHorizontal: 13, paddingVertical: 7, borderRadius: RADIUS.pill, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderDefault },
+  l2Grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  l2Tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 2, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
+  l2Lbl: { fontSize: 9.8, fontWeight: '700', color: COLORS.ink, textAlign: 'center' },
   ok: { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

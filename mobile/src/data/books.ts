@@ -17,15 +17,15 @@ export const LIBRARY_BOOKS: LibraryBook[] = [
   {
     id: 'level-2',
     title: 'Level 2 — Beginner Course Book',
-    subtitle: '49 units + live Present Continuous, Health, Weather & Past drills',
+    subtitle: '49 units mapped with 8 dedicated visual game screens (Units 03–13)',
     fileName: 'LEVEL 2.pdf',
     sizeLabel: '12.0 MB',
     pagesLabel: '184 pages',
     accent: 'var(--ch-routines)',
     accentSoft: 'var(--ch-routines-soft)',
-    stageLabel: 'Interactive · 49 Units',
+    stageLabel: 'Interactive · Units 03–13 Live',
     status: 'mapped',
-    highlights: ['Full 49-unit roadmap', 'Health & weather visuals', 'Past & future interactive drills'],
+    highlights: ['Present Continuous & Mood SVGs', 'Interactive Body & Thermometer', 'Full 49-unit Level 2 syllabus'],
   },
   {
     id: 'vocab-builder',
