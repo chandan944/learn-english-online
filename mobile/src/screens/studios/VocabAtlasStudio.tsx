@@ -13,6 +13,7 @@ import { ui } from '../../theme/ui';
 
 type CatFilter =
   | 'All'
+  | 'Fruit & Veg'
   | 'Body & Health'
   | 'Weather & Earth'
   | 'Animals'
@@ -23,6 +24,7 @@ type CatFilter =
 
 const CATS: CatFilter[] = [
   'All',
+  'Fruit & Veg',
   'Body & Health',
   'Weather & Earth',
   'Animals',
@@ -32,13 +34,21 @@ const CATS: CatFilter[] = [
   'Tech & School',
 ];
 
+const ODD_ONE_OUT = [
+  { icon: 'vb:peach' as const, prompt: 'Pick the word that does NOT belong (Fruit vs Meat):', opts: ['walnut', 'pork', 'cashew nut'], ans: 'pork' },
+  { icon: 'vb:lemon' as const, prompt: 'Odd one out:', opts: ['pineapple', 'peach', 'yolk'], ans: 'yolk' },
+  { icon: 'vb:eggplant' as const, prompt: 'Match UK word for "eggplant":', opts: ['courgette', 'aubergine', 'crisps'], ans: 'aubergine' },
+  { icon: 'vb:chips' as const, prompt: 'Match UK word for bagged "chips":', opts: ['crisps', 'spanner', 'plaster'], ans: 'crisps' },
+];
+
 export const VocabAtlasStudio: React.FC = () => {
-  const [tab, setTab] = useState<'cards' | 'quiz' | 'syllabus'>('cards');
+  const [tab, setTab] = useState<'cards' | 'quiz' | 'drills' | 'syllabus'>('cards');
   const [cat, setCat] = useState<CatFilter>('All');
   const [active, setActive] = useState<VocabFlashEntry>(VISUAL_DICTIONARY_WORDS[0]);
   const [round, setRound] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [score, setScore] = useState(0);
+  const [oddAns, setOddAns] = useState<Record<number, string>>({});
 
   const visibleWords = useMemo(
     () =>
@@ -66,12 +76,13 @@ export const VocabAtlasStudio: React.FC = () => {
         {[
           ['cards', `Visual Cards (${VISUAL_DICTIONARY_WORDS.length})`],
           ['quiz', 'Endless Picture Quiz'],
+          ['drills', 'Odd One Out & US/UK'],
           ['syllabus', 'All 78 Units (13 Themes)'],
         ].map(([id, lbl]) => (
           <Pressable
             key={id}
             style={[ui.chip, tab === id && ui.chipActive]}
-            onPress={() => { tapHaptic('light'); setTab(id as 'cards' | 'quiz' | 'syllabus'); }}
+            onPress={() => { tapHaptic('light'); setTab(id as 'cards' | 'quiz' | 'drills' | 'syllabus'); }}
           >
             <Text style={[ui.chipText, tab === id && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
@@ -165,6 +176,37 @@ export const VocabAtlasStudio: React.FC = () => {
         </View>
       )}
 
+      {tab === 'drills' && (
+        <View style={[ui.card, { gap: 11 }]}>
+          <Text style={styles.big}>Market & US/UK Vocabulary Drills</Text>
+          {ODD_ONE_OUT.map((d, i) => (
+            <View key={d.prompt} style={styles.vCard}>
+              <IllustratedWordSvg icon={d.icon} size={46} />
+              <View style={{ flex: 1, gap: 6 }}>
+                <Text style={styles.bold}>{d.prompt}</Text>
+                <View style={styles.row}>
+                  {d.opts.map((opt) => (
+                    <Pressable
+                      key={opt}
+                      style={[
+                        styles.drillBtn,
+                        oddAns[i] === opt && (opt === d.ans ? styles.ok : styles.bad),
+                      ]}
+                      onPress={() => {
+                        setOddAns((p) => ({ ...p, [i]: opt }));
+                        tapHaptic(opt === d.ans ? 'success' : 'light');
+                      }}
+                    >
+                      <Text style={styles.bold}>{opt}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+            </View>
+          ))}
+        </View>
+      )}
+
       {tab === 'syllabus' && (
         <View style={{ gap: 10 }}>
           {VOCAB_BUILDER_SECTIONS.map((sec) => (
@@ -214,4 +256,8 @@ const styles = StyleSheet.create({
   topicTxt: { fontSize: 11.5, fontWeight: '600', color: COLORS.inkSecondary },
   ok: { borderColor: COLORS.home, backgroundColor: COLORS.homeSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
+  vCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
+  row: { flexDirection: 'row', gap: 6 },
+  drillBtn: { flex: 1, height: 35, borderRadius: RADIUS.sm, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  bold: { fontSize: 12.2, fontWeight: '700', color: COLORS.ink },
 });

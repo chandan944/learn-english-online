@@ -16,6 +16,7 @@ export interface VocabFlashEntry {
     | 'Animals'
     | 'Space & Travel'
     | 'Home & Food'
+    | 'Fruit & Veg'
     | 'Clothes & Hobbies'
     | 'Tech & School';
   uk?: string;
@@ -282,6 +283,44 @@ export const VISUAL_DICTIONARY_WORDS: VocabFlashEntry[] = [
   { word: 'Lightbulb', category: 'Tech & School', hint: 'Bright electric lamp invention.', icon: 'atlas:lightbulb' },
   { word: 'Camera', category: 'Tech & School', hint: 'Capture crisp landscape photos.', icon: 'atlas:camera_pro' },
   { word: 'Chemistry', category: 'Tech & School', hint: 'No "the" before subjects!', icon: 'subj:chemistry' },
+  // Fruit & Vegetables (VOCABULARY BUILDER pp. 124-129)
+  { word: 'Pineapple', category: 'Fruit & Veg', hint: 'Spiky tropical yellow fruit.', icon: 'vb:pineapple' },
+  { word: 'Watermelon', category: 'Fruit & Veg', hint: 'Juicy green rind & red flesh.', icon: 'vb:watermelon' },
+  { word: 'Cherries', category: 'Fruit & Veg', hint: 'Pair of bright red stone fruits.', icon: 'vb:cherries' },
+  { word: 'Grapes', category: 'Fruit & Veg', hint: 'Sweet purple cluster on vine.', icon: 'vb:grapes' },
+  { word: 'Pear', category: 'Fruit & Veg', hint: 'Sweet crisp orchard fruit.', icon: 'vb:pear' },
+  { word: 'Lemon', category: 'Fruit & Veg', hint: 'Sour bright yellow citrus.', icon: 'vb:lemon' },
+  { word: 'Peach', category: 'Fruit & Veg', hint: 'Soft fuzzy summer fruit.', icon: 'vb:peach' },
+  { word: 'Coconut', category: 'Fruit & Veg', hint: 'Hard shell with white flesh.', icon: 'vb:coconut' },
+  { word: 'Kiwi fruit', category: 'Fruit & Veg', hint: 'Fuzzy brown skin, green core.', icon: 'vb:kiwi' },
+  { word: 'Avocado', category: 'Fruit & Veg', hint: 'Creamy green fruit with pit.', icon: 'vb:avocado' },
+  { word: 'Carrot', category: 'Fruit & Veg', hint: 'Crunchy orange root vegetable.', icon: 'vb:carrot' },
+  { word: 'Tomato', category: 'Fruit & Veg', hint: 'Red juicy salad ingredient.', icon: 'vb:tomato' },
+  { word: 'Broccoli', category: 'Fruit & Veg', hint: 'Green florets on thick stems.', icon: 'vb:broccoli' },
+  { word: 'Mushroom', category: 'Fruit & Veg', hint: 'Earthy cap cooked in sauces.', icon: 'vb:mushroom' },
+  { word: 'Sweetcorn', category: 'Fruit & Veg', uk: 'Corn (US)', hint: 'Yellow kernels on a cob.', icon: 'vb:corn' },
+  { word: 'Pepper', category: 'Fruit & Veg', hint: 'Sweet red bell pepper.', icon: 'vb:pepper' },
+  { word: 'Eggplant', category: 'Fruit & Veg', uk: 'Aubergine (UK)', hint: 'Glossy dark purple vegetable.', icon: 'vb:eggplant' },
+  { word: 'Onion', category: 'Fruit & Veg', hint: 'Savory bulb used in cooking.', icon: 'vb:onion' },
+  { word: 'Garlic', category: 'Fruit & Veg', hint: 'Aromatic white cloves.', icon: 'vb:garlic' },
+  { word: 'Cucumber', category: 'Fruit & Veg', hint: 'Cool crunchy green slice.', icon: 'vb:cucumber' },
+  // Snacks, Medicine & Tech
+  { word: 'Pizza', category: 'Home & Food', hint: 'Baked crust with cheese & tomato.', icon: 'vb:pizza' },
+  { word: 'Hot dog', category: 'Home & Food', hint: 'Sausage served in a warm bun.', icon: 'vb:hotdog' },
+  { word: 'Soup', category: 'Home & Food', hint: 'Warm liquid dish in a bowl.', icon: 'vb:soup' },
+  { word: 'Chips', category: 'Home & Food', uk: 'Crisps (UK)', hint: 'Crunchy bagged potato snack.', icon: 'vb:chips' },
+  { word: 'Pill', category: 'Body & Health', uk: 'Tablet (UK)', hint: 'Swallowed medicine dose.', icon: 'vb:pill' },
+  { word: 'Syringe', category: 'Body & Health', hint: 'Gives clinic injections.', icon: 'vb:syringe' },
+  { word: 'Bandage', category: 'Body & Health', uk: 'Plaster (UK)', hint: 'Protects minor skin cuts.', icon: 'vb:bandage' },
+  { word: 'Stethoscope', category: 'Body & Health', hint: 'Listens to heartbeat & lungs.', icon: 'vb:stethoscope' },
+  { word: 'Wheelchair', category: 'Body & Health', hint: 'Mobility chair with wheels.', icon: 'vb:wheelchair' },
+  { word: 'X-ray', category: 'Body & Health', hint: 'Shows bones inside the body.', icon: 'vb:xray' },
+  { word: 'Printer', category: 'Tech & School', hint: 'Outputs pages from computer.', icon: 'vb:printer' },
+  { word: 'Keyboard', category: 'Tech & School', hint: 'Letter keys for fast typing.', icon: 'vb:keyboard' },
+  { word: 'Wi-Fi', category: 'Tech & School', hint: 'Wireless internet connection.', icon: 'vb:wifi' },
+  { word: 'Magnet', category: 'Tech & School', hint: 'Pulls iron and steel objects.', icon: 'vb:magnet' },
+  { word: 'Test tube', category: 'Tech & School', hint: 'Glass cylinder for chemistry.', icon: 'vb:test_tube' },
+  { word: 'Atom', category: 'Tech & School', hint: 'Tiny building block of matter.', icon: 'vb:atom' },
 ];
 
 /** Everyday Words & Phrases across 8 high-frequency scenarios (from 1,500 Words & Phrases). */

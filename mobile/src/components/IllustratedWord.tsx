@@ -32,6 +32,7 @@ import {
 } from './HomeFoodVisuals';
 import { ObjectSvg, type ObjectId } from './ObjectSvg';
 import { ScenerySvg, TownPlaceSvg, type PlaceId, type SceneryId } from './TownVisuals';
+import { VocabThemeSvg, type VocabSvgId } from './VocabThemeSvg';
 
 export type WordIconRef =
   | `obj:${ObjectId}`
@@ -48,7 +49,8 @@ export type WordIconRef =
   | `inst:${InstrumentId}`
   | `abil:${AbilityId}`
   | `subj:${SubjectId}`
-  | `atlas:${AtlasSvgId}`;
+  | `atlas:${AtlasSvgId}`
+  | `vb:${VocabSvgId}`;
 
 /** Unified SVG illustration resolver across all 200+ custom vector visuals. */
 export const IllustratedWordSvg: React.FC<{ icon: WordIconRef; size?: number }> = ({
@@ -85,6 +87,8 @@ export const IllustratedWordSvg: React.FC<{ icon: WordIconRef; size?: number }> 
       return <AbilitySvg id={id as AbilityId} size={size} />;
     case 'subj':
       return <SubjectSvg id={id as SubjectId} size={size} />;
+    case 'vb':
+      return <VocabThemeSvg id={id as VocabSvgId} size={size} />;
     case 'atlas':
     default:
       return <AtlasSvg id={id as AtlasSvgId} size={size} />;
