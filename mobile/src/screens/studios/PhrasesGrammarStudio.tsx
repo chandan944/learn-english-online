@@ -2,10 +2,18 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { IconCheck, IconMessage, IconVolume } from '../../components/Icons';
 import { IllustratedWordSvg } from '../../components/IllustratedWord';
+import {
+  DirectionsCompassSvg,
+  GrammarModalScaleSvg,
+  IdiomContrastSvg,
+  type CompassPoint,
+  type RouteMode,
+} from '../../components/PhrasesGrammarVisuals';
 import { speakText, tapHaptic } from '../../core/adapters';
 import {
   EVERYDAY_PHRASES,
   GRAMMAR_BLUEPRINTS,
+  GRAMMAR_GUIDE_SECTIONS,
   LEVEL_2_UNITS,
   WORK_IDIOM_DRILLS,
   type PhraseCard,
@@ -60,6 +68,8 @@ export const PhrasesStudio: React.FC<{ onPracticeInChat: (phrase?: string) => vo
   const [tone, setTone] = useState<'polite' | 'casual'>('polite');
   const [scenario, setScenario] = useState<ScenarioFilter>('All');
   const [idiomAns, setIdiomAns] = useState<Record<number, string>>({});
+  const [route, setRoute] = useState<RouteMode>('straight');
+  const [heading, setHeading] = useState<CompassPoint>('N');
 
   const visible =
     scenario === 'All'
@@ -90,12 +100,19 @@ export const PhrasesStudio: React.FC<{ onPracticeInChat: (phrase?: string) => vo
 
       {scenario === 'Idioms' ? (
         <View style={[ui.card, { gap: 10 }]}>
-          <Text style={styles.title}>Workplace & Business Idioms (Spot & Fix)</Text>
+          <Text style={styles.title}>
+            Everyday & Workplace Idioms ({WORK_IDIOM_DRILLS.length} Visual Fixes)
+          </Text>
           {WORK_IDIOM_DRILLS.map((d, i) => (
             <View key={d.idiom} style={styles.vCard}>
-              <IllustratedWordSvg icon={d.icon} size={46} />
+              <IdiomContrastSvg kind={d.visual} size={50} />
               <View style={{ flex: 1, gap: 5 }}>
-                <Text style={styles.eyebrow}>FIX: “{d.wrong}”</Text>
+                <View style={styles.rowBetween}>
+                  <Text style={[styles.eyebrow, { flex: 1 }]}>FIX: “{d.wrong}”</Text>
+                  <Pressable onPress={() => speakText(`${d.idiom}. ${d.note}`)}>
+                    <IconVolume size={15} color={COLORS.foundations} />
+                  </Pressable>
+                </View>
                 <Text style={ui.screenSub}>{d.note}</Text>
                 <View style={{ flexDirection: 'row', gap: 6 }}>
                   {d.opts.map((opt) => (
@@ -113,31 +130,89 @@ export const PhrasesStudio: React.FC<{ onPracticeInChat: (phrase?: string) => vo
           ))}
         </View>
       ) : (
-        visible.map((p) => {
-          const line = tone === 'polite' ? p.polite : p.casual;
-          return (
-            <View key={p.id} style={[ui.card, { gap: 10 }]}>
-              <View style={styles.row}>
-                <IllustratedWordSvg icon={p.icon} size={52} />
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={styles.eyebrow}>{p.scenario.toUpperCase()} SCENARIO</Text>
-                  <Text style={styles.quote}>“{line}”</Text>
-                  <Text style={ui.screenSub}>{p.note}</Text>
-                </View>
+        <>
+          {(scenario === 'Directions' || scenario === 'All') && (
+            <View style={[ui.card, { gap: 9 }]}>
+              <View style={styles.rowBetween}>
+                <Text style={styles.title}>Interactive Compass & Route Map</Text>
+                <Pressable
+                  onPress={() => {
+                    tapHaptic();
+                    speakText(
+                      route === 'straight'
+                        ? 'Go straight ahead past the cafe.'
+                        : route === 'left'
+                        ? 'Take the first left past the corner cafe.'
+                        : route === 'right'
+                        ? 'Turn right at the crossroads by the bank.'
+                        : 'Go past the first street and take the second right.'
+                    );
+                  }}
+                >
+                  <IconVolume size={16} color={COLORS.foundations} />
+                </Pressable>
               </View>
-              <View style={{ flexDirection: 'row', gap: 8 }}>
-                <Pressable style={[ui.btnSecondary, ui.btnSmall, { flex: 1 }]} onPress={() => speakText(line)}>
-                  <IconVolume size={14} color={COLORS.foundations} />
-                  <Text style={ui.btnSecondaryText}>Speak</Text>
-                </Pressable>
-                <Pressable style={[ui.btnPrimary, ui.btnSmall, { flex: 1 }]} onPress={() => onPracticeInChat(line)}>
-                  <IconMessage size={14} color={COLORS.inkInverse} />
-                  <Text style={ui.btnPrimaryText}>Send in Chat</Text>
-                </Pressable>
+              <DirectionsCompassSvg route={route} heading={heading} />
+              <View style={styles.miniRow}>
+                {(
+                  [
+                    ['straight', 'Straight On'],
+                    ['left', 'Turn Left'],
+                    ['right', 'Turn Right'],
+                    ['second_right', '2nd Right'],
+                  ] as const
+                ).map(([rKey, rLabel]) => (
+                  <Pressable
+                    key={rKey}
+                    style={[ui.chip, route === rKey && ui.chipActive]}
+                    onPress={() => { tapHaptic('light'); setRoute(rKey); }}
+                  >
+                    <Text style={[ui.chipText, route === rKey && ui.chipTextActive]}>{rLabel}</Text>
+                  </Pressable>
+                ))}
+              </View>
+              <View style={styles.miniRow}>
+                {(['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const).map((pt) => (
+                  <Pressable
+                    key={pt}
+                    style={[styles.compassPill, heading === pt && styles.compassPillActive]}
+                    onPress={() => { tapHaptic('light'); setHeading(pt); }}
+                  >
+                    <Text style={[styles.compassTxt, heading === pt && { color: COLORS.inkInverse }]}>
+                      {pt}
+                    </Text>
+                  </Pressable>
+                ))}
               </View>
             </View>
-          );
-        })
+          )}
+
+          {visible.map((p) => {
+            const line = tone === 'polite' ? p.polite : p.casual;
+            return (
+              <View key={p.id} style={[ui.card, { gap: 10 }]}>
+                <View style={styles.row}>
+                  <IllustratedWordSvg icon={p.icon} size={52} />
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={styles.eyebrow}>{p.scenario.toUpperCase()} SCENARIO</Text>
+                    <Text style={styles.quote}>“{line}”</Text>
+                    <Text style={ui.screenSub}>{p.note}</Text>
+                  </View>
+                </View>
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <Pressable style={[ui.btnSecondary, ui.btnSmall, { flex: 1 }]} onPress={() => speakText(line)}>
+                    <IconVolume size={14} color={COLORS.foundations} />
+                    <Text style={ui.btnSecondaryText}>Speak</Text>
+                  </Pressable>
+                  <Pressable style={[ui.btnPrimary, ui.btnSmall, { flex: 1 }]} onPress={() => onPracticeInChat(line)}>
+                    <IconMessage size={14} color={COLORS.inkInverse} />
+                    <Text style={ui.btnPrimaryText}>Send in Chat</Text>
+                  </Pressable>
+                </View>
+              </View>
+            );
+          })}
+        </>
       )}
     </View>
   );
@@ -146,58 +221,148 @@ export const PhrasesStudio: React.FC<{ onPracticeInChat: (phrase?: string) => vo
 export const GrammarStudio: React.FC = () => {
   const [picked, setPicked] = useState<Record<string, string>>({});
   const [lv, setLv] = useState<'ALL' | 'L2' | 'L3' | 'L4'>('ALL');
+  const [viewMode, setViewMode] = useState<'blueprints' | 'map'>('blueprints');
+  const [deduction, setDeduction] = useState<'must' | 'might' | 'cant'>('must');
 
   const visible = lv === 'ALL' ? GRAMMAR_BLUEPRINTS : GRAMMAR_BLUEPRINTS.filter((g) => g.level === lv);
   const solvedCount = GRAMMAR_BLUEPRINTS.filter((g) => picked[g.id] === g.ans).length;
 
   return (
     <View style={{ gap: 11 }}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {(['ALL', 'L2', 'L3', 'L4'] as const).map((f) => (
-          <Pressable key={f} style={[ui.chip, lv === f && ui.chipActive]} onPress={() => setLv(f)}>
-            <Text style={[ui.chipText, lv === f && ui.chipTextActive]}>
-              {f === 'ALL' ? `All Blueprints (${solvedCount}/${GRAMMAR_BLUEPRINTS.length})` : f}
-            </Text>
-          </Pressable>
-        ))}
-      </ScrollView>
+      <View style={styles.toggleRow}>
+        <Pressable
+          style={[ui.chip, viewMode === 'blueprints' && ui.chipActive]}
+          onPress={() => { tapHaptic('light'); setViewMode('blueprints'); }}
+        >
+          <Text style={[ui.chipText, viewMode === 'blueprints' && ui.chipTextActive]}>
+            Snap Blueprints ({solvedCount}/{GRAMMAR_BLUEPRINTS.length})
+          </Text>
+        </Pressable>
+        <Pressable
+          style={[ui.chip, viewMode === 'map' && ui.chipActive]}
+          onPress={() => { tapHaptic('light'); setViewMode('map'); }}
+        >
+          <Text style={[ui.chipText, viewMode === 'map' && ui.chipTextActive]}>
+            Full U1-U120 Book Index
+          </Text>
+        </Pressable>
+      </View>
 
-      {visible.map((g) => (
-        <View key={g.id} style={[ui.card, { gap: 10 }]}>
-          <View style={styles.rowBetween}>
-            <Text style={styles.title}>{g.title}</Text>
-            <View style={ui.badge}><Text style={ui.badgeText}>{g.level}</Text></View>
-          </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-            {g.blocks.map((b) => (
-              <View key={b.label} style={[styles.blk, { backgroundColor: b.bg }]}>
-                <Text style={styles.blkTxt}>{b.label}</Text>
+      {viewMode === 'map' ? (
+        <View style={{ gap: 10 }}>
+          {GRAMMAR_GUIDE_SECTIONS.map((sec) => (
+            <View key={sec.range} style={[ui.card, { gap: 8, borderLeftWidth: 4, borderLeftColor: sec.accent }]}>
+              <View style={styles.rowBetween}>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.eyebrow, { color: sec.accent }]}>
+                    {sec.range} · {sec.level}
+                  </Text>
+                  <Text style={styles.title}>{sec.title}</Text>
+                </View>
+                <Pressable onPress={() => speakText(`${sec.title}. Topics include ${sec.units.join(', ')}`)}>
+                  <IconVolume size={16} color={sec.accent} />
+                </Pressable>
               </View>
+              <View style={styles.miniRow}>
+                {sec.units.map((u) => (
+                  <View key={u} style={styles.unitTag}>
+                    <Text style={styles.unitTagTxt}>{u}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          ))}
+        </View>
+      ) : (
+        <>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+            {(['ALL', 'L2', 'L3', 'L4'] as const).map((f) => (
+              <Pressable key={f} style={[ui.chip, lv === f && ui.chipActive]} onPress={() => setLv(f)}>
+                <Text style={[ui.chipText, lv === f && ui.chipTextActive]}>
+                  {f === 'ALL' ? `All Blueprints (${GRAMMAR_BLUEPRINTS.length})` : f}
+                </Text>
+              </Pressable>
             ))}
           </ScrollView>
-          <Pressable style={styles.sayBox} onPress={() => speakText(g.example)}>
-            <Text style={[styles.bold, { flex: 1 }]}>{g.example}</Text>
-            <IconVolume size={16} color={COLORS.abilities} />
-          </Pressable>
-          <Text style={ui.screenSub}>{g.tip}</Text>
-          <Text style={styles.bold}>Check: {g.q}</Text>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            {g.opts.map((opt) => {
-              const ok = picked[g.id] === opt && opt === g.ans;
-              const bad = picked[g.id] === opt && opt !== g.ans;
-              return (
+
+          {(lv === 'ALL' || lv === 'L3') && (
+            <View style={[ui.card, { gap: 9 }]}>
+              <View style={styles.rowBetween}>
+                <Text style={styles.title}>Unit 61 Modal Deduction Certainty</Text>
                 <Pressable
-                  key={opt}
-                  style={[styles.btn, ok && styles.ok, bad && styles.bad]}
-                  onPress={() => { setPicked((p) => ({ ...p, [g.id]: opt })); tapHaptic(opt === g.ans ? 'success' : 'light'); }}
+                  onPress={() => {
+                    tapHaptic();
+                    speakText(
+                      deduction === 'must'
+                        ? 'The lights are on, so he must be at work.'
+                        : deduction === 'might'
+                        ? 'She is late, so she might be on the train.'
+                        : 'That cannot be Sam, he is in Tokyo.'
+                    );
+                  }}
                 >
-                  <Text style={styles.bold}>{opt}</Text>
+                  <IconVolume size={16} color={COLORS.questions} />
                 </Pressable>
-              );
-            })}
-          </View>
-        </View>
-      ))}
+              </View>
+              <GrammarModalScaleSvg mode={deduction} />
+              <View style={styles.miniRow}>
+                {(
+                  [
+                    ['cant', "0% Can't be"],
+                    ['might', '50% Might be'],
+                    ['must', '99% Must be'],
+                  ] as const
+                ).map(([mKey, mLbl]) => (
+                  <Pressable
+                    key={mKey}
+                    style={[ui.chip, deduction === mKey && ui.chipActive]}
+                    onPress={() => { tapHaptic('light'); setDeduction(mKey); }}
+                  >
+                    <Text style={[ui.chipText, deduction === mKey && ui.chipTextActive]}>{mLbl}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          )}
+
+          {visible.map((g) => (
+            <View key={g.id} style={[ui.card, { gap: 10 }]}>
+              <View style={styles.rowBetween}>
+                <Text style={styles.title}>{g.title}</Text>
+                <View style={ui.badge}><Text style={ui.badgeText}>{g.level}</Text></View>
+              </View>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+                {g.blocks.map((b) => (
+                  <View key={b.label} style={[styles.blk, { backgroundColor: b.bg }]}>
+                    <Text style={styles.blkTxt}>{b.label}</Text>
+                  </View>
+                ))}
+              </ScrollView>
+              <Pressable style={styles.sayBox} onPress={() => speakText(g.example)}>
+                <Text style={[styles.bold, { flex: 1 }]}>{g.example}</Text>
+                <IconVolume size={16} color={COLORS.abilities} />
+              </Pressable>
+              <Text style={ui.screenSub}>{g.tip}</Text>
+              <Text style={styles.bold}>Check: {g.q}</Text>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                {g.opts.map((opt) => {
+                  const ok = picked[g.id] === opt && opt === g.ans;
+                  const bad = picked[g.id] === opt && opt !== g.ans;
+                  return (
+                    <Pressable
+                      key={opt}
+                      style={[styles.btn, ok && styles.ok, bad && styles.bad]}
+                      onPress={() => { setPicked((p) => ({ ...p, [g.id]: opt })); tapHaptic(opt === g.ans ? 'success' : 'light'); }}
+                    >
+                      <Text style={styles.bold}>{opt}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          ))}
+        </>
+      )}
     </View>
   );
 };
@@ -376,6 +541,12 @@ const styles = StyleSheet.create({
   l2Tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 2, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
   l2Lbl: { fontSize: 9.8, fontWeight: '700', color: COLORS.ink, textAlign: 'center' },
   vCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
+  miniRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  compassPill: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: RADIUS.pill, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderDefault },
+  compassPillActive: { backgroundColor: COLORS.foundations, borderColor: COLORS.foundations },
+  compassTxt: { fontSize: 11, fontWeight: '800', color: COLORS.ink },
+  unitTag: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: RADIUS.sm, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
+  unitTagTxt: { fontSize: 11.5, fontWeight: '700', color: COLORS.inkSecondary },
   ok: { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

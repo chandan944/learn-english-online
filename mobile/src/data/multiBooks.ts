@@ -1,4 +1,13 @@
 import type { WordIconRef } from '../components/IllustratedWord';
+import type { IdiomVisualKind } from '../components/PhrasesGrammarVisuals';
+
+export interface GrammarSectionItem {
+  range: string;
+  title: string;
+  level: 'A1-A2' | 'B1' | 'B2-C1';
+  units: string[];
+  accent: string;
+}
 
 export interface MultiBookUnitItem {
   code: string;
@@ -509,13 +518,107 @@ export const EVERYDAY_PHRASES: PhraseCard[] = [
     note: 'Checkout payment & packaging.',
     icon: 'mat:wood',
   },
+  {
+    id: 'p21',
+    scenario: 'Directions',
+    casual: 'Go straight past the bank and take the second right.',
+    polite: 'Excuse me, is there a footpath to the station?',
+    note: 'DK Unit 46: Footpath (UK) / Sidewalk (US).',
+    icon: 'atlas:compass',
+  },
+  {
+    id: 'p22',
+    scenario: 'Directions',
+    casual: 'Turn left right after the town hall.',
+    polite: 'Could you show me on this map where the bridge is?',
+    note: 'Asking & confirming landmarks on foot.',
+    icon: 'town:bank',
+  },
+  {
+    id: 'p23',
+    scenario: 'Travel',
+    casual: 'Has our gate changed on the departures board?',
+    polite: 'Could you tell me which platform the express train leaves from?',
+    note: 'US: track · UK: platform.',
+    icon: 'obj:passport',
+  },
+  {
+    id: 'p24',
+    scenario: 'Travel',
+    casual: 'Can I leave my suitcase at reception before check-in?',
+    polite: 'I would like to extend my hotel stay by one night.',
+    note: 'DK Unit 47 Travel & accommodation.',
+    icon: 'home:house',
+  },
+  {
+    id: 'p25',
+    scenario: 'Work',
+    casual: "I'm snowed under right now—can I call you back at three?",
+    polite: 'Could we schedule a quick progress catch-up before lunch?',
+    note: 'DK Unit 39.5: snowed under = overloaded with work.',
+    icon: 'obj:watch',
+  },
+  {
+    id: 'p26',
+    scenario: 'Work',
+    casual: 'Can you give me a ballpark figure by five?',
+    polite: 'In a nutshell, our product launch timeline stays firm.',
+    note: 'DK Unit 41: Business idioms in action.',
+    icon: 'obj:tablet',
+  },
+  {
+    id: 'p27',
+    scenario: 'Cafe',
+    casual: 'Table for two by the window, please?',
+    polite: 'Could we see the dessert menu as well, please?',
+    note: 'Booking & polite restaurant follow-up.',
+    icon: 'food:fish',
+  },
+  {
+    id: 'p28',
+    scenario: 'Shopping',
+    casual: "I'm just looking around for now, thanks.",
+    polite: 'Do you offer free exchanges within thirty days?',
+    note: 'Natural retail browsing & return rules.',
+    icon: 'cloth:coat',
+  },
+  {
+    id: 'p29',
+    scenario: 'Clinic',
+    casual: 'Do I need to book a follow-up check next week?',
+    polite: 'Could you confirm the daily dose for these tablets?',
+    note: 'Clear clinic & pharmacy safety questions.',
+    icon: 'vb:pill',
+  },
+  {
+    id: 'p30',
+    scenario: 'Opinions',
+    casual: "Fair enough—let's go with Plan B then.",
+    polite: "I couldn't agree more with your summary.",
+    note: 'Natural agreement & decision wrap-up.',
+    icon: 'hobby:read',
+  },
 ];
 
-export const WORK_IDIOM_DRILLS = [
-  { icon: 'obj:book' as const, idiom: 'do it by the book', wrong: 'do everything by the instructions', opts: ['by the book', 'by the cover'], ans: 'by the book', note: 'Follow rules strictly.' },
-  { icon: 'obj:notebook' as const, idiom: 'on the same page', wrong: 'on the same chapter', opts: ['on the same page', 'on the same book'], ans: 'on the same page', note: 'Everyone agrees.' },
-  { icon: 'sport:soccer' as const, idiom: 'move the goalposts', wrong: 'moving the net', opts: ['move the goalposts', 'move the field'], ans: 'move the goalposts', note: 'Change agreed targets.' },
-  { icon: 'vb:printer' as const, idiom: 'red tape', wrong: 'red papers', opts: ['red tape', 'blue tape'], ans: 'red tape', note: 'Slow paperwork/rules.' },
+export const WORK_IDIOM_DRILLS: {
+  icon: WordIconRef;
+  visual: IdiomVisualKind;
+  idiom: string;
+  wrong: string;
+  opts: [string, string];
+  ans: string;
+  note: string;
+}[] = [
+  { icon: 'obj:book', visual: 'book', idiom: 'do it by the book', wrong: 'do everything by the instructions', opts: ['by the book', 'by the cover'], ans: 'by the book', note: 'Follow rules strictly.' },
+  { icon: 'obj:notebook', visual: 'page', idiom: 'on the same page', wrong: 'on the same chapter', opts: ['on the same page', 'on the same book'], ans: 'on the same page', note: 'Everyone agrees (Unit 41).' },
+  { icon: 'sport:soccer', visual: 'goalposts', idiom: 'move the goalposts', wrong: 'moving the net', opts: ['move the goalposts', 'move the field'], ans: 'move the goalposts', note: 'Change agreed targets.' },
+  { icon: 'vb:printer', visual: 'red_tape', idiom: 'red tape', wrong: 'red papers', opts: ['red tape', 'blue tape'], ans: 'red tape', note: 'Slow paperwork or official rules.' },
+  { icon: 'obj:watch', visual: 'clock', idiom: 'against the clock', wrong: 'working against the watch', opts: ['against the clock', 'against the watch'], ans: 'against the clock', note: 'Working under tight time pressure (Unit 08).' },
+  { icon: 'home:house', visual: 'fence', idiom: 'on the fence', wrong: 'sitting on the wall', opts: ['on the fence', 'on the wall'], ans: 'on the fence', note: 'Unwilling to decide between sides (Unit 08).' },
+  { icon: 'atlas:lightbulb', visual: 'box', idiom: 'think outside the box', wrong: 'think outside the carton', opts: ['outside the box', 'outside the room'], ans: 'outside the box', note: 'Solve problems creatively (Unit 41).' },
+  { icon: 'sport:tennis', visual: 'court', idiom: 'ball is in your court', wrong: 'ball is in your pitch', opts: ['in your court', 'in your pitch'], ans: 'in your court', note: 'Now it is your turn to act (Unit 41).' },
+  { icon: 'atlas:cloud', visual: 'snow', idiom: 'snowed under', wrong: 'rained under with tasks', opts: ['snowed under', 'rained under'], ans: 'snowed under', note: 'Overwhelmed with work (Unit 39.5).' },
+  { icon: 'hobby:hike', visual: 'mile', idiom: 'go the extra mile', wrong: 'goes the extra inch', opts: ['the extra mile', 'the extra inch'], ans: 'the extra mile', note: 'Make extra effort beyond expected (Unit 39.5).' },
 ];
 
 /** Visual Grammar Blueprints from GRAMMAR GUIDE.pdf progression. */
@@ -718,9 +821,183 @@ export const GRAMMAR_BLUEPRINTS: GrammarBlueprint[] = [
       { label: 'Focus Idea', bg: '#171714' },
     ],
     example: 'What makes visual learning fast is seeing context right away.',
-    tip: 'Spotlights one key reason in essays and presentations.',
+    tip: 'U87 Shifting focus: spotlights one key point in essays and talks.',
     q: '___ I appreciated most was her patience.',
     opts: ['What', 'That'],
     ans: 'What',
+  },
+  {
+    id: 'g15',
+    title: 'Future Perfect (Finished Before)',
+    level: 'L4',
+    blocks: [
+      { label: 'will have', bg: '#0369A1' },
+      { label: 'Past Participle (V3)', bg: '#6D28D9' },
+      { label: 'by + time', bg: '#0F766E' },
+    ],
+    example: 'By Friday evening, we will have finished every level.',
+    tip: 'U21 Future perfect describes something completed before a future milestone.',
+    q: 'By 9 PM, she ___ landed in Seoul.',
+    opts: ['will have', 'is going'],
+    ans: 'will have',
+  },
+  {
+    id: 'g16',
+    title: 'Wishes & Regrets (Wish + Past)',
+    level: 'L3',
+    blocks: [
+      { label: 'wish', bg: '#BE123C' },
+      { label: 'Past Simple (now)', bg: '#6D28D9' },
+      { label: 'had + V3 (past)', bg: '#C2410C' },
+    ],
+    example: 'I wish I spoke Japanese fluently! Yesterday I wished I had brought an umbrella.',
+    tip: 'U33 Wishes: step back one tense for unreal present or past regret.',
+    q: 'He wishes he ___ more time today.',
+    opts: ['had', 'has'],
+    ans: 'had',
+  },
+  {
+    id: 'g17',
+    title: 'Question Tags (Confirming)',
+    level: 'L3',
+    blocks: [
+      { label: 'Positive sentence', bg: '#0F766E' },
+      { label: 'Negative tag?', bg: '#C2410C' },
+    ],
+    example: "You've visited London before, haven't you?",
+    tip: 'U39 Question tags: match the auxiliary verb and flip positive/negative.',
+    q: "She isn't late today, ___ she?",
+    opts: ['is', 'does'],
+    ans: 'is',
+  },
+  {
+    id: 'g18',
+    title: 'Separable Phrasal Verbs',
+    level: 'L3',
+    blocks: [
+      { label: 'Verb', bg: '#047857' },
+      { label: 'Pronoun (it/them)', bg: '#0369A1' },
+      { label: 'Particle (up/off)', bg: '#6D28D9' },
+    ],
+    example: 'Turn off the light OR Turn it off before sleeping.',
+    tip: 'U55 Phrasal verbs: pronouns MUST sit between verb and particle.',
+    q: 'The coat was warm, so he put ___ on.',
+    opts: ['it', 'on it'],
+    ans: 'it',
+  },
+  {
+    id: 'g19',
+    title: 'Equal Comparisons (as ... as)',
+    level: 'L2',
+    blocks: [
+      { label: 'as', bg: '#0369A1' },
+      { label: 'Base Adjective', bg: '#4D7C0F' },
+      { label: 'as', bg: '#0369A1' },
+    ],
+    example: 'This audio track is just as clear as the studio recording.',
+    tip: 'U96 As...as uses the plain base adjective—never add -er inside as...as.',
+    q: 'Today is not as ___ as yesterday.',
+    opts: ['cold', 'colder'],
+    ans: 'cold',
+  },
+  {
+    id: 'g20',
+    title: 'Too vs Enough Precision',
+    level: 'L2',
+    blocks: [
+      { label: 'too + adj', bg: '#BE123C' },
+      { label: 'adj + enough', bg: '#047857' },
+      { label: 'enough + noun', bg: '#0F766E' },
+    ],
+    example: 'The bag is too heavy, but we are strong enough and have enough time.',
+    tip: 'U104 Order rule: enough comes AFTER adjectives ("warm enough") and BEFORE nouns ("enough tea").',
+    q: 'Is this coffee ___ to drink now?',
+    opts: ['cool enough', 'enough cool'],
+    ans: 'cool enough',
+  },
+];
+
+/** Complete 120-Unit DK Grammar Guide Index mapped directly from GRAMMAR GUIDE.pdf. */
+export const GRAMMAR_GUIDE_SECTIONS: GrammarSectionItem[] = [
+  {
+    range: 'U1 - U16',
+    title: 'Present & Past Foundations',
+    level: 'A1-A2',
+    accent: '#0F766E',
+    units: [
+      'U1 Present Simple',
+      'U4 Present Continuous',
+      'U6 Imperatives',
+      'U7-9 Past Simple & Questions',
+      'U10 Past Continuous',
+      'U11-14 Present & Past Perfect',
+      'U15 Used to & Would',
+    ],
+  },
+  {
+    range: 'U17 - U33',
+    title: 'Future, Passive & Conditionals',
+    level: 'B1',
+    accent: '#0369A1',
+    units: [
+      'U17-19 Going to, Will & Timetables',
+      'U20-21 Future Continuous & Perfect',
+      'U24-28 Passive Constructions',
+      'U29-31 Zero/1st/2nd/3rd Conditionals',
+      'U32 Future Possibilities',
+      'U33 Wishes & Regrets',
+    ],
+  },
+  {
+    range: 'U34 - U48',
+    title: 'Questions & Reported Speech',
+    level: 'B1',
+    accent: '#C2410C',
+    units: [
+      'U34-37 Object vs Subject Questions',
+      'U38 Indirect Polite Questions',
+      'U39 Question Tags',
+      'U43-44 Reported Speech Backshift',
+      'U47 Reported Questions',
+    ],
+  },
+  {
+    range: 'U49 - U62',
+    title: 'Verb Patterns, Phrasals & Modals',
+    level: 'B1',
+    accent: '#6D28D9',
+    units: [
+      'U49-50 Action vs State Verbs',
+      'U51-53 Gerunds, Infinitives & Objects',
+      'U55 Separable Phrasal Verbs',
+      'U56-60 Ability, Offers & Obligations',
+      'U61-62 Deduction (Must / Might / Can\'t)',
+    ],
+  },
+  {
+    range: 'U63 - U91',
+    title: 'Determiners, Clauses & Advanced Syntax',
+    level: 'B2-C1',
+    accent: '#BE123C',
+    units: [
+      'U63-68 Articles, None, Each & Both',
+      'U69-76 Countable/Uncountable & Quantity',
+      'U77-80 Reflexive & Indefinite Pronouns',
+      'U81-84 Relative Clauses & Wh-ever',
+      'U87-91 Clefts, Inversion & Ellipsis',
+    ],
+  },
+  {
+    range: 'U92 - U120',
+    title: 'Modifiers, Linking & Conversation Fluency',
+    level: 'B2-C1',
+    accent: '#047857',
+    units: [
+      'U92-97 Gradable Adjectives, As...as & Superlatives',
+      'U98-104 Adverbs, So/Such & Too/Enough',
+      'U105-109 Place, Time & Dependent Prepositions',
+      'U110-115 Conjunctions, Prefixes & Suffixes',
+      'U116-120 Sequencing, Hedging & Conversation',
+    ],
   },
 ];
