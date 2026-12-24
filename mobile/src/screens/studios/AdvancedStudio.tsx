@@ -9,6 +9,20 @@ import {
   PassiveShiftSvg,
   PastPerfectTimelineSvg,
 } from '../../components/AdvancedVisuals';
+import {
+  L3Game01Conversation,
+  L3Game02TensesStory,
+  L3Game03PhrasalsVoice,
+  L3Game04DeductionModals,
+  L3Game05ReportedWishes,
+} from '../games/level34/Level3Games';
+import {
+  L4Game01InversionClefts,
+  L4Game02MixedRegrets,
+  L4Game03HedgeDiplomacy,
+  L4Game04ParticiplesSubjunctive,
+  L4Game05CritiqueIdioms,
+} from '../games/level34/Level4Games';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -28,6 +42,10 @@ const L3_UNITS: SyllabusUnit[] = [
   { code: 'B1.6', title: 'First & second conditionals', focus: 'Real future vs hypothetical situations', icon: 'atlas:compass' },
   { code: 'B1.7', title: 'Phrasal verbs in daily life', focus: 'give up, look after, turn down, figure out', icon: 'vb:wifi' },
   { code: 'B1.8', title: 'Reported speech', focus: 'Reporting statements & questions accurately', icon: 'subj:english' },
+  { code: 'B1.9', title: 'Plans, promises & will', focus: 'Instant decisions vs scheduled arrangements', icon: 'obj:passport' },
+  { code: 'B1.10', title: 'Polite requests & offers', focus: 'Would you mind + -ing / Could I...', icon: 'food:coffee' },
+  { code: 'B1.11', title: 'Past habits (used to)', focus: 'Finished past routines vs states now', icon: 'hobby:hike' },
+  { code: 'B1.12', title: 'Wishes & regrets', focus: 'wish + Past Simple / Past Perfect', icon: 'atlas:cloud' },
 ];
 
 const L4_UNITS: SyllabusUnit[] = [
@@ -39,17 +57,52 @@ const L4_UNITS: SyllabusUnit[] = [
   { code: 'C1.6', title: 'Subjunctive & formal proposals', focus: 'We recommend that he attend immediately.', icon: 'town:bank' },
   { code: 'C1.7', title: 'Diplomatic disagreement', focus: 'Softening critiques in meetings', icon: 'inst:saxophone' },
   { code: 'C1.8', title: 'Business & native idioms', focus: 'Ballpark figure, move the goalposts, red tape', icon: 'vb:printer' },
+  { code: 'C1.9', title: 'Causatives (have / get done)', focus: 'Arranging expert services professionally', icon: 'vb:paintbrush' },
+  { code: 'C1.10', title: 'Impersonal press reporting', focus: 'It is understood that / is said to have...', icon: 'vb:newspaper' },
+  { code: 'C1.11', title: 'Future Perfect milestones', focus: 'will have completed before deadline', icon: 'obj:watch' },
+  { code: 'C1.12', title: 'Ellipsis & substitution', focus: 'Compact fluent style using so / neither / one', icon: 'obj:book' },
 ];
 
-export const AdvancedStudio: React.FC<{ level: '3' | '4' }> = ({ level }) => {
+const L3_GAME_LIST: Array<{ code: string; title: string; focus: string; icon: WordIconRef }> = [
+  { code: 'L3-01', title: 'Question Tags & Requests', focus: 'Tag polarity, polite -ing requests & 1st conditional', icon: 'town:cafe' },
+  { code: 'L3-02', title: 'Interrupted Tenses & Past Perfect', focus: 'Clash timeline, was + -ing vs had + V3', icon: 'atlas:rain' },
+  { code: 'L3-03', title: 'Separable Phrasals & Passive', focus: 'Pronoun-split slot + passive object fronting', icon: 'mat:wood' },
+  { code: 'L3-04', title: 'Detective Modal Deductions', focus: 'Must / might / can\'t clue spotlight & rules', icon: 'atlas:lightbulb' },
+  { code: 'L3-05', title: 'Reported Speech & Wishes', focus: 'Backshift mirror, reported questions & wish', icon: 'subj:english' },
+];
+
+const L4_GAME_LIST: Array<{ code: string; title: string; focus: string; icon: WordIconRef }> = [
+  { code: 'L4-01', title: 'Negative Inversion & Clefts', focus: 'Seldom have I, Not only did & What-cleft focus', icon: 'vb:atom' },
+  { code: 'L4-02', title: 'Mixed Time Bridges & Causatives', focus: 'Past cause + present result & Future Perfect', icon: 'atlas:rocket' },
+  { code: 'L4-03', title: 'Diplomatic Stance & Hedging', focus: 'Executive softening slider & distancing language', icon: 'inst:saxophone' },
+  { code: 'L4-04', title: 'Participles & Formal Subjunctive', focus: 'Having + V3 fronting & bare mandative verbs', icon: 'obj:laptop' },
+  { code: 'L4-05', title: 'Press Reporting & Mastery Finale', focus: 'Impersonal passives & workplace idioms boss round', icon: 'vb:newspaper' },
+];
+
+export const AdvancedStudio: React.FC<{
+  level: '3' | '4';
+  completedCodes?: string[];
+  onMarkComplete?: (code: string) => void;
+}> = ({ level, completedCodes = [], onMarkComplete }) => {
   const [ans, setAns] = useState<Record<number, string>>({});
-  const [tab, setTab] = useState<'lab' | 'syllabus'>('lab');
+  const [tab, setTab] = useState<'games' | 'lab' | 'syllabus'>('games');
+  const [activeGame, setActiveGame] = useState<string | null>(null);
+  const [localDone, setLocalDone] = useState<string[]>([]);
   const [timelineFocus, setTimelineFocus] = useState<'perfect' | 'continuous' | 'simple'>('perfect');
   const [isPassive, setIsPassive] = useState(true);
   const [condTier, setCondTier] = useState<0 | 1 | 2 | 3>(2);
   const [isInverted, setIsInverted] = useState(true);
 
   const syllabus = level === '3' ? L3_UNITS : L4_UNITS;
+  const gameList = level === '3' ? L3_GAME_LIST : L4_GAME_LIST;
+  const doneSet = new Set([...completedCodes, ...localDone]);
+
+  const completeGame = (code: string) => {
+    tapHaptic('success');
+    if (!localDone.includes(code)) setLocalDone((p) => [...p, code]);
+    onMarkComplete?.(code);
+    setActiveGame(null);
+  };
 
   const labs =
     level === '3'
@@ -72,20 +125,75 @@ export const AdvancedStudio: React.FC<{ level: '3' | '4' }> = ({ level }) => {
 
   const solved = labs.filter((m, i) => ans[i] === m.ans).length;
 
+  if (activeGame) {
+    return (
+      <View style={{ gap: 11 }}>
+        <Pressable style={advStyles.backPill} onPress={() => setActiveGame(null)}>
+          <Text style={styles.bold}>All Level {level} Interactive Games</Text>
+        </Pressable>
+        {activeGame === 'L3-01' && <L3Game01Conversation onFinish={() => completeGame('L3-01')} />}
+        {activeGame === 'L3-02' && <L3Game02TensesStory onFinish={() => completeGame('L3-02')} />}
+        {activeGame === 'L3-03' && <L3Game03PhrasalsVoice onFinish={() => completeGame('L3-03')} />}
+        {activeGame === 'L3-04' && <L3Game04DeductionModals onFinish={() => completeGame('L3-04')} />}
+        {activeGame === 'L3-05' && <L3Game05ReportedWishes onFinish={() => completeGame('L3-05')} />}
+        {activeGame === 'L4-01' && <L4Game01InversionClefts onFinish={() => completeGame('L4-01')} />}
+        {activeGame === 'L4-02' && <L4Game02MixedRegrets onFinish={() => completeGame('L4-02')} />}
+        {activeGame === 'L4-03' && <L4Game03HedgeDiplomacy onFinish={() => completeGame('L4-03')} />}
+        {activeGame === 'L4-04' && <L4Game04ParticiplesSubjunctive onFinish={() => completeGame('L4-04')} />}
+        {activeGame === 'L4-05' && <L4Game05CritiqueIdioms onFinish={() => completeGame('L4-05')} />}
+      </View>
+    );
+  }
+
   return (
     <View style={{ gap: 11 }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+        <Pressable style={[ui.chip, tab === 'games' && ui.chipActive]} onPress={() => setTab('games')}>
+          <Text style={[ui.chipText, tab === 'games' && ui.chipTextActive]}>
+            Play Games ({gameList.filter((g) => doneSet.has(g.code)).length}/{gameList.length})
+          </Text>
+        </Pressable>
         <Pressable style={[ui.chip, tab === 'lab' && ui.chipActive]} onPress={() => setTab('lab')}>
           <Text style={[ui.chipText, tab === 'lab' && ui.chipTextActive]}>
-            Visual Mastery Lab ({solved}/{labs.length})
+            Visual Lab ({solved}/{labs.length})
           </Text>
         </Pressable>
         <Pressable style={[ui.chip, tab === 'syllabus' && ui.chipActive]} onPress={() => setTab('syllabus')}>
           <Text style={[ui.chipText, tab === 'syllabus' && ui.chipTextActive]}>
-            {level === '3' ? 'B1 Syllabus (8)' : 'C1 Syllabus (8)'}
+            {level === '3' ? 'B1 Syllabus (12)' : 'C1 Syllabus (12)'}
           </Text>
         </Pressable>
       </ScrollView>
+
+      {tab === 'games' && (
+        <View style={{ gap: 10 }}>
+          {gameList.map((g) => {
+            const isDone = doneSet.has(g.code);
+            return (
+              <Pressable
+                key={g.code}
+                style={[ui.card, styles.row, isDone && styles.ok]}
+                onPress={() => {
+                  tapHaptic('light');
+                  setActiveGame(g.code);
+                }}
+              >
+                <IllustratedWordSvg icon={g.icon} size={50} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={styles.eyebrow}>
+                    {g.code} · {isDone ? 'COMPLETED' : 'INTERACTIVE MISSION'}
+                  </Text>
+                  <Text style={styles.title}>{g.title}</Text>
+                  <Text style={ui.screenSub}>{g.focus}</Text>
+                </View>
+                <View style={[advStyles.playPill, isDone && advStyles.playPillDone]}>
+                  <Text style={advStyles.playTxt}>{isDone ? 'Replay' : 'Play'}</Text>
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
 
       {tab === 'lab' && (
         <View style={[ui.card, { gap: 12 }]}>
@@ -375,4 +483,23 @@ const advStyles = StyleSheet.create({
   pillTxt: { fontSize: 11.5, fontWeight: '700', color: COLORS.ink },
   pillTxtActive: { color: '#FFFFFF' },
   divider: { height: 1, backgroundColor: COLORS.borderSubtle },
+  backPill: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.elevated,
+    borderWidth: 1,
+    borderColor: COLORS.borderDefault,
+  },
+  playPill: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.hobbies,
+  },
+  playPillDone: {
+    backgroundColor: COLORS.foundations,
+  },
+  playTxt: { fontSize: 12, fontWeight: '700', color: '#FFFFFF' },
 });

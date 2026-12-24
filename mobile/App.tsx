@@ -504,6 +504,8 @@ export default function App() {
           )}
           {tab === 'books' && (
             <LibraryScreen
+              completedCodes={completed}
+              onMarkComplete={markComplete}
               onOpenLevel1Games={() => setTab('games')}
               onPracticeInChat={(phrase) => openChat('peer-maya', phrase)}
             />

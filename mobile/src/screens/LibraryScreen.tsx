@@ -37,11 +37,15 @@ const BOOK_COVER_ART: Record<string, number> = {
 };
 
 interface LibraryScreenProps {
+  completedCodes?: string[];
+  onMarkComplete?: (code: string) => void;
   onOpenLevel1Games?: () => void;
   onPracticeInChat?: (phrase?: string) => void;
 }
 
 export const LibraryScreen: React.FC<LibraryScreenProps> = ({
+  completedCodes = [],
+  onMarkComplete,
   onOpenLevel1Games,
   onPracticeInChat,
 }) => {
@@ -71,9 +75,15 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
           <PhrasesStudio onPracticeInChat={onPracticeInChat ?? (() => setOpenBookId(null))} />
         )}
         {openBook.id === 'grammar-guide' && <GrammarStudio />}
-        {openBook.id === 'level-2' && <Level2to4Studio level="2" />}
-        {openBook.id === 'level-3' && <Level2to4Studio level="3" />}
-        {openBook.id === 'level-4' && <Level2to4Studio level="4" />}
+        {openBook.id === 'level-2' && (
+          <Level2to4Studio level="2" completedCodes={completedCodes} onMarkComplete={onMarkComplete} />
+        )}
+        {openBook.id === 'level-3' && (
+          <Level2to4Studio level="3" completedCodes={completedCodes} onMarkComplete={onMarkComplete} />
+        )}
+        {openBook.id === 'level-4' && (
+          <Level2to4Studio level="4" completedCodes={completedCodes} onMarkComplete={onMarkComplete} />
+        )}
       </ScrollView>
     );
   }

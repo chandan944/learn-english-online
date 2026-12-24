@@ -369,7 +369,11 @@ export const GrammarStudio: React.FC = () => {
 
 const L2_PLAYABLE = new Set(Array.from({ length: 49 }, (_, i) => String(i + 1).padStart(2, '0')));
 
-export const Level2to4Studio: React.FC<{ level: '2' | '3' | '4' }> = ({ level }) => {
+export const Level2to4Studio: React.FC<{
+  level: '2' | '3' | '4';
+  completedCodes?: string[];
+  onMarkComplete?: (code: string) => void;
+}> = ({ level, completedCodes = [], onMarkComplete }) => {
   const [ans, setAns] = useState<Record<number, string>>({});
   const [activeL2, setActiveL2] = useState<string | null>(null);
   const [doneL2, setDoneL2] = useState<string[]>([]);
@@ -379,6 +383,7 @@ export const Level2to4Studio: React.FC<{ level: '2' | '3' | '4' }> = ({ level })
       const finishL2 = (code: string) => {
         tapHaptic('success');
         if (!doneL2.includes(code)) setDoneL2((p) => [...p, code]);
+        onMarkComplete?.(`L2-${code}`);
         setActiveL2(null);
       };
       return (
@@ -519,7 +524,13 @@ export const Level2to4Studio: React.FC<{ level: '2' | '3' | '4' }> = ({ level })
     );
   }
 
-  return <AdvancedStudio level={level} />;
+  return (
+    <AdvancedStudio
+      level={level}
+      completedCodes={completedCodes}
+      onMarkComplete={onMarkComplete}
+    />
+  );
 };
 
 const styles = StyleSheet.create({

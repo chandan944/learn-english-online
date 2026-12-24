@@ -57,7 +57,34 @@ import {
   Unit04SceneBanner,
   Unit05SceneBanner,
 } from '../components/UnitSceneBanners';
+import {
+  ConditionalMeterSvg,
+  InversionFlipSvg,
+  PassiveShiftSvg,
+} from '../components/AdvancedVisuals';
+import {
+  C1HedgeScaleSvg,
+  DeductionSpotlightSvg,
+  MixedBridgeSvg,
+  ReportedMirrorSvg,
+  SeparableSlotSvg,
+  TenseClashSvg,
+} from '../components/Level34GameVisuals';
 import { tapHaptic } from '../core/adapters';
+import {
+  L3Game01Conversation,
+  L3Game02TensesStory,
+  L3Game03PhrasalsVoice,
+  L3Game04DeductionModals,
+  L3Game05ReportedWishes,
+} from './games/level34/Level3Games';
+import {
+  L4Game01InversionClefts,
+  L4Game02MixedRegrets,
+  L4Game03HedgeDiplomacy,
+  L4Game04ParticiplesSubjunctive,
+  L4Game05CritiqueIdioms,
+} from './games/level34/Level4Games';
 import { COLORS, RADIUS } from '../theme/tokens';
 import { ui } from '../theme/ui';
 import { Unit01Game } from './games/Unit01Game';
@@ -164,6 +191,16 @@ const HUB_ITEMS = [
   { code: '46', ch: 'CH 07', title: 'Describing ability', sub: '5-tier skill equalizer bar & modifier rules', meta: '2 games' },
   { code: '47', ch: 'CH 07', title: 'Wishes and desires', sub: "I'd like to builder & would / want drills", meta: '2 games' },
   { code: '48', ch: 'CH 07', title: 'Studying', sub: '12 school subject SVGs & Level 1 graduation', meta: '2 games' },
+  { code: 'L3-01', ch: 'L3 B1', title: 'B1 Conversation & Question Tags', sub: 'Polarity tags, polite requests & future conditionals', meta: '3 games' },
+  { code: 'L3-02', ch: 'L3 B1', title: 'B1 Interrupted Tenses & Past Perfect', sub: 'Clash timeline, was + -ing vs had + V3 builder', meta: '3 games' },
+  { code: 'L3-03', ch: 'L3 B1', title: 'B1 Separable Phrasals & Passive', sub: 'Pronoun-split tracks & object fronting quiz', meta: '3 games' },
+  { code: 'L3-04', ch: 'L3 B1', title: 'B1 Detective Modal Deductions', sub: 'Clue spotlight for must / might / can\'t be', meta: '3 games' },
+  { code: 'L3-05', ch: 'L3 B1', title: 'B1 Reported Speech & Wishes', sub: 'Tense backshift mirror, reported questions & wish', meta: '3 games' },
+  { code: 'L4-01', ch: 'L4 C1', title: 'C1 Inversion & Cleft Focus', sub: 'Seldom have I, Not only did & What-cleft spotlight', meta: '3 games' },
+  { code: 'L4-02', ch: 'L4 C1', title: 'C1 Mixed Conditionals & Causatives', sub: 'Past cause to present bridge & Future Perfect', meta: '3 games' },
+  { code: 'L4-03', ch: 'L4 C1', title: 'C1 Diplomatic Hedging & Stance', sub: 'Executive register slider & boardroom softening', meta: '3 games' },
+  { code: 'L4-04', ch: 'L4 C1', title: 'C1 Participles & Formal Subjunctive', sub: 'Having + V3 clauses & bare mandative verbs', meta: '3 games' },
+  { code: 'L4-05', ch: 'L4 C1', title: 'C1 Media Reporting & Idiom Mastery', sub: 'Impersonal press passives & idiom boss finale', meta: '3 games' },
 ];
 
 const renderCover = (code: string, h = 128) => {
@@ -215,6 +252,17 @@ const renderCover = (code: string, h = 128) => {
     case '45': return <Unit45SceneBanner height={h} />;
     case '46': return <Unit46SceneBanner height={h} />;
     case '47': return <Unit47SceneBanner height={h} />;
+    case '48': return <Unit48SceneBanner height={h} />;
+    case 'L3-01': return <View style={{ padding: 6 }}><ConditionalMeterSvg tier={1} /></View>;
+    case 'L3-02': return <View style={{ padding: 6 }}><TenseClashSvg mode="interrupted" /></View>;
+    case 'L3-03': return <View style={{ padding: 6 }}><SeparableSlotSvg split /></View>;
+    case 'L3-04': return <View style={{ padding: 6 }}><DeductionSpotlightSvg clue="lights" /></View>;
+    case 'L3-05': return <View style={{ padding: 6 }}><ReportedMirrorSvg reported /></View>;
+    case 'L4-01': return <View style={{ padding: 6 }}><InversionFlipSvg inverted /></View>;
+    case 'L4-02': return <View style={{ padding: 6 }}><MixedBridgeSvg mixed /></View>;
+    case 'L4-03': return <View style={{ padding: 6 }}><C1HedgeScaleSvg hedged /></View>;
+    case 'L4-04': return <View style={{ padding: 6 }}><PassiveShiftSvg passive /></View>;
+    case 'L4-05': return <View style={{ padding: 6 }}><ReportedMirrorSvg reported /></View>;
     default: return <Unit48SceneBanner height={h} />;
   }
 };
@@ -237,7 +285,7 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
   const [active, setActive] = useState<string | null>(initialUnit);
   const [doneCode, setDoneCode] = useState<string | null>(null);
   const [chFilter, setChFilter] = useState<
-    'ALL' | 'CH 01' | 'CH 02' | 'CH 03' | 'CH 04' | 'CH 05' | 'CH 06' | 'CH 07'
+    'ALL' | 'CH 01' | 'CH 02' | 'CH 03' | 'CH 04' | 'CH 05' | 'CH 06' | 'CH 07' | 'L3 B1' | 'L4 C1'
   >('ALL');
   const doneSet = new Set(completedCodes);
 
@@ -251,7 +299,8 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
   };
 
   if (doneCode) {
-    const next = HUB_ITEMS.find((x) => Number(x.code) === Number(doneCode) + 1);
+    const idx = HUB_ITEMS.findIndex((x) => x.code === doneCode);
+    const next = idx >= 0 ? HUB_ITEMS[idx + 1] : undefined;
     return (
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.doneCard}>
@@ -274,7 +323,7 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
               <Text style={ui.btnSecondaryText}>Practice in Chat</Text>
             </Pressable>
             <Pressable style={ui.btnSecondary} onPress={() => { setDoneCode(null); setActive(null); onClearInitial(); }}>
-              <Text style={ui.btnSecondaryText}>All 48 Visual Units</Text>
+              <Text style={ui.btnSecondaryText}>All 58 Visual Units</Text>
             </Pressable>
           </View>
         </View>
@@ -286,18 +335,18 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
     return (
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <View style={{ gap: 4 }}>
-          <Text style={ui.kicker}>Visual Studio · 128 Interactive Games</Text>
-          <Text style={ui.screenTitle}>Play Units 01–48</Text>
+          <Text style={ui.kicker}>Visual Studio · 158+ Interactive Challenges</Text>
+          <Text style={ui.screenTitle}>Play Levels 1, 3 & 4</Text>
           <Text style={ui.screenSub}>
-            Complete Level 1 (Chapters 1–7) — 100% offline with bespoke artwork, cutaway house, street maps & 200+ SVGs.
+            48 Level 1 units plus 10 Level 3 (B1) and Level 4 (C1) visual interactive games with 200+ SVGs.
           </Text>
         </View>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-          {(['ALL', 'CH 01', 'CH 02', 'CH 03', 'CH 04', 'CH 05', 'CH 06', 'CH 07'] as const).map((f) => (
+          {(['ALL', 'CH 01', 'CH 02', 'CH 03', 'CH 04', 'CH 05', 'CH 06', 'CH 07', 'L3 B1', 'L4 C1'] as const).map((f) => (
             <Pressable key={f} style={[ui.chip, chFilter === f && ui.chipActive]} onPress={() => setChFilter(f)}>
               <Text style={[ui.chipText, chFilter === f && ui.chipTextActive]}>
-                {f === 'ALL' ? 'All · 48' : f}
+                {f === 'ALL' ? 'All · 58' : f}
               </Text>
             </Pressable>
           ))}
@@ -332,12 +381,12 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
   return (
     <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
       <Pressable style={styles.backRow} onPress={() => { tapHaptic('light'); setActive(null); onClearInitial(); }}>
-        <Text style={styles.backText}>All 48 Visual Units</Text>
+        <Text style={styles.backText}>All 58 Visual Units</Text>
       </Pressable>
 
       {active === '01' && <Unit01Game banner={UNIT_01_ART} onFinish={() => finish('01')} />}
       {active === '02' && <Unit02Countries banner={UNIT_02_ART} onFinish={() => finish('02')} />}
-      {active !== '01' && active !== '02' && (
+      {active !== '01' && active !== '02' && !active.startsWith('L3-') && !active.startsWith('L4-') && (
         <View style={styles.sceneBanner}>{renderCover(active, 152)}</View>
       )}
       {active === '03' && <Unit03Ages onFinish={() => finish('03')} />}
@@ -386,6 +435,16 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
       {active === '46' && <Unit46SkillLevel onFinish={() => finish('46')} />}
       {active === '47' && <Unit47Wishes onFinish={() => finish('47')} />}
       {active === '48' && <Unit48Studying onFinish={() => finish('48')} />}
+      {active === 'L3-01' && <L3Game01Conversation onFinish={() => finish('L3-01')} />}
+      {active === 'L3-02' && <L3Game02TensesStory onFinish={() => finish('L3-02')} />}
+      {active === 'L3-03' && <L3Game03PhrasalsVoice onFinish={() => finish('L3-03')} />}
+      {active === 'L3-04' && <L3Game04DeductionModals onFinish={() => finish('L3-04')} />}
+      {active === 'L3-05' && <L3Game05ReportedWishes onFinish={() => finish('L3-05')} />}
+      {active === 'L4-01' && <L4Game01InversionClefts onFinish={() => finish('L4-01')} />}
+      {active === 'L4-02' && <L4Game02MixedRegrets onFinish={() => finish('L4-02')} />}
+      {active === 'L4-03' && <L4Game03HedgeDiplomacy onFinish={() => finish('L4-03')} />}
+      {active === 'L4-04' && <L4Game04ParticiplesSubjunctive onFinish={() => finish('L4-04')} />}
+      {active === 'L4-05' && <L4Game05CritiqueIdioms onFinish={() => finish('L4-05')} />}
     </ScrollView>
   );
 };
