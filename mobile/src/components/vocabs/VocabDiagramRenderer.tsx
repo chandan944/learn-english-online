@@ -2200,6 +2200,247 @@ const Cat27SchoolStudyDiagram: React.FC<{
   </Svg>
 );
 
+const Cat28TechMediaDiagram: React.FC<{
+  onPick: (word: string) => void;
+}> = ({ onPick }) => (
+  <Svg width="100%" height={198} viewBox="0 0 360 198">
+    {/* Left Panel: Devices and Audio */}
+    <Rect x={6} y={6} width={170} height={186} rx={12} fill="#E7F4F2" stroke="#0F766E" strokeWidth={1.5} />
+    <SvgText x={91} y={22} textAnchor="middle" fill="#134E4A" fontSize={10} fontWeight="800">
+      Devices and Audio
+    </SvgText>
+
+    {/* Mini Phone */}
+    <Rect x={36} y={31} width={28} height={42} rx={5} fill="#1E293B" stroke="#0F172A" strokeWidth={1.6} onPress={() => onPick('Phone')} />
+    <Rect x={40} y={36} width={20} height={29} rx={2} fill="#38BDF8" onPress={() => onPick('Phone')} />
+    <Rect x={18} y={77} width={64} height={22} rx={7} fill="#0F766E" onPress={() => onPick('Phone')} />
+    <SvgText x={50} y={91} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Phone')}>
+      Phone
+    </SvgText>
+
+    {/* Mini Laptop */}
+    <Rect x={108} y={34} width={44} height={27} rx={3} fill="#1E293B" stroke="#0F172A" strokeWidth={1.5} onPress={() => onPick('Laptop')} />
+    <Rect x={112} y={38} width={36} height={19} fill="#14B8A6" onPress={() => onPick('Laptop')} />
+    <Polygon points="101,67 108,62 152,62 159,67 156,72 104,72" fill="#94A3B8" onPress={() => onPick('Laptop')} />
+    <Rect x={96} y={77} width={68} height={22} rx={7} fill="#0369A1" onPress={() => onPick('Laptop')} />
+    <SvgText x={130} y={91} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Laptop')}>
+      Laptop
+    </SvgText>
+
+    {/* Headphones */}
+    <Path d="M26 142 V132 A20 20 0 0 1 66 132 V142" fill="none" stroke="#0F766E" strokeWidth={4} strokeLinecap="round" onPress={() => onPick('Headphones')} />
+    <Rect x={21} y={136} width={9} height={15} rx={4} fill="#14B8A6" onPress={() => onPick('Headphones')} />
+    <Rect x={62} y={136} width={9} height={15} rx={4} fill="#14B8A6" onPress={() => onPick('Headphones')} />
+    <Rect x={82} y={122} width={82} height={26} rx={7} fill="#0D9488" onPress={() => onPick('Headphones')} />
+    <SvgText x={123} y={139} textAnchor="middle" fill="#FFFFFF" fontSize={8.5} fontWeight="800" onPress={() => onPick('Headphones')}>
+      Headphones
+    </SvgText>
+
+    <Rect x={18} y={160} width={146} height={22} rx={7} fill="#FFFFFF" stroke="#0F766E" strokeWidth={1.2} onPress={() => onPick('Internet')} />
+    <SvgText x={91} y={174} textAnchor="middle" fill="#134E4A" fontSize={8.5} fontWeight="800" onPress={() => onPick('Internet')}>
+      Phone, Laptop and Internet
+    </SvgText>
+
+    {/* Right Panel: Camera, Wi-Fi and Web */}
+    <Rect x={184} y={6} width={170} height={186} rx={12} fill="#EFF6FF" stroke="#0284C7" strokeWidth={1.5} />
+    <SvgText x={269} y={22} textAnchor="middle" fill="#0C4A6E" fontSize={10} fontWeight="800">
+      Media and Network
+    </SvgText>
+
+    {/* Mini Camera */}
+    <Rect x={206} y={40} width={44} height={28} rx={5} fill="#0F766E" stroke="#134E4A" strokeWidth={1.5} onPress={() => onPick('Camera')} />
+    <Circle cx={228} cy={54} r={8.5} fill="#0F172A" stroke="#FFFFFF" strokeWidth={2} onPress={() => onPick('Camera')} />
+    <Circle cx={228} cy={54} r={4} fill="#38BDF8" onPress={() => onPick('Camera')} />
+    <Rect x={196} y={77} width={64} height={22} rx={7} fill="#1E293B" onPress={() => onPick('Camera')} />
+    <SvgText x={228} y={91} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Camera')}>
+      Camera
+    </SvgText>
+
+    {/* Wi-Fi Arcs */}
+    <Path d="M291 49 Q308 35 325 49" fill="none" stroke="#0284C7" strokeWidth={3.5} strokeLinecap="round" onPress={() => onPick('Wi-Fi')} />
+    <Path d="M297 56 Q308 47 319 56" fill="none" stroke="#0EA5E9" strokeWidth={3.5} strokeLinecap="round" onPress={() => onPick('Wi-Fi')} />
+    <Circle cx={308} cy={64} r={3.5} fill="#0284C7" onPress={() => onPick('Wi-Fi')} />
+    <Rect x={276} y={77} width={64} height={22} rx={7} fill="#0284C7" onPress={() => onPick('Wi-Fi')} />
+    <SvgText x={308} y={91} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Wi-Fi')}>
+      Wi-Fi
+    </SvgText>
+
+    {/* Browser Window */}
+    <Rect x={196} y={114} width={64} height={36} rx={4} fill="#FFFFFF" stroke="#0284C7" strokeWidth={1.6} onPress={() => onPick('Browser')} />
+    <Rect x={196} y={114} width={64} height={9} rx={3} fill="#0284C7" onPress={() => onPick('Browser')} />
+    <Circle cx={228} cy={136} r={6} fill="#38BDF8" onPress={() => onPick('Browser')} />
+    <Rect x={272} y={122} width={70} height={26} rx={7} fill="#6D28D9" onPress={() => onPick('Browser')} />
+    <SvgText x={307} y={139} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Browser')}>
+      Browser
+    </SvgText>
+
+    <Rect x={196} y={160} width={146} height={22} rx={7} fill="#FFFFFF" stroke="#0284C7" strokeWidth={1.2} onPress={() => onPick('Search')} />
+    <SvgText x={269} y={174} textAnchor="middle" fill="#0C4A6E" fontSize={8.5} fontWeight="800" onPress={() => onPick('Search')}>
+      Search, Wi-Fi and Browser
+    </SvgText>
+  </Svg>
+);
+
+const Cat29AnimalsOceanDiagram: React.FC<{
+  onPick: (word: string) => void;
+}> = ({ onPick }) => (
+  <Svg width="100%" height={198} viewBox="0 0 360 198">
+    {/* Left Panel: Land Wildlife and Pets */}
+    <Rect x={6} y={6} width={170} height={186} rx={12} fill="#E7F5EF" stroke="#047857" strokeWidth={1.5} />
+    <SvgText x={91} y={22} textAnchor="middle" fill="#065F46" fontSize={10} fontWeight="800">
+      Pets and Wildlife
+    </SvgText>
+
+    {/* Mini Dog */}
+    <Ellipse cx={34} cy={52} rx={4} ry={8} fill="#92400E" />
+    <Ellipse cx={64} cy={52} rx={4} ry={8} fill="#92400E" />
+    <Circle cx={49} cy={52} r={12} fill="#F59E0B" stroke="#78350F" strokeWidth={1.6} onPress={() => onPick('Dog')} />
+    <Circle cx={49} cy={55} r={3} fill="#0F172A" />
+    <Rect x={18} y={76} width={64} height={22} rx={7} fill="#B45309" onPress={() => onPick('Dog')} />
+    <SvgText x={50} y={90} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Dog')}>
+      Dog
+    </SvgText>
+
+    {/* Mini Cat */}
+    <Polygon points="116,46 118,34 126,42" fill="#CBD5E1" stroke="#475569" strokeWidth={1.4} />
+    <Polygon points="144,46 142,34 134,42" fill="#CBD5E1" stroke="#475569" strokeWidth={1.4} />
+    <Circle cx={130} cy={53} r={12} fill="#FFFFFF" stroke="#475569" strokeWidth={1.6} onPress={() => onPick('Cat')} />
+    <Polygon points="128,55 132,55 130,58" fill="#EC4899" />
+    <Rect x={96} y={76} width={68} height={22} rx={7} fill="#475569" onPress={() => onPick('Cat')} />
+    <SvgText x={130} y={90} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Cat')}>
+      Cat
+    </SvgText>
+
+    {/* Lion & Eagle */}
+    <Circle cx={46} cy={128} r={16} fill="#B45309" stroke="#78350F" strokeWidth={1.5} onPress={() => onPick('Lion')} />
+    <Circle cx={46} cy={128} r={10} fill="#FDE047" onPress={() => onPick('Lion')} />
+    <Rect x={18} y={154} width={64} height={24} rx={7} fill="#D97706" onPress={() => onPick('Lion')} />
+    <SvgText x={50} y={169} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Lion')}>
+      Lion
+    </SvgText>
+
+    <Path d="M104 126 Q119 116 130 129 Q141 116 156 126 L141 138 H119 Z" fill="#78350F" onPress={() => onPick('Eagle')} />
+    <Rect x={96} y={154} width={68} height={24} rx={7} fill="#047857" onPress={() => onPick('Eagle')} />
+    <SvgText x={130} y={169} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Eagle')}>
+      Eagle
+    </SvgText>
+
+    {/* Right Panel: Deep Ocean Creatures */}
+    <Rect x={184} y={6} width={170} height={186} rx={12} fill="#E0F2FE" stroke="#0284C7" strokeWidth={1.5} />
+    <SvgText x={269} y={22} textAnchor="middle" fill="#0C4A6E" fontSize={10} fontWeight="800">
+      Ocean Creatures
+    </SvgText>
+
+    {/* Whale */}
+    <Path d="M200 58 C200 40 242 40 246 58 L256 50 V64 L246 60 C240 69 200 69 200 58 Z" fill="#0284C7" stroke="#0C4A6E" strokeWidth={1.6} onPress={() => onPick('Whale')} />
+    <Rect x={196} y={76} width={66} height={22} rx={7} fill="#0369A1" onPress={() => onPick('Whale')} />
+    <SvgText x={229} y={90} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Whale')}>
+      Whale
+    </SvgText>
+
+    {/* Shark */}
+    <Polygon points="304,50 311,36 316,50" fill="#475569" onPress={() => onPick('Shark')} />
+    <Ellipse cx={309} cy={58} rx={22} ry={10} fill="#64748B" stroke="#1E293B" strokeWidth={1.6} onPress={() => onPick('Shark')} />
+    <Rect x={274} y={76} width={68} height={22} rx={7} fill="#334155" onPress={() => onPick('Shark')} />
+    <SvgText x={308} y={90} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Shark')}>
+      Shark
+    </SvgText>
+
+    {/* Ocean Waves */}
+    <Rect x={196} y={114} width={146} height={36} rx={8} fill="#0EA5E9" onPress={() => onPick('Ocean')} />
+    <Path d="M204 128 Q220 121 236 128 T268 128 T300 128 T332 128" fill="none" stroke="#FFFFFF" strokeWidth={2.5} strokeLinecap="round" onPress={() => onPick('Ocean')} />
+    <Path d="M204 139 Q220 132 236 139 T268 139 T300 139 T332 139" fill="none" stroke="#BAE6FD" strokeWidth={2.5} strokeLinecap="round" onPress={() => onPick('Ocean')} />
+
+    <Rect x={196} y={154} width={146} height={24} rx={7} fill="#0284C7" onPress={() => onPick('Ocean')} />
+    <SvgText x={269} y={169} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Ocean')}>
+      Whale, Shark and Ocean
+    </SvgText>
+  </Svg>
+);
+
+const Cat30WeatherGardenActionsDiagram: React.FC<{
+  onPick: (word: string) => void;
+}> = ({ onPick }) => (
+  <Svg width="100%" height={198} viewBox="0 0 360 198">
+    {/* Left Panel: Weather and Garden */}
+    <Rect x={6} y={6} width={170} height={186} rx={12} fill="#FEF3C7" stroke="#D97706" strokeWidth={1.5} />
+    <SvgText x={91} y={22} textAnchor="middle" fill="#92400E" fontSize={10} fontWeight="800">
+      Weather and Garden
+    </SvgText>
+
+    {/* Mini Sun */}
+    <Circle cx={50} cy={52} r={14} fill="#FACC15" stroke="#D97706" strokeWidth={1.8} onPress={() => onPick('Sun')} />
+    <Line x1={50} y1={31} x2={50} y2={35} stroke="#D97706" strokeWidth={2.5} strokeLinecap="round" />
+    <Line x1={50} y1={69} x2={50} y2={73} stroke="#D97706" strokeWidth={2.5} strokeLinecap="round" />
+    <Rect x={18} y={76} width={64} height={22} rx={7} fill="#D97706" onPress={() => onPick('Sun')} />
+    <SvgText x={50} y={90} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Sun')}>
+      Sun
+    </SvgText>
+
+    {/* Mini Rain */}
+    <Path d="M110 56 H146 A7 7 0 0 0 145 43 A10 10 0 0 0 120 42 A6 6 0 0 0 110 56 Z" fill="#94A3B8" stroke="#475569" strokeWidth={1.5} onPress={() => onPick('Rain')} />
+    <Line x1={120} y1={61} x2={117} y2={69} stroke="#0284C7" strokeWidth={2.5} strokeLinecap="round" />
+    <Line x1={134} y1={61} x2={131} y2={69} stroke="#0284C7" strokeWidth={2.5} strokeLinecap="round" />
+    <Rect x={96} y={76} width={68} height={22} rx={7} fill="#0284C7" onPress={() => onPick('Rain')} />
+    <SvgText x={130} y={90} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Rain')}>
+      Rain
+    </SvgText>
+
+    {/* Tree & Flower */}
+    <Rect x={46} y={133} width={7} height={15} fill="#92400E" onPress={() => onPick('Tree')} />
+    <Circle cx={49.5} cy={123} r={13} fill="#16A34A" stroke="#14532D" strokeWidth={1.5} onPress={() => onPick('Tree')} />
+    <Rect x={18} y={154} width={64} height={24} rx={7} fill="#15803D" onPress={() => onPick('Tree')} />
+    <SvgText x={50} y={169} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Tree')}>
+      Tree
+    </SvgText>
+
+    <Line x1={130} y1={130} x2={130} y2={148} stroke="#15803D" strokeWidth={2.5} onPress={() => onPick('Flower')} />
+    <Circle cx={130} cy={122} r={8} fill="#F472B6" onPress={() => onPick('Flower')} />
+    <Circle cx={130} cy={122} r={4} fill="#FACC15" onPress={() => onPick('Flower')} />
+    <Rect x={96} y={154} width={68} height={24} rx={7} fill="#DB2777" onPress={() => onPick('Flower')} />
+    <SvgText x={130} y={169} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Flower')}>
+      Flower
+    </SvgText>
+
+    {/* Right Panel: Everyday Actions */}
+    <Rect x={184} y={6} width={170} height={186} rx={12} fill="#F0FDF4" stroke="#16A34A" strokeWidth={1.5} />
+    <SvgText x={269} y={22} textAnchor="middle" fill="#14532D" fontSize={10} fontWeight="800">
+      Everyday Actions
+    </SvgText>
+
+    {/* Walk Figure */}
+    <Circle cx={228} cy={38} r={4.5} fill="#D97706" onPress={() => onPick('Walk')} />
+    <Line x1={228} y1={43} x2={228} y2={57} stroke="#1E293B" strokeWidth={3} strokeLinecap="round" onPress={() => onPick('Walk')} />
+    <Line x1={228} y1={57} x2={219} y2={70} stroke="#0F766E" strokeWidth={3} strokeLinecap="round" onPress={() => onPick('Walk')} />
+    <Line x1={228} y1={57} x2={237} y2={70} stroke="#0F766E" strokeWidth={3} strokeLinecap="round" onPress={() => onPick('Walk')} />
+    <Rect x={196} y={76} width={64} height={22} rx={7} fill="#0F766E" onPress={() => onPick('Walk')} />
+    <SvgText x={228} y={90} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Walk')}>
+      Walk
+    </SvgText>
+
+    {/* Jump Figure */}
+    <Circle cx={308} cy={38} r={4.5} fill="#D97706" onPress={() => onPick('Jump')} />
+    <Polyline points="297,42 308,48 319,42" fill="none" stroke="#1E293B" strokeWidth={2.5} strokeLinecap="round" />
+    <Line x1={308} y1={44} x2={308} y2={56} stroke="#1E293B" strokeWidth={3} strokeLinecap="round" />
+    <Polyline points="299,64 308,56 317,64" fill="none" stroke="#0284C7" strokeWidth={3} strokeLinecap="round" />
+    <Rect x={276} y={76} width={64} height={22} rx={7} fill="#6D28D9" onPress={() => onPick('Jump')} />
+    <SvgText x={308} y={90} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Jump')}>
+      Jump
+    </SvgText>
+
+    {/* Garden Sprout Box */}
+    <Rect x={198} y={112} width={142} height={36} rx={8} fill="#DCFCE7" stroke="#16A34A" strokeWidth={1.3} onPress={() => onPick('Garden')} />
+    <Line x1={269} y1={142} x2={269} y2={121} stroke="#15803D" strokeWidth={2.8} onPress={() => onPick('Garden')} />
+    <Ellipse cx={260} cy={128} rx={7} ry={4} fill="#22C55E" onPress={() => onPick('Garden')} />
+    <Ellipse cx={278} cy={125} rx={7} ry={4} fill="#16A34A" onPress={() => onPick('Garden')} />
+
+    <Rect x={196} y={154} width={146} height={24} rx={7} fill="#16A34A" onPress={() => onPick('Garden')} />
+    <SvgText x={269} y={169} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Garden')}>
+      Garden, Walk and Jump
+    </SvgText>
+  </Svg>
+);
+
 export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> = ({
   category,
   onSelectWord,
@@ -2276,6 +2517,12 @@ export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> =
           <Cat26OfficeMeetingsDiagram onPick={handlePick} />
         ) : category.id === 'cat27' ? (
           <Cat27SchoolStudyDiagram onPick={handlePick} />
+        ) : category.id === 'cat28' ? (
+          <Cat28TechMediaDiagram onPick={handlePick} />
+        ) : category.id === 'cat29' ? (
+          <Cat29AnimalsOceanDiagram onPick={handlePick} />
+        ) : category.id === 'cat30' ? (
+          <Cat30WeatherGardenActionsDiagram onPick={handlePick} />
         ) : (
           <View style={uiCardBox.comingBox}>
             <Text style={uiCardBox.comingTitle}>

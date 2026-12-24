@@ -29,7 +29,7 @@ export const VOCAB_CATEGORIES: VocabCategorySpec[] = [
   { id: 'cat25', num: '25', title: 'Jobs & Work', wave: 9, ready: true, color: '#4D7C0F', soft: '#EFF6E3', diagramWords: ['Teacher', 'Chef', 'Driver', 'Pilot', 'Engineer', 'Farmer'] },
   { id: 'cat26', num: '26', title: 'Office & Meetings', wave: 9, ready: true, color: '#6D28D9', soft: '#F2EDFD', diagramWords: ['Desk', 'Email', 'Team', 'Plan', 'Meeting', 'Printer'] },
   { id: 'cat27', num: '27', title: 'School & Study', wave: 9, ready: true, color: '#0369A1', soft: '#E8F3FA', diagramWords: ['Book', 'Pen', 'Math', 'Quiz', 'Classroom', 'Student'] },
-  { id: 'cat28', num: '28', title: 'Tech & Media', wave: 10, ready: false, color: '#0F766E', soft: '#E7F4F2', diagramWords: ['Phone', 'Laptop', 'Camera', 'Wi-Fi'] },
-  { id: 'cat29', num: '29', title: 'Animals & Ocean', wave: 10, ready: false, color: '#047857', soft: '#E7F5EF', diagramWords: ['Dog', 'Cat', 'Lion', 'Whale'] },
-  { id: 'cat30', num: '30', title: 'Weather, Garden & Actions', wave: 10, ready: false, color: '#D97706', soft: '#FEF3C7', diagramWords: ['Sun', 'Rain', 'Tree', 'Walk'] },
+  { id: 'cat28', num: '28', title: 'Tech & Media', wave: 10, ready: true, color: '#0F766E', soft: '#E7F4F2', diagramWords: ['Phone', 'Laptop', 'Camera', 'Wi-Fi', 'Headphones', 'Browser'] },
+  { id: 'cat29', num: '29', title: 'Animals & Ocean', wave: 10, ready: true, color: '#047857', soft: '#E7F5EF', diagramWords: ['Dog', 'Cat', 'Lion', 'Whale', 'Eagle', 'Shark'] },
+  { id: 'cat30', num: '30', title: 'Weather, Garden & Actions', wave: 10, ready: true, color: '#D97706', soft: '#FEF3C7', diagramWords: ['Sun', 'Rain', 'Tree', 'Flower', 'Walk', 'Jump'] },
 ];
