@@ -192,6 +192,7 @@ export default function App() {
               searchOpen={searchOpen}
               onCloseSearch={() => setSearchOpen(false)}
               onToggleComplete={toggleComplete}
+              onPracticeInChat={() => openChat('peer-maya')}
               onLaunchUnitGame={(code) => {
                 setGameTarget(code);
                 setTab('games');
@@ -228,7 +229,12 @@ export default function App() {
               onSend={sendMessage}
             />
           )}
-          {tab === 'books' && <LibraryScreen />}
+          {tab === 'books' && (
+            <LibraryScreen
+              onOpenLevel1Games={() => setTab('games')}
+              onPracticeInChat={() => openChat('peer-maya')}
+            />
+          )}
         </View>
 
         {/* Native Bottom Tab Bar */}

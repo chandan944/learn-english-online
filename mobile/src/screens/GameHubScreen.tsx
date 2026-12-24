@@ -1,21 +1,9 @@
 import React, { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import {
-  Unit27SceneBanner,
-  Unit28SceneBanner,
-  Unit29SceneBanner,
-  Unit30SceneBanner,
-  Unit31SceneBanner,
-  Unit32SceneBanner,
-  Unit33SceneBanner,
-  Unit34SceneBanner,
-  Unit35SceneBanner,
-} from '../components/Chapter5Banners';
-import {
   Unit06SceneBanner,
   Unit07SceneBanner,
   Unit08SceneBanner,
-  Unit09SceneBanner,
   Unit10SceneBanner,
   Unit11SceneBanner,
 } from '../components/Chapter2Visuals';
@@ -23,12 +11,37 @@ import {
   Unit12SceneBanner,
   Unit13SceneBanner,
   Unit14SceneBanner,
-  Unit15SceneBanner,
   Unit16SceneBanner,
   Unit17SceneBanner,
   Unit18SceneBanner,
   Unit19SceneBanner,
 } from '../components/Chapter3Visuals';
+import {
+  Unit28SceneBanner,
+  Unit29SceneBanner,
+  Unit31SceneBanner,
+  Unit32SceneBanner,
+  Unit33SceneBanner,
+  Unit34SceneBanner,
+  Unit35SceneBanner,
+} from '../components/Chapter5Banners';
+import {
+  Unit36SceneBanner,
+  Unit37SceneBanner,
+  Unit38SceneBanner,
+  Unit39SceneBanner,
+  Unit40SceneBanner,
+  Unit41SceneBanner,
+  Unit42SceneBanner,
+} from '../components/Chapter6Visuals';
+import {
+  Unit43SceneBanner,
+  Unit44SceneBanner,
+  Unit45SceneBanner,
+  Unit46SceneBanner,
+  Unit47SceneBanner,
+  Unit48SceneBanner,
+} from '../components/Chapter7Visuals';
 import { IconCheck, IconChevronRight, IconMessage } from '../components/Icons';
 import {
   Unit20SceneBanner,
@@ -82,9 +95,25 @@ import { Unit32Measuring } from './games/Unit32Measuring';
 import { Unit33Clothes } from './games/Unit33Clothes';
 import { Unit34Shops } from './games/Unit34Shops';
 import { Unit35DescribingThings } from './games/Unit35DescribingThings';
+import { Unit36Sports } from './games/Unit36Sports';
+import { Unit37GoPlay } from './games/Unit37GoPlay';
+import { Unit38Hobbies } from './games/Unit38Hobbies';
+import { Unit39FreeTime } from './games/Unit39FreeTime';
+import { Unit40LikesDislikes } from './games/Unit40LikesDislikes';
+import { Unit41Music } from './games/Unit41Music';
+import { Unit42Favorite } from './games/Unit42Favorite';
+import { Unit43Abilities } from './games/Unit43Abilities';
+import { Unit44CanCant } from './games/Unit44CanCant';
+import { Unit45Adverbs } from './games/Unit45Adverbs';
+import { Unit46SkillLevel } from './games/Unit46SkillLevel';
+import { Unit47Wishes } from './games/Unit47Wishes';
+import { Unit48Studying } from './games/Unit48Studying';
 
 const UNIT_01_ART = require('../../assets/illustrations/unit01-intro.jpg');
 const UNIT_02_ART = require('../../assets/illustrations/unit02-world.jpg');
+const CH2_ART = require('../../assets/illustrations/ch2-routines.jpg');
+const CH3_ART = require('../../assets/illustrations/ch3-questions.jpg');
+const CH5_ART = require('../../assets/illustrations/ch5-home-food.jpg');
 
 const HUB_ITEMS = [
   { code: '01', ch: 'CH 01', title: 'Introducing yourself', sub: 'A–Z pad, morph, jigsaw blocks, audio, flow & dialogue', meta: '6 games' },
@@ -122,6 +151,19 @@ const HUB_ITEMS = [
   { code: '33', ch: 'CH 05', title: 'Clothes', sub: '20 live-tintable outfit SVGs, sizes XS-XL & color quiz', meta: '3 games' },
   { code: '34', ch: 'CH 05', title: 'At the shops', sub: 'Shopping verbs, live fit visualizer & group chat reading', meta: '3 games' },
   { code: '35', ch: 'CH 05', title: 'Describing things', sub: 'Opinion+fact tile snap, 8 material SVGs & word order', meta: '3 games' },
+  { code: '36', ch: 'CH 06', title: 'Sports', sub: '20 Sport pictograms, 8 venues & 5-round visual match', meta: '2 games' },
+  { code: '37', ch: 'CH 06', title: 'Talking about sports', sub: 'go vs play sorter, -ing spelling & Littleton news', meta: '3 games' },
+  { code: '38', ch: 'CH 06', title: 'Hobbies and pastimes', sub: '16 pastime SVGs & 4-round visual matcher', meta: '2 games' },
+  { code: '39', ch: 'CH 06', title: 'Free time', sub: '100%-0% frequency gauge, word order & profiles', meta: '3 games' },
+  { code: '40', ch: 'CH 06', title: 'Likes and dislikes', sub: 'Love-to-hate scale, food SVGs & agreement rules', meta: '2 games' },
+  { code: '41', ch: 'CH 06', title: 'Music', sub: '10 musical instrument SVGs, genres & sound quiz', meta: '2 games' },
+  { code: '42', ch: 'CH 06', title: 'Expressing preference', sub: '#1 favorite podium, cafe review & rewrite drill', meta: '2 games' },
+  { code: '43', ch: 'CH 07', title: 'Abilities', sub: '16 action pictograms & 4-round ability match', meta: '2 games' },
+  { code: '44', ch: 'CH 07', title: "What you can and can't do", sub: 'can / cannot lab & illustrated question checks', meta: '2 games' },
+  { code: '45', ch: 'CH 07', title: 'Describing actions', sub: 'Adjective->adverb rules & good at + -ing quiz', meta: '2 games' },
+  { code: '46', ch: 'CH 07', title: 'Describing ability', sub: '5-tier skill equalizer bar & modifier rules', meta: '2 games' },
+  { code: '47', ch: 'CH 07', title: 'Wishes and desires', sub: "I'd like to builder & would / want drills", meta: '2 games' },
+  { code: '48', ch: 'CH 07', title: 'Studying', sub: '12 school subject SVGs & Level 1 graduation', meta: '2 games' },
 ];
 
 const renderCover = (code: string, h = 128) => {
@@ -134,13 +176,13 @@ const renderCover = (code: string, h = 128) => {
     case '06': return <Unit06SceneBanner height={h} />;
     case '07': return <Unit07SceneBanner height={h} />;
     case '08': return <Unit08SceneBanner height={h} />;
-    case '09': return <Unit09SceneBanner height={h} />;
+    case '09': return <Image source={CH2_ART} style={{ width: '100%', height: h }} resizeMode="cover" />;
     case '10': return <Unit10SceneBanner height={h} />;
     case '11': return <Unit11SceneBanner height={h} />;
     case '12': return <Unit12SceneBanner height={h} />;
     case '13': return <Unit13SceneBanner height={h} />;
     case '14': return <Unit14SceneBanner height={h} />;
-    case '15': return <Unit15SceneBanner height={h} />;
+    case '15': return <Image source={CH3_ART} style={{ width: '100%', height: h }} resizeMode="cover" />;
     case '16': return <Unit16SceneBanner height={h} />;
     case '17': return <Unit17SceneBanner height={h} />;
     case '18': return <Unit18SceneBanner height={h} />;
@@ -152,15 +194,28 @@ const renderCover = (code: string, h = 128) => {
     case '24': return <Unit24SceneBanner height={h} />;
     case '25': return <Unit25SceneBanner height={h} />;
     case '26': return <Unit26SceneBanner height={h} />;
-    case '27': return <Unit27SceneBanner height={h} />;
+    case '27': return <Image source={CH5_ART} style={{ width: '100%', height: h }} resizeMode="cover" />;
     case '28': return <Unit28SceneBanner height={h} />;
     case '29': return <Unit29SceneBanner height={h} />;
-    case '30': return <Unit30SceneBanner height={h} />;
+    case '30': return <Image source={CH5_ART} style={{ width: '100%', height: h }} resizeMode="cover" />;
     case '31': return <Unit31SceneBanner height={h} />;
     case '32': return <Unit32SceneBanner height={h} />;
     case '33': return <Unit33SceneBanner height={h} />;
     case '34': return <Unit34SceneBanner height={h} />;
-    default: return <Unit35SceneBanner height={h} />;
+    case '35': return <Unit35SceneBanner height={h} />;
+    case '36': return <Unit36SceneBanner height={h} />;
+    case '37': return <Unit37SceneBanner height={h} />;
+    case '38': return <Unit38SceneBanner height={h} />;
+    case '39': return <Unit39SceneBanner height={h} />;
+    case '40': return <Unit40SceneBanner height={h} />;
+    case '41': return <Unit41SceneBanner height={h} />;
+    case '42': return <Unit42SceneBanner height={h} />;
+    case '43': return <Unit43SceneBanner height={h} />;
+    case '44': return <Unit44SceneBanner height={h} />;
+    case '45': return <Unit45SceneBanner height={h} />;
+    case '46': return <Unit46SceneBanner height={h} />;
+    case '47': return <Unit47SceneBanner height={h} />;
+    default: return <Unit48SceneBanner height={h} />;
   }
 };
 
@@ -181,7 +236,9 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
 }) => {
   const [active, setActive] = useState<string | null>(initialUnit);
   const [doneCode, setDoneCode] = useState<string | null>(null);
-  const [chFilter, setChFilter] = useState<'ALL' | 'CH 01' | 'CH 02' | 'CH 03' | 'CH 04' | 'CH 05'>('ALL');
+  const [chFilter, setChFilter] = useState<
+    'ALL' | 'CH 01' | 'CH 02' | 'CH 03' | 'CH 04' | 'CH 05' | 'CH 06' | 'CH 07'
+  >('ALL');
   const doneSet = new Set(completedCodes);
 
   const visibleItems =
@@ -217,7 +274,7 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
               <Text style={ui.btnSecondaryText}>Practice in Chat</Text>
             </Pressable>
             <Pressable style={ui.btnSecondary} onPress={() => { setDoneCode(null); setActive(null); onClearInitial(); }}>
-              <Text style={ui.btnSecondaryText}>All 35 Visual Units</Text>
+              <Text style={ui.btnSecondaryText}>All 48 Visual Units</Text>
             </Pressable>
           </View>
         </View>
@@ -229,18 +286,18 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
     return (
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <View style={{ gap: 4 }}>
-          <Text style={ui.kicker}>Visual Studio · 100 Interactive Games</Text>
-          <Text style={ui.screenTitle}>Play Units 01–35</Text>
+          <Text style={ui.kicker}>Visual Studio · 128 Interactive Games</Text>
+          <Text style={ui.screenTitle}>Play Units 01–48</Text>
           <Text style={ui.screenSub}>
-            Chapters 1–5 complete — 100% offline with bespoke artwork, cutaway house, street maps & SVGs.
+            Complete Level 1 (Chapters 1–7) — 100% offline with bespoke artwork, cutaway house, street maps & 200+ SVGs.
           </Text>
         </View>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-          {(['ALL', 'CH 01', 'CH 02', 'CH 03', 'CH 04', 'CH 05'] as const).map((f) => (
+          {(['ALL', 'CH 01', 'CH 02', 'CH 03', 'CH 04', 'CH 05', 'CH 06', 'CH 07'] as const).map((f) => (
             <Pressable key={f} style={[ui.chip, chFilter === f && ui.chipActive]} onPress={() => setChFilter(f)}>
               <Text style={[ui.chipText, chFilter === f && ui.chipTextActive]}>
-                {f === 'ALL' ? 'All · 35' : f}
+                {f === 'ALL' ? 'All · 48' : f}
               </Text>
             </Pressable>
           ))}
@@ -275,7 +332,7 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
   return (
     <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
       <Pressable style={styles.backRow} onPress={() => { tapHaptic('light'); setActive(null); onClearInitial(); }}>
-        <Text style={styles.backText}>All 35 Visual Units</Text>
+        <Text style={styles.backText}>All 48 Visual Units</Text>
       </Pressable>
 
       {active === '01' && <Unit01Game banner={UNIT_01_ART} onFinish={() => finish('01')} />}
@@ -316,6 +373,19 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
       {active === '33' && <Unit33Clothes onFinish={() => finish('33')} />}
       {active === '34' && <Unit34Shops onFinish={() => finish('34')} />}
       {active === '35' && <Unit35DescribingThings onFinish={() => finish('35')} />}
+      {active === '36' && <Unit36Sports onFinish={() => finish('36')} />}
+      {active === '37' && <Unit37GoPlay onFinish={() => finish('37')} />}
+      {active === '38' && <Unit38Hobbies onFinish={() => finish('38')} />}
+      {active === '39' && <Unit39FreeTime onFinish={() => finish('39')} />}
+      {active === '40' && <Unit40LikesDislikes onFinish={() => finish('40')} />}
+      {active === '41' && <Unit41Music onFinish={() => finish('41')} />}
+      {active === '42' && <Unit42Favorite onFinish={() => finish('42')} />}
+      {active === '43' && <Unit43Abilities onFinish={() => finish('43')} />}
+      {active === '44' && <Unit44CanCant onFinish={() => finish('44')} />}
+      {active === '45' && <Unit45Adverbs onFinish={() => finish('45')} />}
+      {active === '46' && <Unit46SkillLevel onFinish={() => finish('46')} />}
+      {active === '47' && <Unit47Wishes onFinish={() => finish('47')} />}
+      {active === '48' && <Unit48Studying onFinish={() => finish('48')} />}
     </ScrollView>
   );
 };

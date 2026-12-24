@@ -1,0 +1,217 @@
+import React, { useMemo, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { IconCheck, IconVolume } from '../../components/Icons';
+import { IllustratedWordSvg } from '../../components/IllustratedWord';
+import { speakText, tapHaptic } from '../../core/adapters';
+import {
+  VISUAL_DICTIONARY_WORDS,
+  VOCAB_BUILDER_SECTIONS,
+  type VocabFlashEntry,
+} from '../../data/multiBooks';
+import { COLORS, RADIUS } from '../../theme/tokens';
+import { ui } from '../../theme/ui';
+
+type CatFilter =
+  | 'All'
+  | 'Body & Health'
+  | 'Weather & Earth'
+  | 'Animals'
+  | 'Space & Travel'
+  | 'Home & Food'
+  | 'Clothes & Hobbies'
+  | 'Tech & School';
+
+const CATS: CatFilter[] = [
+  'All',
+  'Body & Health',
+  'Weather & Earth',
+  'Animals',
+  'Space & Travel',
+  'Home & Food',
+  'Clothes & Hobbies',
+  'Tech & School',
+];
+
+export const VocabAtlasStudio: React.FC = () => {
+  const [tab, setTab] = useState<'cards' | 'quiz' | 'syllabus'>('cards');
+  const [cat, setCat] = useState<CatFilter>('All');
+  const [active, setActive] = useState<VocabFlashEntry>(VISUAL_DICTIONARY_WORDS[0]);
+  const [round, setRound] = useState(0);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [score, setScore] = useState(0);
+
+  const visibleWords = useMemo(
+    () =>
+      cat === 'All'
+        ? VISUAL_DICTIONARY_WORDS
+        : VISUAL_DICTIONARY_WORDS.filter((w) => w.category === cat),
+    [cat]
+  );
+
+  const quizRounds = useMemo(() => {
+    const items = VISUAL_DICTIONARY_WORDS;
+    const target = items[(round * 7) % items.length];
+    const opts = [
+      target,
+      items[(round * 7 + 5) % items.length],
+      items[(round * 7 + 13) % items.length],
+      items[(round * 7 + 21) % items.length],
+    ].sort((a, b) => a.word.localeCompare(b.word));
+    return { target, opts };
+  }, [round]);
+
+  return (
+    <View style={{ gap: 12 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+        {[
+          ['cards', `Visual Cards (${VISUAL_DICTIONARY_WORDS.length})`],
+          ['quiz', 'Endless Picture Quiz'],
+          ['syllabus', 'All 78 Units (13 Themes)'],
+        ].map(([id, lbl]) => (
+          <Pressable
+            key={id}
+            style={[ui.chip, tab === id && ui.chipActive]}
+            onPress={() => { tapHaptic('light'); setTab(id as 'cards' | 'quiz' | 'syllabus'); }}
+          >
+            <Text style={[ui.chipText, tab === id && ui.chipTextActive]}>{lbl}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+
+      {tab === 'cards' && (
+        <View style={[ui.card, { gap: 11 }]}>
+          <View style={styles.hero}>
+            <IllustratedWordSvg icon={active.icon} size={74} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.eyebrow}>{active.category.toUpperCase()}</Text>
+              <Text style={styles.big}>{active.word}</Text>
+              {active.uk && <Text style={styles.ukTag}>UK: {active.uk}</Text>}
+              <Text style={ui.screenSub}>{active.hint}</Text>
+            </View>
+            <Pressable onPress={() => speakText(`${active.word}. ${active.hint}`)}>
+              <IconVolume size={18} color={COLORS.home} />
+            </Pressable>
+          </View>
+
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+            {CATS.map((c) => (
+              <Pressable key={c} style={[ui.chip, cat === c && ui.chipActive]} onPress={() => setCat(c)}>
+                <Text style={[ui.chipText, cat === c && ui.chipTextActive]}>{c}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+
+          <View style={styles.grid4}>
+            {visibleWords.map((w) => (
+              <Pressable
+                key={w.word}
+                style={[styles.tile, active.word === w.word && styles.ok]}
+                onPress={() => { setActive(w); tapHaptic('light'); speakText(w.word); }}
+              >
+                <IllustratedWordSvg icon={w.icon} size={44} />
+                <Text style={styles.tileLbl} numberOfLines={1}>{w.word}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      )}
+
+      {tab === 'quiz' && (
+        <View style={[ui.card, { gap: 11 }]}>
+          <View style={styles.rowBetween}>
+            <Text style={styles.eyebrow}>PICTURE CHALLENGE #{round + 1} · SCORE {score}</Text>
+            <Pressable onPress={() => speakText(quizRounds.target.word)}>
+              <IconVolume size={17} color={COLORS.home} />
+            </Pressable>
+          </View>
+          <Text style={styles.big}>Tap the “{quizRounds.target.word}”</Text>
+          <Text style={ui.screenSub}>{quizRounds.target.hint}</Text>
+          <View style={styles.grid2}>
+            {quizRounds.opts.map((opt) => {
+              const ok = picked === opt.word && opt.word === quizRounds.target.word;
+              const bad = picked === opt.word && opt.word !== quizRounds.target.word;
+              return (
+                <Pressable
+                  key={opt.word}
+                  style={[styles.qTile, ok && styles.ok, bad && styles.bad]}
+                  onPress={() => {
+                    if (picked) return;
+                    setPicked(opt.word);
+                    const right = opt.word === quizRounds.target.word;
+                    tapHaptic(right ? 'success' : 'light');
+                    if (right) setScore((s) => s + 1);
+                    setTimeout(() => {
+                      setPicked(null);
+                      setRound((r) => r + 1);
+                    }, 700);
+                  }}
+                >
+                  <IllustratedWordSvg icon={opt.icon} size={66} />
+                  {picked === opt.word && (
+                    <Text style={{ fontSize: 11.5, fontWeight: '700', color: ok ? COLORS.home : COLORS.questions }}>
+                      {ok ? 'Exact match!' : opt.word}
+                    </Text>
+                  )}
+                </Pressable>
+              );
+            })}
+          </View>
+          {score > 0 && (
+            <View style={ui.feedbackOk}>
+              <IconCheck size={14} color={COLORS.home} />
+              <Text style={ui.feedbackTextOk}>Streak score: {score} visual hits!</Text>
+            </View>
+          )}
+        </View>
+      )}
+
+      {tab === 'syllabus' && (
+        <View style={{ gap: 10 }}>
+          {VOCAB_BUILDER_SECTIONS.map((sec) => (
+            <View key={sec.section} style={[ui.card, { gap: 8 }]}>
+              <View style={styles.secHead}>
+                <IllustratedWordSvg icon={sec.icon} size={46} />
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.eyebrow, { color: sec.color }]}>MODULES {sec.range}</Text>
+                  <Text style={styles.secTitle}>{sec.section}</Text>
+                </View>
+                <View style={[styles.badgePill, { backgroundColor: sec.soft }]}>
+                  <Text style={[styles.badgeTxt, { color: sec.color }]}>{sec.topics.length} units</Text>
+                </View>
+              </View>
+              <View style={styles.tagWrap}>
+                {sec.topics.map((t) => (
+                  <Pressable key={t} style={styles.topicChip} onPress={() => speakText(t)}>
+                    <Text style={styles.topicTxt}>{t}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          ))}
+        </View>
+      )}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.home, letterSpacing: 0.6 },
+  big: { fontSize: 18, fontWeight: '800', color: COLORS.ink },
+  ukTag: { fontSize: 11.5, fontWeight: '700', color: COLORS.hobbies },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.homeSoft, borderWidth: 1, borderColor: COLORS.homeBorder },
+  grid4: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 2, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
+  tileLbl: { fontSize: 9.8, fontWeight: '600', color: COLORS.ink, textAlign: 'center' },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
+  qTile: { width: '48%', alignItems: 'center', gap: 4, paddingVertical: 14, borderRadius: RADIUS.lg, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderDefault },
+  secHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  secTitle: { fontSize: 15.5, fontWeight: '700', color: COLORS.ink },
+  badgePill: { paddingHorizontal: 9, paddingVertical: 3, borderRadius: RADIUS.pill },
+  badgeTxt: { fontSize: 11, fontWeight: '700' },
+  tagWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  topicChip: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: RADIUS.pill, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
+  topicTxt: { fontSize: 11.5, fontWeight: '600', color: COLORS.inkSecondary },
+  ok: { borderColor: COLORS.home, backgroundColor: COLORS.homeSoft },
+  bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
+});

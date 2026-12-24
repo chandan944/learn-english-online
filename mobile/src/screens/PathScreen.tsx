@@ -21,6 +21,12 @@ import {
   IconVolume,
 } from '../components/Icons';
 import { speakText, tapHaptic } from '../core/adapters';
+import { Unit20SceneBanner } from '../components/TownVisuals';
+import { Unit36SceneBanner } from '../components/Chapter6Visuals';
+import { Unit48SceneBanner } from '../components/Chapter7Visuals';
+import { DictionaryStudio } from './studios/DictionaryStudio';
+import { GrammarStudio, Level2to4Studio, PhrasesStudio } from './studios/PhrasesGrammarStudio';
+import { VocabAtlasStudio } from './studios/VocabAtlasStudio';
 import { GAME_MECHANIC_META, LEVEL_1_CHAPTERS, LEVEL_1_UNITS } from '../data/level1';
 import type { ChapterId, CurriculumUnit } from '../data/pathTypes';
 import { COLORS, RADIUS } from '../theme/tokens';
@@ -32,8 +38,27 @@ const PLAYABLE = new Set([
   '15', '16', '17', '18', '19',
   '20', '21', '22', '23', '24', '25', '26',
   '27', '28', '29', '30', '31', '32', '33', '34', '35',
+  '36', '37', '38', '39', '40', '41', '42',
+  '43', '44', '45', '46', '47', '48',
 ]);
 const HERO_ART = require('../../assets/illustrations/hero-welcome.jpg');
+const UNIT01_ART = require('../../assets/illustrations/unit01-intro.jpg');
+const CH2_ART = require('../../assets/illustrations/ch2-routines.jpg');
+const CH3_ART = require('../../assets/illustrations/ch3-questions.jpg');
+const CH5_ART = require('../../assets/illustrations/ch5-home-food.jpg');
+
+type TrackChoice = 'l1' | 'l2' | 'vocab' | 'dict' | 'phrases' | 'grammar' | 'l3' | 'l4';
+
+const TRACK_PILLS: Array<{ id: TrackChoice; label: string }> = [
+  { id: 'l1', label: 'Level 1 · 48' },
+  { id: 'l2', label: 'Level 2 · 49' },
+  { id: 'vocab', label: 'Vocab · 78' },
+  { id: 'dict', label: 'Picture Dict' },
+  { id: 'phrases', label: '1,500 Phrases' },
+  { id: 'grammar', label: 'Grammar Lab' },
+  { id: 'l3', label: 'Level 3 · B1' },
+  { id: 'l4', label: 'Level 4 · C1' },
+];
 
 interface PathScreenProps {
   completedCodes: string[];
@@ -41,6 +66,7 @@ interface PathScreenProps {
   onCloseSearch: () => void;
   onToggleComplete: (code: string) => void;
   onLaunchUnitGame: (code: string | null) => void;
+  onPracticeInChat?: () => void;
 }
 
 export const PathScreen: React.FC<PathScreenProps> = ({
@@ -49,7 +75,9 @@ export const PathScreen: React.FC<PathScreenProps> = ({
   onCloseSearch,
   onToggleComplete,
   onLaunchUnitGame,
+  onPracticeInChat,
 }) => {
+  const [track, setTrack] = useState<TrackChoice>('l1');
   const [filter, setFilter] = useState<ChapterId | 'all'>('all');
   const [mode, setMode] = useState<'path' | 'grid'>('path');
   const [selected, setSelected] = useState<CurriculumUnit | null>(null);
@@ -134,6 +162,35 @@ export const PathScreen: React.FC<PathScreenProps> = ({
           </View>
         </View>
 
+        {/* Multi-Book Curriculum Track Switcher */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsRow}>
+          {TRACK_PILLS.map((tp) => (
+            <Pressable
+              key={tp.id}
+              style={[ui.chip, track === tp.id && ui.chipActive]}
+              onPress={() => { tapHaptic('light'); setTrack(tp.id); }}
+            >
+              <Text style={[ui.chipText, track === tp.id && ui.chipTextActive]}>{tp.label}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+
+        {track !== 'l1' && (
+          <View style={{ gap: 12 }}>
+            {track === 'vocab' && <VocabAtlasStudio />}
+            {track === 'dict' && <DictionaryStudio />}
+            {track === 'phrases' && (
+              <PhrasesStudio onPracticeInChat={onPracticeInChat ?? (() => setTrack('l1'))} />
+            )}
+            {track === 'grammar' && <GrammarStudio />}
+            {track === 'l2' && <Level2to4Studio level="2" />}
+            {track === 'l3' && <Level2to4Studio level="3" />}
+            {track === 'l4' && <Level2to4Studio level="4" />}
+          </View>
+        )}
+
+        {track === 'l1' && (
+          <>
         {/* Horizontal Chapter Filter + Mode Toggle */}
         <View style={styles.controls}>
           <ScrollView
@@ -202,6 +259,15 @@ export const PathScreen: React.FC<PathScreenProps> = ({
           const done = list.filter((u) => doneSet.has(u.code)).length;
           return (
             <View key={ch.id} style={styles.chapterSection}>
+              <View style={styles.chapterArtWrap}>
+                {ch.id === 'foundations' && <Image source={UNIT01_ART} style={styles.chapterArtImg} resizeMode="cover" />}
+                {ch.id === 'routines' && <Image source={CH2_ART} style={styles.chapterArtImg} resizeMode="cover" />}
+                {ch.id === 'questions' && <Image source={CH3_ART} style={styles.chapterArtImg} resizeMode="cover" />}
+                {ch.id === 'town' && <Unit20SceneBanner height={86} />}
+                {ch.id === 'home' && <Image source={CH5_ART} style={styles.chapterArtImg} resizeMode="cover" />}
+                {ch.id === 'hobbies' && <Unit36SceneBanner height={86} />}
+                {ch.id === 'abilities' && <Unit48SceneBanner height={86} />}
+              </View>
               <View style={styles.rowBetween}>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.eyebrow, { color: t.fg }]}>
@@ -329,6 +395,8 @@ export const PathScreen: React.FC<PathScreenProps> = ({
             </View>
           );
         })}
+          </>
+        )}
       </ScrollView>
 
       {/* Native Unit Inspector Modal */}
@@ -519,6 +587,8 @@ const styles = StyleSheet.create({
   modeBtn: { width: 30, height: 26, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
   modeBtnActive: { backgroundColor: COLORS.elevated },
   chapterSection: { gap: 2 },
+  chapterArtWrap: { height: 86, borderRadius: RADIUS.lg, overflow: 'hidden', borderWidth: 1, borderColor: COLORS.borderSubtle, marginBottom: 6 },
+  chapterArtImg: { width: '100%', height: 86 },
   chapterTitle: { fontSize: 16, fontWeight: '700', color: COLORS.ink, letterSpacing: -0.2 },
   railRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   node: { width: 32, height: 32, borderRadius: 16, borderWidth: 1.5, borderColor: COLORS.borderDefault, backgroundColor: COLORS.elevated, alignItems: 'center', justifyContent: 'center' },
