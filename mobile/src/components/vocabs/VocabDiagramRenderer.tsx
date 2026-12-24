@@ -552,6 +552,217 @@ const Cat06HealthClinicDiagram: React.FC<{
   </Svg>
 );
 
+const Cat07HouseRoomsDiagram: React.FC<{
+  onPick: (word: string) => void;
+}> = ({ onPick }) => (
+  <Svg width="100%" height={200} viewBox="0 0 360 200">
+    {/* Sky background */}
+    <Rect x={6} y={6} width={348} height={188} rx={12} fill="#F0FDF4" stroke="#84CC16" strokeWidth={1.5} />
+
+    {/* Roof + Chimney + Attic */}
+    <Rect x={252} y={14} width={16} height={22} rx={2} fill="#B91C1C" onPress={() => onPick('Chimney')} />
+    <Path d="M40 54 L180 14 L320 54 Z" fill="#C2410C" stroke="#7C2D12" strokeWidth={2} onPress={() => onPick('Roof')} />
+    <SvgText x={180} y={40} textAnchor="middle" fill="#FFFFFF" fontSize={10} fontWeight="800" onPress={() => onPick('Roof')}>
+      Roof and Attic
+    </SvgText>
+
+    {/* Upper Floor: Bedroom & Bathroom */}
+    <Rect x={54} y={54} width={132} height={60} fill="#E0F2FE" stroke="#475569" strokeWidth={2} onPress={() => onPick('Bedroom')} />
+    <Rect x={66} y={84} width={44} height={16} rx={3} fill="#0284C7" />
+    <Rect x={68} y={78} width={14} height={6} rx={2} fill="#FFFFFF" />
+    <Rect x={144} y={64} width={28} height={24} rx={2} fill="#BAE6FD" stroke="#0369A1" strokeWidth={1.8} onPress={() => onPick('Window')} />
+    <SvgText x={118} y={73} textAnchor="middle" fill="#0369A1" fontSize={9.5} fontWeight="800" onPress={() => onPick('Bedroom')}>
+      Bedroom
+    </SvgText>
+
+    <Rect x={186} y={54} width={120} height={60} fill="#ECFDF5" stroke="#475569" strokeWidth={2} onPress={() => onPick('Bathroom')} />
+    <Path d="M210 86 H266 V94 C266 101 256 104 238 104 C220 104 210 101 210 94 Z" fill="#FFFFFF" stroke="#0F766E" strokeWidth={1.8} />
+    <SvgText x={246} y={73} textAnchor="middle" fill="#0F766E" fontSize={9.5} fontWeight="800" onPress={() => onPick('Bathroom')}>
+      Bathroom
+    </SvgText>
+
+    {/* Ground Floor: Living room + Kitchen + Stairs + Door */}
+    <Rect x={54} y={114} width={124} height={62} fill="#FEF3C7" stroke="#475569" strokeWidth={2} onPress={() => onPick('Living room')} />
+    <Rect x={64} y={142} width={46} height={18} rx={4} fill="#D97706" />
+    <Rect x={136} y={136} width={24} height={38} rx={2} fill="#92400E" onPress={() => onPick('Door')} />
+    <Circle cx={155} cy={156} r={2} fill="#FACC15" />
+    <SvgText x={100} y={131} textAnchor="middle" fill="#92400E" fontSize={9.5} fontWeight="800" onPress={() => onPick('Living room')}>
+      Living room
+    </SvgText>
+
+    <Rect x={178} y={114} width={128} height={62} fill="#FCF0E9" stroke="#475569" strokeWidth={2} onPress={() => onPick('Kitchen')} />
+    <Rect x="228" y="146" width="66" height="24" rx="2" fill="#EA580C" />
+    <SvgText x={254} y={131} textAnchor="middle" fill="#9A3412" fontSize={9.5} fontWeight="800" onPress={() => onPick('Kitchen')}>
+      Kitchen
+    </SvgText>
+
+    {/* Stairs connecting floors */}
+    <Path d="M180 174 H194 V162 H206 V150 H218 V174 Z" fill="#4D7C0F" onPress={() => onPick('Stairs')} />
+    <Rect x={182} y={176} width={44} height={14} rx={4} fill="#4D7C0F" onPress={() => onPick('Stairs')} />
+    <SvgText x={204} y={186} textAnchor="middle" fill="#FFFFFF" fontSize={8.5} fontWeight="800" onPress={() => onPick('Stairs')}>
+      Stairs
+    </SvgText>
+
+    {/* Front Door & Window callouts */}
+    <Rect x={62} y={176} width={54} height={14} rx={4} fill="#92400E" onPress={() => onPick('Door')} />
+    <SvgText x={89} y={186} textAnchor="middle" fill="#FFFFFF" fontSize={8.5} fontWeight="800" onPress={() => onPick('Door')}>
+      Door
+    </SvgText>
+    <Rect x={242} y={176} width={60} height={14} rx={4} fill="#0369A1" onPress={() => onPick('Window')} />
+    <SvgText x={272} y={186} textAnchor="middle" fill="#FFFFFF" fontSize={8.5} fontWeight="800" onPress={() => onPick('Window')}>
+      Window
+    </SvgText>
+  </Svg>
+);
+
+const Cat08BedroomBathDiagram: React.FC<{
+  onPick: (word: string) => void;
+}> = ({ onPick }) => (
+  <Svg width="100%" height={198} viewBox="0 0 360 198">
+    {/* Left Panel: Bedroom */}
+    <Rect x={6} y={6} width={170} height={186} rx={12} fill="#EFF6FF" stroke="#0284C7" strokeWidth={1.5} />
+    <SvgText x={91} y={22} textAnchor="middle" fill="#0369A1" fontSize={10} fontWeight="800">
+      Bedroom Zone
+    </SvgText>
+
+    {/* Bed + Pillow + Blanket */}
+    <Rect x={20} y={50} width={8} height={54} rx={2} fill="#78350F" />
+    <Rect x={28} y={68} width={104} height={24} rx={4} fill="#0284C7" onPress={() => onPick('Bed')} />
+    <Rect x={32} y={58} width={28} height={10} rx={3} fill="#FFFFFF" stroke="#0369A1" strokeWidth={1.2} onPress={() => onPick('Pillow')} />
+    <Rect x={74} y={68} width={58} height={24} rx={4} fill="#E11D48" onPress={() => onPick('Blanket')} />
+    <Rect x={140} y={40} width={28} height={62} rx={3} fill="#92400E" onPress={() => onPick('Wardrobe')} />
+    <Line x1={154} y1={40} x2={154} y2={102} stroke="#FDE68A" strokeWidth={1.5} />
+
+    <Rect x={16} y={114} width={70} height={22} rx={7} fill="#0369A1" onPress={() => onPick('Bed')} />
+    <SvgText x={51} y={128} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Bed')}>
+      Bed
+    </SvgText>
+    <Rect x={92} y={114} width={74} height={22} rx={7} fill="#FFFFFF" stroke="#0284C7" strokeWidth={1.2} onPress={() => onPick('Pillow')} />
+    <SvgText x={129} y={128} textAnchor="middle" fill="#0369A1" fontSize={9.5} fontWeight="800" onPress={() => onPick('Pillow')}>
+      Pillow
+    </SvgText>
+    <Rect x={16} y={146} width={70} height={22} rx={7} fill="#E11D48" onPress={() => onPick('Blanket')} />
+    <SvgText x={51} y={160} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Blanket')}>
+      Blanket
+    </SvgText>
+    <Rect x={92} y={146} width={74} height={22} rx={7} fill="#92400E" onPress={() => onPick('Wardrobe')} />
+    <SvgText x={129} y={160} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Wardrobe')}>
+      Wardrobe
+    </SvgText>
+
+    {/* Right Panel: Bathroom */}
+    <Rect x={184} y={6} width={170} height={186} rx={12} fill="#ECFDF5" stroke="#0F766E" strokeWidth={1.5} />
+    <SvgText x={269} y={22} textAnchor="middle" fill="#065F46" fontSize={10} fontWeight="800">
+      Bath and Hygiene
+    </SvgText>
+
+    {/* Shower + Mirror + Bathtub */}
+    <Path d="M204 42 H222 L230 50 H210 Z" fill="#475569" onPress={() => onPick('Shower')} />
+    <Line x1={215} y1={52} x2={212} y2={68} stroke="#0284C7" strokeWidth={2} strokeDasharray="3 2" />
+    <Line x1={222} y1={52} x2={224} y2={68} stroke="#0284C7" strokeWidth={2} strokeDasharray="3 2" />
+
+    <Ellipse cx={274} cy={52} rx={16} ry={18} fill="#BAE6FD" stroke="#B45309" strokeWidth={2.2} onPress={() => onPick('Mirror')} />
+    <Rect x={312} y={38} width={28} height={36} rx={3} fill="#0D9488" onPress={() => onPick('Towel')} />
+    <Path d="M198 78 H292 V86 C292 98 276 102 245 102 C214 102 198 98 198 86 Z" fill="#FFFFFF" stroke="#0284C7" strokeWidth={2} onPress={() => onPick('Bathtub')} />
+
+    <Rect x={194} y={114} width={72} height={22} rx={7} fill="#0284C7" onPress={() => onPick('Bathtub')} />
+    <SvgText x={230} y={128} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Bathtub')}>
+      Bathtub
+    </SvgText>
+    <Rect x={272} y={114} width={72} height={22} rx={7} fill="#0F766E" onPress={() => onPick('Shower')} />
+    <SvgText x={308} y={128} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Shower')}>
+      Shower
+    </SvgText>
+    <Rect x={194} y={146} width={72} height={22} rx={7} fill="#FCE7F3" stroke="#E11D48" strokeWidth={1.2} onPress={() => onPick('Soap')} />
+    <SvgText x={230} y={160} textAnchor="middle" fill="#BE123C" fontSize={9.5} fontWeight="800" onPress={() => onPick('Soap')}>
+      Soap
+    </SvgText>
+    <Rect x={272} y={146} width={72} height={22} rx={7} fill="#14B8A6" onPress={() => onPick('Towel')} />
+    <SvgText x={308} y={160} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Towel')}>
+      Towel
+    </SvgText>
+  </Svg>
+);
+
+const Cat09LivingChoresDiagram: React.FC<{
+  onPick: (word: string) => void;
+}> = ({ onPick }) => (
+  <Svg width="100%" height={198} viewBox="0 0 360 198">
+    {/* Top Living Lounge Scene */}
+    <Rect x={6} y={6} width={348} height={124} rx={12} fill="#FFFBEB" stroke="#F59E0B" strokeWidth={1.5} />
+    <SvgText x={180} y={22} textAnchor="middle" fill="#92400E" fontSize={10} fontWeight="800">
+      Living Lounge and Daily Care
+    </SvgText>
+
+    {/* Bookshelf */}
+    <Rect x={20} y={32} width={54} height={68} rx={3} fill="#78350F" onPress={() => onPick('Bookshelf')} />
+    <Rect x={26} y={38} width={42} height={22} fill="#FDE68A" />
+    <Rect x={30} y={42} width={8} height={18} fill="#E11D48" />
+    <Rect x={41} y={40} width={8} height={20} fill="#0369A1" />
+    <Rect x={52} y={43} width={8} height={17} fill="#16A34A" />
+    <SvgText x={47} y={114} textAnchor="middle" fill="#78350F" fontSize={9} fontWeight="800" onPress={() => onPick('Bookshelf')}>
+      Bookshelf
+    </SvgText>
+
+    {/* Sofa + Rug + Coffee Table */}
+    <Rect x={92} y={96} width={118} height={16} rx={4} fill="#FDBA74" />
+    <Rect x={98} y={44} width={106} height={36} rx={6} fill="#D97706" onPress={() => onPick('Sofa')} />
+    <Rect x={90} y={56} width={122} height={28} rx={5} fill="#B45309" onPress={() => onPick('Sofa')} />
+    <Rect x={120} y={84} width={62} height={12} rx={3} fill="#78350F" onPress={() => onPick('Coffee table')} />
+    <SvgText x={151} y={39} textAnchor="middle" fill="#92400E" fontSize={9.5} fontWeight="800" onPress={() => onPick('Sofa')}>
+      Sofa
+    </SvgText>
+
+    {/* Lamp */}
+    <Path d="M226 42 H250 L256 60 H220 Z" fill="#FACC15" stroke="#CA8A04" strokeWidth={1.5} onPress={() => onPick('Lamp')} />
+    <Line x1={238} y1={60} x2={238} y2={92} stroke="#334155" strokeWidth={3} />
+    <Rect x={226} y={92} width={24} height={6} rx={2} fill="#334155" />
+    <SvgText x={238} y={114} textAnchor="middle" fill="#92400E" fontSize={9} fontWeight="800" onPress={() => onPick('Lamp')}>
+      Lamp
+    </SvgText>
+
+    {/* Television */}
+    <Rect x={274} y={38} width={66} height={42} rx={4} fill="#1E293B" onPress={() => onPick('Television')} />
+    <Rect x={280} y={44} width={54} height={30} rx={2} fill="#38BDF8" />
+    <Line x1={307} y1={80} x2={307} y2={92} stroke="#1E293B" strokeWidth={3} />
+    <Rect x={293} y={92} width={28} height={5} rx={2} fill="#1E293B" />
+    <SvgText x={307} y={114} textAnchor="middle" fill="#0F172A" fontSize={9} fontWeight="800" onPress={() => onPick('Television')}>
+      Television
+    </SvgText>
+
+    {/* Bottom Strip: Daily Cleaning & Security Chores */}
+    <Rect x={6} y={138} width={348} height={54} rx={12} fill="#F8FAFC" stroke="#CBD5E1" strokeWidth={1.5} />
+    <SvgText x={180} y={154} textAnchor="middle" fill="#475569" fontSize={9} fontWeight="700">
+      Daily Cleaning and Home Tools
+    </SvgText>
+
+    <Rect x={14} y={160} width={64} height={22} rx={8} fill="#EFF6E3" onPress={() => onPick('Broom')} />
+    <SvgText x={46} y={174} textAnchor="middle" fill="#4D7C0F" fontSize={9} fontWeight="800" onPress={() => onPick('Broom')}>
+      Broom
+    </SvgText>
+
+    <Rect x={84} y={160} width={60} height={22} rx={8} fill="#E0F2FE" onPress={() => onPick('Mop')} />
+    <SvgText x={114} y={174} textAnchor="middle" fill="#0369A1" fontSize={9} fontWeight="800" onPress={() => onPick('Mop')}>
+      Mop
+    </SvgText>
+
+    <Rect x={150} y={160} width={68} height={22} rx={8} fill="#FEE2E2" onPress={() => onPick('Vacuum')} />
+    <SvgText x={184} y={174} textAnchor="middle" fill="#DC2626" fontSize={9} fontWeight="800" onPress={() => onPick('Vacuum')}>
+      Vacuum
+    </SvgText>
+
+    <Rect x={224} y={160} width={68} height={22} rx={8} fill="#DCFCE7" onPress={() => onPick('Recycle')} />
+    <SvgText x={258} y={174} textAnchor="middle" fill="#15803D" fontSize={9} fontWeight="800" onPress={() => onPick('Recycle')}>
+      Recycle
+    </SvgText>
+
+    <Rect x={298} y={160} width={48} height={22} rx={8} fill="#FEF3C7" onPress={() => onPick('Key')} />
+    <SvgText x={322} y={174} textAnchor="middle" fill="#B45309" fontSize={9} fontWeight="800" onPress={() => onPick('Key')}>
+      Key
+    </SvgText>
+  </Svg>
+);
+
 export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> = ({
   category,
   onSelectWord,
@@ -586,6 +797,12 @@ export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> =
           <Cat05FaceSensesDiagram onPick={handlePick} />
         ) : category.id === 'cat06' ? (
           <Cat06HealthClinicDiagram onPick={handlePick} />
+        ) : category.id === 'cat07' ? (
+          <Cat07HouseRoomsDiagram onPick={handlePick} />
+        ) : category.id === 'cat08' ? (
+          <Cat08BedroomBathDiagram onPick={handlePick} />
+        ) : category.id === 'cat09' ? (
+          <Cat09LivingChoresDiagram onPick={handlePick} />
         ) : (
           <View style={uiCardBox.comingBox}>
             <Text style={uiCardBox.comingTitle}>
