@@ -1275,6 +1275,211 @@ const Cat15MeatFishDairyDiagram: React.FC<{
   </Svg>
 );
 
+const Cat16ClothesShoesDiagram: React.FC<{
+  onPick: (word: string) => void;
+}> = ({ onPick }) => (
+  <Svg width="100%" height={198} viewBox="0 0 360 198">
+    {/* Top Rack: Daily Clothing */}
+    <Rect x={6} y={6} width={348} height={124} rx={12} fill="#E8F3FA" stroke="#0369A1" strokeWidth={1.5} />
+    <SvgText x={180} y={22} textAnchor="middle" fill="#0369A1" fontSize={10} fontWeight="800">
+      Wardrobe Outfit Map
+    </SvgText>
+
+    {/* Shirt */}
+    <Path d="M38 36 L24 46 L31 53 L36 48 V78 H62 V48 L67 53 L74 46 L60 36 L49 43 Z" fill="#0369A1" onPress={() => onPick('Shirt')} />
+    <Rect x={20} y={96} width={58} height={20} rx={7} fill="#0369A1" onPress={() => onPick('Shirt')} />
+    <SvgText x={49} y={109} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Shirt')}>
+      Shirt
+    </SvgText>
+
+    {/* Jacket */}
+    <Path d="M122 36 L108 58 L115 62 L120 49 V78 H148 V49 L153 62 L160 58 L146 36 Z" fill="#EA580C" onPress={() => onPick('Jacket')} />
+    <Rect x={102} y={96} width={64} height={20} rx={7} fill="#EA580C" onPress={() => onPick('Jacket')} />
+    <SvgText x={134} y={109} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Jacket')}>
+      Jacket
+    </SvgText>
+
+    {/* Pants */}
+    <Path d="M202 36 H232 L236 80 H223 L217 55 L211 80 H198 Z" fill="#1E3A8A" onPress={() => onPick('Pants')} />
+    <Rect x={186} y={96} width={62} height={20} rx={7} fill="#1E3A8A" onPress={() => onPick('Pants')} />
+    <SvgText x={217} y={109} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Pants')}>
+      Pants
+    </SvgText>
+
+    {/* Dress */}
+    <Path d="M294 34 L289 50 L278 80 H322 L311 50 L306 34 L300 40 Z" fill="#DB2777" onPress={() => onPick('Dress')} />
+    <Rect x={268} y={96} width={66} height={20} rx={7} fill="#DB2777" onPress={() => onPick('Dress')} />
+    <SvgText x={301} y={109} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Dress')}>
+      Dress
+    </SvgText>
+
+    {/* Bottom Rack: Footwear */}
+    <Rect x={6} y={138} width={348} height={54} rx={12} fill="#FFFBEB" stroke="#D97706" strokeWidth={1.5} />
+    <SvgText x={180} y={154} textAnchor="middle" fill="#92400E" fontSize={9} fontWeight="700">
+      Footwear and Warm Layers
+    </SvgText>
+
+    <Rect x={14} y={160} width={76} height={22} rx={8} fill="#78350F" onPress={() => onPick('Shoes')} />
+    <SvgText x={52} y={174} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Shoes')}>
+      Shoes
+    </SvgText>
+
+    <Rect x={98} y={160} width={80} height={22} rx={8} fill="#2563EB" onPress={() => onPick('Sneakers')} />
+    <SvgText x={138} y={174} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Sneakers')}>
+      Sneakers
+    </SvgText>
+
+    <Rect x={186} y={160} width={76} height={22} rx={8} fill="#92400E" onPress={() => onPick('Boots')} />
+    <SvgText x={224} y={174} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Boots')}>
+      Boots
+    </SvgText>
+
+    <Rect x={270} y={160} width={76} height={22} rx={8} fill="#E11D48" onPress={() => onPick('Socks')} />
+    <SvgText x={308} y={174} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Socks')}>
+      Socks
+    </SvgText>
+  </Svg>
+);
+
+const Cat17WearablesCareDiagram: React.FC<{
+  onPick: (word: string) => void;
+}> = ({ onPick }) => (
+  <Svg width="100%" height={198} viewBox="0 0 360 198">
+    {/* Left Panel: Head & Weather Wearables */}
+    <Rect x={6} y={6} width={170} height={186} rx={12} fill="#F2EDFD" stroke="#6D28D9" strokeWidth={1.5} />
+    <SvgText x={91} y={22} textAnchor="middle" fill="#5B21B6" fontSize={10} fontWeight="800">
+      Head and Weather Gear
+    </SvgText>
+
+    {/* Hat */}
+    <Path d="M30 62 L35 42 H61 L66 62 Z" fill="#92400E" onPress={() => onPick('Hat')} />
+    <Ellipse cx={48} cy={64} rx={24} ry={5} fill="#78350F" onPress={() => onPick('Hat')} />
+    <Rect x={16} y={92} width={64} height={20} rx={7} fill="#92400E" onPress={() => onPick('Hat')} />
+    <SvgText x={48} y={105} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Hat')}>
+      Hat
+    </SvgText>
+
+    {/* Umbrella */}
+    <Path d="M104 54 A24 20 0 0 1 152 54 Z" fill="#6D28D9" onPress={() => onPick('Umbrella')} />
+    <Path d="M128 54 V74 C128 79 121 79 121 74" fill="none" stroke="#1E293B" strokeWidth={2.5} strokeLinecap="round" />
+    <Rect x={92} y={92} width={72} height={20} rx={7} fill="#6D28D9" onPress={() => onPick('Umbrella')} />
+    <SvgText x={128} y={105} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Umbrella')}>
+      Umbrella
+    </SvgText>
+
+    <Rect x={16} y={128} width={72} height={24} rx={8} fill="#FFFFFF" stroke="#0369A1" strokeWidth={1.3} onPress={() => onPick('Glasses')} />
+    <SvgText x={52} y={143} textAnchor="middle" fill="#0369A1" fontSize={9.5} fontWeight="800" onPress={() => onPick('Glasses')}>
+      Glasses
+    </SvgText>
+    <Rect x={94} y={128} width={74} height={24} rx={8} fill="#DC2626" onPress={() => onPick('Scarf')} />
+    <SvgText x={131} y={143} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Scarf')}>
+      Scarf
+    </SvgText>
+    <Rect x={16} y={160} width={152} height={22} rx={7} fill="#FEFCE8" stroke="#CA8A04" strokeWidth={1.2} onPress={() => onPick('Sunglasses')} />
+    <SvgText x={92} y={174} textAnchor="middle" fill="#92400E" fontSize={9} fontWeight="800" onPress={() => onPick('Sunglasses')}>
+      Sunglasses and Sun hat
+    </SvgText>
+
+    {/* Right Panel: Bags, Belts & Care */}
+    <Rect x={184} y={6} width={170} height={186} rx={12} fill="#EFF6FF" stroke="#2563EB" strokeWidth={1.5} />
+    <SvgText x={269} y={22} textAnchor="middle" fill="#1E40AF" fontSize={10} fontWeight="800">
+      Bags and Jewelry
+    </SvgText>
+
+    {/* Backpack */}
+    <Rect x={204} y={40} width={38} height={42} rx={9} fill="#2563EB" onPress={() => onPick('Backpack')} />
+    <Rect x={210} y={58} width={26} height={16} rx={4} fill="#1D4ED8" />
+    <Rect x={194} y={92} width={64} height={20} rx={7} fill="#2563EB" onPress={() => onPick('Backpack')} />
+    <SvgText x={226} y={105} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Backpack')}>
+      Backpack
+    </SvgText>
+
+    {/* Bag */}
+    <Path d="M294 46 A9 9 0 0 1 312 46" fill="none" stroke="#0F766E" strokeWidth={2.5} />
+    <Rect x={282} y={46} width={42} height={36} rx={4} fill="#14B8A6" onPress={() => onPick('Bag')} />
+    <Rect x={274} y={92} width={60} height={20} rx={7} fill="#0F766E" onPress={() => onPick('Bag')} />
+    <SvgText x={304} y={105} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Bag')}>
+      Bag
+    </SvgText>
+
+    <Rect x={194} y={128} width={72} height={24} rx={8} fill="#78350F" onPress={() => onPick('Belt')} />
+    <SvgText x={230} y={143} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Belt')}>
+      Belt
+    </SvgText>
+    <Rect x={272} y={128} width={72} height={24} rx={8} fill="#F59E0B" onPress={() => onPick('Ring')} />
+    <SvgText x={308} y={143} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Ring')}>
+      Ring
+    </SvgText>
+    <Rect x={194} y={160} width={150} height={22} rx={7} fill="#FFFFFF" stroke="#2563EB" strokeWidth={1.2} onPress={() => onPick('Necklace')} />
+    <SvgText x={269} y={174} textAnchor="middle" fill="#1E40AF" fontSize={9} fontWeight="800" onPress={() => onPick('Necklace')}>
+      Necklace and Watch Care
+    </SvgText>
+  </Svg>
+);
+
+const Cat18ColorsMaterialsDiagram: React.FC<{
+  onPick: (word: string) => void;
+}> = ({ onPick }) => (
+  <Svg width="100%" height={198} viewBox="0 0 360 198">
+    {/* Top Panel: Primary & Spectrum Swatches */}
+    <Rect x={6} y={6} width={348} height={96} rx={12} fill="#F8FAFC" stroke="#CBD5E1" strokeWidth={1.5} />
+    <SvgText x={180} y={22} textAnchor="middle" fill="#0F172A" fontSize={10} fontWeight="800">
+      Color Palette Swatches
+    </SvgText>
+
+    <Circle cx={42} cy={52} r={18} fill="#DC2626" onPress={() => onPick('Red')} />
+    <SvgText x={42} y={88} textAnchor="middle" fill="#991B1B" fontSize={9.5} fontWeight="800" onPress={() => onPick('Red')}>
+      Red
+    </SvgText>
+
+    <Circle cx={111} cy={52} r={18} fill="#2563EB" onPress={() => onPick('Blue')} />
+    <SvgText x={111} y={88} textAnchor="middle" fill="#1E40AF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Blue')}>
+      Blue
+    </SvgText>
+
+    <Circle cx={180} cy={52} r={18} fill="#16A34A" onPress={() => onPick('Green')} />
+    <SvgText x={180} y={88} textAnchor="middle" fill="#14532D" fontSize={9.5} fontWeight="800" onPress={() => onPick('Green')}>
+      Green
+    </SvgText>
+
+    <Circle cx={249} cy={52} r={18} fill="#FACC15" stroke="#CA8A04" strokeWidth={1.5} onPress={() => onPick('Yellow')} />
+    <SvgText x={249} y={88} textAnchor="middle" fill="#92400E" fontSize={9.5} fontWeight="800" onPress={() => onPick('Yellow')}>
+      Yellow
+    </SvgText>
+
+    <Circle cx={318} cy={52} r={18} fill="#7C3AED" onPress={() => onPick('Purple')} />
+    <SvgText x={318} y={88} textAnchor="middle" fill="#5B21B6" fontSize={9.5} fontWeight="800" onPress={() => onPick('Purple')}>
+      Purple
+    </SvgText>
+
+    {/* Bottom Panel: Materials */}
+    <Rect x={6} y={108} width={348} height={84} rx={12} fill="#FEF3C7" stroke="#D97706" strokeWidth={1.5} />
+    <SvgText x={180} y={124} textAnchor="middle" fill="#92400E" fontSize={10} fontWeight="800">
+      Real-World Materials
+    </SvgText>
+
+    <Rect x={14} y={134} width={78} height={46} rx={8} fill="#92400E" onPress={() => onPick('Wood')} />
+    <SvgText x={53} y={161} textAnchor="middle" fill="#FEF3C7" fontSize={10} fontWeight="800" onPress={() => onPick('Wood')}>
+      Wood
+    </SvgText>
+
+    <Rect x={100} y={134} width={78} height={46} rx={8} fill="#BAE6FD" stroke="#0284C7" strokeWidth={1.6} onPress={() => onPick('Glass')} />
+    <SvgText x={139} y={161} textAnchor="middle" fill="#0369A1" fontSize={10} fontWeight="800" onPress={() => onPick('Glass')}>
+      Glass
+    </SvgText>
+
+    <Rect x={186} y={134} width={78} height={46} rx={8} fill="#94A3B8" stroke="#334155" strokeWidth={1.6} onPress={() => onPick('Metal')} />
+    <SvgText x={225} y={161} textAnchor="middle" fill="#0F172A" fontSize={10} fontWeight="800" onPress={() => onPick('Metal')}>
+      Metal
+    </SvgText>
+
+    <Rect x={272} y={134} width={74} height={46} rx={8} fill="#FFFFFF" stroke="#64748B" strokeWidth={1.4} onPress={() => onPick('Cotton')} />
+    <SvgText x={309} y={161} textAnchor="middle" fill="#0F172A" fontSize={10} fontWeight="800" onPress={() => onPick('Cotton')}>
+      Cotton
+    </SvgText>
+  </Svg>
+);
+
 export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> = ({
   category,
   onSelectWord,
@@ -1327,6 +1532,12 @@ export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> =
           <Cat14VegetablesHerbsDiagram onPick={handlePick} />
         ) : category.id === 'cat15' ? (
           <Cat15MeatFishDairyDiagram onPick={handlePick} />
+        ) : category.id === 'cat16' ? (
+          <Cat16ClothesShoesDiagram onPick={handlePick} />
+        ) : category.id === 'cat17' ? (
+          <Cat17WearablesCareDiagram onPick={handlePick} />
+        ) : category.id === 'cat18' ? (
+          <Cat18ColorsMaterialsDiagram onPick={handlePick} />
         ) : (
           <View style={uiCardBox.comingBox}>
             <Text style={uiCardBox.comingTitle}>
