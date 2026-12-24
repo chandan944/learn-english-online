@@ -28,6 +28,8 @@ interface ChatScreenProps {
   messages: ChatMsg[];
   unread: Record<string, number>;
   activePeerId: string | null;
+  activePrompt?: string | null;
+  onClearPrompt?: () => void;
   onSelectPeer: (id: string | null) => void;
   onSend: (peerId: string, body: string) => void;
 }
@@ -37,6 +39,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   messages,
   unread,
   activePeerId,
+  activePrompt,
+  onClearPrompt,
   onSelectPeer,
   onSend,
 }) => {
@@ -74,12 +78,19 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
 
         <View style={styles.promptBanner}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.promptKicker}>UNIT 01 PROMPT</Text>
-            <Text style={styles.promptText}>“Hi! My name’s ___. What’s your name?”</Text>
+            <Text style={styles.promptKicker}>
+              {activePrompt ? 'BOOK STUDIO PRACTICE PHRASE' : 'UNIT 01 PROMPT'}
+            </Text>
+            <Text style={styles.promptText}>
+              {activePrompt ? `“${activePrompt}”` : '“Hi! My name’s ___. What’s your name?”'}
+            </Text>
           </View>
           <Pressable
             style={[ui.btnSecondary, ui.btnSmall]}
-            onPress={() => setDraft("Hi! My name's ")}
+            onPress={() => {
+              setDraft(activePrompt ?? "Hi! My name's ");
+              onClearPrompt?.();
+            }}
           >
             <Text style={[ui.btnSecondaryText, { fontSize: 12 }]}>Use</Text>
           </Pressable>

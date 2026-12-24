@@ -41,6 +41,7 @@ export default function App() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [gameTarget, setGameTarget] = useState<string | null>(null);
   const [chatPeerId, setChatPeerId] = useState<string | null>(null);
+  const [chatPrompt, setChatPrompt] = useState<string | null>(null);
   const replyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -91,9 +92,10 @@ export default function App() {
     });
   };
 
-  const openChat = (peerId: string | null) => {
+  const openChat = (peerId: string | null, prompt?: string) => {
     setTab('chat');
     setChatPeerId(peerId);
+    if (prompt) setChatPrompt(prompt);
     if (peerId && social.unread[peerId]) {
       persistSocial({ ...social, unread: { ...social.unread, [peerId]: 0 } });
     }
@@ -192,7 +194,7 @@ export default function App() {
               searchOpen={searchOpen}
               onCloseSearch={() => setSearchOpen(false)}
               onToggleComplete={toggleComplete}
-              onPracticeInChat={() => openChat('peer-maya')}
+              onPracticeInChat={(phrase) => openChat('peer-maya', phrase)}
               onLaunchUnitGame={(code) => {
                 setGameTarget(code);
                 setTab('games');
@@ -225,6 +227,8 @@ export default function App() {
               messages={social.messages}
               unread={social.unread}
               activePeerId={chatPeerId}
+              activePrompt={chatPrompt}
+              onClearPrompt={() => setChatPrompt(null)}
               onSelectPeer={openChat}
               onSend={sendMessage}
             />
@@ -232,7 +236,7 @@ export default function App() {
           {tab === 'books' && (
             <LibraryScreen
               onOpenLevel1Games={() => setTab('games')}
-              onPracticeInChat={() => openChat('peer-maya')}
+              onPracticeInChat={(phrase) => openChat('peer-maya', phrase)}
             />
           )}
         </View>

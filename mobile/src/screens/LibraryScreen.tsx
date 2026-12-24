@@ -38,7 +38,7 @@ const BOOK_COVER_ART: Record<string, number> = {
 
 interface LibraryScreenProps {
   onOpenLevel1Games?: () => void;
-  onPracticeInChat?: () => void;
+  onPracticeInChat?: (phrase?: string) => void;
 }
 
 export const LibraryScreen: React.FC<LibraryScreenProps> = ({

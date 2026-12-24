@@ -7,9 +7,12 @@ import {
   EVERYDAY_PHRASES,
   GRAMMAR_BLUEPRINTS,
   LEVEL_2_UNITS,
+  WORK_IDIOM_DRILLS,
+  type PhraseCard,
 } from '../../data/multiBooks';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
+import { AdvancedStudio } from './AdvancedStudio';
 import { L2Unit03Wearing } from '../games/level2/L2Unit03Wearing';
 import { L2Unit04WhatsHappening } from '../games/level2/L2Unit04WhatsHappening';
 import { L2Unit05ActionState } from '../games/level2/L2Unit05ActionState';
@@ -36,8 +39,32 @@ import { L2Unit46PresentPerfect } from '../games/level2/L2Unit46PresentPerfect';
 import { L2Unit48EatingOut } from '../games/level2/L2Unit48EatingOut';
 import { L2Unit49Achievements } from '../games/level2/L2Unit49Achievements';
 
-export const PhrasesStudio: React.FC<{ onPracticeInChat: () => void }> = ({ onPracticeInChat }) => {
+type ScenarioFilter = 'All' | PhraseCard['scenario'] | 'Idioms';
+
+const SCENARIOS: ScenarioFilter[] = [
+  'All',
+  'Cafe',
+  'Travel',
+  'Shopping',
+  'Clinic',
+  'Directions',
+  'Work',
+  'Weekend',
+  'Opinions',
+  'Idioms',
+];
+
+export const PhrasesStudio: React.FC<{ onPracticeInChat: (phrase?: string) => void }> = ({
+  onPracticeInChat,
+}) => {
   const [tone, setTone] = useState<'polite' | 'casual'>('polite');
+  const [scenario, setScenario] = useState<ScenarioFilter>('All');
+  const [idiomAns, setIdiomAns] = useState<Record<number, string>>({});
+
+  const visible =
+    scenario === 'All'
+      ? EVERYDAY_PHRASES
+      : EVERYDAY_PHRASES.filter((p) => p.scenario === scenario);
 
   return (
     <View style={{ gap: 11 }}>
@@ -51,41 +78,91 @@ export const PhrasesStudio: React.FC<{ onPracticeInChat: () => void }> = ({ onPr
         ))}
       </View>
 
-      {EVERYDAY_PHRASES.map((p) => {
-        const line = tone === 'polite' ? p.polite : p.casual;
-        return (
-          <View key={p.id} style={[ui.card, { gap: 10 }]}>
-            <View style={styles.row}>
-              <IllustratedWordSvg icon={p.icon} size={52} />
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text style={styles.eyebrow}>{p.scenario.toUpperCase()} SCENARIO</Text>
-                <Text style={styles.quote}>“{line}”</Text>
-                <Text style={ui.screenSub}>{p.note}</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+        {SCENARIOS.map((s) => (
+          <Pressable key={s} style={[ui.chip, scenario === s && ui.chipActive]} onPress={() => { tapHaptic('light'); setScenario(s); }}>
+            <Text style={[ui.chipText, scenario === s && ui.chipTextActive]}>
+              {s === 'All' ? `All · ${EVERYDAY_PHRASES.length}` : s === 'Idioms' ? 'Work Idioms' : s}
+            </Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+
+      {scenario === 'Idioms' ? (
+        <View style={[ui.card, { gap: 10 }]}>
+          <Text style={styles.title}>Workplace & Business Idioms (Spot & Fix)</Text>
+          {WORK_IDIOM_DRILLS.map((d, i) => (
+            <View key={d.idiom} style={styles.vCard}>
+              <IllustratedWordSvg icon={d.icon} size={46} />
+              <View style={{ flex: 1, gap: 5 }}>
+                <Text style={styles.eyebrow}>FIX: “{d.wrong}”</Text>
+                <Text style={ui.screenSub}>{d.note}</Text>
+                <View style={{ flexDirection: 'row', gap: 6 }}>
+                  {d.opts.map((opt) => (
+                    <Pressable
+                      key={opt}
+                      style={[styles.btn, idiomAns[i] === opt && (opt === d.ans ? styles.ok : styles.bad)]}
+                      onPress={() => { setIdiomAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === d.ans ? 'success' : 'light'); }}
+                    >
+                      <Text style={styles.bold}>{opt}</Text>
+                    </Pressable>
+                  ))}
+                </View>
               </View>
             </View>
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              <Pressable style={[ui.btnSecondary, ui.btnSmall, { flex: 1 }]} onPress={() => speakText(line)}>
-                <IconVolume size={14} color={COLORS.foundations} />
-                <Text style={ui.btnSecondaryText}>Speak</Text>
-              </Pressable>
-              <Pressable style={[ui.btnPrimary, ui.btnSmall, { flex: 1 }]} onPress={onPracticeInChat}>
-                <IconMessage size={14} color={COLORS.inkInverse} />
-                <Text style={ui.btnPrimaryText}>Use in Chat</Text>
-              </Pressable>
+          ))}
+        </View>
+      ) : (
+        visible.map((p) => {
+          const line = tone === 'polite' ? p.polite : p.casual;
+          return (
+            <View key={p.id} style={[ui.card, { gap: 10 }]}>
+              <View style={styles.row}>
+                <IllustratedWordSvg icon={p.icon} size={52} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={styles.eyebrow}>{p.scenario.toUpperCase()} SCENARIO</Text>
+                  <Text style={styles.quote}>“{line}”</Text>
+                  <Text style={ui.screenSub}>{p.note}</Text>
+                </View>
+              </View>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <Pressable style={[ui.btnSecondary, ui.btnSmall, { flex: 1 }]} onPress={() => speakText(line)}>
+                  <IconVolume size={14} color={COLORS.foundations} />
+                  <Text style={ui.btnSecondaryText}>Speak</Text>
+                </Pressable>
+                <Pressable style={[ui.btnPrimary, ui.btnSmall, { flex: 1 }]} onPress={() => onPracticeInChat(line)}>
+                  <IconMessage size={14} color={COLORS.inkInverse} />
+                  <Text style={ui.btnPrimaryText}>Send in Chat</Text>
+                </Pressable>
+              </View>
             </View>
-          </View>
-        );
-      })}
+          );
+        })
+      )}
     </View>
   );
 };
 
 export const GrammarStudio: React.FC = () => {
   const [picked, setPicked] = useState<Record<string, string>>({});
+  const [lv, setLv] = useState<'ALL' | 'L2' | 'L3' | 'L4'>('ALL');
+
+  const visible = lv === 'ALL' ? GRAMMAR_BLUEPRINTS : GRAMMAR_BLUEPRINTS.filter((g) => g.level === lv);
+  const solvedCount = GRAMMAR_BLUEPRINTS.filter((g) => picked[g.id] === g.ans).length;
 
   return (
     <View style={{ gap: 11 }}>
-      {GRAMMAR_BLUEPRINTS.map((g) => (
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+        {(['ALL', 'L2', 'L3', 'L4'] as const).map((f) => (
+          <Pressable key={f} style={[ui.chip, lv === f && ui.chipActive]} onPress={() => setLv(f)}>
+            <Text style={[ui.chipText, lv === f && ui.chipTextActive]}>
+              {f === 'ALL' ? `All Blueprints (${solvedCount}/${GRAMMAR_BLUEPRINTS.length})` : f}
+            </Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+
+      {visible.map((g) => (
         <View key={g.id} style={[ui.card, { gap: 10 }]}>
           <View style={styles.rowBetween}>
             <Text style={styles.title}>{g.title}</Text>
@@ -277,51 +354,7 @@ export const Level2to4Studio: React.FC<{ level: '2' | '3' | '4' }> = ({ level })
     );
   }
 
-  const advModules =
-    level === '3'
-      ? [
-          { icon: 'atlas:rocket' as const, title: 'Narrative Tenses', focus: 'Past simple vs past continuous in storytelling', q: 'While I ___ home, it started to rain.', opts: ['was walking', 'walked'], ans: 'was walking' },
-          { icon: 'atlas:lightbulb' as const, title: 'Modals of Advice & Deduction', focus: 'must / might / could + infinitive', q: 'Her lights are off. She ___ be asleep.', opts: ['must', 'can'], ans: 'must' },
-          { icon: 'atlas:compass' as const, title: 'Phrasal Verbs in Context', focus: 'figure out, put off, look forward to', q: 'Never ___ until tomorrow what you can do today.', opts: ['put off', 'put on'], ans: 'put off' },
-          { icon: 'subj:english' as const, title: 'Reported Speech', focus: 'Backshifting say / tell & time words', q: 'He told me he ___ busy the next day.', opts: ['was', 'is'], ans: 'was' },
-        ]
-      : [
-          { icon: 'atlas:planet' as const, title: 'Inversion for Emphasis', focus: 'Not only did..., Rarely have..., Seldom do...', q: 'Not only ___ he speak Spanish, he writes poetry.', opts: ['does', 'is'], ans: 'does' },
-          { icon: 'atlas:microscope' as const, title: 'Mixed Conditionals', focus: 'Past unreal action with present consequence', q: 'If I had taken that flight, I ___ in Paris now.', opts: ['would be', 'would have been'], ans: 'would be' },
-          { icon: 'atlas:robot' as const, title: 'Academic Hedging & Clefts', focus: 'It was X who..., What surprised me was...', q: 'What stood out most ___ the visual clarity.', opts: ['was', 'were'], ans: 'was' },
-          { icon: 'inst:saxophone' as const, title: 'Idiomatic Nuance & Tone', focus: 'diplomatic disagreement & formal register', q: 'With all due ___, I think the data suggests otherwise.', opts: ['respect', 'feeling'], ans: 'respect' },
-        ];
-
-  return (
-    <View style={{ gap: 11 }}>
-      {advModules.map((m, i) => (
-        <View key={m.title} style={[ui.card, { gap: 9 }]}>
-          <View style={styles.row}>
-            <IllustratedWordSvg icon={m.icon} size={50} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}>LEVEL {level} VISUAL LAB</Text>
-              <Text style={styles.title}>{m.title}</Text>
-              <Text style={ui.screenSub}>{m.focus}</Text>
-            </View>
-          </View>
-          <Text style={styles.bold}>{m.q}</Text>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            {m.opts.map((o) => (
-              <Pressable key={o} style={[styles.btn, ans[i] === o && (o === m.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: o })); tapHaptic(o === m.ans ? 'success' : 'light'); }}>
-                <Text style={styles.bold}>{o}</Text>
-              </Pressable>
-            ))}
-          </View>
-          {ans[i] === m.ans && (
-            <View style={ui.feedbackOk}>
-              <IconCheck size={13} color={COLORS.foundations} />
-              <Text style={ui.feedbackTextOk}>Solved! Speak aloud to lock the structure.</Text>
-            </View>
-          )}
-        </View>
-      ))}
-    </View>
-  );
+  return <AdvancedStudio level={level} />;
 };
 
 const styles = StyleSheet.create({
@@ -342,6 +375,7 @@ const styles = StyleSheet.create({
   l2Grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   l2Tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 2, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
   l2Lbl: { fontSize: 9.8, fontWeight: '700', color: COLORS.ink, textAlign: 'center' },
+  vCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   ok: { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

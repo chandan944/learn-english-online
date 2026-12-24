@@ -66,7 +66,7 @@ interface PathScreenProps {
   onCloseSearch: () => void;
   onToggleComplete: (code: string) => void;
   onLaunchUnitGame: (code: string | null) => void;
-  onPracticeInChat?: () => void;
+  onPracticeInChat?: (phrase?: string) => void;
 }
 
 export const PathScreen: React.FC<PathScreenProps> = ({
