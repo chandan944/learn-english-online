@@ -763,6 +763,272 @@ const Cat09LivingChoresDiagram: React.FC<{
   </Svg>
 );
 
+const Cat10KitchenToolsDiagram: React.FC<{
+  onPick: (word: string) => void;
+}> = ({ onPick }) => (
+  <Svg width="100%" height={198} viewBox="0 0 360 198">
+    {/* Left Panel: Table Place Setting */}
+    <Rect x={6} y={6} width={170} height={124} rx={12} fill="#FFF7ED" stroke="#EA580C" strokeWidth={1.5} />
+    <SvgText x={91} y={22} textAnchor="middle" fill="#9A3412" fontSize={10} fontWeight="800">
+      Table Setting
+    </SvgText>
+
+    {/* Fork */}
+    <Line x1={32} y1={38} x2={32} y2={88} stroke="#475569" strokeWidth={3.5} strokeLinecap="round" onPress={() => onPick('Fork')} />
+    <Line x1={27} y1={38} x2={27} y2={52} stroke="#475569" strokeWidth={2} />
+    <Line x1={37} y1={38} x2={37} y2={52} stroke="#475569" strokeWidth={2} />
+    <SvgText x={32} y={104} textAnchor="middle" fill="#C2410C" fontSize={9} fontWeight="800" onPress={() => onPick('Fork')}>
+      Fork
+    </SvgText>
+
+    {/* Plate */}
+    <Circle cx={88} cy={62} r={24} fill="#FFFFFF" stroke="#0369A1" strokeWidth={2.2} onPress={() => onPick('Plate')} />
+    <Circle cx={88} cy={62} r={15} fill="#E0F2FE" />
+    <SvgText x={88} y={104} textAnchor="middle" fill="#0369A1" fontSize={9} fontWeight="800" onPress={() => onPick('Plate')}>
+      Plate
+    </SvgText>
+
+    {/* Knife & Spoon */}
+    <Path d="M126 38 C132 40 132 54 130 62 V88" fill="none" stroke="#475569" strokeWidth={3.5} strokeLinecap="round" onPress={() => onPick('Knife')} />
+    <SvgText x={128} y={104} textAnchor="middle" fill="#C2410C" fontSize={9} fontWeight="800" onPress={() => onPick('Knife')}>
+      Knife
+    </SvgText>
+
+    <Ellipse cx={154} cy={46} rx={6} ry={9} fill="#CBD5E1" stroke="#475569" strokeWidth={1.6} onPress={() => onPick('Spoon')} />
+    <Line x1={154} y1={55} x2={154} y2={88} stroke="#475569" strokeWidth={3.2} strokeLinecap="round" onPress={() => onPick('Spoon')} />
+    <SvgText x={154} y={104} textAnchor="middle" fill="#C2410C" fontSize={9} fontWeight="800" onPress={() => onPick('Spoon')}>
+      Spoon
+    </SvgText>
+
+    {/* Right Panel: Cooking Zone */}
+    <Rect x={184} y={6} width={170} height={124} rx={12} fill="#FEF2F2" stroke="#DC2626" strokeWidth={1.5} />
+    <SvgText x={269} y={22} textAnchor="middle" fill="#991B1B" fontSize={10} fontWeight="800">
+      Cooking Station
+    </SvgText>
+
+    {/* Kettle */}
+    <Path d="M204 78 L210 50 H238 L244 78 Z" fill="#DC2626" onPress={() => onPick('Kettle')} />
+    <Path d="M210 50 A14 14 0 0 1 238 50" fill="none" stroke="#1E293B" strokeWidth={3} />
+    <Path d="M240 60 L252 51 L250 64 Z" fill="#DC2626" />
+    <SvgText x={224} y={104} textAnchor="middle" fill="#991B1B" fontSize={9} fontWeight="800" onPress={() => onPick('Kettle')}>
+      Kettle
+    </SvgText>
+
+    {/* Oven */}
+    <Rect x={274} y={40} width={58} height={46} rx={4} fill="#475569" onPress={() => onPick('Oven')} />
+    <Circle cx={288} cy={46} r={2} fill="#FFFFFF" />
+    <Circle cx={303} cy={46} r={2} fill="#FFFFFF" />
+    <Circle cx={318} cy={46} r={2} fill="#FFFFFF" />
+    <Rect x={281} y={53} width={44} height={27} rx={3} fill="#F97316" stroke="#1E293B" strokeWidth={1.6} />
+    <SvgText x={303} y={104} textAnchor="middle" fill="#0F172A" fontSize={9} fontWeight="800" onPress={() => onPick('Oven')}>
+      Oven
+    </SvgText>
+
+    {/* Bottom Strip: Prep Tools */}
+    <Rect x={6} y={138} width={348} height={54} rx={12} fill="#F8FAFC" stroke="#CBD5E1" strokeWidth={1.5} />
+    <SvgText x={180} y={154} textAnchor="middle" fill="#475569" fontSize={9} fontWeight="700">
+      Prep Utensils and Appliances
+    </SvgText>
+
+    <Rect x={14} y={160} width={78} height={22} rx={8} fill="#FCF0E9" onPress={() => onPick('Frying pan')} />
+    <SvgText x={53} y={174} textAnchor="middle" fill="#C2410C" fontSize={9} fontWeight="800" onPress={() => onPick('Frying pan')}>
+      Frying pan
+    </SvgText>
+
+    <Rect x={100} y={160} width={76} height={22} rx={8} fill="#FEF3C7" onPress={() => onPick('Cutting board')} />
+    <SvgText x={138} y={174} textAnchor="middle" fill="#B45309" fontSize={9} fontWeight="800" onPress={() => onPick('Cutting board')}>
+      Cut board
+    </SvgText>
+
+    <Rect x={184} y={160} width={78} height={22} rx={8} fill="#ECFDF5" onPress={() => onPick('Blender')} />
+    <SvgText x={223} y={174} textAnchor="middle" fill="#047857" fontSize={9} fontWeight="800" onPress={() => onPick('Blender')}>
+      Blender
+    </SvgText>
+
+    <Rect x={270} y={160} width={76} height={22} rx={8} fill="#E0F2FE" onPress={() => onPick('Refrigerator')} />
+    <SvgText x={308} y={174} textAnchor="middle" fill="#0369A1" fontSize={9} fontWeight="800" onPress={() => onPick('Refrigerator')}>
+      Fridge
+    </SvgText>
+  </Svg>
+);
+
+const Cat11MealsDishesDiagram: React.FC<{
+  onPick: (word: string) => void;
+}> = ({ onPick }) => (
+  <Svg width="100%" height={198} viewBox="0 0 360 198">
+    {/* Daily Meal Times Timeline */}
+    <Rect x={6} y={6} width={348} height={74} rx={12} fill="#ECFDF5" stroke="#059669" strokeWidth={1.5} />
+    <SvgText x={180} y={21} textAnchor="middle" fill="#065F46" fontSize={10} fontWeight="800">
+      Daily Meal Schedule
+    </SvgText>
+
+    <Rect x={16} y={28} width={104} height={42} rx={8} fill="#FEF3C7" stroke="#D97706" strokeWidth={1.2} onPress={() => onPick('Breakfast')} />
+    <SvgText x={68} y={45} textAnchor="middle" fill="#92400E" fontSize={10} fontWeight="800" onPress={() => onPick('Breakfast')}>
+      Breakfast
+    </SvgText>
+    <SvgText x={68} y={60} textAnchor="middle" fill="#B45309" fontSize={8.5} fontWeight="700">
+      08:00 Morning
+    </SvgText>
+
+    <Rect x={128} y={28} width={104} height={42} rx={8} fill="#FFFFFF" stroke="#047857" strokeWidth={1.4} onPress={() => onPick('Lunch')} />
+    <SvgText x={180} y={45} textAnchor="middle" fill="#047857" fontSize={10} fontWeight="800" onPress={() => onPick('Lunch')}>
+      Lunch
+    </SvgText>
+    <SvgText x={180} y={60} textAnchor="middle" fill="#0F766E" fontSize={8.5} fontWeight="700">
+      12:30 Midday
+    </SvgText>
+
+    <Rect x={240} y={28} width={104} height={42} rx={8} fill="#F2EDFD" stroke="#6D28D9" strokeWidth={1.2} onPress={() => onPick('Dinner')} />
+    <SvgText x={292} y={45} textAnchor="middle" fill="#5B21B6" fontSize={10} fontWeight="800" onPress={() => onPick('Dinner')}>
+      Dinner
+    </SvgText>
+    <SvgText x={292} y={60} textAnchor="middle" fill="#6D28D9" fontSize={8.5} fontWeight="700">
+      19:00 Evening
+    </SvgText>
+
+    {/* Lower Dishes Showcase */}
+    <Rect x={6} y={88} width={348} height={104} rx={12} fill="#FFFBEB" stroke="#D97706" strokeWidth={1.5} />
+    <SvgText x={180} y={104} textAnchor="middle" fill="#92400E" fontSize={10} fontWeight="800">
+      Everyday Staples and Dishes
+    </SvgText>
+
+    {/* Bread */}
+    <Path d="M22 134 C22 120 62 120 62 134 L58 156 H26 Z" fill="#FDE68A" stroke="#B45309" strokeWidth={2} onPress={() => onPick('Bread')} />
+    <Rect x={14} y={162} width={56} height={20} rx={7} fill="#B45309" onPress={() => onPick('Bread')} />
+    <SvgText x={42} y={175} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Bread')}>
+      Bread
+    </SvgText>
+
+    {/* Egg */}
+    <Circle cx={106} cy={138} r={18} fill="#FFFFFF" stroke="#94A3B8" strokeWidth={1.6} onPress={() => onPick('Egg')} />
+    <Circle cx={106} cy={138} r={8} fill="#FACC15" />
+    <Rect x={78} y={162} width={56} height={20} rx={7} fill="#D97706" onPress={() => onPick('Egg')} />
+    <SvgText x={106} y={175} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Egg')}>
+      Egg
+    </SvgText>
+
+    {/* Rice */}
+    <Path d="M150 138 C150 124 190 124 190 138 Z" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth={1.4} onPress={() => onPick('Rice')} />
+    <Path d="M144 138 H196 C194 152 184 156 170 156 C156 156 146 152 144 138 Z" fill="#0F766E" onPress={() => onPick('Rice')} />
+    <Rect x={142} y={162} width={56} height={20} rx={7} fill="#0F766E" onPress={() => onPick('Rice')} />
+    <SvgText x={170} y={175} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Rice')}>
+      Rice
+    </SvgText>
+
+    {/* Soup */}
+    <Path d="M210 136 H262 C260 151 250 156 236 156 C222 156 212 151 210 136 Z" fill="#047857" onPress={() => onPick('Soup')} />
+    <Ellipse cx={236} cy={136} rx={22} ry={5} fill="#EA580C" />
+    <Rect x={208} y={162} width={56} height={20} rx={7} fill="#EA580C" onPress={() => onPick('Soup')} />
+    <SvgText x={236} y={175} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Soup')}>
+      Soup
+    </SvgText>
+
+    {/* Pizza */}
+    <Path d="M288 122 Q312 115 336 122 L312 156 Z" fill="#FACC15" stroke="#B45309" strokeWidth={1.8} onPress={() => onPick('Pizza')} />
+    <Circle cx={312} cy={133} r={3.5} fill="#DC2626" />
+    <Rect x={284} y={162} width={58} height={20} rx={7} fill="#DC2626" onPress={() => onPick('Pizza')} />
+    <SvgText x={313} y={175} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Pizza')}>
+      Pizza
+    </SvgText>
+  </Svg>
+);
+
+const Cat12DrinksSnacksDiagram: React.FC<{
+  onPick: (word: string) => void;
+}> = ({ onPick }) => (
+  <Svg width="100%" height={198} viewBox="0 0 360 198">
+    {/* Left Panel: Drinks */}
+    <Rect x={6} y={6} width={170} height={186} rx={12} fill="#E0F2FE" stroke="#0284C7" strokeWidth={1.5} />
+    <SvgText x={91} y={22} textAnchor="middle" fill="#0369A1" fontSize={10} fontWeight="800">
+      Hot and Cold Drinks
+    </SvgText>
+
+    {/* Water Glass */}
+    <Path d="M28 40 H62 L58 84 H32 Z" fill="#FFFFFF" stroke="#0284C7" strokeWidth={2} onPress={() => onPick('Water')} />
+    <Path d="M30 56 H60 L58 82 H32 Z" fill="#38BDF8" />
+    <Rect x={16} y={94} width={58} height={20} rx={7} fill="#0284C7" onPress={() => onPick('Water')} />
+    <SvgText x={45} y={107} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Water')}>
+      Water
+    </SvgText>
+
+    {/* Tea Cup */}
+    <Path d="M84 48 H120 L116 78 H88 Z" fill="#0F766E" onPress={() => onPick('Tea')} />
+    <Path d="M120 53 H126 C129 53 129 67 120 67" fill="none" stroke="#0F766E" strokeWidth={2.5} />
+    <Rect x={78} y={94} width={48} height={20} rx={7} fill="#0F766E" onPress={() => onPick('Tea')} />
+    <SvgText x={102} y={107} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Tea')}>
+      Tea
+    </SvgText>
+
+    {/* Juice */}
+    <Rect x={136} y={44} width={28} height={40} rx={4} fill="#EA580C" onPress={() => onPick('Juice')} />
+    <Circle cx={150} cy={64} r={7} fill="#FACC15" />
+    <Rect x={130} y={94} width={40} height={20} rx={7} fill="#EA580C" onPress={() => onPick('Juice')} />
+    <SvgText x={150} y={107} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Juice')}>
+      Juice
+    </SvgText>
+
+    {/* Bottom Left Row: Coffee & Ice cream / Soda */}
+    <Rect x={16} y={128} width={72} height={24} rx={8} fill="#78350F" onPress={() => onPick('Coffee')} />
+    <SvgText x={52} y={143} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Coffee')}>
+      Coffee
+    </SvgText>
+    <Rect x={94} y={128} width={74} height={24} rx={8} fill="#FACC15" onPress={() => onPick('Lemonade')} />
+    <SvgText x={131} y={143} textAnchor="middle" fill="#78350F" fontSize={9} fontWeight="800" onPress={() => onPick('Lemonade')}>
+      Lemonade
+    </SvgText>
+    <Rect x={16} y={160} width={152} height={22} rx={7} fill="#FFFFFF" stroke="#0284C7" strokeWidth={1.2} onPress={() => onPick('Milkshake')} />
+    <SvgText x={92} y={174} textAnchor="middle" fill="#0369A1" fontSize={9} fontWeight="800" onPress={() => onPick('Milkshake')}>
+      Smoothie and Milkshake
+    </SvgText>
+
+    {/* Right Panel: Snacks & Treats */}
+    <Rect x={184} y={6} width={170} height={186} rx={12} fill="#FDF2F8" stroke="#6D28D9" strokeWidth={1.5} />
+    <SvgText x={269} y={22} textAnchor="middle" fill="#5B21B6" fontSize={10} fontWeight="800">
+      Treats and Snacks
+    </SvgText>
+
+    {/* Cake */}
+    <Path d="M198 62 L242 44 V78 H198 Z" fill="#FDE68A" stroke="#D97706" strokeWidth={1.6} onPress={() => onPick('Cake')} />
+    <Line x1={198} y1={70} x2={242} y2={70} stroke="#F43F5E" strokeWidth={3} />
+    <Circle cx={228} cy={46} r={4} fill="#DC2626" />
+    <Rect x={194} y={94} width={54} height={20} rx={7} fill="#6D28D9" onPress={() => onPick('Cake')} />
+    <SvgText x={221} y={107} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Cake')}>
+      Cake
+    </SvgText>
+
+    {/* Cookie */}
+    <Circle cx={274} cy={62} r={19} fill="#D97706" stroke="#92400E" strokeWidth={1.6} onPress={() => onPick('Cookie')} />
+    <Circle cx={268} cy={56} r={2.5} fill="#451A03" />
+    <Circle cx={280} cy={59} r={2.5} fill="#451A03" />
+    <Circle cx={272} cy={68} r={2.5} fill="#451A03" />
+    <Rect x={252} y={94} width={48} height={20} rx={7} fill="#B45309" onPress={() => onPick('Cookie')} />
+    <SvgText x={276} y={107} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Cookie')}>
+      Cookie
+    </SvgText>
+
+    {/* Ice cream */}
+    <Path d="M316 58 H338 L327 84 Z" fill="#F59E0B" onPress={() => onPick('Ice cream')} />
+    <Circle cx={327} cy={50} r={11} fill="#F472B6" onPress={() => onPick('Ice cream')} />
+    <Rect x={304} y={94} width={44} height={20} rx={7} fill="#DB2777" onPress={() => onPick('Ice cream')} />
+    <SvgText x={326} y={107} textAnchor="middle" fill="#FFFFFF" fontSize={8.5} fontWeight="800" onPress={() => onPick('Ice cream')}>
+      Cone
+    </SvgText>
+
+    <Rect x={194} y={128} width={72} height={24} rx={8} fill="#EC4899" onPress={() => onPick('Donut')} />
+    <SvgText x={230} y={143} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Donut')}>
+      Donut
+    </SvgText>
+    <Rect x={272} y={128} width={72} height={24} rx={8} fill="#DC2626" onPress={() => onPick('Popcorn')} />
+    <SvgText x={308} y={143} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Popcorn')}>
+      Popcorn
+    </SvgText>
+    <Rect x={194} y={160} width={150} height={22} rx={7} fill="#FFFFFF" stroke="#6D28D9" strokeWidth={1.2} onPress={() => onPick('Chocolate')} />
+    <SvgText x={269} y={174} textAnchor="middle" fill="#5B21B6" fontSize={9} fontWeight="800" onPress={() => onPick('Chocolate')}>
+      Chocolate and Honey
+    </SvgText>
+  </Svg>
+);
+
 export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> = ({
   category,
   onSelectWord,
@@ -803,6 +1069,12 @@ export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> =
           <Cat08BedroomBathDiagram onPick={handlePick} />
         ) : category.id === 'cat09' ? (
           <Cat09LivingChoresDiagram onPick={handlePick} />
+        ) : category.id === 'cat10' ? (
+          <Cat10KitchenToolsDiagram onPick={handlePick} />
+        ) : category.id === 'cat11' ? (
+          <Cat11MealsDishesDiagram onPick={handlePick} />
+        ) : category.id === 'cat12' ? (
+          <Cat12DrinksSnacksDiagram onPick={handlePick} />
         ) : (
           <View style={uiCardBox.comingBox}>
             <Text style={uiCardBox.comingTitle}>
