@@ -5,6 +5,8 @@ import Svg, {
   Ellipse,
   Line,
   Path,
+  Polygon,
+  Polyline,
   Rect,
   Text as SvgText,
 } from 'react-native-svg';
@@ -1948,6 +1950,256 @@ const Cat24MapsDirectionsDiagram: React.FC<{
   </Svg>
 );
 
+const Cat25JobsWorkDiagram: React.FC<{
+  onPick: (word: string) => void;
+}> = ({ onPick }) => (
+  <Svg width="100%" height={198} viewBox="0 0 360 198">
+    {/* Left Panel: Classroom, Sky & Engineering */}
+    <Rect x={6} y={6} width={170} height={186} rx={12} fill="#EFF6E3" stroke="#4D7C0F" strokeWidth={1.5} />
+    <SvgText x={91} y={22} textAnchor="middle" fill="#3F6212" fontSize={10} fontWeight="800">
+      Skills and Service
+    </SvgText>
+
+    {/* Mini Chalkboard for Teacher */}
+    <Rect x={20} y={32} width={66} height={38} rx={4} fill="#14532D" stroke="#92400E" strokeWidth={1.8} onPress={() => onPick('Teacher')} />
+    <SvgText x={53} y={53} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Teacher')}>
+      ABC
+    </SvgText>
+    <Rect x={18} y={76} width={70} height={22} rx={7} fill="#4D7C0F" onPress={() => onPick('Teacher')} />
+    <SvgText x={53} y={90} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Teacher')}>
+      Teacher
+    </SvgText>
+
+    {/* Mini Pilot Crest */}
+    <Path d="M100 50 L132 40 L164 50 L154 60 H110 Z" fill="#1E3A8A" stroke="#0F172A" strokeWidth={1.5} onPress={() => onPick('Pilot')} />
+    <Circle cx={132} cy={50} r={4} fill="#FACC15" onPress={() => onPick('Pilot')} />
+    <Rect x={100} y={76} width={64} height={22} rx={7} fill="#1D4ED8" onPress={() => onPick('Pilot')} />
+    <SvgText x={132} y={90} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Pilot')}>
+      Pilot
+    </SvgText>
+
+    {/* Engineer Hard Hat & Card */}
+    <Path d="M26 142 C26 116 74 116 74 142 Z" fill="#FACC15" stroke="#A16207" strokeWidth={1.8} onPress={() => onPick('Engineer')} />
+    <Line x1={20} y1={142} x2={80} y2={142} stroke="#A16207" strokeWidth={3} strokeLinecap="round" />
+    <Rect x={88} y={122} width={78} height={26} rx={7} fill="#B45309" onPress={() => onPick('Engineer')} />
+    <SvgText x={127} y={139} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Engineer')}>
+      Engineer
+    </SvgText>
+
+    <Rect x={18} y={160} width={146} height={22} rx={7} fill="#FFFFFF" stroke="#4D7C0F" strokeWidth={1.2} onPress={() => onPick('Career')} />
+    <SvgText x={91} y={174} textAnchor="middle" fill="#3F6212" fontSize={8.5} fontWeight="800" onPress={() => onPick('Career')}>
+      Tap any role to learn
+    </SvgText>
+
+    {/* Right Panel: Kitchen, Road & Farm */}
+    <Rect x={184} y={6} width={170} height={186} rx={12} fill="#FFFBEB" stroke="#D97706" strokeWidth={1.5} />
+    <SvgText x={269} y={22} textAnchor="middle" fill="#92400E" fontSize={10} fontWeight="800">
+      Kitchen, Road and Field
+    </SvgText>
+
+    {/* Chef Toque */}
+    <Path d="M206 54 C198 54 196 42 204 39 C206 31 218 30 226 35 C234 30 244 31 246 39 C254 42 252 54 244 54 Z" fill="#FFFFFF" stroke="#475569" strokeWidth={1.6} onPress={() => onPick('Chef')} />
+    <Rect x={206} y={54} width={38} height={10} rx={2} fill="#F1F5F9" stroke="#475569" strokeWidth={1.4} onPress={() => onPick('Chef')} />
+    <Rect x={196} y={76} width={64} height={22} rx={7} fill="#DC2626" onPress={() => onPick('Chef')} />
+    <SvgText x={228} y={90} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Chef')}>
+      Chef
+    </SvgText>
+
+    {/* Driver Steering Wheel */}
+    <Circle cx={308} cy={51} r={16} fill="none" stroke="#1E293B" strokeWidth={4} onPress={() => onPick('Driver')} />
+    <Circle cx={308} cy={51} r={4.5} fill="#475569" onPress={() => onPick('Driver')} />
+    <Line x1={294} y1={51} x2={322} y2={51} stroke="#334155" strokeWidth={2.5} />
+    <Rect x={274} y={76} width={68} height={22} rx={7} fill="#0F766E" onPress={() => onPick('Driver')} />
+    <SvgText x={308} y={90} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Driver')}>
+      Driver
+    </SvgText>
+
+    {/* Farmer Sun Hat & Wheat */}
+    <Ellipse cx={232} cy={136} rx={24} ry={5.5} fill="#FDE047" stroke="#A16207" strokeWidth={1.6} onPress={() => onPick('Farmer')} />
+    <Path d="M218 135 C218 122 246 122 246 135 Z" fill="#FACC15" stroke="#A16207" strokeWidth={1.6} onPress={() => onPick('Farmer')} />
+    <Rect x={268} y={122} width={74} height={26} rx={7} fill="#15803D" onPress={() => onPick('Farmer')} />
+    <SvgText x={305} y={139} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Farmer')}>
+      Farmer
+    </SvgText>
+
+    <Rect x={196} y={160} width={146} height={22} rx={7} fill="#FFFFFF" stroke="#D97706" strokeWidth={1.2} onPress={() => onPick('Job')} />
+    <SvgText x={269} y={174} textAnchor="middle" fill="#92400E" fontSize={8.5} fontWeight="800" onPress={() => onPick('Job')}>
+      Chef, Driver and Farmer
+    </SvgText>
+  </Svg>
+);
+
+const Cat26OfficeMeetingsDiagram: React.FC<{
+  onPick: (word: string) => void;
+}> = ({ onPick }) => (
+  <Svg width="100%" height={198} viewBox="0 0 360 198">
+    {/* Left Panel: Workstation & Office Gear */}
+    <Rect x={6} y={6} width={170} height={186} rx={12} fill="#F2EDFD" stroke="#6D28D9" strokeWidth={1.5} />
+    <SvgText x={91} y={22} textAnchor="middle" fill="#4C1D95" fontSize={10} fontWeight="800">
+      Desk and Office Tools
+    </SvgText>
+
+    {/* Mini Monitor Desk */}
+    <Rect x={32} y={32} width={40} height={24} rx={3} fill="#0F172A" stroke="#334155" strokeWidth={1.6} onPress={() => onPick('Desk')} />
+    <Rect x={36} y={36} width={32} height={16} fill="#38BDF8" onPress={() => onPick('Desk')} />
+    <Rect x={18} y={59} width={68} height={7} rx={2} fill="#B45309" onPress={() => onPick('Desk')} />
+    <Rect x={20} y={76} width={64} height={22} rx={7} fill="#6D28D9" onPress={() => onPick('Desk')} />
+    <SvgText x={52} y={90} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Desk')}>
+      Desk
+    </SvgText>
+
+    {/* Envelope for Email */}
+    <Rect x={102} y={34} width={56} height={34} rx={4} fill="#FFFFFF" stroke="#6D28D9" strokeWidth={1.8} onPress={() => onPick('Email')} />
+    <Polyline points="103,35 130,54 157,35" fill="none" stroke="#6D28D9" strokeWidth={2} />
+    <Rect x={98} y={76} width={64} height={22} rx={7} fill="#0284C7" onPress={() => onPick('Email')} />
+    <SvgText x={130} y={90} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Email')}>
+      Email
+    </SvgText>
+
+    {/* Printer Illustration */}
+    <Rect x={24} y={118} width={44} height={24} rx={4} fill="#6D28D9" stroke="#4C1D95" strokeWidth={1.6} onPress={() => onPick('Printer')} />
+    <Rect x={31} y={110} width={30} height={10} rx={2} fill="#FFFFFF" stroke="#475569" strokeWidth={1.4} onPress={() => onPick('Printer')} />
+    <Rect x={31} y={136} width={30} height={14} rx={2} fill="#FFFFFF" stroke="#475569" strokeWidth={1.4} onPress={() => onPick('Printer')} />
+    <Rect x={82} y={122} width={82} height={26} rx={7} fill="#4C1D95" onPress={() => onPick('Printer')} />
+    <SvgText x={123} y={139} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Printer')}>
+      Printer
+    </SvgText>
+
+    <Rect x={18} y={160} width={146} height={22} rx={7} fill="#FFFFFF" stroke="#6D28D9" strokeWidth={1.2} onPress={() => onPick('Office')} />
+    <SvgText x={91} y={174} textAnchor="middle" fill="#4C1D95" fontSize={8.5} fontWeight="800" onPress={() => onPick('Office')}>
+      Desk, Email and Printer
+    </SvgText>
+
+    {/* Right Panel: Collaboration & Planning */}
+    <Rect x={184} y={6} width={170} height={186} rx={12} fill="#EFF6FF" stroke="#1D4ED8" strokeWidth={1.5} />
+    <SvgText x={269} y={22} textAnchor="middle" fill="#1E3A8A" fontSize={10} fontWeight="800">
+      Teamwork and Meetings
+    </SvgText>
+
+    {/* Conference Table */}
+    <Ellipse cx={230} cy={52} rx={24} ry={11} fill="#92400E" stroke="#451A03" strokeWidth={1.6} onPress={() => onPick('Meeting')} />
+    <Circle cx={216} cy={38} r={4} fill="#6D28D9" />
+    <Circle cx={230} cy={35} r={4} fill="#0284C7" />
+    <Circle cx={244} cy={38} r={4} fill="#16A34A" />
+    <Rect x={196} y={76} width={68} height={22} rx={7} fill="#1D4ED8" onPress={() => onPick('Meeting')} />
+    <SvgText x={230} y={90} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Meeting')}>
+      Meeting
+    </SvgText>
+
+    {/* Team Trio */}
+    <Circle cx={308} cy={43} r={5.5} fill="#6D28D9" onPress={() => onPick('Team')} />
+    <Circle cx={293} cy={49} r={4.5} fill="#0EA5E9" onPress={() => onPick('Team')} />
+    <Circle cx={323} cy={49} r={4.5} fill="#10B981" onPress={() => onPick('Team')} />
+    <Path d="M298 63 C298 54 318 54 318 63 Z" fill="#6D28D9" onPress={() => onPick('Team')} />
+    <Rect x={276} y={76} width={64} height={22} rx={7} fill="#0F766E" onPress={() => onPick('Team')} />
+    <SvgText x={308} y={90} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Team')}>
+      Team
+    </SvgText>
+
+    {/* Roadmap Plan Chart */}
+    <Rect x={196} y={114} width={66} height={36} rx={4} fill="#FFFFFF" stroke="#1D4ED8" strokeWidth={1.5} onPress={() => onPick('Plan')} />
+    <Path d="M204 141 C216 141 218 124 232 124 C244 124 246 132 254 122" fill="none" stroke="#6D28D9" strokeWidth={2.5} strokeLinecap="round" />
+    <Circle cx={204} cy={141} r={3} fill="#16A34A" />
+    <Circle cx={254} cy={122} r={3} fill="#DC2626" />
+    <Rect x={274} y={122} width={68} height={26} rx={7} fill="#16A34A" onPress={() => onPick('Plan')} />
+    <SvgText x={308} y={139} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Plan')}>
+      Plan
+    </SvgText>
+
+    <Rect x={196} y={160} width={146} height={22} rx={7} fill="#FFFFFF" stroke="#1D4ED8" strokeWidth={1.2} onPress={() => onPick('Goal')} />
+    <SvgText x={269} y={174} textAnchor="middle" fill="#1E3A8A" fontSize={8.5} fontWeight="800" onPress={() => onPick('Goal')}>
+      Team, Plan and Meeting
+    </SvgText>
+  </Svg>
+);
+
+const Cat27SchoolStudyDiagram: React.FC<{
+  onPick: (word: string) => void;
+}> = ({ onPick }) => (
+  <Svg width="100%" height={198} viewBox="0 0 360 198">
+    {/* Left Panel: Classroom, Student & Supplies */}
+    <Rect x={6} y={6} width={170} height={186} rx={12} fill="#E8F3FA" stroke="#0369A1" strokeWidth={1.5} />
+    <SvgText x={91} y={22} textAnchor="middle" fill="#0C4A6E" fontSize={10} fontWeight="800">
+      Classroom Essentials
+    </SvgText>
+
+    {/* Mini Classroom Board */}
+    <Rect x={18} y={32} width={68} height={36} rx={3} fill="#14532D" stroke="#92400E" strokeWidth={1.8} onPress={() => onPick('Classroom')} />
+    <Line x1={28} y1={46} x2={72} y2={46} stroke="#FFFFFF" strokeWidth={2} strokeLinecap="round" />
+    <Line x1={28} y1={56} x2={58} y2={56} stroke="#86EFAC" strokeWidth={2} strokeLinecap="round" />
+    <Rect x={16} y={76} width={72} height={22} rx={7} fill="#0369A1" onPress={() => onPick('Classroom')} />
+    <SvgText x={52} y={90} textAnchor="middle" fill="#FFFFFF" fontSize={8.5} fontWeight="800" onPress={() => onPick('Classroom')}>
+      Classroom
+    </SvgText>
+
+    {/* Student Icon */}
+    <Circle cx={130} cy={43} r={7} fill="#FDBA74" stroke="#7C2D12" strokeWidth={1.5} onPress={() => onPick('Student')} />
+    <Path d="M114 68 C114 54 146 54 146 68 Z" fill="#0284C7" stroke="#0C4A6E" strokeWidth={1.5} onPress={() => onPick('Student')} />
+    <Rect x={96} y={76} width={68} height={22} rx={7} fill="#15803D" onPress={() => onPick('Student')} />
+    <SvgText x={130} y={90} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Student')}>
+      Student
+    </SvgText>
+
+    {/* Book & Pen Icons */}
+    <Rect x={22} y={114} width={28} height={32} rx={3} fill="#DC2626" stroke="#7F1D1D" strokeWidth={1.6} onPress={() => onPick('Book')} />
+    <Rect x={28} y={120} width={14} height={7} rx={1} fill="#FEF08A" onPress={() => onPick('Book')} />
+    <Rect x={18} y={154} width={64} height={24} rx={7} fill="#DC2626" onPress={() => onPick('Book')} />
+    <SvgText x={50} y={169} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Book')}>
+      Book
+    </SvgText>
+
+    <Polygon points="116,144 120,136 142,114 146,118 124,140" fill="#0284C7" stroke="#0C4A6E" strokeWidth={1.5} onPress={() => onPick('Pen')} />
+    <Rect x={96} y={154} width={68} height={24} rx={7} fill="#0F766E" onPress={() => onPick('Pen')} />
+    <SvgText x={130} y={169} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Pen')}>
+      Pen
+    </SvgText>
+
+    {/* Right Panel: Subjects & Quizzes */}
+    <Rect x={184} y={6} width={170} height={186} rx={12} fill="#F0FDF4" stroke="#16A34A" strokeWidth={1.5} />
+    <SvgText x={269} y={22} textAnchor="middle" fill="#14532D" fontSize={10} fontWeight="800">
+      Subjects and Practice
+    </SvgText>
+
+    {/* Math Grid */}
+    <Rect x={200} y={32} width={24} height={18} rx={3} fill="#0284C7" onPress={() => onPick('Math')} />
+    <Rect x={228} y={32} width={24} height={18} rx={3} fill="#EF4444" onPress={() => onPick('Math')} />
+    <Rect x={200} y={52} width={24} height={18} rx={3} fill="#16A34A" onPress={() => onPick('Math')} />
+    <Rect x={228} y={52} width={24} height={18} rx={3} fill="#F59E0B" onPress={() => onPick('Math')} />
+    <SvgText x={212} y={45} textAnchor="middle" fill="#FFFFFF" fontSize={11} fontWeight="800">+</SvgText>
+    <SvgText x={240} y={45} textAnchor="middle" fill="#FFFFFF" fontSize={11} fontWeight="800">-</SvgText>
+    <SvgText x={212} y={65} textAnchor="middle" fill="#FFFFFF" fontSize={10} fontWeight="800">x</SvgText>
+    <SvgText x={240} y={65} textAnchor="middle" fill="#FFFFFF" fontSize={10} fontWeight="800">=</SvgText>
+    <Rect x={196} y={76} width={64} height={22} rx={7} fill="#0284C7" onPress={() => onPick('Math')} />
+    <SvgText x={228} y={90} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Math')}>
+      Math
+    </SvgText>
+
+    {/* Quiz Card */}
+    <Rect x={282} y={33} width={52} height={36} rx={7} fill="#6D28D9" stroke="#4C1D95" strokeWidth={1.6} onPress={() => onPick('Quiz')} />
+    <SvgText x={308} y={58} textAnchor="middle" fill="#FDE047" fontSize={20} fontWeight="800" onPress={() => onPick('Quiz')}>
+      ?
+    </SvgText>
+    <Rect x={276} y={76} width={64} height={22} rx={7} fill="#6D28D9" onPress={() => onPick('Quiz')} />
+    <SvgText x={308} y={90} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Quiz')}>
+      Quiz
+    </SvgText>
+
+    {/* Interactive Homework & Grade Row */}
+    <Rect x={200} y={114} width={48} height={32} rx={4} fill="#FFFFFF" stroke="#0369A1" strokeWidth={1.6} onPress={() => onPick('Notebook')} />
+    <Line x1={209} y1={124} x2={240} y2={124} stroke="#93C5FD" strokeWidth={2} />
+    <Line x1={209} y1={133} x2={236} y2={133} stroke="#93C5FD" strokeWidth={2} />
+    <Circle cx={308} cy={130} r={16} fill="#FEE2E2" stroke="#DC2626" strokeWidth={1.8} onPress={() => onPick('Grade')} />
+    <SvgText x={308} y={135} textAnchor="middle" fill="#DC2626" fontSize={12} fontWeight="800" onPress={() => onPick('Grade')}>
+      A+
+    </SvgText>
+
+    <Rect x={196} y={154} width={146} height={24} rx={7} fill="#16A34A" onPress={() => onPick('Exam')} />
+    <SvgText x={269} y={169} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Exam')}>
+      Math, Quiz and Exam
+    </SvgText>
+  </Svg>
+);
+
 export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> = ({
   category,
   onSelectWord,
@@ -2018,6 +2270,12 @@ export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> =
           <Cat23VehiclesRoadsDiagram onPick={handlePick} />
         ) : category.id === 'cat24' ? (
           <Cat24MapsDirectionsDiagram onPick={handlePick} />
+        ) : category.id === 'cat25' ? (
+          <Cat25JobsWorkDiagram onPick={handlePick} />
+        ) : category.id === 'cat26' ? (
+          <Cat26OfficeMeetingsDiagram onPick={handlePick} />
+        ) : category.id === 'cat27' ? (
+          <Cat27SchoolStudyDiagram onPick={handlePick} />
         ) : (
           <View style={uiCardBox.comingBox}>
             <Text style={uiCardBox.comingTitle}>

@@ -7,6 +7,7 @@ import { Wave05WordSvg } from './Wave05SvgSet';
 import { Wave06WordSvg } from './Wave06SvgSet';
 import { Wave07WordSvg } from './Wave07SvgSet';
 import { Wave08WordSvg } from './Wave08SvgSet';
+import { Wave09WordSvg } from './Wave09SvgSet';
 
 interface VocabWordSvgProps {
   svgKey: string;
@@ -65,6 +66,13 @@ export const VocabWordSvg: React.FC<VocabWordSvgProps> = ({
     svgKey.startsWith('c24:')
   ) {
     return <Wave08WordSvg svgKey={svgKey} size={size} />;
+  }
+  if (
+    svgKey.startsWith('c25:') ||
+    svgKey.startsWith('c26:') ||
+    svgKey.startsWith('c27:')
+  ) {
+    return <Wave09WordSvg svgKey={svgKey} size={size} />;
   }
   return <Wave01WordSvg svgKey={svgKey} size={size} />;
 };
