@@ -172,3 +172,11 @@ export const IconRefresh: React.FC<IconProps> = ({ size = 14, color = '#0F766E',
     <Path d="M4 13a8 8 0 0 0 14.6 4.4M20 20v-4h-4" />
   </Svg>
 );
+
+export const IconCards: React.FC<IconProps> = ({ size = 20, color = '#171714', strokeWidth = 1.8 }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+    <Rect x="4" y="6" width="13" height="14" rx="2.2" />
+    <Path d="M9 4h9.5A1.5 1.5 0 0 1 20 5.5V16" />
+    <Path d="M7.5 11h6M7.5 14.5h4" />
+  </Svg>
+);

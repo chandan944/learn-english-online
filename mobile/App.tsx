@@ -6,6 +6,7 @@ import { type AvatarId } from './src/components/AvatarSvg';
 import {
   BrandMark,
   IconBook,
+  IconCards,
   IconMessage,
   IconPuzzle,
   IconRoute,
@@ -38,9 +39,10 @@ import { GameHubScreen } from './src/screens/GameHubScreen';
 import { LibraryScreen } from './src/screens/LibraryScreen';
 import { OnboardingScreen } from './src/screens/OnboardingScreen';
 import { PathScreen } from './src/screens/PathScreen';
+import { VocabsScreen } from './src/screens/VocabsScreen';
 import { COLORS, RADIUS } from './src/theme/tokens';
 
-type TabId = 'path' | 'games' | 'friends' | 'chat' | 'books';
+type TabId = 'path' | 'games' | 'vocabs' | 'friends' | 'chat' | 'books';
 
 const COMPLETED_KEY = 'leo.completed.v1';
 const SOCIAL_KEY = 'leo.social.v1';
@@ -49,6 +51,7 @@ const ONBOARDED_KEY = 'leo.onboarded.v1';
 const TABS: Array<{ id: TabId; label: string; title: string }> = [
   { id: 'path', label: 'Learn', title: 'Learn English' },
   { id: 'games', label: 'Games', title: 'Games' },
+  { id: 'vocabs', label: 'Vocabs', title: '1,500 Vocabs' },
   { id: 'friends', label: 'Friends', title: 'Friends' },
   { id: 'chat', label: 'Chat', title: 'Chats' },
   { id: 'books', label: 'Books', title: 'Books' },
@@ -495,6 +498,9 @@ export default function App() {
               onPracticeInChat={() => openChat(firstFriendId)}
             />
           )}
+          {tab === 'vocabs' && (
+            <VocabsScreen onPracticeInChat={(phrase) => openChat(firstFriendId, phrase)} />
+          )}
           {tab === 'friends' && (
             <FriendsScreen
               profile={social.profile}
@@ -558,11 +564,12 @@ export default function App() {
                 }}
               >
                 <View style={[styles.tabIconWrap, active && styles.tabIconActive]}>
-                  {t.id === 'path' && <IconRoute size={20} color={color} />}
-                  {t.id === 'games' && <IconPuzzle size={20} color={color} />}
-                  {t.id === 'friends' && <IconUsers size={20} color={color} />}
-                  {t.id === 'chat' && <IconMessage size={20} color={color} />}
-                  {t.id === 'books' && <IconBook size={20} color={color} />}
+                  {t.id === 'path' && <IconRoute size={19} color={color} />}
+                  {t.id === 'games' && <IconPuzzle size={19} color={color} />}
+                  {t.id === 'vocabs' && <IconCards size={19} color={color} />}
+                  {t.id === 'friends' && <IconUsers size={19} color={color} />}
+                  {t.id === 'chat' && <IconMessage size={19} color={color} />}
+                  {t.id === 'books' && <IconBook size={19} color={color} />}
                   {badge > 0 && (
                     <View style={styles.badge}>
                       <Text style={styles.badgeText}>{badge}</Text>
@@ -619,9 +626,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   tabBtn: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3 },
-  tabIconWrap: { width: 44, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  tabIconWrap: { width: 36, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   tabIconActive: { backgroundColor: COLORS.muted },
-  tabLabel: { fontSize: 10.5, fontWeight: '500', color: COLORS.inkTertiary },
+  tabLabel: { fontSize: 9.8, fontWeight: '500', color: COLORS.inkTertiary },
   tabLabelActive: { fontWeight: '700', color: COLORS.ink },
   badge: { position: 'absolute', top: -2, right: 3, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 4, backgroundColor: COLORS.foundations, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: COLORS.canvas },
   badgeText: { color: '#FFFFFF', fontSize: 9, fontWeight: '700' },
