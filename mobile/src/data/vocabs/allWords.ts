@@ -6,6 +6,7 @@ import { WAVE_04_WORDS } from './wave04';
 import { WAVE_05_WORDS } from './wave05';
 import { WAVE_06_WORDS } from './wave06';
 import { WAVE_07_WORDS } from './wave07';
+import { WAVE_08_WORDS } from './wave08';
 
 export const ALL_VOCAB_WORDS: ModularVocabEntry[] = [
   ...WAVE_01_WORDS,
@@ -15,4 +16,5 @@ export const ALL_VOCAB_WORDS: ModularVocabEntry[] = [
   ...WAVE_05_WORDS,
   ...WAVE_06_WORDS,
   ...WAVE_07_WORDS,
+  ...WAVE_08_WORDS,
 ];

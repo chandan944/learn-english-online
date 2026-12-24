@@ -1718,6 +1718,236 @@ const Cat21TownBuildingsDiagram: React.FC<{
   </Svg>
 );
 
+const Cat22TravelAirportDiagram: React.FC<{
+  onPick: (word: string) => void;
+}> = ({ onPick }) => (
+  <Svg width="100%" height={198} viewBox="0 0 360 198">
+    {/* Top Panel: Airport Runway & Flight */}
+    <Rect x={6} y={6} width={348} height={124} rx={12} fill="#E0F2FE" stroke="#0369A1" strokeWidth={1.5} />
+    <SvgText x={180} y={22} textAnchor="middle" fill="#0369A1" fontSize={10} fontWeight="800">
+      Airport Check-in to Takeoff
+    </SvgText>
+
+    {/* Passport */}
+    <Rect x={24} y={34} width={34} height={46} rx={4} fill="#1E3A8A" onPress={() => onPick('Passport')} />
+    <Circle cx={41} cy={52} r={8} fill="none" stroke="#FACC15" strokeWidth={1.8} />
+    <Rect x={14} y={96} width={58} height={20} rx={7} fill="#1E3A8A" onPress={() => onPick('Passport')} />
+    <SvgText x={43} y={109} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Passport')}>
+      Passport
+    </SvgText>
+
+    {/* Ticket */}
+    <Rect x={82} y={42} width={54} height={28} rx={4} fill="#F59E0B" onPress={() => onPick('Ticket')} />
+    <Line x1={120} y1={42} x2={120} y2={70} stroke="#FFFFFF" strokeWidth={2} strokeDasharray="3 2" />
+    <Rect x={82} y={96} width={54} height={20} rx={7} fill="#D97706" onPress={() => onPick('Ticket')} />
+    <SvgText x={109} y={109} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Ticket')}>
+      Ticket
+    </SvgText>
+
+    {/* Suitcase */}
+    <Rect x={156} y={38} width={36} height={38} rx={5} fill="#EA580C" onPress={() => onPick('Suitcase')} />
+    <Path d="M167 38 V31 H181 V38" fill="none" stroke="#475569" strokeWidth={2.5} />
+    <Rect x={146} y={96} width={58} height={20} rx={7} fill="#EA580C" onPress={() => onPick('Suitcase')} />
+    <SvgText x={175} y={109} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Suitcase')}>
+      Suitcase
+    </SvgText>
+
+    {/* Airport Tower & Flight */}
+    <Path d="M218 58 L272 34 L252 54 L260 62 L244 60 L232 54 Z" fill="#0369A1" onPress={() => onPick('Flight')} />
+    <Rect x={214} y={96} width={58} height={20} rx={7} fill="#0284C7" onPress={() => onPick('Flight')} />
+    <SvgText x={243} y={109} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Flight')}>
+      Flight
+    </SvgText>
+
+    {/* Hotel */}
+    <Rect x={294} y={34} width={44} height={46} rx={4} fill="#0F766E" onPress={() => onPick('Hotel')} />
+    <SvgText x={316} y={59} textAnchor="middle" fill="#FACC15" fontSize={18} fontWeight="800" onPress={() => onPick('Hotel')}>
+      H
+    </SvgText>
+    <Rect x={286} y={96} width={58} height={20} rx={7} fill="#0F766E" onPress={() => onPick('Hotel')} />
+    <SvgText x={315} y={109} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Hotel')}>
+      Hotel
+    </SvgText>
+
+    {/* Bottom Strip */}
+    <Rect x={6} y={138} width={348} height={54} rx={12} fill="#F8FAFC" stroke="#CBD5E1" strokeWidth={1.5} />
+    <SvgText x={180} y={154} textAnchor="middle" fill="#475569" fontSize={9} fontWeight="700">
+      Terminal Stages and Stay
+    </SvgText>
+
+    <Rect x={14} y={160} width={78} height={22} rx={8} fill="#E0F2FE" onPress={() => onPick('Airport')} />
+    <SvgText x={53} y={174} textAnchor="middle" fill="#0369A1" fontSize={9.5} fontWeight="800" onPress={() => onPick('Airport')}>
+      Airport
+    </SvgText>
+
+    <Rect x={100} y={160} width={78} height={22} rx={8} fill="#DCFCE7" onPress={() => onPick('On time')} />
+    <SvgText x={139} y={174} textAnchor="middle" fill="#15803D" fontSize={9.5} fontWeight="800" onPress={() => onPick('On time')}>
+      On time
+    </SvgText>
+
+    <Rect x={186} y={160} width={78} height={22} rx={8} fill="#FEF3C7" onPress={() => onPick('Delay')} />
+    <SvgText x={225} y={174} textAnchor="middle" fill="#92400E" fontSize={9.5} fontWeight="800" onPress={() => onPick('Delay')}>
+      Delay
+    </SvgText>
+
+    <Rect x={272} y={160} width={74} height={22} rx={8} fill="#F2EDFD" onPress={() => onPick('Vacation')} />
+    <SvgText x={309} y={174} textAnchor="middle" fill="#6D28D9" fontSize={9.5} fontWeight="800" onPress={() => onPick('Vacation')}>
+      Vacation
+    </SvgText>
+  </Svg>
+);
+
+const Cat23VehiclesRoadsDiagram: React.FC<{
+  onPick: (word: string) => void;
+}> = ({ onPick }) => (
+  <Svg width="100%" height={198} viewBox="0 0 360 198">
+    {/* Upper Panel: Vehicles */}
+    <Rect x={6} y={6} width={348} height={124} rx={12} fill="#FFF1F2" stroke="#BE123C" strokeWidth={1.5} />
+    <SvgText x={180} y={22} textAnchor="middle" fill="#9F1239" fontSize={10} fontWeight="800">
+      Land and Rail Transport
+    </SvgText>
+
+    {/* Car */}
+    <Path d="M22 60 L28 48 H56 L62 60 H68 V72 H16 V60 Z" fill="#DC2626" onPress={() => onPick('Car')} />
+    <Circle cx={28} cy={74} r={5} fill="#1E293B" />
+    <Circle cx={56} cy={74} r={5} fill="#1E293B" />
+    <Rect x={16} y={96} width={56} height={20} rx={7} fill="#DC2626" onPress={() => onPick('Car')} />
+    <SvgText x={44} y={109} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Car')}>
+      Car
+    </SvgText>
+
+    {/* Bus */}
+    <Rect x={92} y={44} width={68} height={28} rx={5} fill="#0284C7" onPress={() => onPick('Bus')} />
+    <Rect x={98} y={49} width={16} height={10} fill="#BAE6FD" />
+    <Rect x={118} y={49} width={16} height={10} fill="#BAE6FD" />
+    <Rect x={138} y={49} width={14} height={10} fill="#BAE6FD" />
+    <Circle cx={106} cy={74} r={5} fill="#1E293B" />
+    <Circle cx={144} cy={74} r={5} fill="#1E293B" />
+    <Rect x={94} y={96} width={62} height={20} rx={7} fill="#0284C7" onPress={() => onPick('Bus')} />
+    <SvgText x={125} y={109} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Bus')}>
+      Bus
+    </SvgText>
+
+    {/* Train */}
+    <Rect x={182} y={40} width={50} height={36} rx={6} fill="#0369A1" onPress={() => onPick('Train')} />
+    <Rect x={190} y={46} width={34} height={12} fill="#BAE6FD" />
+    <Circle cx={194} cy={66} r={3} fill="#FACC15" />
+    <Circle cx={220} cy={66} r={3} fill="#FACC15" />
+    <Rect x={176} y={96} width={62} height={20} rx={7} fill="#0369A1" onPress={() => onPick('Train')} />
+    <SvgText x={207} y={109} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Train')}>
+      Train
+    </SvgText>
+
+    {/* Bike */}
+    <Circle cx={274} cy={70} r={10} fill="none" stroke="#0F766E" strokeWidth={3} onPress={() => onPick('Bike')} />
+    <Circle cx={308} cy={70} r={10} fill="none" stroke="#0F766E" strokeWidth={3} onPress={() => onPick('Bike')} />
+    <Path d="M274 70 L286 52 H300 L308 70" fill="none" stroke="#0F766E" strokeWidth={2.5} />
+    <Rect x={262} y={96} width={64} height={20} rx={7} fill="#0F766E" onPress={() => onPick('Bike')} />
+    <SvgText x={294} y={109} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Bike')}>
+      Bike
+    </SvgText>
+
+    {/* Bottom Strip: Road Signs & Rules */}
+    <Rect x={6} y={138} width={348} height={54} rx={12} fill="#F8FAFC" stroke="#CBD5E1" strokeWidth={1.5} />
+    <SvgText x={180} y={154} textAnchor="middle" fill="#475569" fontSize={9} fontWeight="700">
+      Roads and Safety Signals
+    </SvgText>
+
+    <Rect x={14} y={160} width={84} height={22} rx={8} fill="#1E293B" onPress={() => onPick('Traffic light')} />
+    <SvgText x={56} y={174} textAnchor="middle" fill="#FACC15" fontSize={9} fontWeight="800" onPress={() => onPick('Traffic light')}>
+      Traffic light
+    </SvgText>
+
+    <Rect x={106} y={160} width={72} height={22} rx={8} fill="#475569" onPress={() => onPick('Road')} />
+    <SvgText x={142} y={174} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Road')}>
+      Road
+    </SvgText>
+
+    <Rect x={186} y={160} width={80} height={22} rx={8} fill="#DC2626" onPress={() => onPick('Stop sign')} />
+    <SvgText x={226} y={174} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Stop sign')}>
+      Stop sign
+    </SvgText>
+
+    <Rect x={274} y={160} width={72} height={22} rx={8} fill="#0284C7" onPress={() => onPick('Crosswalk')} />
+    <SvgText x={310} y={174} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Crosswalk')}>
+      Crosswalk
+    </SvgText>
+  </Svg>
+);
+
+const Cat24MapsDirectionsDiagram: React.FC<{
+  onPick: (word: string) => void;
+}> = ({ onPick }) => (
+  <Svg width="100%" height={198} viewBox="0 0 360 198">
+    {/* Left Panel: Compass Rose */}
+    <Rect x={6} y={6} width={170} height={186} rx={12} fill="#E7F4F2" stroke="#0F766E" strokeWidth={1.5} />
+    <SvgText x={91} y={22} textAnchor="middle" fill="#0F766E" fontSize={10} fontWeight="800">
+      Compass Rose
+    </SvgText>
+
+    <Circle cx={91} cy={104} r={44} fill="#FFFFFF" stroke="#0F766E" strokeWidth={2.2} />
+    <Path d="M91 66 L99 104 H83 Z" fill="#DC2626" />
+    <Path d="M91 142 L99 104 H83 Z" fill="#0369A1" />
+
+    <Rect x={73} y={32} width={36} height={19} rx={6} fill="#DC2626" onPress={() => onPick('North')} />
+    <SvgText x={91} y={45} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('North')}>
+      North
+    </SvgText>
+
+    <Rect x={73} y={156} width={36} height={19} rx={6} fill="#0369A1" onPress={() => onPick('South')} />
+    <SvgText x={91} y={169} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('South')}>
+      South
+    </SvgText>
+
+    <Rect x={12} y={94} width={32} height={19} rx={6} fill="#6D28D9" onPress={() => onPick('West')} />
+    <SvgText x={28} y={107} textAnchor="middle" fill="#FFFFFF" fontSize={8.5} fontWeight="800" onPress={() => onPick('West')}>
+      West
+    </SvgText>
+
+    <Rect x={138} y={94} width={32} height={19} rx={6} fill="#D97706" onPress={() => onPick('East')} />
+    <SvgText x={154} y={107} textAnchor="middle" fill="#FFFFFF" fontSize={8.5} fontWeight="800" onPress={() => onPick('East')}>
+      East
+    </SvgText>
+
+    {/* Right Panel: Turns & Route Landmarks */}
+    <Rect x={184} y={6} width={170} height={186} rx={12} fill="#ECFDF5" stroke="#16A34A" strokeWidth={1.5} />
+    <SvgText x={269} y={22} textAnchor="middle" fill="#15803D" fontSize={10} fontWeight="800">
+      Directions and Landmarks
+    </SvgText>
+
+    {/* Mini Map with River + Bridge */}
+    <Rect x={196} y={32} width={146} height={58} rx={8} fill="#D1FAE5" stroke="#059669" strokeWidth={1.2} onPress={() => onPick('Map')} />
+    <Rect x={256} y={32} width={22} height={58} fill="#38BDF8" />
+    <Rect x={236} y={54} width={62} height={12} rx={2} fill="#475569" onPress={() => onPick('Bridge')} />
+    <SvgText x={267} y={48} textAnchor="middle" fill="#0F172A" fontSize={8.5} fontWeight="800" onPress={() => onPick('Bridge')}>
+      Bridge
+    </SvgText>
+
+    <Rect x={194} y={100} width={72} height={22} rx={7} fill="#0369A1" onPress={() => onPick('Left')} />
+    <SvgText x={230} y={114} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Left')}>
+      Left
+    </SvgText>
+    <Rect x={272} y={100} width={72} height={22} rx={7} fill="#0F766E" onPress={() => onPick('Right')} />
+    <SvgText x={308} y={114} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Right')}>
+      Right
+    </SvgText>
+
+    <Rect x={194} y={130} width={72} height={22} rx={7} fill="#16A34A" onPress={() => onPick('Straight')} />
+    <SvgText x={230} y={144} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Straight')}>
+      Straight
+    </SvgText>
+    <Rect x={272} y={130} width={72} height={22} rx={7} fill="#DC2626" onPress={() => onPick('Location pin')} />
+    <SvgText x={308} y={144} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Location pin')}>
+      Pin
+    </SvgText>
+
+    <Rect x={194} y={160} width={150} height={22} rx={7} fill="#FFFFFF" stroke="#16A34A" strokeWidth={1.2} onPress={() => onPick('Map')} />
+    <SvgText x={269} y={174} textAnchor="middle" fill="#15803D" fontSize={9} fontWeight="800" onPress={() => onPick('Map')}>
+      Map, Bridge and Compass
+    </SvgText>
+  </Svg>
+);
+
 export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> = ({
   category,
   onSelectWord,
@@ -1782,6 +2012,12 @@ export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> =
           <Cat20MoneyBankDiagram onPick={handlePick} />
         ) : category.id === 'cat21' ? (
           <Cat21TownBuildingsDiagram onPick={handlePick} />
+        ) : category.id === 'cat22' ? (
+          <Cat22TravelAirportDiagram onPick={handlePick} />
+        ) : category.id === 'cat23' ? (
+          <Cat23VehiclesRoadsDiagram onPick={handlePick} />
+        ) : category.id === 'cat24' ? (
+          <Cat24MapsDirectionsDiagram onPick={handlePick} />
         ) : (
           <View style={uiCardBox.comingBox}>
             <Text style={uiCardBox.comingTitle}>
