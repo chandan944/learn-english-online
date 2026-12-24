@@ -10,15 +10,15 @@ import {
 } from 'react-native';
 import { IconCheck, IconSearch, IconVolume } from '../components/Icons';
 import { VocabCategoryDiagramCard } from '../components/vocabs/VocabDiagramRenderer';
-import { Wave01WordSvg } from '../components/vocabs/Wave01SvgSet';
+import { VocabWordSvg } from '../components/vocabs/VocabWordSvg';
 import { speakText, tapHaptic } from '../core/adapters';
+import { ALL_VOCAB_WORDS } from '../data/vocabs/allWords';
 import { VOCAB_CATEGORIES } from '../data/vocabs/registry';
 import {
   ModularVocabEntry,
   VocabCatId,
   VocabCategorySpec,
 } from '../data/vocabs/types';
-import { WAVE_01_WORDS } from '../data/vocabs/wave01';
 import { COLORS, RADIUS } from '../theme/tokens';
 import { ui } from '../theme/ui';
 
@@ -63,6 +63,11 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
     [],
   );
 
+  const liveWaveCount = useMemo(
+    () => readyCategories.reduce((max, cat) => Math.max(max, cat.wave), 1),
+    [readyCategories],
+  );
+
   const categoryMap = useMemo(() => {
     const map = {} as Record<VocabCatId, VocabCategorySpec>;
     for (const cat of VOCAB_CATEGORIES) {
@@ -85,7 +90,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
   const [mode, setMode] = useState<VocabTabMode>('browse');
   const [activeCatId, setActiveCatId] = useState<VocabCatId>('cat01');
   const [query, setQuery] = useState('');
-  const [spotlightId, setSpotlightId] = useState<string>(WAVE_01_WORDS[0].id);
+  const [spotlightId, setSpotlightId] = useState<string>(ALL_VOCAB_WORDS[0].id);
   const [learnedIds, setLearnedIds] = useState<Record<string, boolean>>({});
 
   // Quiz state
@@ -96,7 +101,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
   const activeCategory = categoryMap[activeCatId];
 
   const categoryWords = useMemo(
-    () => WAVE_01_WORDS.filter((item) => item.catId === activeCatId),
+    () => ALL_VOCAB_WORDS.filter((item) => item.catId === activeCatId),
     [activeCatId],
   );
 
@@ -105,7 +110,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
     if (!clean) {
       return categoryWords;
     }
-    return WAVE_01_WORDS.filter(
+    return ALL_VOCAB_WORDS.filter(
       (item) =>
         item.word.toLowerCase().includes(clean) ||
         item.hint.toLowerCase().includes(clean) ||
@@ -114,11 +119,11 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
   }, [categoryWords, query]);
 
   const spotlight = useMemo(() => {
-    const found = WAVE_01_WORDS.find((item) => item.id === spotlightId);
+    const found = ALL_VOCAB_WORDS.find((item) => item.id === spotlightId);
     if (found) {
       return found;
     }
-    return filteredWords[0] || WAVE_01_WORDS[0];
+    return filteredWords[0] || ALL_VOCAB_WORDS[0];
   }, [spotlightId, filteredWords]);
 
   const learnedCount = useMemo(
@@ -126,9 +131,9 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
     [learnedIds],
   );
 
-  const quizItem = WAVE_01_WORDS[quizIndex % WAVE_01_WORDS.length];
+  const quizItem = ALL_VOCAB_WORDS[quizIndex % ALL_VOCAB_WORDS.length];
   const quizOptions = useMemo(
-    () => buildQuizOptions(quizItem, WAVE_01_WORDS, quizIndex * 11 + 3),
+    () => buildQuizOptions(quizItem, ALL_VOCAB_WORDS, quizIndex * 11 + 3),
     [quizItem, quizIndex],
   );
 
@@ -136,7 +141,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
     tapHaptic('light');
     setActiveCatId(catId);
     setQuery('');
-    const firstInCat = WAVE_01_WORDS.find((item) => item.catId === catId);
+    const firstInCat = ALL_VOCAB_WORDS.find((item) => item.catId === catId);
     if (firstInCat) {
       setSpotlightId(firstInCat.id);
     }
@@ -152,8 +157,8 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
   const handleSelectWordName = (wordName: string) => {
     const clean = wordName.trim().toLowerCase();
     const match =
-      WAVE_01_WORDS.find((item) => item.word.toLowerCase() === clean) ||
-      WAVE_01_WORDS.find((item) => item.word.toLowerCase().includes(clean));
+      ALL_VOCAB_WORDS.find((item) => item.word.toLowerCase() === clean) ||
+      ALL_VOCAB_WORDS.find((item) => item.word.toLowerCase().includes(clean));
     if (match) {
       setSpotlightId(match.id);
     }
@@ -184,7 +189,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
   const handleNextQuestion = () => {
     tapHaptic('light');
     setSelectedChoiceId(null);
-    setQuizIndex((prev) => (prev + 17) % WAVE_01_WORDS.length);
+    setQuizIndex((prev) => (prev + 17) % ALL_VOCAB_WORDS.length);
   };
 
   const renderBrowseHeader = () => {
@@ -227,7 +232,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
           <TextInput
             value={query}
             onChangeText={setQuery}
-            placeholder="Search all 150 Wave 1 words..."
+            placeholder={`Search all ${ALL_VOCAB_WORDS.length} live words...`}
             placeholderTextColor={COLORS.inkMuted}
             style={styles.searchInput}
           />
@@ -253,7 +258,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
         <View style={[ui.card, styles.spotlightCard]}>
           <View style={styles.spotlightTopRow}>
             <View style={styles.spotlightArtBox}>
-              <Wave01WordSvg svgKey={spotlight.svg} size={86} />
+              <VocabWordSvg svgKey={spotlight.svg} size={86} />
             </View>
             <View style={styles.spotlightInfo}>
               <View style={styles.spotlightTitleRow}>
@@ -322,11 +327,11 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
         <View style={styles.countBar}>
           <Text style={styles.countText}>
             {query.trim()
-              ? `Search results: ${filteredWords.length} of 150 words`
+              ? `Search results: ${filteredWords.length} of ${ALL_VOCAB_WORDS.length} words`
               : `${activeCategory.num} ${activeCategory.title} (${filteredWords.length} words)`}
           </Text>
           <Text style={styles.learnedCountText}>
-            {learnedCount} / {WAVE_01_WORDS.length} learned
+            {learnedCount} / {ALL_VOCAB_WORDS.length} learned
           </Text>
         </View>
       </View>
@@ -346,7 +351,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
         ]}
       >
         <View style={styles.wordSvgFrame}>
-          <Wave01WordSvg svgKey={item.svg} size={56} />
+          <VocabWordSvg svgKey={item.svg} size={56} />
         </View>
 
         <View style={styles.wordTextCol}>
@@ -395,10 +400,12 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
     <View style={styles.screen}>
       {/* Fixed Header Card */}
       <View style={styles.topHeader}>
-        <Text style={ui.kicker}>PICTURE VOCABULARY  -  WAVE 1 OF 10</Text>
+        <Text style={ui.kicker}>
+          PICTURE VOCABULARY  -  WAVE {liveWaveCount} OF 10
+        </Text>
         <Text style={styles.headerTitle}>Illustrated English Words</Text>
         <Text style={ui.screenSub}>
-          150 core words in 3 bespoke visual topics. Tap any card to see and hear it clearly.
+          {ALL_VOCAB_WORDS.length} core words in {readyCategories.length} bespoke visual topics. Tap any card to see and hear it clearly.
         </Text>
 
         <View style={styles.modeTabs}>
@@ -410,7 +417,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
             style={[ui.chip, mode === 'browse' && ui.chipActive]}
           >
             <Text style={[ui.chipText, mode === 'browse' && ui.chipTextActive]}>
-              Words ({WAVE_01_WORDS.length})
+              Words ({ALL_VOCAB_WORDS.length})
             </Text>
           </Pressable>
 
@@ -488,7 +495,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
             </Text>
 
             <View style={styles.quizPictureBox}>
-              <Wave01WordSvg svgKey={quizItem.svg} size={116} />
+              <VocabWordSvg svgKey={quizItem.svg} size={116} />
             </View>
 
             <Text style={styles.quizHintText}>Clue: {quizItem.hint}</Text>
@@ -575,78 +582,81 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
             </Text>
           </View>
 
-          {waveGroups.map((group) => (
-            <View key={group.wave} style={styles.waveSection}>
-              <View style={styles.waveHeaderRow}>
-                <Text style={styles.waveTitle}>Wave {group.wave}</Text>
-                <View
-                  style={[
-                    styles.waveStatusBadge,
-                    group.wave === 1
-                      ? styles.waveStatusLive
-                      : styles.waveStatusPlanned,
-                  ]}
-                >
-                  <Text
+          {waveGroups.map((group) => {
+            const waveReady = group.categories.every((cat) => cat.ready);
+            return (
+              <View key={group.wave} style={styles.waveSection}>
+                <View style={styles.waveHeaderRow}>
+                  <Text style={styles.waveTitle}>Wave {group.wave}</Text>
+                  <View
                     style={[
-                      styles.waveStatusText,
-                      group.wave === 1
-                        ? styles.waveStatusLiveText
-                        : styles.waveStatusPlannedText,
+                      styles.waveStatusBadge,
+                      waveReady
+                        ? styles.waveStatusLive
+                        : styles.waveStatusPlanned,
                     ]}
                   >
-                    {group.wave === 1 ? 'Live (150 words)' : 'Planned (150 words)'}
-                  </Text>
-                </View>
-              </View>
-
-              {group.categories.map((cat) => (
-                <Pressable
-                  key={cat.id}
-                  disabled={!cat.ready}
-                  onPress={() => handleSelectCategory(cat.id)}
-                  style={[
-                    styles.topicRoadmapCard,
-                    cat.ready && { borderColor: cat.color },
-                    !cat.ready && styles.topicRoadmapPending,
-                  ]}
-                >
-                  <View style={styles.topicLeft}>
-                    <View
+                    <Text
                       style={[
-                        styles.topicNumPill,
-                        { backgroundColor: cat.ready ? cat.soft : COLORS.muted },
+                        styles.waveStatusText,
+                        waveReady
+                          ? styles.waveStatusLiveText
+                          : styles.waveStatusPlannedText,
                       ]}
                     >
-                      <Text
-                        style={[
-                          styles.topicNumText,
-                          { color: cat.ready ? cat.color : COLORS.inkTertiary },
-                        ]}
-                      >
-                        {cat.num}
-                      </Text>
-                    </View>
-                    <View style={styles.topicTitleWrap}>
-                      <Text style={styles.topicTitleText}>{cat.title}</Text>
-                      <Text style={styles.topicWordsPreview}>
-                        Key words: {cat.diagramWords.join(', ')}
-                      </Text>
-                    </View>
+                      {waveReady ? 'Live (150 words)' : 'Planned (150 words)'}
+                    </Text>
                   </View>
+                </View>
 
-                  <Text
+                {group.categories.map((cat) => (
+                  <Pressable
+                    key={cat.id}
+                    disabled={!cat.ready}
+                    onPress={() => handleSelectCategory(cat.id)}
                     style={[
-                      styles.topicOpenLabel,
-                      { color: cat.ready ? cat.color : COLORS.inkMuted },
+                      styles.topicRoadmapCard,
+                      cat.ready && { borderColor: cat.color },
+                      !cat.ready && styles.topicRoadmapPending,
                     ]}
                   >
-                    {cat.ready ? 'Open' : 'Wave ' + cat.wave}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          ))}
+                    <View style={styles.topicLeft}>
+                      <View
+                        style={[
+                          styles.topicNumPill,
+                          { backgroundColor: cat.ready ? cat.soft : COLORS.muted },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.topicNumText,
+                            { color: cat.ready ? cat.color : COLORS.inkTertiary },
+                          ]}
+                        >
+                          {cat.num}
+                        </Text>
+                      </View>
+                      <View style={styles.topicTitleWrap}>
+                        <Text style={styles.topicTitleText}>{cat.title}</Text>
+                        <Text style={styles.topicWordsPreview}>
+                          Key words: {cat.diagramWords.join(', ')}
+                        </Text>
+                      </View>
+                    </View>
+
+                    <Text
+                      style={[
+                        styles.topicOpenLabel,
+                        { color: cat.ready ? cat.color : COLORS.inkMuted },
+                      ]}
+                    >
+                      {cat.ready ? 'Open' : 'Wave ' + cat.wave}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            );
+          })}
         </ScrollView>
       ) : null}
     </View>

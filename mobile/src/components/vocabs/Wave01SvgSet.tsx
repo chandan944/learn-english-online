@@ -179,7 +179,7 @@ const PortraitTile: React.FC<{
             <Line x1="31.5" y1="28" x2="32.5" y2="28" stroke="#334155" strokeWidth="1.8" />
           </>
         ) : null}
-        {mustache ? <Path d="M26 33c2 2 10 2 12 0" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" /> : null}
+        {mustache ? <Path d="M26 33c2 2 10 2 12 0" fill="none" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" /> : null}
         {pacifier ? (
           <Circle cx="32" cy="34" r="4" fill="#38BDF8" stroke="#FFFFFF" strokeWidth="1.5" />
         ) : (
@@ -206,7 +206,7 @@ export const Wave01WordSvg: React.FC<{ svgKey: string; size?: number }> = ({
           <Line x1="31" y1="13" x2="31" y2="26" stroke="#F59E0B" strokeWidth="4" strokeLinecap="round" />
           <Line x1="36" y1="15" x2="36" y2="27" stroke="#F59E0B" strokeWidth="4" strokeLinecap="round" />
           <Line x1="41" y1="19" x2="41" y2="29" stroke="#F59E0B" strokeWidth="3.8" strokeLinecap="round" />
-          <Path d="M16 17c-2 4-2 8 0 12M48 16c2 4 2 8 0 12" stroke="#0F766E" strokeWidth="2.5" strokeLinecap="round" />
+          <Path d="M16 17c-2 4-2 8 0 12M48 16c2 4 2 8 0 12" fill="none" stroke="#0F766E" strokeWidth="2.5" strokeLinecap="round" />
         </Svg>
       );
     case 'c1:hi':
@@ -242,7 +242,7 @@ export const Wave01WordSvg: React.FC<{ svgKey: string; size?: number }> = ({
         <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
           <Rect width="64" height="64" rx="16" fill="#FCEDF0" />
           <Path d="M32 48s-16-10-16-21a9 9 0 0 1 16-5 9 9 0 0 1 16 5c0 11-16 21-16 21Z" fill="#BE123C" />
-          <Path d="M26 30l4 4 8-8" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          <Path d="M26 30l4 4 8-8" fill="none" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
         </Svg>
       );
     case 'c1:sorry':
@@ -252,7 +252,7 @@ export const Wave01WordSvg: React.FC<{ svgKey: string; size?: number }> = ({
           <Circle cx="32" cy="32" r="18" fill="#FFFFFF" stroke="#C2410C" strokeWidth="3" />
           <Circle cx="26" cy="28" r="2" fill="#171714" />
           <Circle cx="38" cy="28" r="2" fill="#171714" />
-          <Path d="M25 40c4-4 10-4 14 0" stroke="#C2410C" strokeWidth="2.8" strokeLinecap="round" />
+          <Path d="M25 40c4-4 10-4 14 0" fill="none" stroke="#C2410C" strokeWidth="2.8" strokeLinecap="round" />
         </Svg>
       );
     case 'c1:excuse_me':
@@ -260,7 +260,7 @@ export const Wave01WordSvg: React.FC<{ svgKey: string; size?: number }> = ({
         <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
           <Rect width="64" height="64" rx="16" fill="#E8F3FA" />
           <Circle cx="24" cy="32" r="9" fill="#0369A1" />
-          <Path d="M36 32h14m-5-5 6 5-6 5" stroke="#0369A1" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+          <Path d="M36 32h14m-5-5 6 5-6 5" fill="none" stroke="#0369A1" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
         </Svg>
       );
     case 'c1:welcome':
@@ -276,7 +276,7 @@ export const Wave01WordSvg: React.FC<{ svgKey: string; size?: number }> = ({
         <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
           <Rect width="64" height="64" rx="16" fill="#DCFCE7" />
           <Circle cx="32" cy="32" r="19" fill="#16A34A" />
-          <Path d="M22 32l7 7 13-14" stroke="#FFFFFF" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" />
+          <Path d="M22 32l7 7 13-14" fill="none" stroke="#FFFFFF" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" />
         </Svg>
       );
     case 'c1:no':
@@ -383,7 +383,7 @@ export const Wave01WordSvg: React.FC<{ svgKey: string; size?: number }> = ({
       return (
         <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
           <Rect width="64" height="64" rx="16" fill="#E0F2FE" />
-          <Path d="M16 20l12 12-12 12M32 20l12 12-12 12" stroke="#0284C7" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+          <Path d="M16 20l12 12-12 12M32 20l12 12-12 12" fill="none" stroke="#0284C7" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
         </Svg>
       );
     case 'c1:look':
@@ -399,8 +399,8 @@ export const Wave01WordSvg: React.FC<{ svgKey: string; size?: number }> = ({
       return (
         <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
           <Rect width="64" height="64" rx="16" fill="#F2EDFD" />
-          <Path d="M26 42c-6 0-10-6-10-13a11 11 0 0 1 21-4" stroke="#6D28D9" strokeWidth="4" strokeLinecap="round" />
-          <Path d="M40 24a8 8 0 0 1 0 16M46 20a14 14 0 0 1 0 24" stroke="#0369A1" strokeWidth="2.8" strokeLinecap="round" />
+          <Path d="M26 42c-6 0-10-6-10-13a11 11 0 0 1 21-4" fill="none" stroke="#6D28D9" strokeWidth="4" strokeLinecap="round" />
+          <Path d="M40 24a8 8 0 0 1 0 16M46 20a14 14 0 0 1 0 24" fill="none" stroke="#0369A1" strokeWidth="2.8" strokeLinecap="round" />
         </Svg>
       );
     case 'c1:speak':
@@ -410,7 +410,7 @@ export const Wave01WordSvg: React.FC<{ svgKey: string; size?: number }> = ({
         <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
           <Rect width="64" height="64" rx="16" fill="#E7F4F2" />
           <Circle cx="24" cy="32" r="11" fill="#0F766E" />
-          <Path d="M39 24c4 4 4 12 0 16M46 19c6 7 6 19 0 26" stroke="#0F766E" strokeWidth="3.2" strokeLinecap="round" />
+          <Path d="M39 24c4 4 4 12 0 16M46 19c6 7 6 19 0 26" fill="none" stroke="#0F766E" strokeWidth="3.2" strokeLinecap="round" />
         </Svg>
       );
     case 'c1:shout':
@@ -419,7 +419,7 @@ export const Wave01WordSvg: React.FC<{ svgKey: string; size?: number }> = ({
         <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
           <Rect width="64" height="64" rx="16" fill="#FCF0E9" />
           <Polygon points="14,27 25,27 40,16 40,48 25,37 14,37" fill="#C2410C" />
-          <Path d="M46 24c3 4 3 12 0 16M51 19c5 7 5 19 0 26" stroke="#EA580C" strokeWidth="3" strokeLinecap="round" />
+          <Path d="M46 24c3 4 3 12 0 16M51 19c5 7 5 19 0 26" fill="none" stroke="#EA580C" strokeWidth="3" strokeLinecap="round" />
         </Svg>
       );
     case 'c1:quiet':
@@ -452,22 +452,22 @@ export const Wave01WordSvg: React.FC<{ svgKey: string; size?: number }> = ({
       return (
         <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
           <Rect width="64" height="64" rx="16" fill="#DCFCE7" />
-          <Path d="M18 34l9 9 19-20" stroke="#15803D" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+          <Path d="M18 34l9 9 19-20" fill="none" stroke="#15803D" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
         </Svg>
       );
     case 'c1:disagree':
       return (
         <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
           <Rect width="64" height="64" rx="16" fill="#FEE2E2" />
-          <Path d="M26 24H14l5-5m-5 5 5 5" stroke="#DC2626" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-          <Path d="M38 40h12l-5-5m5 5-5 5" stroke="#475569" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+          <Path d="M26 24H14l5-5m-5 5 5 5" fill="none" stroke="#DC2626" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+          <Path d="M38 40h12l-5-5m5 5-5 5" fill="none" stroke="#475569" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
         </Svg>
       );
     case 'c1:repeat':
       return (
         <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
           <Rect width="64" height="64" rx="16" fill="#F2EDFD" />
-          <Path d="M18 28a14 14 0 0 1 25-7M46 36a14 14 0 0 1-25 7" stroke="#6D28D9" strokeWidth="4" strokeLinecap="round" />
+          <Path d="M18 28a14 14 0 0 1 25-7M46 36a14 14 0 0 1-25 7" fill="none" stroke="#6D28D9" strokeWidth="4" strokeLinecap="round" />
           <Polygon points="45,16 45,25 36,24" fill="#6D28D9" />
         </Svg>
       );
@@ -484,7 +484,7 @@ export const Wave01WordSvg: React.FC<{ svgKey: string; size?: number }> = ({
       return (
         <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
           <Rect width="64" height="64" rx="16" fill="#E0F2FE" />
-          <Path d="M12 36c6-8 12 8 18 0s12 8 22 0" stroke="#0284C7" strokeWidth="4.5" strokeLinecap="round" />
+          <Path d="M12 36c6-8 12 8 18 0s12 8 22 0" fill="none" stroke="#0284C7" strokeWidth="4.5" strokeLinecap="round" />
         </Svg>
       );
     case 'c1:name_tag':
@@ -566,7 +566,7 @@ export const Wave01WordSvg: React.FC<{ svgKey: string; size?: number }> = ({
       return (
         <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
           <Rect width="64" height="64" rx="16" fill="#F1F5F9" />
-          <Path d="M44 32H18l10-10m-10 10 10 10" stroke="#475569" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+          <Path d="M44 32H18l10-10m-10 10 10 10" fill="none" stroke="#475569" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
         </Svg>
       );
     case 'c2:today':
@@ -581,7 +581,7 @@ export const Wave01WordSvg: React.FC<{ svgKey: string; size?: number }> = ({
       return (
         <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
           <Rect width="64" height="64" rx="16" fill="#E0F2FE" />
-          <Path d="M20 32h26l-10-10m10 10-10 10" stroke="#0284C7" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+          <Path d="M20 32h26l-10-10m10 10-10 10" fill="none" stroke="#0284C7" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
         </Svg>
       );
     case 'c2:freq_always': return <FreqTile size={size} filled={4} color="#047857" pct="100%" />;
@@ -684,7 +684,7 @@ export const Wave01WordSvg: React.FC<{ svgKey: string; size?: number }> = ({
         <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
           <Rect width="64" height="64" rx="16" fill="#DCFCE7" />
           <Circle cx="32" cy="32" r="19" fill="#FACC15" stroke="#047857" strokeWidth="2.2" />
-          <Path d="M22 27c2-2 4-2 6 0M36 27c2-2 4-2 6 0" stroke="#171714" strokeWidth="2.5" strokeLinecap="round" />
+          <Path d="M22 27c2-2 4-2 6 0M36 27c2-2 4-2 6 0" fill="none" stroke="#171714" strokeWidth="2.5" strokeLinecap="round" />
           <Path d="M22 35h20c0 7-4 10-10 10s-10-3-10-10Z" fill="#BE123C" />
         </Svg>
       );
@@ -776,7 +776,7 @@ export const Wave01WordSvg: React.FC<{ svgKey: string; size?: number }> = ({
         <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
           <Rect width="64" height="64" rx="16" fill="#E7F5EF" />
           <Circle cx="32" cy="32" r="19" fill="#A7F3D0" stroke="#047857" strokeWidth="2.2" />
-          <Path d="M22 28c2 2 4 2 6 0M36 28c2 2 4 2 6 0" stroke="#065F46" strokeWidth="2.5" strokeLinecap="round" />
+          <Path d="M22 28c2 2 4 2 6 0M36 28c2 2 4 2 6 0" fill="none" stroke="#065F46" strokeWidth="2.5" strokeLinecap="round" />
           <Path d="M26 37c4 3 8 3 12 0" stroke="#065F46" strokeWidth="2.5" strokeLinecap="round" fill="none" />
         </Svg>
       );
@@ -821,7 +821,7 @@ export const Wave01WordSvg: React.FC<{ svgKey: string; size?: number }> = ({
         <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
           <Rect width="64" height="64" rx="16" fill="#E8F3FA" />
           <Path d="M32 12l17 6v14c0 11-8 17-17 20-9-3-17-9-17-20V18Z" fill="#0369A1" />
-          <Path d="M26 32l4 4 8-9" stroke="#FFFFFF" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+          <Path d="M26 32l4 4 8-9" fill="none" stroke="#FFFFFF" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
         </Svg>
       );
     case 'c3:smart':
@@ -866,7 +866,7 @@ export const Wave01WordSvg: React.FC<{ svgKey: string; size?: number }> = ({
           <Rect width="64" height="64" rx="16" fill="#EFF6FF" />
           <Rect x="18" y="14" width="32" height="24" rx="4" fill="#FFFFFF" stroke="#2563EB" strokeWidth="2.5" />
           <Circle cx="38" cy="25" r="5" fill="#F59E0B" />
-          <Path d="M14 48 L28 34 M28 34 L20 34 M28 34 L28 42" stroke="#1D4ED8" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+          <Path d="M14 48 L28 34 M28 34 L20 34 M28 34 L28 42" fill="none" stroke="#1D4ED8" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
         </Svg>
       );
     case 'c1:check':
@@ -875,9 +875,9 @@ export const Wave01WordSvg: React.FC<{ svgKey: string; size?: number }> = ({
           <Rect width="64" height="64" rx="16" fill="#ECFDF5" />
           <Rect x="16" y="12" width="32" height="40" rx="5" fill="#FFFFFF" stroke="#059669" strokeWidth="2.5" />
           <Rect x="25" y="9" width="14" height="6" rx="2" fill="#059669" />
-          <Path d="M22 25 l3 3 6-6" stroke="#16A34A" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+          <Path d="M22 25 l3 3 6-6" fill="none" stroke="#16A34A" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
           <Line x1="35" y1="25" x2="43" y2="25" stroke="#94A3B8" strokeWidth="2.5" strokeLinecap="round" />
-          <Path d="M22 37 l3 3 6-6" stroke="#16A34A" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+          <Path d="M22 37 l3 3 6-6" fill="none" stroke="#16A34A" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
           <Line x1="35" y1="37" x2="43" y2="37" stroke="#94A3B8" strokeWidth="2.5" strokeLinecap="round" />
         </Svg>
       );
@@ -888,7 +888,7 @@ export const Wave01WordSvg: React.FC<{ svgKey: string; size?: number }> = ({
           <Rect x="22" y="14" width="24" height="34" rx="3" fill="#0F766E" />
           <Rect x="25" y="17" width="14" height="28" rx="2" fill="#CCFBF1" />
           <Circle cx="36" cy="31" r="2" fill="#0F766E" />
-          <Path d="M12 32 H30 M24 26 L30 32 L24 38" stroke="#D97706" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+          <Path d="M12 32 H30 M24 26 L30 32 L24 38" fill="none" stroke="#D97706" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
           <Rect x="16" y="48" width="32" height="6" rx="2" fill="#F59E0B" />
         </Svg>
       );

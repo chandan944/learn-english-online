@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, {
   Circle,
+  Ellipse,
   Line,
   Path,
   Rect,
@@ -306,6 +307,251 @@ const Cat03FamilyFeelingsDiagram: React.FC<{
   </Svg>
 );
 
+const Cat04BodyPartsDiagram: React.FC<{
+  onPick: (word: string) => void;
+}> = ({ onPick }) => (
+  <Svg width="100%" height={198} viewBox="0 0 360 198">
+    <Rect x={6} y={6} width={348} height={186} rx={12} fill="#FFF1F2" stroke="#FDA4AF" strokeWidth={1.5} />
+    <SvgText x={180} y={22} textAnchor="middle" fill="#9F1239" fontSize={10} fontWeight="800">
+      Human Body Anatomy Map
+    </SvgText>
+
+    {/* Central Human Figure */}
+    <Circle cx={180} cy={38} r={11} fill="#FDE6D2" stroke="#BE123C" strokeWidth={1.8} onPress={() => onPick('Head')} />
+    <Rect x={175} y={48} width={10} height={7} fill="#FDE6D2" />
+    <Path d="M158 56 Q180 51 202 56 L195 106 L165 106 Z" fill="#FB7185" stroke="#BE123C" strokeWidth={1.6} />
+    {/* Arms */}
+    <Path d="M158 56 L142 84 L148 106" fill="none" stroke="#BE123C" strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" />
+    <Path d="M202 56 L218 84 L212 106" fill="none" stroke="#BE123C" strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" />
+    <Circle cx={148} cy={109} r={4.5} fill="#FDE6D2" stroke="#BE123C" strokeWidth={1.5} onPress={() => onPick('Hand')} />
+    <Circle cx={212} cy={109} r={4.5} fill="#FDE6D2" stroke="#BE123C" strokeWidth={1.5} onPress={() => onPick('Hand')} />
+    {/* Legs & Feet */}
+    <Path d="M170 106 L168 170 H156" fill="none" stroke="#881337" strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" />
+    <Path d="M190 106 L192 170 H204" fill="none" stroke="#881337" strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" />
+    {/* Joint markers */}
+    <Circle cx={160} cy={56} r={3.5} fill="#FACC15" />
+    <Circle cx={142} cy={84} r={3.5} fill="#FACC15" />
+    <Circle cx={169} cy={138} r={3.5} fill="#FACC15" />
+
+    {/* Left Side Callouts */}
+    <Line x1={114} y1={38} x2={167} y2={38} stroke="#BE123C" strokeWidth={1.2} />
+    <Rect x={18} y={29} width={96} height={18} rx={6} fill="#FFFFFF" stroke="#BE123C" strokeWidth={1.2} onPress={() => onPick('Head')} />
+    <SvgText x={66} y={41} textAnchor="middle" fill="#9F1239" fontSize={9.5} fontWeight="800" onPress={() => onPick('Head')}>
+      Head
+    </SvgText>
+
+    <Line x1={114} y1={58} x2={157} y2={58} stroke="#BE123C" strokeWidth={1.2} />
+    <Rect x={18} y={49} width={96} height={18} rx={6} fill="#FFFFFF" stroke="#BE123C" strokeWidth={1.2} onPress={() => onPick('Shoulder')} />
+    <SvgText x={66} y={61} textAnchor="middle" fill="#9F1239" fontSize={9.5} fontWeight="800" onPress={() => onPick('Shoulder')}>
+      Shoulder
+    </SvgText>
+
+    <Line x1={114} y1={84} x2={139} y2={84} stroke="#BE123C" strokeWidth={1.2} />
+    <Rect x={18} y={75} width={96} height={18} rx={6} fill="#FFFFFF" stroke="#BE123C" strokeWidth={1.2} onPress={() => onPick('Elbow')} />
+    <SvgText x={66} y={87} textAnchor="middle" fill="#9F1239" fontSize={9.5} fontWeight="800" onPress={() => onPick('Elbow')}>
+      Elbow
+    </SvgText>
+
+    <Line x1={114} y1={138} x2={166} y2={138} stroke="#BE123C" strokeWidth={1.2} />
+    <Rect x={18} y={129} width={96} height={18} rx={6} fill="#FFFFFF" stroke="#BE123C" strokeWidth={1.2} onPress={() => onPick('Knee')} />
+    <SvgText x={66} y={141} textAnchor="middle" fill="#9F1239" fontSize={9.5} fontWeight="800" onPress={() => onPick('Knee')}>
+      Knee
+    </SvgText>
+
+    {/* Right Side Callouts */}
+    <Line x1={202} y1={66} x2={246} y2={66} stroke="#BE123C" strokeWidth={1.2} />
+    <Rect x={246} y={57} width={96} height={18} rx={6} fill="#FFFFFF" stroke="#BE123C" strokeWidth={1.2} onPress={() => onPick('Arm')} />
+    <SvgText x={294} y={69} textAnchor="middle" fill="#9F1239" fontSize={9.5} fontWeight="800" onPress={() => onPick('Arm')}>
+      Arm
+    </SvgText>
+
+    <Line x1={216} y1={109} x2={246} y2={109} stroke="#BE123C" strokeWidth={1.2} />
+    <Rect x={246} y={100} width={96} height={18} rx={6} fill="#FFFFFF" stroke="#BE123C" strokeWidth={1.2} onPress={() => onPick('Hand')} />
+    <SvgText x={294} y={112} textAnchor="middle" fill="#9F1239" fontSize={9.5} fontWeight="800" onPress={() => onPick('Hand')}>
+      Hand
+    </SvgText>
+
+    <Line x1={194} y1={132} x2={246} y2={132} stroke="#BE123C" strokeWidth={1.2} />
+    <Rect x={246} y={123} width={96} height={18} rx={6} fill="#FFFFFF" stroke="#BE123C" strokeWidth={1.2} onPress={() => onPick('Leg')} />
+    <SvgText x={294} y={135} textAnchor="middle" fill="#9F1239" fontSize={9.5} fontWeight="800" onPress={() => onPick('Leg')}>
+      Leg
+    </SvgText>
+
+    <Line x1={206} y1={170} x2={246} y2={170} stroke="#BE123C" strokeWidth={1.2} />
+    <Rect x={246} y={161} width={96} height={18} rx={6} fill="#FFFFFF" stroke="#BE123C" strokeWidth={1.2} onPress={() => onPick('Foot')} />
+    <SvgText x={294} y={173} textAnchor="middle" fill="#9F1239" fontSize={9.5} fontWeight="800" onPress={() => onPick('Foot')}>
+      Foot
+    </SvgText>
+  </Svg>
+);
+
+const Cat05FaceSensesDiagram: React.FC<{
+  onPick: (word: string) => void;
+}> = ({ onPick }) => (
+  <Svg width="100%" height={198} viewBox="0 0 360 198">
+    {/* Left Panel: Face Anatomy */}
+    <Rect x={6} y={6} width={196} height={186} rx={12} fill="#FCF0E9" stroke="#FB923C" strokeWidth={1.5} />
+    <SvgText x={104} y={22} textAnchor="middle" fill="#9A3412" fontSize={10} fontWeight="800">
+      Face Parts
+    </SvgText>
+
+    {/* Ears & Head Oval */}
+    <Circle cx={63} cy={92} r={8} fill="#FDE6D2" stroke="#C2410C" strokeWidth={1.6} onPress={() => onPick('Ear')} />
+    <Circle cx={145} cy={92} r={8} fill="#FDE6D2" stroke="#C2410C" strokeWidth={1.6} onPress={() => onPick('Ear')} />
+    <Rect x={68} y={40} width={72} height={96} rx={36} fill="#FDE6D2" stroke="#C2410C" strokeWidth={1.8} />
+    {/* Hair */}
+    <Path d="M68 72 C68 38 140 38 140 72 C126 55 82 55 68 72 Z" fill="#334155" />
+    {/* Eyebrows & Eyes */}
+    <Path d="M80 78 Q88 73 96 78" stroke="#334155" strokeWidth={2.4} fill="none" strokeLinecap="round" />
+    <Path d="M112 78 Q120 73 128 78" stroke="#334155" strokeWidth={2.4} fill="none" strokeLinecap="round" />
+    <Circle cx={88} cy={87} r={5} fill="#FFFFFF" stroke="#0369A1" strokeWidth={1.5} onPress={() => onPick('Eye')} />
+    <Circle cx={88} cy={87} r={2.2} fill="#0F172A" />
+    <Circle cx={120} cy={87} r={5} fill="#FFFFFF" stroke="#0369A1" strokeWidth={1.5} onPress={() => onPick('Eye')} />
+    <Circle cx={120} cy={87} r={2.2} fill="#0F172A" />
+    {/* Nose & Mouth + Tongue */}
+    <Path d="M104 86 L99 102 H109 Z" fill="#FDBA74" stroke="#9A3412" strokeWidth={1.2} onPress={() => onPick('Nose')} />
+    <Path d="M88 113 Q104 127 120 113 Z" fill="#9F1239" onPress={() => onPick('Mouth')} />
+    <Ellipse cx={104} cy={121} rx={7} ry={4} fill="#FB7185" onPress={() => onPick('Tongue')} />
+
+    {/* Face labels */}
+    <Rect x={14} y={32} width={44} height={17} rx={5} fill="#FFFFFF" stroke="#C2410C" strokeWidth={1} onPress={() => onPick('Eye')} />
+    <SvgText x={36} y={44} textAnchor="middle" fill="#9A3412" fontSize={8.5} fontWeight="800" onPress={() => onPick('Eye')}>
+      Eye
+    </SvgText>
+    <Line x1={58} y1={41} x2={83} y2={85} stroke="#C2410C" strokeWidth={1.1} />
+
+    <Rect x={14} y={102} width={44} height={17} rx={5} fill="#FFFFFF" stroke="#C2410C" strokeWidth={1} onPress={() => onPick('Ear')} />
+    <SvgText x={36} y={114} textAnchor="middle" fill="#9A3412" fontSize={8.5} fontWeight="800" onPress={() => onPick('Ear')}>
+      Ear
+    </SvgText>
+
+    <Rect x={148} y={78} width={46} height={17} rx={5} fill="#FFFFFF" stroke="#C2410C" strokeWidth={1} onPress={() => onPick('Nose')} />
+    <SvgText x={171} y={90} textAnchor="middle" fill="#9A3412" fontSize={8.5} fontWeight="800" onPress={() => onPick('Nose')}>
+      Nose
+    </SvgText>
+    <Line x1={148} y1={88} x2={110} y2={98} stroke="#C2410C" strokeWidth={1.1} />
+
+    <Rect x={148} y={118} width={46} height={17} rx={5} fill="#FFFFFF" stroke="#C2410C" strokeWidth={1} onPress={() => onPick('Mouth')} />
+    <SvgText x={171} y={130} textAnchor="middle" fill="#9A3412" fontSize={8.5} fontWeight="800" onPress={() => onPick('Mouth')}>
+      Mouth
+    </SvgText>
+    <Line x1={148} y1={126} x2={121} y2={117} stroke="#C2410C" strokeWidth={1.1} />
+
+    <Rect x={66} y={154} width={76} height={22} rx={7} fill="#C2410C" onPress={() => onPick('Tongue')} />
+    <SvgText x={104} y={168} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="800" onPress={() => onPick('Tongue')}>
+      Tongue
+    </SvgText>
+    <Line x1={104} y1={125} x2={104} y2={154} stroke="#C2410C" strokeWidth={1.3} />
+
+    {/* Right Panel: The 5 Senses */}
+    <Rect x={208} y={6} width={146} height={186} rx={12} fill="#F8FAFC" stroke="#CBD5E1" strokeWidth={1.5} />
+    <SvgText x={281} y={22} textAnchor="middle" fill="#0F172A" fontSize={10} fontWeight="800">
+      5 Human Senses
+    </SvgText>
+
+    <Rect x={218} y={32} width={126} height={26} rx={7} fill="#E0F2FE" stroke="#0284C7" strokeWidth={1.2} onPress={() => onPick('Sight')} />
+    <SvgText x={281} y={48} textAnchor="middle" fill="#0369A1" fontSize={9.5} fontWeight="800" onPress={() => onPick('Sight')}>
+      Sight  -  Eye
+    </SvgText>
+
+    <Rect x={218} y={63} width={126} height={26} rx={7} fill="#F2EDFD" stroke="#7C3AED" strokeWidth={1.2} onPress={() => onPick('Hearing')} />
+    <SvgText x={281} y={79} textAnchor="middle" fill="#6D28D9" fontSize={9.5} fontWeight="800" onPress={() => onPick('Hearing')}>
+      Hearing  -  Ear
+    </SvgText>
+
+    <Rect x={218} y={94} width={126} height={26} rx={7} fill="#ECFDF5" stroke="#16A34A" strokeWidth={1.2} onPress={() => onPick('Smell')} />
+    <SvgText x={281} y={110} textAnchor="middle" fill="#15803D" fontSize={9.5} fontWeight="800" onPress={() => onPick('Smell')}>
+      Smell  -  Nose
+    </SvgText>
+
+    <Rect x={218} y={125} width={126} height={26} rx={7} fill="#FFF1F2" stroke="#E11D48" strokeWidth={1.2} onPress={() => onPick('Taste')} />
+    <SvgText x={281} y={141} textAnchor="middle" fill="#BE123C" fontSize={9.5} fontWeight="800" onPress={() => onPick('Taste')}>
+      Taste  -  Tongue
+    </SvgText>
+
+    <Rect x={218} y={156} width={126} height={26} rx={7} fill="#FEF3C7" stroke="#D97706" strokeWidth={1.2} onPress={() => onPick('Touch')} />
+    <SvgText x={281} y={172} textAnchor="middle" fill="#92400E" fontSize={9.5} fontWeight="800" onPress={() => onPick('Touch')}>
+      Touch  -  Hand
+    </SvgText>
+  </Svg>
+);
+
+const Cat06HealthClinicDiagram: React.FC<{
+  onPick: (word: string) => void;
+}> = ({ onPick }) => (
+  <Svg width="100%" height={198} viewBox="0 0 360 198">
+    {/* Top Left: Hospital & Ambulance */}
+    <Rect x={6} y={6} width={170} height={124} rx={12} fill="#EFF6FF" stroke="#3B82F6" strokeWidth={1.5} />
+    <Rect x={18} y={18} width={80} height={66} rx={6} fill="#FFFFFF" stroke="#1E293B" strokeWidth={1.8} onPress={() => onPick('Hospital')} />
+    <Path d="M58 26 V40 M51 33 H65" fill="none" stroke="#DC2626" strokeWidth={4} strokeLinecap="round" />
+    <Rect x={34} y={50} width={14} height={12} rx={2} fill="#93C5FD" />
+    <Rect x={68} y={50} width={14} height={12} rx={2} fill="#93C5FD" />
+    <Rect x={50} y={64} width={16} height={20} fill="#1D4ED8" />
+    <SvgText x={58} y={98} textAnchor="middle" fill="#1E3A8A" fontSize={9.5} fontWeight="800" onPress={() => onPick('Hospital')}>
+      Hospital
+    </SvgText>
+
+    {/* Mini Ambulance */}
+    <Path d="M108 58 H144 L158 68 V82 H108 Z" fill="#FFFFFF" stroke="#1E293B" strokeWidth={1.6} onPress={() => onPick('Ambulance')} />
+    <Path d="M122 63 V75 M116 69 H128" fill="none" stroke="#DC2626" strokeWidth={2.5} />
+    <Circle cx={118} cy={83} r={4.5} fill="#0F172A" />
+    <Circle cx={148} cy={83} r={4.5} fill="#0F172A" />
+    <SvgText x={134} y={100} textAnchor="middle" fill="#991B1B" fontSize={9} fontWeight="800" onPress={() => onPick('Ambulance')}>
+      Ambulance
+    </SvgText>
+
+    {/* Top Right: Doctor + Nurse Care Room */}
+    <Rect x={184} y={6} width={170} height={124} rx={12} fill="#ECFDF5" stroke="#0F766E" strokeWidth={1.5} />
+    <SvgText x={269} y={22} textAnchor="middle" fill="#065F46" fontSize={10} fontWeight="800">
+      Clinic Care Team
+    </SvgText>
+
+    {/* Doctor */}
+    <Circle cx={224} cy={46} r={10} fill="#FDE6D2" />
+    <Path d="M204 82 C204 64 244 64 244 82 Z" fill="#FFFFFF" stroke="#0F766E" strokeWidth={1.8} onPress={() => onPick('Doctor')} />
+    <Path d="M214 68 C214 78 234 78 234 68" fill="none" stroke="#0369A1" strokeWidth={2} />
+    <Rect x={198} y={90} width={52} height={18} rx={6} fill="#0F766E" onPress={() => onPick('Doctor')} />
+    <SvgText x={224} y={102} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Doctor')}>
+      Doctor
+    </SvgText>
+
+    {/* Nurse */}
+    <Circle cx={312} cy={46} r={10} fill="#FDE6D2" />
+    <Rect x={302} y={31} width={20} height={7} rx={2} fill="#FFFFFF" stroke="#0284C7" strokeWidth={1.2} />
+    <Path d="M292 82 C292 64 332 64 332 82 Z" fill="#0284C7" onPress={() => onPick('Nurse')} />
+    <Rect x={286} y={90} width={52} height={18} rx={6} fill="#0284C7" onPress={() => onPick('Nurse')} />
+    <SvgText x={312} y={102} textAnchor="middle" fill="#FFFFFF" fontSize={9} fontWeight="800" onPress={() => onPick('Nurse')}>
+      Nurse
+    </SvgText>
+
+    {/* Bottom Strip: Symptoms & Care Tools */}
+    <Rect x={6} y={138} width={348} height={54} rx={12} fill="#F8FAFC" stroke="#CBD5E1" strokeWidth={1.5} />
+    <SvgText x={180} y={154} textAnchor="middle" fill="#475569" fontSize={9} fontWeight="700">
+      Symptom Check and Medicine Recovery
+    </SvgText>
+
+    <Rect x={14} y={160} width={78} height={22} rx={8} fill="#FEE2E2" onPress={() => onPick('Fever')} />
+    <SvgText x={53} y={174} textAnchor="middle" fill="#B91C1C" fontSize={9.5} fontWeight="800" onPress={() => onPick('Fever')}>
+      Fever
+    </SvgText>
+
+    <Rect x={100} y={160} width={78} height={22} rx={8} fill="#FEF3C7" onPress={() => onPick('Bandage')} />
+    <SvgText x={139} y={174} textAnchor="middle" fill="#92400E" fontSize={9.5} fontWeight="800" onPress={() => onPick('Bandage')}>
+      Bandage
+    </SvgText>
+
+    <Rect x={186} y={160} width={78} height={22} rx={8} fill="#F2EDFD" onPress={() => onPick('Pill')} />
+    <SvgText x={225} y={174} textAnchor="middle" fill="#6D28D9" fontSize={9.5} fontWeight="800" onPress={() => onPick('Pill')}>
+      Pill
+    </SvgText>
+
+    <Rect x={272} y={160} width={74} height={22} rx={8} fill="#DCFCE7" onPress={() => onPick('Healthy')} />
+    <SvgText x={309} y={174} textAnchor="middle" fill="#15803D" fontSize={9.5} fontWeight="800" onPress={() => onPick('Healthy')}>
+      Healthy
+    </SvgText>
+  </Svg>
+);
+
 export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> = ({
   category,
   onSelectWord,
@@ -334,6 +580,12 @@ export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> =
           <Cat02NumbersTimeDiagram onPick={handlePick} />
         ) : category.id === 'cat03' ? (
           <Cat03FamilyFeelingsDiagram onPick={handlePick} />
+        ) : category.id === 'cat04' ? (
+          <Cat04BodyPartsDiagram onPick={handlePick} />
+        ) : category.id === 'cat05' ? (
+          <Cat05FaceSensesDiagram onPick={handlePick} />
+        ) : category.id === 'cat06' ? (
+          <Cat06HealthClinicDiagram onPick={handlePick} />
         ) : (
           <View style={uiCardBox.comingBox}>
             <Text style={uiCardBox.comingTitle}>
