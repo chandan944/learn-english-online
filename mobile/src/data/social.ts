@@ -20,6 +20,7 @@ export interface PeerProfile {
   focus: string;
   xp: number;
   relation: 'friend' | 'incoming' | 'outgoing' | 'suggested';
+  isCloud?: boolean;
 }
 
 export interface ChatMsg {
@@ -30,12 +31,26 @@ export interface ChatMsg {
   createdAt: number;
 }
 
+export interface CloudSession {
+  uid: string;
+  email: string | null;
+  isAnonymous: boolean;
+  idToken: string;
+  refreshToken: string;
+  expiresAt: number;
+  edgeUrl: string;
+  firebaseApiKey: string;
+  lastSyncedAt: number;
+}
+
 export interface SocialData {
   profile: MyProfile;
   peers: PeerProfile[];
   messages: ChatMsg[];
   unread: Record<string, number>;
 }
+
+export const isLocalPracticePeer = (peerId: string): boolean => peerId.startsWith('peer-');
 
 export const INITIAL_SOCIAL: SocialData = {
   profile: {

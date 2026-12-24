@@ -10,9 +10,10 @@ import {
 } from 'react-native';
 import { ALL_AVATARS, AvatarSvg, type AvatarId } from '../components/AvatarSvg';
 import { AchievementBadgeSvg, StreakFlameSvg, type BadgeId } from '../components/BadgeSvg';
-import { IconCheck, IconClose, IconMessage, IconPlus, IconSearch } from '../components/Icons';
+import { IconCheck, IconClose, IconCloud, IconMessage, IconPlus, IconRefresh, IconSearch } from '../components/Icons';
 import { tapHaptic } from '../core/adapters';
-import type { MyProfile, PeerProfile } from '../data/social';
+import { DEFAULT_EDGE_URL, DEFAULT_FIREBASE_API_KEY } from '../core/cloudSync';
+import type { CloudSession, MyProfile, PeerProfile } from '../data/social';
 import { COLORS, RADIUS } from '../theme/tokens';
 import { ui } from '../theme/ui';
 
@@ -20,21 +21,53 @@ interface FriendsScreenProps {
   profile: MyProfile;
   peers: PeerProfile[];
   completedCount: number;
+  cloudSession: CloudSession | null;
+  cloudLeaderRows: Array<{ id: string; name: string; avatarId: AvatarId; xp: number }>;
+  cloudStatus: 'offline' | 'syncing' | 'synced' | 'error';
+  cloudError: string | null;
+  cloudSearchPeers: PeerProfile[];
   onSaveProfile: (patch: MyProfile) => void;
   onRelationChange: (peerId: string, relation: PeerProfile['relation']) => void;
   onOpenChat: (peerId: string) => void;
+  onConnectCloud: (params: {
+    mode: 'anonymous' | 'signup' | 'signin';
+    apiKey: string;
+    edgeUrl: string;
+    email?: string;
+    password?: string;
+  }) => Promise<boolean>;
+  onSyncNow: () => void;
+  onDisconnectCloud: () => void;
+  onSearchCloud: (query: string) => void;
 }
 
 export const FriendsScreen: React.FC<FriendsScreenProps> = ({
   profile,
   peers,
   completedCount,
+  cloudSession,
+  cloudLeaderRows,
+  cloudStatus,
+  cloudError,
+  cloudSearchPeers,
   onSaveProfile,
   onRelationChange,
   onOpenChat,
+  onConnectCloud,
+  onSyncNow,
+  onDisconnectCloud,
+  onSearchCloud,
 }) => {
   const [query, setQuery] = useState('');
   const [editOpen, setEditOpen] = useState(false);
+  const [cloudOpen, setCloudOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<'anonymous' | 'signin' | 'signup'>('anonymous');
+  const [draftEdgeUrl, setDraftEdgeUrl] = useState(cloudSession?.edgeUrl || DEFAULT_EDGE_URL);
+  const [draftApiKey, setDraftApiKey] = useState(cloudSession?.firebaseApiKey || DEFAULT_FIREBASE_API_KEY);
+  const [draftEmail, setDraftEmail] = useState('');
+  const [draftPass, setDraftPass] = useState('');
+  const [localCloudErr, setLocalCloudErr] = useState<string | null>(null);
+  const [submittingCloud, setSubmittingCloud] = useState(false);
   const [draftName, setDraftName] = useState(profile.displayName);
   const [draftHandle, setDraftHandle] = useState(profile.handle);
   const [draftBio, setDraftBio] = useState(profile.bio);
@@ -47,12 +80,21 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
   const friends = useMemo(() => peers.filter((p) => p.relation === 'friend'), [peers]);
   const incoming = useMemo(() => peers.filter((p) => p.relation === 'incoming'), [peers]);
   const leaderboard = useMemo(() => {
-    const rows = [
-      { id: 'me', name: `${profile.displayName} (You)`, avatarId: profile.avatarId, xp: myXp, isMe: true },
-      ...friends.map((f) => ({ id: f.id, name: f.displayName, avatarId: f.avatarId, xp: f.xp ?? 200, isMe: false })),
-    ];
-    return rows.sort((a, b) => b.xp - a.xp);
-  }, [profile.displayName, profile.avatarId, myXp, friends]);
+    const map = new Map<string, { id: string; name: string; avatarId: AvatarId; xp: number; isMe: boolean }>();
+    const meKey = cloudSession?.uid ?? 'me';
+    map.set(meKey, { id: meKey, name: `${profile.displayName} (You)`, avatarId: profile.avatarId, xp: myXp, isMe: true });
+    for (const f of friends) {
+      if (!map.has(f.id)) {
+        map.set(f.id, { id: f.id, name: f.displayName, avatarId: f.avatarId, xp: f.xp ?? 200, isMe: false });
+      }
+    }
+    for (const row of cloudLeaderRows) {
+      if (!map.has(row.id)) {
+        map.set(row.id, { ...row, isMe: row.id === cloudSession?.uid });
+      }
+    }
+    return [...map.values()].sort((a, b) => b.xp - a.xp).slice(0, 8);
+  }, [profile.displayName, profile.avatarId, myXp, friends, cloudLeaderRows, cloudSession?.uid]);
   const maxXp = Math.max(100, leaderboard[0]?.xp ?? 100);
 
   const badges: Array<{ id: BadgeId; label: string; ok: boolean }> = [
@@ -66,15 +108,26 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
 
   const discover = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return peers
-      .filter((p) => p.relation === 'suggested' || p.relation === 'outgoing')
-      .filter(
-        (p) =>
-          !q ||
-          p.displayName.toLowerCase().includes(q) ||
-          p.focus.toLowerCase().includes(q)
-      );
-  }, [peers, query]);
+    const knownIds = new Set(peers.map((p) => p.id));
+    const merged = [
+      ...peers.filter((p) => p.relation === 'suggested' || p.relation === 'outgoing'),
+      ...cloudSearchPeers.filter((p) => !knownIds.has(p.id)),
+    ];
+    return merged.filter(
+      (p) =>
+        !q ||
+        p.displayName.toLowerCase().includes(q) ||
+        p.handle.toLowerCase().includes(q) ||
+        p.focus.toLowerCase().includes(q)
+    );
+  }, [peers, cloudSearchPeers, query]);
+
+  const openCloudModal = () => {
+    setDraftEdgeUrl(cloudSession?.edgeUrl || DEFAULT_EDGE_URL);
+    setDraftApiKey(cloudSession?.firebaseApiKey || DEFAULT_FIREBASE_API_KEY);
+    setLocalCloudErr(null);
+    setCloudOpen(true);
+  };
 
   const openEditor = () => {
     setDraftName(profile.displayName);
@@ -100,9 +153,31 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
             </Pressable>
           </View>
           <Text style={ui.screenSub}>{profile.bio}</Text>
-          <View style={styles.offlineBadge}>
-            <Text style={styles.offlineText}>Saved on phone · $0 offline storage</Text>
+          <View style={styles.cloudBar}>
+            <Pressable style={styles.offlineBadge} onPress={openCloudModal}>
+              <IconCloud size={13} color={COLORS.foundations} />
+              <Text style={styles.offlineText}>
+                {cloudSession?.edgeUrl
+                  ? cloudStatus === 'syncing'
+                    ? 'Syncing Cloudflare D1...'
+                    : `Cloud Live · ${cloudSession.email || 'Guest ID'}`
+                  : 'Phone Storage ($0) · Connect Cloud'}
+              </Text>
+            </Pressable>
+            {cloudSession?.edgeUrl ? (
+              <Pressable
+                style={[ui.btnSecondary, ui.btnSmall]}
+                onPress={() => {
+                  tapHaptic('light');
+                  onSyncNow();
+                }}
+              >
+                <IconRefresh size={13} color={COLORS.foundations} />
+                <Text style={[ui.btnSecondaryText, { fontSize: 12 }]}>Sync</Text>
+              </Pressable>
+            ) : null}
           </View>
+          {cloudError && <Text style={styles.errTxt}>{cloudError}</Text>}
           <View style={styles.statsRow}>
             <View style={styles.statBox}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
@@ -233,11 +308,22 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
             <IconSearch size={15} color={COLORS.inkTertiary} />
             <TextInput
               style={{ flex: 1, fontSize: 14, color: COLORS.ink }}
-              placeholder="Search name or topic..."
+              placeholder="Search name, @handle, or topic..."
               placeholderTextColor={COLORS.inkMuted}
               value={query}
               onChangeText={setQuery}
             />
+            {cloudSession?.edgeUrl ? (
+              <Pressable
+                style={[ui.btnSecondary, ui.btnSmall, { height: 28, paddingHorizontal: 9 }]}
+                onPress={() => {
+                  tapHaptic('light');
+                  onSearchCloud(query);
+                }}
+              >
+                <Text style={[ui.btnSecondaryText, { fontSize: 11.5 }]}>Find D1</Text>
+              </Pressable>
+            ) : null}
           </View>
           {discover.map((p) => (
             <View key={p.id} style={styles.peerRow}>
@@ -331,6 +417,130 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
           </View>
         </View>
       </Modal>
+
+      <Modal visible={cloudOpen} transparent animationType="slide" onRequestClose={() => setCloudOpen(false)}>
+        <View style={styles.modalBackdrop}>
+          <Pressable style={{ flex: 1 }} onPress={() => setCloudOpen(false)} />
+          <View style={styles.sheet}>
+            <View style={styles.sheetHandle} />
+            <View style={styles.sheetHead}>
+              <Text style={styles.name}>Cloudflare D1 + Firebase Sync</Text>
+              <Pressable onPress={() => setCloudOpen(false)} hitSlop={10}>
+                <IconClose size={20} color={COLORS.ink} />
+              </Pressable>
+            </View>
+            <ScrollView style={{ maxHeight: 420 }} contentContainerStyle={{ gap: 10 }}>
+              <Text style={ui.screenSub}>
+                Optional $0 cloud sync (10k DAU free tier). Phone keeps full lessons and chat locally.
+              </Text>
+              <View style={{ flexDirection: 'row', gap: 6 }}>
+                {(
+                  [
+                    ['anonymous', '1-Tap ID'],
+                    ['signin', 'Sign In'],
+                    ['signup', 'Register'],
+                  ] as const
+                ).map(([mKey, mLabel]) => (
+                  <Pressable
+                    key={mKey}
+                    style={[
+                      authMode === mKey ? ui.btnPrimary : ui.btnSecondary,
+                      ui.btnSmall,
+                      { flex: 1 },
+                    ]}
+                    onPress={() => {
+                      setAuthMode(mKey);
+                      setLocalCloudErr(null);
+                    }}
+                  >
+                    <Text style={[authMode === mKey ? ui.btnPrimaryText : ui.btnSecondaryText, { fontSize: 12 }]}>
+                      {mLabel}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+
+              <TextInput
+                style={ui.input}
+                value={draftEdgeUrl}
+                onChangeText={setDraftEdgeUrl}
+                placeholder="Worker URL (https://learn-english-online-edge...workers.dev)"
+                autoCapitalize="none"
+              />
+              <TextInput
+                style={ui.input}
+                value={draftApiKey}
+                onChangeText={setDraftApiKey}
+                placeholder="Firebase Web API Key"
+                autoCapitalize="none"
+              />
+              {authMode !== 'anonymous' && (
+                <>
+                  <TextInput
+                    style={ui.input}
+                    value={draftEmail}
+                    onChangeText={setDraftEmail}
+                    placeholder="Email address"
+                    autoCapitalize="none"
+                    keyboardType="email-address"
+                  />
+                  <TextInput
+                    style={ui.input}
+                    value={draftPass}
+                    onChangeText={setDraftPass}
+                    placeholder="Password (6+ characters)"
+                    secureTextEntry
+                  />
+                </>
+              )}
+              {(localCloudErr || cloudError) ? (
+                <Text style={styles.errTxt}>{localCloudErr || cloudError}</Text>
+              ) : null}
+
+              <Pressable
+                style={[ui.btnPrimary, submittingCloud && { opacity: 0.6 }]}
+                disabled={submittingCloud}
+                onPress={async () => {
+                  if (!draftEdgeUrl.trim()) {
+                    setLocalCloudErr('Enter your deployed Cloudflare Worker URL first.');
+                    return;
+                  }
+                  setLocalCloudErr(null);
+                  setSubmittingCloud(true);
+                  const ok = await onConnectCloud({
+                    mode: authMode,
+                    apiKey: draftApiKey,
+                    edgeUrl: draftEdgeUrl,
+                    email: draftEmail,
+                    password: draftPass,
+                  });
+                  setSubmittingCloud(false);
+                  if (ok) {
+                    tapHaptic('success');
+                    setCloudOpen(false);
+                  }
+                }}
+              >
+                <Text style={ui.btnPrimaryText}>
+                  {submittingCloud ? 'Connecting...' : 'Connect & Sync Now'}
+                </Text>
+              </Pressable>
+
+              {cloudSession ? (
+                <Pressable
+                  style={[ui.btnSecondary, ui.btnSmall]}
+                  onPress={() => {
+                    onDisconnectCloud();
+                    setCloudOpen(false);
+                  }}
+                >
+                  <Text style={ui.btnSecondaryText}>Disconnect (Keep Local Data)</Text>
+                </Pressable>
+              ) : null}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
     </>
   );
 };
@@ -340,8 +550,10 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   name: { fontSize: 17, fontWeight: '700', color: COLORS.ink },
   handle: { fontSize: 12.5, color: COLORS.inkTertiary },
-  offlineBadge: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: RADIUS.pill, backgroundColor: COLORS.foundationsSoft, borderWidth: 1, borderColor: COLORS.foundationsBorder },
+  cloudBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' },
+  offlineBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: RADIUS.pill, backgroundColor: COLORS.foundationsSoft, borderWidth: 1, borderColor: COLORS.foundationsBorder },
   offlineText: { fontSize: 11.5, fontWeight: '600', color: COLORS.foundations },
+  errTxt: { fontSize: 12, color: COLORS.abilities, fontWeight: '600' },
   statsRow: { flexDirection: 'row', gap: 8 },
   statBox: { flex: 1, paddingVertical: 9, borderRadius: RADIUS.sm, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle, alignItems: 'center' },
   statVal: { fontSize: 15, fontWeight: '700', color: COLORS.ink },

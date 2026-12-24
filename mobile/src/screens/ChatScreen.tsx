@@ -10,9 +10,9 @@ import {
   View,
 } from 'react-native';
 import { AvatarSvg } from '../components/AvatarSvg';
-import { IconArrowLeft, IconSend, IconVolume } from '../components/Icons';
+import { IconArrowLeft, IconRefresh, IconSend, IconVolume } from '../components/Icons';
 import { speakText, tapHaptic } from '../core/adapters';
-import type { ChatMsg, PeerProfile } from '../data/social';
+import { isLocalPracticePeer, type ChatMsg, type PeerProfile } from '../data/social';
 import { COLORS, RADIUS } from '../theme/tokens';
 import { ui } from '../theme/ui';
 
@@ -29,6 +29,8 @@ interface ChatScreenProps {
   unread: Record<string, number>;
   activePeerId: string | null;
   activePrompt?: string | null;
+  cloudActive?: boolean;
+  onSyncNow?: () => void;
   onClearPrompt?: () => void;
   onSelectPeer: (id: string | null) => void;
   onSend: (peerId: string, body: string) => void;
@@ -40,6 +42,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   unread,
   activePeerId,
   activePrompt,
+  cloudActive,
+  onSyncNow,
   onClearPrompt,
   onSelectPeer,
   onSend,
@@ -72,8 +76,23 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           <AvatarSvg id={peer.avatarId} size={36} />
           <View style={{ flex: 1 }}>
             <Text style={styles.name}>{peer.displayName}</Text>
-            <Text style={styles.sub}>Unit {peer.unitCode} · Local practice ($0 reads)</Text>
+            <Text style={styles.sub}>
+              {isLocalPracticePeer(peer.id)
+                ? `Unit ${peer.unitCode} · Local practice ($0 reads)`
+                : `Unit ${peer.unitCode} · Cloudflare D1 delta sync`}
+            </Text>
           </View>
+          {cloudActive && onSyncNow ? (
+            <Pressable
+              style={[ui.btnSecondary, ui.btnSmall]}
+              onPress={() => {
+                tapHaptic('light');
+                onSyncNow();
+              }}
+            >
+              <IconRefresh size={13} color={COLORS.foundations} />
+            </Pressable>
+          ) : null}
         </View>
 
         <View style={styles.promptBanner}>
@@ -179,9 +198,25 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   return (
     <ScrollView contentContainerStyle={styles.listScroll} showsVerticalScrollIndicator={false}>
       <View style={{ gap: 4 }}>
-        <Text style={ui.kicker}>Local-First Mailbox</Text>
-        <Text style={ui.screenTitle}>Chats</Text>
-        <Text style={ui.screenSub}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View>
+            <Text style={ui.kicker}>Local-First Mailbox</Text>
+            <Text style={ui.screenTitle}>Chats</Text>
+          </View>
+          {cloudActive && onSyncNow ? (
+            <Pressable
+              style={[ui.btnSecondary, ui.btnSmall]}
+              onPress={() => {
+                tapHaptic('light');
+                onSyncNow();
+              }}
+            >
+              <IconRefresh size={13} color={COLORS.foundations} />
+              <Text style={[ui.btnSecondaryText, { fontSize: 12 }]}>Pull New</Text>
+            </Pressable>
+          ) : null}
+        </View>
+        <Text style={styles.sub}>
           Full chat history lives inside your phone storage (0 cloud reads on open).
         </Text>
       </View>

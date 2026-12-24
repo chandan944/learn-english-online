@@ -159,3 +159,16 @@ export const ProgressRing: React.FC<{ progress: number; size?: number; color?: s
     </Svg>
   );
 };
+
+export const IconCloud: React.FC<IconProps> = ({ size = 15, color = '#0F766E', strokeWidth = 1.9 }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+    <Path d="M17.5 19H9a5 5 0 1 1 .8-9.9A6 6 0 0 1 21 12a4 4 0 0 1-3.5 7z" />
+  </Svg>
+);
+
+export const IconRefresh: React.FC<IconProps> = ({ size = 14, color = '#0F766E', strokeWidth = 2 }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+    <Path d="M20 11a8 8 0 0 0-14.6-4.4M4 4v4h4" />
+    <Path d="M4 13a8 8 0 0 0 14.6 4.4M20 20v-4h-4" />
+  </Svg>
+);

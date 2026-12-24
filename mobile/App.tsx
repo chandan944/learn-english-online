@@ -2,6 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { type AvatarId } from './src/components/AvatarSvg';
 import {
   BrandMark,
   IconBook,
@@ -13,7 +14,24 @@ import {
   ProgressRing,
 } from './src/components/Icons';
 import { loadJson, saveJson, tapHaptic } from './src/core/adapters';
-import { INITIAL_SOCIAL, replyForPeer, type MyProfile, type PeerProfile, type SocialData } from './src/data/social';
+import {
+  authenticateFirebase,
+  loadCloudSession,
+  saveCloudSession,
+  searchCloudDirectory,
+  sendCloudChat,
+  sendCloudFriendAction,
+  syncCloudAll,
+} from './src/core/cloudSync';
+import {
+  INITIAL_SOCIAL,
+  isLocalPracticePeer,
+  replyForPeer,
+  type CloudSession,
+  type MyProfile,
+  type PeerProfile,
+  type SocialData,
+} from './src/data/social';
 import { ChatScreen } from './src/screens/ChatScreen';
 import { FriendsScreen } from './src/screens/FriendsScreen';
 import { GameHubScreen } from './src/screens/GameHubScreen';
@@ -42,20 +60,81 @@ export default function App() {
   const [gameTarget, setGameTarget] = useState<string | null>(null);
   const [chatPeerId, setChatPeerId] = useState<string | null>(null);
   const [chatPrompt, setChatPrompt] = useState<string | null>(null);
+  const [cloudSession, setCloudSession] = useState<CloudSession | null>(null);
+  const [cloudLeaderRows, setCloudLeaderRows] = useState<
+    Array<{ id: string; name: string; avatarId: AvatarId; xp: number }>
+  >([]);
+  const [cloudSearchPeers, setCloudSearchPeers] = useState<PeerProfile[]>([]);
+  const [cloudStatus, setCloudStatus] = useState<'offline' | 'syncing' | 'synced' | 'error'>('offline');
+  const [cloudError, setCloudError] = useState<string | null>(null);
   const replyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const runCloudSync = async (
+    sessionArg?: CloudSession | null,
+    profileArg?: MyProfile,
+    completedArg?: string[]
+  ) => {
+    const active = sessionArg ?? cloudSession;
+    if (!active || !active.edgeUrl) return;
+    setCloudStatus('syncing');
+    setCloudError(null);
+    try {
+      const res = await syncCloudAll(
+        active,
+        profileArg ?? social.profile,
+        completedArg ?? completed
+      );
+      setCloudSession(res.session);
+      setCloudLeaderRows(res.leaderboard);
+      setSocial((prev) => {
+        const localBuddies = prev.peers.filter((p) => isLocalPracticePeer(p.id));
+        const remoteMap = new Map(res.remotePeers.map((p) => [p.id, p]));
+        for (const p of prev.peers) {
+          if (!isLocalPracticePeer(p.id) && !remoteMap.has(p.id)) {
+            remoteMap.set(p.id, p);
+          }
+        }
+        const seenMsgIds = new Set(prev.messages.map((m) => m.id));
+        const nextUnread = { ...prev.unread };
+        const added: typeof prev.messages = [];
+        for (const m of res.newMessages) {
+          if (!seenMsgIds.has(m.id)) {
+            seenMsgIds.add(m.id);
+            added.push(m);
+            if (m.sender === 'peer') {
+              nextUnread[m.peerId] = (nextUnread[m.peerId] ?? 0) + 1;
+            }
+          }
+        }
+        const next: SocialData = {
+          ...prev,
+          peers: [...localBuddies, ...remoteMap.values()],
+          messages: [...prev.messages, ...added],
+          unread: nextUnread,
+        };
+        void saveJson(SOCIAL_KEY, next);
+        return next;
+      });
+      setCloudStatus('synced');
+    } catch (e) {
+      setCloudStatus('error');
+      setCloudError(e instanceof Error ? e.message : 'Cloud sync failed.');
+    }
+  };
 
   useEffect(() => {
     void (async () => {
-      const [c, s] = await Promise.all([
+      const [c, s, cs] = await Promise.all([
         loadJson<string[]>(COMPLETED_KEY, []),
         loadJson<SocialData>(SOCIAL_KEY, INITIAL_SOCIAL),
+        loadCloudSession(),
       ]);
       setCompleted(c);
       const mergedPeers = s.peers.map((p) => ({
         ...p,
         xp: p.xp ?? INITIAL_SOCIAL.peers.find((d) => d.id === p.id)?.xp ?? 300,
       }));
-      setSocial({
+      const nextSocial: SocialData = {
         ...s,
         profile: {
           ...INITIAL_SOCIAL.profile,
@@ -64,7 +143,14 @@ export default function App() {
           streakDays: s.profile.streakDays ?? 1,
         },
         peers: mergedPeers,
-      });
+      };
+      setSocial(nextSocial);
+      if (cs) {
+        setCloudSession(cs);
+        if (cs.edgeUrl) {
+          void runCloudSync(cs, nextSocial.profile, c);
+        }
+      }
     })();
     return () => {
       if (replyTimer.current) clearTimeout(replyTimer.current);
@@ -117,6 +203,9 @@ export default function App() {
 
   const saveProfile = (profile: MyProfile) => {
     persistSocial({ ...social, profile });
+    if (cloudSession?.edgeUrl) {
+      void runCloudSync(cloudSession, profile, completed);
+    }
   };
 
   const changeRelation = (peerId: string, relation: PeerProfile['relation']) => {
@@ -124,6 +213,59 @@ export default function App() {
       ...social,
       peers: social.peers.map((p) => (p.id === peerId ? { ...p, relation } : p)),
     });
+    if (!isLocalPracticePeer(peerId) && cloudSession?.edgeUrl) {
+      const action =
+        relation === 'outgoing'
+          ? 'request'
+          : relation === 'friend'
+          ? 'accept'
+          : 'decline';
+      void sendCloudFriendAction(cloudSession, action, peerId)
+        .then((s) => {
+          setCloudSession(s);
+          return runCloudSync(s);
+        })
+        .catch(() => {});
+    }
+  };
+
+  const connectCloud = async (params: {
+    mode: 'anonymous' | 'signup' | 'signin';
+    apiKey: string;
+    edgeUrl: string;
+    email?: string;
+    password?: string;
+  }): Promise<boolean> => {
+    setCloudError(null);
+    try {
+      const session = await authenticateFirebase(params);
+      await saveCloudSession(session);
+      setCloudSession(session);
+      await runCloudSync(session, social.profile, completed);
+      return true;
+    } catch (e) {
+      setCloudError(e instanceof Error ? e.message : 'Unable to connect.');
+      return false;
+    }
+  };
+
+  const disconnectCloud = () => {
+    setCloudSession(null);
+    setCloudLeaderRows([]);
+    setCloudSearchPeers([]);
+    setCloudStatus('offline');
+    setCloudError(null);
+    void saveCloudSession(null);
+  };
+
+  const searchCloud = async (q: string) => {
+    if (!cloudSession?.edgeUrl) return;
+    try {
+      const rows = await searchCloudDirectory(cloudSession.edgeUrl, q, cloudSession.uid);
+      setCloudSearchPeers(rows);
+    } catch {
+      // keep offline resilience
+    }
   };
 
   const openChat = (peerId: string | null, prompt?: string) => {
@@ -137,24 +279,26 @@ export default function App() {
 
   const sendMessage = (peerId: string, body: string) => {
     const now = Date.now();
+    const msgId = `m-${now}-${Math.random().toString(36).slice(2, 6)}`;
     const today = new Date().toISOString().slice(0, 10);
+    const nextProfile: MyProfile = {
+      ...social.profile,
+      xp: (social.profile.xp ?? completed.length * 50) + 10,
+      streakDays:
+        social.profile.lastStudyDate === today
+          ? social.profile.streakDays ?? 1
+          : (social.profile.streakDays ?? 0) + 1,
+      lastStudyDate: today,
+    };
     const withMine: SocialData = {
       ...social,
-      profile: {
-        ...social.profile,
-        xp: (social.profile.xp ?? completed.length * 50) + 10,
-        streakDays:
-          social.profile.lastStudyDate === today
-            ? social.profile.streakDays ?? 1
-            : (social.profile.streakDays ?? 0) + 1,
-        lastStudyDate: today,
-      },
-      messages: [...social.messages, { id: `m-${now}`, peerId, sender: 'me', body, createdAt: now }],
+      profile: nextProfile,
+      messages: [...social.messages, { id: msgId, peerId, sender: 'me', body, createdAt: now }],
     };
     persistSocial(withMine);
 
     const peer = withMine.peers.find((p) => p.id === peerId);
-    if (peer) {
+    if (peer && isLocalPracticePeer(peerId)) {
       if (replyTimer.current) clearTimeout(replyTimer.current);
       replyTimer.current = setTimeout(() => {
         setSocial((prev) => {
@@ -175,6 +319,10 @@ export default function App() {
           return next;
         });
       }, 650);
+    } else if (cloudSession?.edgeUrl) {
+      void sendCloudChat(cloudSession, msgId, peerId, body)
+        .then((res) => setCloudSession(res.session))
+        .catch(() => {});
     }
   };
 
@@ -260,9 +408,18 @@ export default function App() {
               profile={social.profile}
               peers={social.peers}
               completedCount={completed.length}
+              cloudSession={cloudSession}
+              cloudLeaderRows={cloudLeaderRows}
+              cloudStatus={cloudStatus}
+              cloudError={cloudError}
+              cloudSearchPeers={cloudSearchPeers}
               onSaveProfile={saveProfile}
               onRelationChange={changeRelation}
               onOpenChat={openChat}
+              onConnectCloud={connectCloud}
+              onSyncNow={() => { void runCloudSync(); }}
+              onDisconnectCloud={disconnectCloud}
+              onSearchCloud={searchCloud}
             />
           )}
           {tab === 'chat' && (
@@ -272,6 +429,8 @@ export default function App() {
               unread={social.unread}
               activePeerId={chatPeerId}
               activePrompt={chatPrompt}
+              cloudActive={Boolean(cloudSession?.edgeUrl)}
+              onSyncNow={() => { void runCloudSync(); }}
               onClearPrompt={() => setChatPrompt(null)}
               onSelectPeer={openChat}
               onSend={sendMessage}
