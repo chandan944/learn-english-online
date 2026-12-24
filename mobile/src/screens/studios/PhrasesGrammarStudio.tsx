@@ -18,6 +18,15 @@ import { L2Unit08Transport } from '../games/level2/L2Unit08Transport';
 import { L2Unit09Exceptions } from '../games/level2/L2Unit09Exceptions';
 import { L2Unit10BodyHealth } from '../games/level2/L2Unit10BodyHealth';
 import { L2Unit12Weather } from '../games/level2/L2Unit12Weather';
+import { L2Unit15Comparisons } from '../games/level2/L2Unit15Comparisons';
+import { L2Unit16Superlatives } from '../games/level2/L2Unit16Superlatives';
+import { L2Unit17Geography } from '../games/level2/L2Unit17Geography';
+import { L2Unit18ChoicesIrregular } from '../games/level2/L2Unit18ChoicesIrregular';
+import { L2Unit19NumbersDates } from '../games/level2/L2Unit19NumbersDates';
+import { L2Unit22PastToBe } from '../games/level2/L2Unit22PastToBe';
+import { L2Unit23PastRegular } from '../games/level2/L2Unit23PastRegular';
+import { L2Unit24PastCould } from '../games/level2/L2Unit24PastCould';
+import { L2Unit26IrregularStory } from '../games/level2/L2Unit26IrregularStory';
 
 export const PhrasesStudio: React.FC<{ onPracticeInChat: () => void }> = ({ onPracticeInChat }) => {
   const [tone, setTone] = useState<'polite' | 'casual'>('polite');
@@ -108,7 +117,10 @@ export const GrammarStudio: React.FC = () => {
   );
 };
 
-const L2_PLAYABLE = new Set(['03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13']);
+const L2_PLAYABLE = new Set([
+  '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13',
+  '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26',
+]);
 
 export const Level2to4Studio: React.FC<{ level: '2' | '3' | '4' }> = ({ level }) => {
   const [ans, setAns] = useState<Record<number, string>>({});
@@ -141,6 +153,21 @@ export const Level2to4Studio: React.FC<{ level: '2' | '3' | '4' }> = ({ level })
           {(activeL2 === '12' || activeL2 === '13') && (
             <L2Unit12Weather onFinish={() => finishL2(activeL2)} />
           )}
+          {(activeL2 === '14' || activeL2 === '15') && (
+            <L2Unit15Comparisons onFinish={() => finishL2(activeL2)} />
+          )}
+          {activeL2 === '16' && <L2Unit16Superlatives onFinish={() => finishL2('16')} />}
+          {activeL2 === '17' && <L2Unit17Geography onFinish={() => finishL2('17')} />}
+          {activeL2 === '18' && <L2Unit18ChoicesIrregular onFinish={() => finishL2('18')} />}
+          {(activeL2 === '19' || activeL2 === '20' || activeL2 === '21') && (
+            <L2Unit19NumbersDates onFinish={() => finishL2(activeL2)} />
+          )}
+          {activeL2 === '22' && <L2Unit22PastToBe onFinish={() => finishL2('22')} />}
+          {activeL2 === '23' && <L2Unit23PastRegular onFinish={() => finishL2('23')} />}
+          {activeL2 === '24' && <L2Unit24PastCould onFinish={() => finishL2('24')} />}
+          {(activeL2 === '25' || activeL2 === '26') && (
+            <L2Unit26IrregularStory onFinish={() => finishL2(activeL2)} />
+          )}
         </View>
       );
     }
@@ -154,12 +181,21 @@ export const Level2to4Studio: React.FC<{ level: '2' | '3' | '4' }> = ({ level })
       { code: '09', icon: 'sport:cycling' as const, label: '09 Exceptions' },
       { code: '10', icon: 'atlas:hand' as const, label: '10 Body/Health' },
       { code: '12', icon: 'atlas:storm' as const, label: '12 Weather' },
+      { code: '15', icon: 'town:airport' as const, label: '15 Compare' },
+      { code: '16', icon: 'scene:mountain' as const, label: '16 Extremes' },
+      { code: '17', icon: 'atlas:volcano' as const, label: '17 Geography' },
+      { code: '18', icon: 'sport:tennis' as const, label: '18 Choices' },
+      { code: '19', icon: 'town:bank' as const, label: '19 Numbers' },
+      { code: '22', icon: 'obj:watch' as const, label: '22 Past to be' },
+      { code: '23', icon: 'hobby:cook' as const, label: '23 Past -ed' },
+      { code: '24', icon: 'abil:climb' as const, label: '24 Could' },
+      { code: '26', icon: 'hobby:camping' as const, label: '26 Bear Story' },
     ];
 
     return (
       <View style={{ gap: 11 }}>
         <View style={[ui.card, { gap: 9 }]}>
-          <Text style={styles.title}>Playable Level 2 Interactive Games (Units 03–13)</Text>
+          <Text style={styles.title}>Playable Level 2 Interactive Games (Units 03–26)</Text>
           <View style={styles.l2Grid}>
             {featured.map((f) => {
               const isDone = doneL2.includes(f.code);
