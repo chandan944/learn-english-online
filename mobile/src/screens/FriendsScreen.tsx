@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { ALL_AVATARS, AvatarSvg, type AvatarId } from '../components/AvatarSvg';
+import { AchievementBadgeSvg, StreakFlameSvg, type BadgeId } from '../components/BadgeSvg';
 import { IconCheck, IconClose, IconMessage, IconPlus, IconSearch } from '../components/Icons';
 import { tapHaptic } from '../core/adapters';
 import type { MyProfile, PeerProfile } from '../data/social';
@@ -40,8 +41,29 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
   const [draftGoal, setDraftGoal] = useState(profile.dailyGoal);
   const [draftAvatar, setDraftAvatar] = useState<AvatarId>(profile.avatarId);
 
+  const myXp = profile.xp ?? completedCount * 50;
+  const myStreak = profile.streakDays ?? 1;
+
   const friends = useMemo(() => peers.filter((p) => p.relation === 'friend'), [peers]);
   const incoming = useMemo(() => peers.filter((p) => p.relation === 'incoming'), [peers]);
+  const leaderboard = useMemo(() => {
+    const rows = [
+      { id: 'me', name: `${profile.displayName} (You)`, avatarId: profile.avatarId, xp: myXp, isMe: true },
+      ...friends.map((f) => ({ id: f.id, name: f.displayName, avatarId: f.avatarId, xp: f.xp ?? 200, isMe: false })),
+    ];
+    return rows.sort((a, b) => b.xp - a.xp);
+  }, [profile.displayName, profile.avatarId, myXp, friends]);
+  const maxXp = Math.max(100, leaderboard[0]?.xp ?? 100);
+
+  const badges: Array<{ id: BadgeId; label: string; ok: boolean }> = [
+    { id: 'first_step', label: 'First Unit', ok: completedCount >= 1 },
+    { id: 'chapter_ace', label: '8+ Units', ok: completedCount >= 8 },
+    { id: 'social_circle', label: 'Friends', ok: friends.length >= 2 },
+    { id: 'chat_spark', label: '150+ XP', ok: myXp >= 150 },
+    { id: 'vocab_collector', label: '500+ XP', ok: myXp >= 500 },
+    { id: 'daily_habit', label: '3d Streak', ok: myStreak >= 3 },
+  ];
+
   const discover = useMemo(() => {
     const q = query.trim().toLowerCase();
     return peers
@@ -82,10 +104,17 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
             <Text style={styles.offlineText}>Saved on phone · $0 offline storage</Text>
           </View>
           <View style={styles.statsRow}>
+            <View style={styles.statBox}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                <StreakFlameSvg active={myStreak >= 1} size={17} />
+                <Text style={styles.statVal}>{myStreak}d</Text>
+              </View>
+              <Text style={styles.statKey}>Streak</Text>
+            </View>
             {[
+              [String(myXp), 'XP'],
               [String(completedCount), 'Units'],
               [String(friends.length), 'Friends'],
-              [`${profile.dailyGoal}/d`, 'Goal'],
             ].map(([v, k]) => (
               <View key={k} style={styles.statBox}>
                 <Text style={styles.statVal}>{v}</Text>
@@ -93,6 +122,49 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
               </View>
             ))}
           </View>
+        </View>
+
+        {/* Earned SVG Badges */}
+        <View style={[ui.card, { gap: 10 }]}>
+          <Text style={styles.sectionLabel}>ACHIEVEMENT BADGES</Text>
+          <View style={styles.badgeGrid}>
+            {badges.map((b) => (
+              <View key={b.id} style={styles.badgeItem}>
+                <AchievementBadgeSvg id={b.id} unlocked={b.ok} size={46} />
+                <Text style={[styles.badgeLbl, !b.ok && { opacity: 0.5 }]} numberOfLines={1}>
+                  {b.label}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </View>
+
+        {/* Study Circle Leaderboard */}
+        <View style={[ui.card, { gap: 9 }]}>
+          <Text style={styles.sectionLabel}>STUDY CIRCLE LEADERBOARD</Text>
+          {leaderboard.map((row, idx) => (
+            <View key={row.id} style={[styles.lbRow, row.isMe && styles.lbMe]}>
+              <Text style={styles.lbRank}>#{idx + 1}</Text>
+              <AvatarSvg id={row.avatarId} size={34} />
+              <View style={{ flex: 1, gap: 4 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                  <Text style={styles.peerName}>{row.name}</Text>
+                  <Text style={styles.lbXp}>{row.xp} XP</Text>
+                </View>
+                <View style={styles.lbTrack}>
+                  <View
+                    style={[
+                      styles.lbFill,
+                      {
+                        width: `${Math.max(8, Math.round((row.xp / maxXp) * 100))}%`,
+                        backgroundColor: row.isMe ? COLORS.foundations : COLORS.town,
+                      },
+                    ]}
+                  />
+                </View>
+              </View>
+            </View>
+          ))}
         </View>
 
         {incoming.length > 0 && (
@@ -242,6 +314,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
               onPress={() => {
                 tapHaptic('success');
                 onSaveProfile({
+                  ...profile,
                   displayName: draftName.trim() || 'Learner',
                   handle: draftHandle.trim().startsWith('@')
                     ? draftHandle.trim().toLowerCase()
@@ -287,4 +360,13 @@ const styles = StyleSheet.create({
   avatarRow: { flexDirection: 'row', justifyContent: 'space-between' },
   avatarOpt: { borderRadius: 14, borderWidth: 2, borderColor: 'transparent', padding: 2 },
   avatarOptActive: { borderColor: COLORS.ink },
+  badgeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  badgeItem: { width: '31%', alignItems: 'center', gap: 4, paddingVertical: 6 },
+  badgeLbl: { fontSize: 10.5, fontWeight: '700', color: COLORS.ink },
+  lbRow: { flexDirection: 'row', alignItems: 'center', gap: 9, padding: 9, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
+  lbMe: { backgroundColor: COLORS.foundationsSoft, borderColor: COLORS.foundationsBorder },
+  lbRank: { width: 24, fontSize: 12.5, fontWeight: '800', color: COLORS.inkSecondary, textAlign: 'center' },
+  lbXp: { fontSize: 12, fontWeight: '800', color: COLORS.foundations },
+  lbTrack: { height: 5, borderRadius: 99, backgroundColor: COLORS.muted, overflow: 'hidden' },
+  lbFill: { height: '100%', borderRadius: 99 },
 });

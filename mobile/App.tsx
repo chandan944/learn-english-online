@@ -51,7 +51,20 @@ export default function App() {
         loadJson<SocialData>(SOCIAL_KEY, INITIAL_SOCIAL),
       ]);
       setCompleted(c);
-      setSocial(s);
+      const mergedPeers = s.peers.map((p) => ({
+        ...p,
+        xp: p.xp ?? INITIAL_SOCIAL.peers.find((d) => d.id === p.id)?.xp ?? 300,
+      }));
+      setSocial({
+        ...s,
+        profile: {
+          ...INITIAL_SOCIAL.profile,
+          ...s.profile,
+          xp: s.profile.xp ?? Math.max(120, c.length * 50),
+          streakDays: s.profile.streakDays ?? 1,
+        },
+        peers: mergedPeers,
+      });
     })();
     return () => {
       if (replyTimer.current) clearTimeout(replyTimer.current);
@@ -75,10 +88,31 @@ export default function App() {
     persistCompleted(next);
   };
 
+  const bumpActivityXp = (amount: number) => {
+    const today = new Date().toISOString().slice(0, 10);
+    setSocial((prev) => {
+      const last = prev.profile.lastStudyDate || '';
+      const nextStreak =
+        last === today ? prev.profile.streakDays ?? 1 : (prev.profile.streakDays ?? 0) + 1;
+      const next: SocialData = {
+        ...prev,
+        profile: {
+          ...prev.profile,
+          xp: (prev.profile.xp ?? completed.length * 50) + amount,
+          streakDays: nextStreak,
+          lastStudyDate: today,
+        },
+      };
+      void saveJson(SOCIAL_KEY, next);
+      return next;
+    });
+  };
+
   const markComplete = (code: string) => {
     if (!completed.includes(code)) {
       persistCompleted([...completed, code]);
     }
+    bumpActivityXp(50);
   };
 
   const saveProfile = (profile: MyProfile) => {
@@ -103,8 +137,18 @@ export default function App() {
 
   const sendMessage = (peerId: string, body: string) => {
     const now = Date.now();
+    const today = new Date().toISOString().slice(0, 10);
     const withMine: SocialData = {
       ...social,
+      profile: {
+        ...social.profile,
+        xp: (social.profile.xp ?? completed.length * 50) + 10,
+        streakDays:
+          social.profile.lastStudyDate === today
+            ? social.profile.streakDays ?? 1
+            : (social.profile.streakDays ?? 0) + 1,
+        lastStudyDate: today,
+      },
       messages: [...social.messages, { id: `m-${now}`, peerId, sender: 'me', body, createdAt: now }],
     };
     persistSocial(withMine);

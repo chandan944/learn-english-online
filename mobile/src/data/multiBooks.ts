@@ -321,6 +321,18 @@ export const VISUAL_DICTIONARY_WORDS: VocabFlashEntry[] = [
   { word: 'Magnet', category: 'Tech & School', hint: 'Pulls iron and steel objects.', icon: 'vb:magnet' },
   { word: 'Test tube', category: 'Tech & School', hint: 'Glass cylinder for chemistry.', icon: 'vb:test_tube' },
   { word: 'Atom', category: 'Tech & School', hint: 'Tiny building block of matter.', icon: 'vb:atom' },
+  // Household Chores & Arts/Media (VOCABULARY BUILDER Units 11, 65-67)
+  { word: 'Broom', category: 'Home & Food', hint: 'Sweep the kitchen floor.', icon: 'vb:broom' },
+  { word: 'Vacuum', category: 'Home & Food', uk: 'Hoover (UK)', hint: 'Clean dust from carpets.', icon: 'vb:vacuum' },
+  { word: 'Bucket', category: 'Home & Food', hint: 'Holds soapy water for mopping.', icon: 'vb:bucket' },
+  { word: 'Iron', category: 'Home & Food', hint: 'Smooths wrinkles in shirts.', icon: 'vb:iron' },
+  { word: 'Trash can', category: 'Home & Food', uk: 'Rubbish bin (UK)', hint: 'Take out the garbage.', icon: 'vb:trash_bin' },
+  { word: 'Sponge', category: 'Home & Food', hint: 'Wash dishes in the sink.', icon: 'vb:sponge' },
+  { word: 'Newspaper', category: 'Tech & School', hint: 'Read daily world headlines.', icon: 'vb:newspaper' },
+  { word: 'Television', category: 'Tech & School', hint: 'Watch live broadcasts and series.', icon: 'vb:television' },
+  { word: 'Film', category: 'Clothes & Hobbies', uk: 'Movie (US)', hint: 'Cinema feature and documentary.', icon: 'vb:film_reel' },
+  { word: 'Theater', category: 'Clothes & Hobbies', uk: 'Theatre (UK)', hint: 'Stage for live drama and plays.', icon: 'vb:theater_masks' },
+  { word: 'Anchor', category: 'Space & Travel', hint: 'Keeps ships moored safely in port.', icon: 'vb:anchor' },
 ];
 
 /** Everyday Words & Phrases across 8 high-frequency scenarios (from 1,500 Words & Phrases). */

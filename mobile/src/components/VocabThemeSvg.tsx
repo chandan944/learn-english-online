@@ -44,7 +44,18 @@ export type VocabSvgId =
   | 'wifi'
   | 'magnet'
   | 'test_tube'
-  | 'atom';
+  | 'atom'
+  | 'broom'
+  | 'vacuum'
+  | 'bucket'
+  | 'iron'
+  | 'trash_bin'
+  | 'sponge'
+  | 'newspaper'
+  | 'television'
+  | 'film_reel'
+  | 'theater_masks'
+  | 'anchor';
 
 /** 36 Flat-Vector Vocabulary Builder SVGs (Fruit/Veg, Snacks, Medicine & Science/Tech). */
 export const VocabThemeSvg: React.FC<{ id: VocabSvgId; size?: number }> = ({ id, size = 54 }) => {
@@ -355,6 +366,107 @@ export const VocabThemeSvg: React.FC<{ id: VocabSvgId; size?: number }> = ({ id,
           <Rect width="64" height="64" rx="16" fill="#E7F5EF" />
           <Path d="M26 14h12v28a6 6 0 0 1-12 0z" fill="#10B981" stroke="#047857" strokeWidth="2" />
           <Line x1="23" y1="14" x2="41" y2="14" stroke="#047857" strokeWidth="3" strokeLinecap="round" />
+        </Svg>
+      );
+    case 'broom':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+          <Rect width="64" height="64" rx="16" fill="#FEF3C7" />
+          <Line x1="42" y1="12" x2="26" y2="38" stroke="#92400E" strokeWidth="4" strokeLinecap="round" />
+          <Polygon points="19,36 33,44 26,53 12,46" fill="#EAB308" />
+        </Svg>
+      );
+    case 'vacuum':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+          <Rect width="64" height="64" rx="16" fill="#FCEDF0" />
+          <Ellipse cx="26" cy="40" rx="12" ry="8" fill="#BE123C" />
+          <Path d="M34 36c6-12 10-16 14-8l2 20" stroke="#475569" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+          <Circle cx="22" cy="47" r="4" fill="#171714" />
+        </Svg>
+      );
+    case 'bucket':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+          <Rect width="64" height="64" rx="16" fill="#E8F3FA" />
+          <Path d="M22 24c0-7 20-7 20 0" stroke="#475569" strokeWidth="2.5" fill="none" />
+          <Polygon points="18,24 46,24 42,50 22,50" fill="#0284C7" />
+        </Svg>
+      );
+    case 'iron':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+          <Rect width="64" height="64" rx="16" fill="#E7F4F2" />
+          <Path d="M16 42h34l-8-14H24l4-7h12" stroke="#0F766E" strokeWidth="3" strokeLinecap="round" fill="#14B8A6" />
+          <Rect x="16" y="42" width="34" height="5" rx="2" fill="#475569" />
+        </Svg>
+      );
+    case 'trash_bin':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+          <Rect width="64" height="64" rx="16" fill="#EFF6E3" />
+          <Rect x="18" y="18" width="28" height="5" rx="2" fill="#4D7C0F" />
+          <Polygon points="20,23 44,23 41,50 23,50" fill="#15803D" />
+        </Svg>
+      );
+    case 'sponge':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+          <Rect width="64" height="64" rx="16" fill="#FEF9C3" />
+          <Rect x="16" y="24" width="32" height="18" rx="5" fill="#FACC15" />
+          <Rect x="16" y="22" width="32" height="6" rx="3" fill="#16A34A" />
+          <Circle cx="24" cy="34" r="2" fill="#CA8A04" />
+          <Circle cx="36" cy="36" r="2" fill="#CA8A04" />
+        </Svg>
+      );
+    case 'newspaper':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+          <Rect width="64" height="64" rx="16" fill="#F2F0EA" />
+          <Rect x="15" y="16" width="34" height="32" rx="3" fill="#FFFFFF" stroke="#64748B" strokeWidth="2" />
+          <Rect x="20" y="21" width="14" height="10" rx="1" fill="#0369A1" />
+          <Line x1="37" y1="22" x2="45" y2="22" stroke="#171714" strokeWidth="2" />
+          <Line x1="20" y1="36" x2="44" y2="36" stroke="#64748B" strokeWidth="2" />
+          <Line x1="20" y1="42" x2="40" y2="42" stroke="#64748B" strokeWidth="2" />
+        </Svg>
+      );
+    case 'television':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+          <Rect width="64" height="64" rx="16" fill="#E8F3FA" />
+          <Rect x="12" y="20" width="40" height="26" rx="4" fill="#1E293B" />
+          <Rect x="16" y="24" width="32" height="18" rx="2" fill="#38BDF8" />
+          <Line x1="24" y1="12" x2="32" y2="20" stroke="#475569" strokeWidth="2.5" strokeLinecap="round" />
+          <Line x1="40" y1="12" x2="32" y2="20" stroke="#475569" strokeWidth="2.5" strokeLinecap="round" />
+        </Svg>
+      );
+    case 'film_reel':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+          <Rect width="64" height="64" rx="16" fill="#F2EDFD" />
+          <Circle cx="32" cy="32" r="17" fill="#6D28D9" />
+          <Circle cx="32" cy="22" r="3.5" fill="#FFFFFF" />
+          <Circle cx="32" cy="42" r="3.5" fill="#FFFFFF" />
+          <Circle cx="22" cy="32" r="3.5" fill="#FFFFFF" />
+          <Circle cx="42" cy="32" r="3.5" fill="#FFFFFF" />
+        </Svg>
+      );
+    case 'theater_masks':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+          <Rect width="64" height="64" rx="16" fill="#FCEDF0" />
+          <Circle cx="24" cy="32" r="11" fill="#F59E0B" />
+          <Circle cx="40" cy="32" r="11" fill="#BE123C" />
+        </Svg>
+      );
+    case 'anchor':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+          <Rect width="64" height="64" rx="16" fill="#E0F2FE" />
+          <Circle cx="32" cy="17" r="4" stroke="#0369A1" strokeWidth="2.5" />
+          <Line x1="32" y1="21" x2="32" y2="48" stroke="#0369A1" strokeWidth="3.5" />
+          <Line x1="24" y1="27" x2="40" y2="27" stroke="#0369A1" strokeWidth="3" strokeLinecap="round" />
+          <Path d="M18 39c4 10 24 10 28 0" stroke="#0369A1" strokeWidth="3.5" strokeLinecap="round" fill="none" />
         </Svg>
       );
     case 'atom':
