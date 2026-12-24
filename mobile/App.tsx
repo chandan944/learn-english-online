@@ -36,6 +36,7 @@ import { ChatScreen } from './src/screens/ChatScreen';
 import { FriendsScreen } from './src/screens/FriendsScreen';
 import { GameHubScreen } from './src/screens/GameHubScreen';
 import { LibraryScreen } from './src/screens/LibraryScreen';
+import { OnboardingScreen } from './src/screens/OnboardingScreen';
 import { PathScreen } from './src/screens/PathScreen';
 import { COLORS, RADIUS } from './src/theme/tokens';
 
@@ -43,6 +44,7 @@ type TabId = 'path' | 'games' | 'friends' | 'chat' | 'books';
 
 const COMPLETED_KEY = 'leo.completed.v1';
 const SOCIAL_KEY = 'leo.social.v1';
+const ONBOARDED_KEY = 'leo.onboarded.v1';
 
 const TABS: Array<{ id: TabId; label: string; title: string }> = [
   { id: 'path', label: 'Path', title: 'Learn English online' },
@@ -67,6 +69,9 @@ export default function App() {
   const [cloudSearchPeers, setCloudSearchPeers] = useState<PeerProfile[]>([]);
   const [cloudStatus, setCloudStatus] = useState<'offline' | 'syncing' | 'synced' | 'error'>('offline');
   const [cloudError, setCloudError] = useState<string | null>(null);
+  const [bootReady, setBootReady] = useState(false);
+  const [hasOnboarded, setHasOnboarded] = useState(false);
+  const [onboardingStep, setOnboardingStep] = useState<number | null>(null);
   const replyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const runCloudSync = async (
@@ -124,10 +129,11 @@ export default function App() {
 
   useEffect(() => {
     void (async () => {
-      const [c, s, cs] = await Promise.all([
+      const [c, s, cs, onboarded] = await Promise.all([
         loadJson<string[]>(COMPLETED_KEY, []),
         loadJson<SocialData>(SOCIAL_KEY, INITIAL_SOCIAL),
         loadCloudSession(),
+        loadJson<boolean>(ONBOARDED_KEY, false),
       ]);
       setCompleted(c);
       const mergedPeers = s.peers.map((p) => ({
@@ -145,12 +151,17 @@ export default function App() {
         peers: mergedPeers,
       };
       setSocial(nextSocial);
+      setHasOnboarded(onboarded);
+      if (!onboarded) {
+        setOnboardingStep(0);
+      }
       if (cs) {
         setCloudSession(cs);
         if (cs.edgeUrl) {
           void runCloudSync(cs, nextSocial.profile, c);
         }
       }
+      setBootReady(true);
     })();
     return () => {
       if (replyTimer.current) clearTimeout(replyTimer.current);
@@ -229,27 +240,55 @@ export default function App() {
     }
   };
 
-  const connectCloud = async (params: {
-    mode: 'anonymous' | 'signup' | 'signin';
-    apiKey: string;
-    edgeUrl: string;
-    email?: string;
-    password?: string;
-  }): Promise<boolean> => {
-    setCloudError(null);
+  const completeGuestOnboarding = async (
+    profilePatch: MyProfile,
+    mode: 'offline' | 'cloud-guest'
+  ) => {
+    const nextSocial: SocialData = { ...social, profile: profilePatch };
+    persistSocial(nextSocial);
+    setHasOnboarded(true);
+    void saveJson(ONBOARDED_KEY, true);
+
+    if (mode === 'cloud-guest') {
+      try {
+        const session = await authenticateFirebase({ mode: 'anonymous' });
+        await saveCloudSession(session);
+        setCloudSession(session);
+        if (session.edgeUrl) {
+          void runCloudSync(session, profilePatch, completed);
+        }
+      } catch {
+        // Stay seamless in offline mode if cloud anonymous isn't enabled yet
+      }
+    }
+    setOnboardingStep(null);
+  };
+
+  const completeEmailOnboarding = async (
+    mode: 'signin' | 'signup',
+    email: string,
+    password: string,
+    profilePatch: MyProfile
+  ): Promise<string | null> => {
     try {
-      const session = await authenticateFirebase(params);
+      const session = await authenticateFirebase({ mode, email, password });
       await saveCloudSession(session);
       setCloudSession(session);
-      await runCloudSync(session, social.profile, completed);
-      return true;
+      const nextSocial: SocialData = { ...social, profile: profilePatch };
+      persistSocial(nextSocial);
+      setHasOnboarded(true);
+      void saveJson(ONBOARDED_KEY, true);
+      if (session.edgeUrl) {
+        void runCloudSync(session, profilePatch, completed);
+      }
+      setOnboardingStep(null);
+      return null;
     } catch (e) {
-      setCloudError(e instanceof Error ? e.message : 'Unable to connect.');
-      return false;
+      return e instanceof Error ? e.message : 'Unable to sign in.';
     }
   };
 
-  const disconnectCloud = () => {
+  const signOutCloud = () => {
     setCloudSession(null);
     setCloudLeaderRows([]);
     setCloudSearchPeers([]);
@@ -337,6 +376,32 @@ export default function App() {
   const currentTitle = TABS.find((t) => t.id === tab)?.title ?? 'Learn English online';
   const dailyDone = Math.min(social.profile.dailyGoal, completed.length);
 
+  if (!bootReady) {
+    return (
+      <SafeAreaProvider>
+        <SafeAreaView style={[styles.root, { alignItems: 'center', justifyContent: 'center' }]}>
+          <StatusBar style="dark" />
+          <BrandMark size={44} />
+        </SafeAreaView>
+      </SafeAreaProvider>
+    );
+  }
+
+  if (onboardingStep !== null) {
+    return (
+      <SafeAreaProvider>
+        <StatusBar style="dark" />
+        <OnboardingScreen
+          initialStep={onboardingStep}
+          initialProfile={social.profile}
+          onCompleteGuest={completeGuestOnboarding}
+          onCompleteEmailAuth={completeEmailOnboarding}
+          onCancel={hasOnboarded ? () => setOnboardingStep(null) : undefined}
+        />
+      </SafeAreaProvider>
+    );
+  }
+
   return (
     <SafeAreaProvider>
       <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
@@ -416,9 +481,10 @@ export default function App() {
               onSaveProfile={saveProfile}
               onRelationChange={changeRelation}
               onOpenChat={openChat}
-              onConnectCloud={connectCloud}
+              onOpenAuthGate={() => setOnboardingStep(9)}
+              onReplayTour={() => setOnboardingStep(0)}
               onSyncNow={() => { void runCloudSync(); }}
-              onDisconnectCloud={disconnectCloud}
+              onSignOut={signOutCloud}
               onSearchCloud={searchCloud}
             />
           )}

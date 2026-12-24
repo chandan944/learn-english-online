@@ -12,7 +12,6 @@ import { ALL_AVATARS, AvatarSvg, type AvatarId } from '../components/AvatarSvg';
 import { AchievementBadgeSvg, StreakFlameSvg, type BadgeId } from '../components/BadgeSvg';
 import { IconCheck, IconClose, IconCloud, IconMessage, IconPlus, IconRefresh, IconSearch } from '../components/Icons';
 import { tapHaptic } from '../core/adapters';
-import { DEFAULT_EDGE_URL, DEFAULT_FIREBASE_API_KEY } from '../core/cloudSync';
 import type { CloudSession, MyProfile, PeerProfile } from '../data/social';
 import { COLORS, RADIUS } from '../theme/tokens';
 import { ui } from '../theme/ui';
@@ -29,15 +28,10 @@ interface FriendsScreenProps {
   onSaveProfile: (patch: MyProfile) => void;
   onRelationChange: (peerId: string, relation: PeerProfile['relation']) => void;
   onOpenChat: (peerId: string) => void;
-  onConnectCloud: (params: {
-    mode: 'anonymous' | 'signup' | 'signin';
-    apiKey: string;
-    edgeUrl: string;
-    email?: string;
-    password?: string;
-  }) => Promise<boolean>;
+  onOpenAuthGate: () => void;
+  onReplayTour: () => void;
   onSyncNow: () => void;
-  onDisconnectCloud: () => void;
+  onSignOut: () => void;
   onSearchCloud: (query: string) => void;
 }
 
@@ -53,21 +47,14 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
   onSaveProfile,
   onRelationChange,
   onOpenChat,
-  onConnectCloud,
+  onOpenAuthGate,
+  onReplayTour,
   onSyncNow,
-  onDisconnectCloud,
+  onSignOut,
   onSearchCloud,
 }) => {
   const [query, setQuery] = useState('');
   const [editOpen, setEditOpen] = useState(false);
-  const [cloudOpen, setCloudOpen] = useState(false);
-  const [authMode, setAuthMode] = useState<'anonymous' | 'signin' | 'signup'>('anonymous');
-  const [draftEdgeUrl, setDraftEdgeUrl] = useState(cloudSession?.edgeUrl || DEFAULT_EDGE_URL);
-  const [draftApiKey, setDraftApiKey] = useState(cloudSession?.firebaseApiKey || DEFAULT_FIREBASE_API_KEY);
-  const [draftEmail, setDraftEmail] = useState('');
-  const [draftPass, setDraftPass] = useState('');
-  const [localCloudErr, setLocalCloudErr] = useState<string | null>(null);
-  const [submittingCloud, setSubmittingCloud] = useState(false);
   const [draftName, setDraftName] = useState(profile.displayName);
   const [draftHandle, setDraftHandle] = useState(profile.handle);
   const [draftBio, setDraftBio] = useState(profile.bio);
@@ -122,13 +109,6 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
     );
   }, [peers, cloudSearchPeers, query]);
 
-  const openCloudModal = () => {
-    setDraftEdgeUrl(cloudSession?.edgeUrl || DEFAULT_EDGE_URL);
-    setDraftApiKey(cloudSession?.firebaseApiKey || DEFAULT_FIREBASE_API_KEY);
-    setLocalCloudErr(null);
-    setCloudOpen(true);
-  };
-
   const openEditor = () => {
     setDraftName(profile.displayName);
     setDraftHandle(profile.handle);
@@ -154,28 +134,59 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
           </View>
           <Text style={ui.screenSub}>{profile.bio}</Text>
           <View style={styles.cloudBar}>
-            <Pressable style={styles.offlineBadge} onPress={openCloudModal}>
+            <View style={styles.offlineBadge}>
               <IconCloud size={13} color={COLORS.foundations} />
               <Text style={styles.offlineText}>
-                {cloudSession?.edgeUrl
+                {cloudSession
                   ? cloudStatus === 'syncing'
-                    ? 'Syncing Cloudflare D1...'
-                    : `Cloud Live · ${cloudSession.email || 'Guest ID'}`
-                  : 'Phone Storage ($0) · Connect Cloud'}
+                    ? 'Syncing progress...'
+                    : cloudSession.email || 'Cloud Guest Account'
+                  : 'Guest Mode · Saved on phone'}
               </Text>
-            </Pressable>
-            {cloudSession?.edgeUrl ? (
+            </View>
+            <View style={{ flexDirection: 'row', gap: 6 }}>
+              {cloudSession ? (
+                <>
+                  <Pressable
+                    style={[ui.btnSecondary, ui.btnSmall]}
+                    onPress={() => {
+                      tapHaptic('light');
+                      onSyncNow();
+                    }}
+                  >
+                    <IconRefresh size={13} color={COLORS.foundations} />
+                  </Pressable>
+                  <Pressable
+                    style={[ui.btnSecondary, ui.btnSmall]}
+                    onPress={() => {
+                      tapHaptic('light');
+                      onSignOut();
+                    }}
+                  >
+                    <Text style={[ui.btnSecondaryText, { fontSize: 11.5 }]}>Sign Out</Text>
+                  </Pressable>
+                </>
+              ) : (
+                <Pressable
+                  style={[ui.btnPrimary, ui.btnSmall]}
+                  onPress={() => {
+                    tapHaptic('light');
+                    onOpenAuthGate();
+                  }}
+                >
+                  <Text style={[ui.btnPrimaryText, { fontSize: 11.5 }]}>Sign In</Text>
+                </Pressable>
+              )}
               <Pressable
                 style={[ui.btnSecondary, ui.btnSmall]}
                 onPress={() => {
                   tapHaptic('light');
-                  onSyncNow();
+                  onReplayTour();
                 }}
               >
-                <IconRefresh size={13} color={COLORS.foundations} />
-                <Text style={[ui.btnSecondaryText, { fontSize: 12 }]}>Sync</Text>
+                <Text style={[ui.btnSecondaryText, { fontSize: 11.5 }]}>Tour</Text>
               </Pressable>
-            ) : null}
+            </View>
           </View>
           {cloudError && <Text style={styles.errTxt}>{cloudError}</Text>}
           <View style={styles.statsRow}>
@@ -321,7 +332,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                   onSearchCloud(query);
                 }}
               >
-                <Text style={[ui.btnSecondaryText, { fontSize: 11.5 }]}>Find D1</Text>
+                <Text style={[ui.btnSecondaryText, { fontSize: 11.5 }]}>Find</Text>
               </Pressable>
             ) : null}
           </View>
@@ -414,130 +425,6 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
             >
               <Text style={ui.btnPrimaryText}>Save Profile</Text>
             </Pressable>
-          </View>
-        </View>
-      </Modal>
-
-      <Modal visible={cloudOpen} transparent animationType="slide" onRequestClose={() => setCloudOpen(false)}>
-        <View style={styles.modalBackdrop}>
-          <Pressable style={{ flex: 1 }} onPress={() => setCloudOpen(false)} />
-          <View style={styles.sheet}>
-            <View style={styles.sheetHandle} />
-            <View style={styles.sheetHead}>
-              <Text style={styles.name}>Cloudflare D1 + Firebase Sync</Text>
-              <Pressable onPress={() => setCloudOpen(false)} hitSlop={10}>
-                <IconClose size={20} color={COLORS.ink} />
-              </Pressable>
-            </View>
-            <ScrollView style={{ maxHeight: 420 }} contentContainerStyle={{ gap: 10 }}>
-              <Text style={ui.screenSub}>
-                Optional $0 cloud sync (10k DAU free tier). Phone keeps full lessons and chat locally.
-              </Text>
-              <View style={{ flexDirection: 'row', gap: 6 }}>
-                {(
-                  [
-                    ['anonymous', '1-Tap ID'],
-                    ['signin', 'Sign In'],
-                    ['signup', 'Register'],
-                  ] as const
-                ).map(([mKey, mLabel]) => (
-                  <Pressable
-                    key={mKey}
-                    style={[
-                      authMode === mKey ? ui.btnPrimary : ui.btnSecondary,
-                      ui.btnSmall,
-                      { flex: 1 },
-                    ]}
-                    onPress={() => {
-                      setAuthMode(mKey);
-                      setLocalCloudErr(null);
-                    }}
-                  >
-                    <Text style={[authMode === mKey ? ui.btnPrimaryText : ui.btnSecondaryText, { fontSize: 12 }]}>
-                      {mLabel}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-
-              <TextInput
-                style={ui.input}
-                value={draftEdgeUrl}
-                onChangeText={setDraftEdgeUrl}
-                placeholder="Worker URL (https://learn-english-online-edge...workers.dev)"
-                autoCapitalize="none"
-              />
-              <TextInput
-                style={ui.input}
-                value={draftApiKey}
-                onChangeText={setDraftApiKey}
-                placeholder="Firebase Web API Key"
-                autoCapitalize="none"
-              />
-              {authMode !== 'anonymous' && (
-                <>
-                  <TextInput
-                    style={ui.input}
-                    value={draftEmail}
-                    onChangeText={setDraftEmail}
-                    placeholder="Email address"
-                    autoCapitalize="none"
-                    keyboardType="email-address"
-                  />
-                  <TextInput
-                    style={ui.input}
-                    value={draftPass}
-                    onChangeText={setDraftPass}
-                    placeholder="Password (6+ characters)"
-                    secureTextEntry
-                  />
-                </>
-              )}
-              {(localCloudErr || cloudError) ? (
-                <Text style={styles.errTxt}>{localCloudErr || cloudError}</Text>
-              ) : null}
-
-              <Pressable
-                style={[ui.btnPrimary, submittingCloud && { opacity: 0.6 }]}
-                disabled={submittingCloud}
-                onPress={async () => {
-                  if (!draftEdgeUrl.trim()) {
-                    setLocalCloudErr('Enter your deployed Cloudflare Worker URL first.');
-                    return;
-                  }
-                  setLocalCloudErr(null);
-                  setSubmittingCloud(true);
-                  const ok = await onConnectCloud({
-                    mode: authMode,
-                    apiKey: draftApiKey,
-                    edgeUrl: draftEdgeUrl,
-                    email: draftEmail,
-                    password: draftPass,
-                  });
-                  setSubmittingCloud(false);
-                  if (ok) {
-                    tapHaptic('success');
-                    setCloudOpen(false);
-                  }
-                }}
-              >
-                <Text style={ui.btnPrimaryText}>
-                  {submittingCloud ? 'Connecting...' : 'Connect & Sync Now'}
-                </Text>
-              </Pressable>
-
-              {cloudSession ? (
-                <Pressable
-                  style={[ui.btnSecondary, ui.btnSmall]}
-                  onPress={() => {
-                    onDisconnectCloud();
-                    setCloudOpen(false);
-                  }}
-                >
-                  <Text style={ui.btnSecondaryText}>Disconnect (Keep Local Data)</Text>
-                </Pressable>
-              ) : null}
-            </ScrollView>
           </View>
         </View>
       </Modal>

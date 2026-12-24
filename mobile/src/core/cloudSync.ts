@@ -10,6 +10,9 @@ export const DEFAULT_FIREBASE_API_KEY =
 export const DEFAULT_EDGE_URL =
   process.env.EXPO_PUBLIC_EDGE_URL ?? '';
 
+export const DEFAULT_GOOGLE_CLIENT_ID =
+  process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID ?? '';
+
 interface RawLearnerRow {
   id: string;
   handle: string;
@@ -41,29 +44,30 @@ export const saveCloudSession = (session: CloudSession | null): Promise<void> =>
   saveJson(CLOUD_KEY, session);
 
 const mapAuthError = (msg?: string): string => {
-  if (!msg) return 'Authentication request failed.';
+  if (!msg) return 'Sign-in could not be completed right now.';
   if (msg.includes('EMAIL_EXISTS')) return 'That email is already registered. Try Sign In.';
   if (msg.includes('INVALID_LOGIN_CREDENTIALS') || msg.includes('INVALID_PASSWORD') || msg.includes('EMAIL_NOT_FOUND')) {
     return 'Incorrect email or password.';
   }
   if (msg.includes('WEAK_PASSWORD')) return 'Password must be at least 6 characters.';
   if (msg.includes('OPERATION_NOT_ALLOWED') || msg.includes('ADMIN_ONLY_OPERATION')) {
-    return 'Enable Anonymous / Email sign-in in Firebase Console -> Authentication -> Sign-in method.';
+    return 'Cloud sign-in is unavailable right now. Continue as Guest to start immediately.';
   }
-  if (msg.includes('API_KEY_INVALID')) return 'Invalid Firebase Web API Key.';
+  if (msg.includes('API_KEY_INVALID')) return 'Cloud sign-in service is not configured yet.';
   return msg.replace(/_/g, ' ');
 };
 
 export const authenticateFirebase = async (params: {
   mode: 'anonymous' | 'signup' | 'signin';
-  apiKey: string;
-  edgeUrl: string;
+  apiKey?: string;
+  edgeUrl?: string;
   email?: string;
   password?: string;
 }): Promise<CloudSession> => {
-  const apiKey = params.apiKey.trim() || DEFAULT_FIREBASE_API_KEY;
+  const apiKey = (params.apiKey ?? '').trim() || DEFAULT_FIREBASE_API_KEY;
+  const edgeUrl = normalizeEdgeUrl((params.edgeUrl ?? '').trim() || DEFAULT_EDGE_URL);
   if (!apiKey) {
-    throw new Error('Enter your Firebase Web API key (or set EXPO_PUBLIC_FIREBASE_API_KEY).');
+    throw new Error('Cloud sign-in is unavailable offline. Continue as Guest to learn offline.');
   }
 
   const endpoint =
@@ -106,7 +110,52 @@ export const authenticateFirebase = async (params: {
     idToken: data.idToken,
     refreshToken: data.refreshToken ?? '',
     expiresAt: Date.now() + ttlMs,
-    edgeUrl: normalizeEdgeUrl(params.edgeUrl || DEFAULT_EDGE_URL),
+    edgeUrl,
+    firebaseApiKey: apiKey,
+    lastSyncedAt: 0,
+  };
+};
+
+export const signInWithGoogleIdToken = async (
+  googleIdToken: string
+): Promise<CloudSession> => {
+  const apiKey = DEFAULT_FIREBASE_API_KEY;
+  const edgeUrl = normalizeEdgeUrl(DEFAULT_EDGE_URL);
+  if (!apiKey) {
+    throw new Error('Cloud sign-in is unavailable offline.');
+  }
+  const res = await fetch(
+    `https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${apiKey}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        postBody: `id_token=${encodeURIComponent(googleIdToken)}&providerId=google.com`,
+        requestUri: 'https://learn-english-online-c409f.firebaseapp.com',
+        returnSecureToken: true,
+      }),
+    }
+  );
+  const data = (await res.json()) as {
+    localId?: string;
+    email?: string;
+    idToken?: string;
+    refreshToken?: string;
+    expiresIn?: string;
+    error?: { message?: string };
+  };
+  if (!res.ok || !data.idToken || !data.localId) {
+    throw new Error(mapAuthError(data.error?.message));
+  }
+  const ttlMs = (Number(data.expiresIn) || 3600) * 1000;
+  return {
+    uid: data.localId,
+    email: data.email ?? null,
+    isAnonymous: false,
+    idToken: data.idToken,
+    refreshToken: data.refreshToken ?? '',
+    expiresAt: Date.now() + ttlMs,
+    edgeUrl,
     firebaseApiKey: apiKey,
     lastSyncedAt: 0,
   };
