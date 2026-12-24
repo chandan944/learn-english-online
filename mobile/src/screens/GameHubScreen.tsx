@@ -267,25 +267,31 @@ const renderCover = (code: string, h = 128) => {
   }
 };
 
+export function getGameTitle(code: string): string {
+  const item = HUB_ITEMS.find((x) => x.code === code);
+  return item ? `${item.code} ${item.title}` : `Lesson ${code}`;
+}
+
 interface GameHubScreenProps {
-  initialUnit: string | null;
+  activeCode: string | null;
   completedCodes: string[];
-  onClearInitial: () => void;
+  onSelectCode: (code: string | null) => void;
   onMarkComplete: (code: string) => void;
   onPracticeInChat: () => void;
 }
 
 export const GameHubScreen: React.FC<GameHubScreenProps> = ({
-  initialUnit,
+  activeCode,
   completedCodes,
-  onClearInitial,
+  onSelectCode,
   onMarkComplete,
   onPracticeInChat,
 }) => {
-  const [active, setActive] = useState<string | null>(initialUnit);
   const [doneCode, setDoneCode] = useState<string | null>(null);
   const [chFilter, setChFilter] = useState<'ALL' | 'BEGINNER' | 'L3 B1' | 'L4 C1'>('ALL');
   const doneSet = new Set(completedCodes);
+  const active = activeCode;
+  const completedView = active ? doneCode : null;
 
   const visibleItems =
     chFilter === 'ALL'
@@ -300,8 +306,8 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
     setDoneCode(code);
   };
 
-  if (doneCode) {
-    const idx = HUB_ITEMS.findIndex((x) => x.code === doneCode);
+  if (completedView) {
+    const idx = HUB_ITEMS.findIndex((x) => x.code === completedView);
     const next = idx >= 0 ? HUB_ITEMS[idx + 1] : undefined;
     return (
       <ScrollView contentContainerStyle={styles.scroll}>
@@ -310,13 +316,19 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
             <IconCheck size={26} color="#FFFFFF" strokeWidth={2.6} />
           </View>
           <Text style={ui.kicker}>WELL DONE</Text>
-          <Text style={styles.doneTitle}>Lesson {doneCode} finished</Text>
+          <Text style={styles.doneTitle}>Lesson {completedView} finished</Text>
           <Text style={[ui.screenSub, { textAlign: 'center' }]}>
             You earned +50 points! Keep going.
           </Text>
           <View style={{ width: '100%', gap: 9, marginTop: 6 }}>
             {next && (
-              <Pressable style={ui.btnPrimary} onPress={() => { setDoneCode(null); setActive(next.code); }}>
+              <Pressable
+                style={ui.btnPrimary}
+                onPress={() => {
+                  setDoneCode(null);
+                  onSelectCode(next.code);
+                }}
+              >
                 <Text style={ui.btnPrimaryText}>Next: {next.title}</Text>
               </Pressable>
             )}
@@ -324,7 +336,13 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
               <IconMessage size={15} color={COLORS.ink} />
               <Text style={ui.btnSecondaryText}>Say Hi to a Friend</Text>
             </Pressable>
-            <Pressable style={ui.btnSecondary} onPress={() => { setDoneCode(null); setActive(null); onClearInitial(); }}>
+            <Pressable
+              style={ui.btnSecondary}
+              onPress={() => {
+                setDoneCode(null);
+                onSelectCode(null);
+              }}
+            >
               <Text style={ui.btnSecondaryText}>Back to Games</Text>
             </Pressable>
           </View>
@@ -336,11 +354,6 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
   if (!active) {
     return (
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <View style={{ gap: 4 }}>
-          <Text style={ui.screenTitle}>Games</Text>
-          <Text style={ui.screenSub}>Tap any card below to play and learn.</Text>
-        </View>
-
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
           {(
             [
@@ -362,13 +375,17 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
             <Pressable
               key={item.code}
               style={[styles.hubCard, isDone && { borderColor: COLORS.foundationsBorder }]}
-              onPress={() => { tapHaptic('light'); setActive(item.code); }}
+              onPress={() => {
+                tapHaptic('light');
+                setDoneCode(null);
+                onSelectCode(item.code);
+              }}
             >
               <View style={styles.coverWrap}>{renderCover(item.code, 128)}</View>
               <View style={styles.hubBody}>
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={styles.meta}>
-                    LESSON {item.code}{isDone ? ' · DONE' : ''}
+                    STEP {item.code}{isDone ? ' · DONE' : ''}
                   </Text>
                   <Text style={styles.title}>{item.title}</Text>
                 </View>
@@ -383,9 +400,6 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
 
   return (
     <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-      <Pressable style={styles.backRow} onPress={() => { tapHaptic('light'); setActive(null); onClearInitial(); }}>
-        <Text style={styles.backText}>All Games</Text>
-      </Pressable>
 
       {active === '01' && <Unit01Game banner={UNIT_01_ART} onFinish={() => finish('01')} />}
       {active === '02' && <Unit02Countries banner={UNIT_02_ART} onFinish={() => finish('02')} />}

@@ -8,13 +8,19 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { IconCheck, IconSearch, IconVolume } from '../components/Icons';
+import {
+  IconCheck,
+  IconChevronRight,
+  IconPlay,
+  IconSearch,
+  IconVolume,
+} from '../components/Icons';
 import { VocabCategoryDiagramCard } from '../components/vocabs/VocabDiagramRenderer';
 import { VocabWordSvg } from '../components/vocabs/VocabWordSvg';
 import { speakText, tapHaptic } from '../core/adapters';
 import { ALL_VOCAB_WORDS } from '../data/vocabs/allWords';
 import { VOCAB_CATEGORIES } from '../data/vocabs/registry';
-import {
+import type {
   ModularVocabEntry,
   VocabCatId,
   VocabCategorySpec,
@@ -22,11 +28,16 @@ import {
 import { COLORS, RADIUS } from '../theme/tokens';
 import { ui } from '../theme/ui';
 
+export type VocabView =
+  | null
+  | { mode: 'topic'; catId: VocabCatId }
+  | { mode: 'quiz' };
+
 interface VocabsScreenProps {
+  view: VocabView;
+  onChangeView: (next: VocabView) => void;
   onPracticeInChat?: (phrase: string) => void;
 }
-
-type VocabTabMode = 'browse' | 'quiz' | 'roadmap';
 
 function buildQuizOptions(
   target: ModularVocabEntry,
@@ -36,9 +47,10 @@ function buildQuizOptions(
   const sameCategory = pool.filter(
     (item) => item.catId === target.catId && item.id !== target.id,
   );
-  const candidates = sameCategory.length >= 3
-    ? sameCategory
-    : pool.filter((item) => item.id !== target.id);
+  const candidates =
+    sameCategory.length >= 3
+      ? sameCategory
+      : pool.filter((item) => item.id !== target.id);
 
   const picked: ModularVocabEntry[] = [target];
   let idx = seed % candidates.length;
@@ -51,22 +63,22 @@ function buildQuizOptions(
     idx += 7;
     guard += 1;
   }
-
   return picked.sort((a, b) => a.word.localeCompare(b.word));
 }
 
 export const VocabsScreen: React.FC<VocabsScreenProps> = ({
+  view,
+  onChangeView,
   onPracticeInChat,
 }) => {
-  const readyCategories = useMemo(
-    () => VOCAB_CATEGORIES.filter((cat) => cat.ready),
-    [],
-  );
+  const [query, setQuery] = useState('');
+  const [spotlightId, setSpotlightId] = useState<string>(ALL_VOCAB_WORDS[0].id);
+  const [learnedIds, setLearnedIds] = useState<Record<string, boolean>>({});
 
-  const liveWaveCount = useMemo(
-    () => readyCategories.reduce((max, cat) => Math.max(max, cat.wave), 1),
-    [readyCategories],
-  );
+  // Quiz state
+  const [quizIndex, setQuizIndex] = useState(0);
+  const [selectedChoiceId, setSelectedChoiceId] = useState<string | null>(null);
+  const [quizScore, setQuizScore] = useState({ correct: 0, total: 0 });
 
   const categoryMap = useMemo(() => {
     const map = {} as Record<VocabCatId, VocabCategorySpec>;
@@ -75,6 +87,37 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
     }
     return map;
   }, []);
+
+  const catCounts = useMemo(() => {
+    const totals: Record<string, { learned: number; total: number }> = {};
+    for (const cat of VOCAB_CATEGORIES) {
+      totals[cat.id] = { learned: 0, total: 0 };
+    }
+    for (const w of ALL_VOCAB_WORDS) {
+      const slot = totals[w.catId];
+      if (slot) {
+        slot.total += 1;
+        if (learnedIds[w.id]) {
+          slot.learned += 1;
+        }
+      }
+    }
+    return totals;
+  }, [learnedIds]);
+
+  const learnedTotal = useMemo(
+    () => Object.values(learnedIds).filter(Boolean).length,
+    [learnedIds],
+  );
+
+  const nextTopic = useMemo(() => {
+    return (
+      VOCAB_CATEGORIES.find((cat) => {
+        const c = catCounts[cat.id];
+        return c && c.learned < c.total;
+      }) || VOCAB_CATEGORIES[0]
+    );
+  }, [catCounts]);
 
   const waveGroups = useMemo(() => {
     const groups: { wave: number; categories: VocabCategorySpec[] }[] = [];
@@ -87,49 +130,29 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
     return groups;
   }, []);
 
-  const [mode, setMode] = useState<VocabTabMode>('browse');
-  const [activeCatId, setActiveCatId] = useState<VocabCatId>('cat01');
-  const [query, setQuery] = useState('');
-  const [spotlightId, setSpotlightId] = useState<string>(ALL_VOCAB_WORDS[0].id);
-  const [learnedIds, setLearnedIds] = useState<Record<string, boolean>>({});
-
-  // Quiz state
-  const [quizIndex, setQuizIndex] = useState(0);
-  const [selectedChoiceId, setSelectedChoiceId] = useState<string | null>(null);
-  const [quizScore, setQuizScore] = useState({ correct: 0, total: 0 });
-
-  const activeCategory = categoryMap[activeCatId];
-
-  const categoryWords = useMemo(
-    () => ALL_VOCAB_WORDS.filter((item) => item.catId === activeCatId),
-    [activeCatId],
-  );
-
-  const filteredWords = useMemo(() => {
+  const searchMatches = useMemo(() => {
     const clean = query.trim().toLowerCase();
-    if (!clean) {
-      return categoryWords;
-    }
+    if (!clean) return [];
     return ALL_VOCAB_WORDS.filter(
       (item) =>
         item.word.toLowerCase().includes(clean) ||
         item.hint.toLowerCase().includes(clean) ||
         (item.uk ? item.uk.toLowerCase().includes(clean) : false),
-    );
-  }, [categoryWords, query]);
+    ).slice(0, 40);
+  }, [query]);
+
+  const activeCatId = view?.mode === 'topic' ? view.catId : null;
+  const activeCategory = activeCatId ? categoryMap[activeCatId] : null;
+
+  const topicWords = useMemo(() => {
+    if (!activeCatId) return [];
+    return ALL_VOCAB_WORDS.filter((item) => item.catId === activeCatId);
+  }, [activeCatId]);
 
   const spotlight = useMemo(() => {
-    const found = ALL_VOCAB_WORDS.find((item) => item.id === spotlightId);
-    if (found) {
-      return found;
-    }
-    return filteredWords[0] || ALL_VOCAB_WORDS[0];
-  }, [spotlightId, filteredWords]);
-
-  const learnedCount = useMemo(
-    () => Object.values(learnedIds).filter(Boolean).length,
-    [learnedIds],
-  );
+    const found = topicWords.find((item) => item.id === spotlightId);
+    return found || topicWords[0] || ALL_VOCAB_WORDS[0];
+  }, [topicWords, spotlightId]);
 
   const quizItem = ALL_VOCAB_WORDS[quizIndex % ALL_VOCAB_WORDS.length];
   const quizOptions = useMemo(
@@ -137,45 +160,33 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
     [quizItem, quizIndex],
   );
 
-  const handleSelectCategory = (catId: VocabCatId) => {
+  const openTopic = (catId: VocabCatId) => {
     tapHaptic('light');
-    setActiveCatId(catId);
-    setQuery('');
-    const firstInCat = ALL_VOCAB_WORDS.find((item) => item.catId === catId);
-    if (firstInCat) {
-      setSpotlightId(firstInCat.id);
+    const first = ALL_VOCAB_WORDS.find((item) => item.catId === catId);
+    if (first) {
+      setSpotlightId(first.id);
     }
-    setMode('browse');
+    onChangeView({ mode: 'topic', catId });
   };
 
-  const handleSelectWordObject = (item: ModularVocabEntry) => {
-    tapHaptic('light');
-    setSpotlightId(item.id);
-    speakText(item.word);
+  const toggleLearned = (id: string) => {
+    tapHaptic('success');
+    setLearnedIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
   const handleSelectWordName = (wordName: string) => {
     const clean = wordName.trim().toLowerCase();
     const match =
-      ALL_VOCAB_WORDS.find((item) => item.word.toLowerCase() === clean) ||
-      ALL_VOCAB_WORDS.find((item) => item.word.toLowerCase().includes(clean));
+      topicWords.find((item) => item.word.toLowerCase() === clean) ||
+      topicWords.find((item) => item.word.toLowerCase().includes(clean)) ||
+      ALL_VOCAB_WORDS.find((item) => item.word.toLowerCase() === clean);
     if (match) {
       setSpotlightId(match.id);
     }
   };
 
-  const toggleLearned = (id: string) => {
-    tapHaptic('success');
-    setLearnedIds((prev) => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
-  };
-
   const handleQuizPick = (picked: ModularVocabEntry) => {
-    if (selectedChoiceId) {
-      return;
-    }
+    if (selectedChoiceId) return;
     const isCorrect = picked.id === quizItem.id;
     tapHaptic(isCorrect ? 'success' : 'light');
     speakText(quizItem.word);
@@ -192,76 +203,118 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
     setQuizIndex((prev) => (prev + 17) % ALL_VOCAB_WORDS.length);
   };
 
-  const renderBrowseHeader = () => {
-    const spotlightCat = categoryMap[spotlight.catId];
+  // ============================================================
+  // QUIZ SCREEN (uses the single top App header + Back button)
+  // ============================================================
+  if (view?.mode === 'quiz') {
+    return (
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={styles.quizScroll}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={[ui.card, styles.quizCard]}>
+          <View style={styles.rowBetween}>
+            <Text style={ui.kicker}>SCORE</Text>
+            <View style={ui.badge}>
+              <Text style={ui.badgeText}>
+                {quizScore.correct} / {quizScore.total}
+              </Text>
+            </View>
+          </View>
+
+          <Text style={styles.quizPromptTitle}>What is this picture?</Text>
+
+          <View style={styles.quizPictureBox}>
+            <VocabWordSvg svgKey={quizItem.svg} size={116} />
+          </View>
+
+          <Text style={styles.quizHintText}>{quizItem.hint}</Text>
+
+          <Pressable
+            onPress={() => {
+              tapHaptic('light');
+              speakText(quizItem.hint);
+            }}
+            style={styles.quizAudioBtn}
+          >
+            <IconVolume size={15} color={COLORS.town} />
+            <Text style={styles.quizAudioText}>Hear Clue</Text>
+          </Pressable>
+
+          <View style={styles.choicesGrid}>
+            {quizOptions.map((option) => {
+              const picked = selectedChoiceId === option.id;
+              const isAnswer = option.id === quizItem.id;
+              const revealed = selectedChoiceId !== null;
+
+              let bg: string = COLORS.subtle;
+              let border: string = COLORS.borderDefault;
+              let txtColor: string = COLORS.ink;
+
+              if (revealed && isAnswer) {
+                bg = COLORS.foundationsSoft;
+                border = COLORS.foundations;
+                txtColor = COLORS.foundations;
+              } else if (picked && !isAnswer) {
+                bg = COLORS.homeSoft;
+                border = COLORS.home;
+                txtColor = COLORS.home;
+              }
+
+              return (
+                <Pressable
+                  key={option.id}
+                  onPress={() => handleQuizPick(option)}
+                  style={[styles.choiceBtn, { backgroundColor: bg, borderColor: border }]}
+                >
+                  <Text style={[styles.choiceText, { color: txtColor }]}>
+                    {option.word}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          {selectedChoiceId !== null ? (
+            <View style={styles.quizFeedbackBox}>
+              <Text style={styles.quizFeedbackText}>
+                {selectedChoiceId === quizItem.id
+                  ? `Correct! "${quizItem.word}"`
+                  : `Answer: "${quizItem.word}"`}
+              </Text>
+              <Pressable onPress={handleNextQuestion} style={[ui.btnPrimary, { width: '100%' }]}>
+                <Text style={ui.btnPrimaryText}>Next Picture</Text>
+              </Pressable>
+            </View>
+          ) : null}
+        </View>
+      </ScrollView>
+    );
+  }
+
+  // ============================================================
+  // TOPIC STUDY VIEW (uses the single top App header + Back button)
+  // ============================================================
+  if (view?.mode === 'topic' && activeCategory) {
+    const idx = VOCAB_CATEGORIES.findIndex((c) => c.id === activeCategory.id);
+    const nextCat = idx >= 0 && idx + 1 < VOCAB_CATEGORIES.length ? VOCAB_CATEGORIES[idx + 1] : null;
     const isSpotlightLearned = Boolean(learnedIds[spotlight.id]);
 
-    return (
-      <View style={styles.listHeaderWrap}>
-        {/* Category selector pills */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.catChipRow}
-        >
-          {readyCategories.map((cat) => {
-            const active = cat.id === activeCatId && !query.trim();
-            return (
-              <Pressable
-                key={cat.id}
-                onPress={() => handleSelectCategory(cat.id)}
-                style={[
-                  ui.chip,
-                  active && {
-                    backgroundColor: cat.color,
-                    borderColor: cat.color,
-                  },
-                ]}
-              >
-                <Text style={[ui.chipText, active && ui.chipTextActive]}>
-                  {cat.num} {cat.title}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
+    const renderTopicHeader = () => (
+      <View style={styles.topicHeaderStack}>
+        <VocabCategoryDiagramCard
+          category={activeCategory}
+          onSelectWord={handleSelectWordName}
+        />
 
-        {/* Search input */}
-        <View style={styles.searchBox}>
-          <IconSearch size={17} color={COLORS.inkTertiary} />
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder={`Search all ${ALL_VOCAB_WORDS.length} live words...`}
-            placeholderTextColor={COLORS.inkMuted}
-            style={styles.searchInput}
-          />
-          {query.trim().length > 0 && (
-            <Pressable
-              onPress={() => setQuery('')}
-              style={styles.clearBtn}
-            >
-              <Text style={styles.clearBtnText}>Clear</Text>
-            </Pressable>
-          )}
-        </View>
-
-        {/* Topic Diagram Card (shown when not filtering globally by search) */}
-        {!query.trim() && (
-          <VocabCategoryDiagramCard
-            category={activeCategory}
-            onSelectWord={handleSelectWordName}
-          />
-        )}
-
-        {/* Active Word Spotlight Card */}
         <View style={[ui.card, styles.spotlightCard]}>
           <View style={styles.spotlightTopRow}>
             <View style={styles.spotlightArtBox}>
-              <VocabWordSvg svgKey={spotlight.svg} size={86} />
+              <VocabWordSvg svgKey={spotlight.svg} size={82} />
             </View>
             <View style={styles.spotlightInfo}>
-              <View style={styles.spotlightTitleRow}>
+              <View style={styles.wordTitleRow}>
                 <Text style={styles.spotlightWord}>{spotlight.word}</Text>
                 {spotlight.uk ? (
                   <View style={ui.badge}>
@@ -269,9 +322,6 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
                   </View>
                 ) : null}
               </View>
-              <Text style={styles.spotlightTopic}>
-                Topic {spotlightCat.num}: {spotlightCat.title}
-              </Text>
               <Text style={styles.spotlightHint}>{spotlight.hint}</Text>
             </View>
           </View>
@@ -285,7 +335,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
               style={[ui.btnPrimary, styles.actionBtn]}
             >
               <IconVolume size={16} color="#FFFFFF" />
-              <Text style={ui.btnPrimaryText}>Hear Word</Text>
+              <Text style={ui.btnPrimaryText}>Hear</Text>
             </Pressable>
 
             <Pressable
@@ -305,7 +355,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
                   isSpotlightLearned && styles.learnedBtnTextActive,
                 ]}
               >
-                {isSpotlightLearned ? 'Learned' : 'Mark Learned'}
+                {isSpotlightLearned ? 'Learned' : 'Got it'}
               </Text>
             </Pressable>
 
@@ -317,389 +367,297 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
                 }}
                 style={styles.chatPracticeBtn}
               >
-                <Text style={styles.chatPracticeText}>Practice in Chat</Text>
+                <Text style={styles.chatPracticeText}>Chat</Text>
               </Pressable>
             ) : null}
           </View>
         </View>
-
-        {/* Section Count Bar */}
-        <View style={styles.countBar}>
-          <Text style={styles.countText}>
-            {query.trim()
-              ? `Search results: ${filteredWords.length} of ${ALL_VOCAB_WORDS.length} words`
-              : `${activeCategory.num} ${activeCategory.title} (${filteredWords.length} words)`}
-          </Text>
-          <Text style={styles.learnedCountText}>
-            {learnedCount} / {ALL_VOCAB_WORDS.length} learned
-          </Text>
-        </View>
       </View>
     );
-  };
-
-  const renderWordRow = ({ item }: { item: ModularVocabEntry }) => {
-    const isSelected = item.id === spotlight.id;
-    const isLearned = Boolean(learnedIds[item.id]);
 
     return (
-      <Pressable
-        onPress={() => handleSelectWordObject(item)}
-        style={[
-          styles.wordCard,
-          isSelected && styles.wordCardSelected,
-        ]}
-      >
-        <View style={styles.wordSvgFrame}>
-          <VocabWordSvg svgKey={item.svg} size={56} />
-        </View>
-
-        <View style={styles.wordTextCol}>
-          <View style={styles.wordTitleRow}>
-            <Text style={styles.wordName}>{item.word}</Text>
-            {item.uk ? (
-              <View style={styles.ukMiniBadge}>
-                <Text style={styles.ukMiniText}>UK: {item.uk}</Text>
-              </View>
-            ) : null}
-          </View>
-          <Text style={styles.wordHintText}>{item.hint}</Text>
-        </View>
-
-        <View style={styles.rowRightActions}>
-          <Pressable
-            onPress={() => {
-              tapHaptic('light');
-              speakText(item.word);
-            }}
-            style={styles.roundIconBtn}
-            accessibilityLabel={`Hear ${item.word}`}
-          >
-            <IconVolume size={16} color={COLORS.town} />
-          </Pressable>
-
-          <Pressable
-            onPress={() => toggleLearned(item.id)}
-            style={[
-              styles.roundIconBtn,
-              isLearned && styles.roundCheckDone,
-            ]}
-            accessibilityLabel={`Mark ${item.word} as learned`}
-          >
-            <IconCheck
-              size={15}
-              color={isLearned ? '#FFFFFF' : COLORS.inkTertiary}
-            />
-          </Pressable>
-        </View>
-      </Pressable>
-    );
-  };
-
-  return (
-    <View style={styles.screen}>
-      {/* Fixed Header Card */}
-      <View style={styles.topHeader}>
-        <Text style={ui.kicker}>
-          PICTURE VOCABULARY  -  WAVE {liveWaveCount} OF 10
-        </Text>
-        <Text style={styles.headerTitle}>Illustrated English Words</Text>
-        <Text style={ui.screenSub}>
-          {ALL_VOCAB_WORDS.length} core words in {readyCategories.length} bespoke visual topics. Tap any card to see and hear it clearly.
-        </Text>
-
-        <View style={styles.modeTabs}>
-          <Pressable
-            onPress={() => {
-              tapHaptic('light');
-              setMode('browse');
-            }}
-            style={[ui.chip, mode === 'browse' && ui.chipActive]}
-          >
-            <Text style={[ui.chipText, mode === 'browse' && ui.chipTextActive]}>
-              Words ({ALL_VOCAB_WORDS.length})
-            </Text>
-          </Pressable>
-
-          <Pressable
-            onPress={() => {
-              tapHaptic('light');
-              setMode('quiz');
-            }}
-            style={[ui.chip, mode === 'quiz' && ui.chipActive]}
-          >
-            <Text style={[ui.chipText, mode === 'quiz' && ui.chipTextActive]}>
-              Picture Quiz
-            </Text>
-          </Pressable>
-
-          <Pressable
-            onPress={() => {
-              tapHaptic('light');
-              setMode('roadmap');
-            }}
-            style={[ui.chip, mode === 'roadmap' && ui.chipActive]}
-          >
-            <Text style={[ui.chipText, mode === 'roadmap' && ui.chipTextActive]}>
-              30 Topics
-            </Text>
-          </Pressable>
-        </View>
-      </View>
-
-      {mode === 'browse' ? (
-        <FlatList
-          data={filteredWords}
-          keyExtractor={(item) => item.id}
-          renderItem={renderWordRow}
-          ListHeaderComponent={renderBrowseHeader}
-          ListEmptyComponent={
-            <View style={styles.emptyCard}>
-              <Text style={styles.emptyTitle}>No matching words</Text>
-              <Text style={styles.emptySub}>
-                Try another keyword or clear your search filter.
+      <FlatList
+        style={styles.screen}
+        data={topicWords}
+        keyExtractor={(item) => item.id}
+        ListHeaderComponent={renderTopicHeader}
+        ListFooterComponent={
+          nextCat ? (
+            <Pressable
+              style={[ui.btnPrimary, styles.nextTopicBtn]}
+              onPress={() => openTopic(nextCat.id)}
+            >
+              <Text style={ui.btnPrimaryText}>
+                Next Step {nextCat.num}: {nextCat.title}
               </Text>
-              <Pressable
-                onPress={() => setQuery('')}
-                style={[ui.btnPrimary, styles.resetBtn]}
-              >
-                <Text style={ui.btnPrimaryText}>Reset Search</Text>
-              </Pressable>
-            </View>
-          }
-          contentContainerStyle={styles.listContent}
-          initialNumToRender={14}
-          maxToRenderPerBatch={18}
-          windowSize={7}
-          showsVerticalScrollIndicator={false}
-        />
-      ) : null}
-
-      {mode === 'quiz' ? (
-        <ScrollView
-          contentContainerStyle={styles.quizScroll}
-          showsVerticalScrollIndicator={false}
-        >
-          <View style={[ui.card, styles.quizCard]}>
-            <View style={styles.quizHeaderRow}>
-              <Text style={ui.kicker}>PICTURE QUIZ</Text>
-              <View style={ui.badge}>
-                <Text style={ui.badgeText}>
-                  Score: {quizScore.correct} / {quizScore.total}
-                </Text>
-              </View>
-            </View>
-
-            <Text style={styles.quizPromptTitle}>
-              Which word matches this picture?
-            </Text>
-
-            <View style={styles.quizPictureBox}>
-              <VocabWordSvg svgKey={quizItem.svg} size={116} />
-            </View>
-
-            <Text style={styles.quizHintText}>Clue: {quizItem.hint}</Text>
-
+              <IconChevronRight size={16} color="#FFFFFF" />
+            </Pressable>
+          ) : undefined
+        }
+        renderItem={({ item, index }) => {
+          const isSelected = item.id === spotlight.id;
+          const isLearned = Boolean(learnedIds[item.id]);
+          return (
             <Pressable
               onPress={() => {
                 tapHaptic('light');
-                speakText(quizItem.hint);
+                setSpotlightId(item.id);
+                speakText(item.word);
               }}
-              style={styles.quizAudioBtn}
+              style={[styles.wordCard, isSelected && styles.wordCardSelected]}
             >
-              <IconVolume size={15} color={COLORS.town} />
-              <Text style={styles.quizAudioText}>Hear Clue</Text>
+              <View style={styles.stepIndexBadge}>
+                <Text style={styles.stepIndexText}>{index + 1}</Text>
+              </View>
+              <View style={styles.wordSvgFrame}>
+                <VocabWordSvg svgKey={item.svg} size={52} />
+              </View>
+              <View style={styles.wordTextCol}>
+                <Text style={styles.wordName}>{item.word}</Text>
+                <Text style={styles.wordHintText} numberOfLines={2}>
+                  {item.hint}
+                </Text>
+              </View>
+              <Pressable
+                onPress={() => {
+                  tapHaptic('light');
+                  speakText(item.word);
+                }}
+                style={styles.roundIconBtn}
+              >
+                <IconVolume size={16} color={COLORS.town} />
+              </Pressable>
+              <Pressable
+                onPress={() => toggleLearned(item.id)}
+                style={[styles.roundIconBtn, isLearned && styles.roundCheckDone]}
+              >
+                <IconCheck
+                  size={15}
+                  color={isLearned ? '#FFFFFF' : COLORS.inkTertiary}
+                />
+              </Pressable>
             </Pressable>
+          );
+        }}
+        contentContainerStyle={styles.listContent}
+        initialNumToRender={16}
+        maxToRenderPerBatch={20}
+        showsVerticalScrollIndicator={false}
+      />
+    );
+  }
 
-            <View style={styles.choicesGrid}>
-              {quizOptions.map((option) => {
-                const picked = selectedChoiceId === option.id;
-                const isAnswer = option.id === quizItem.id;
-                const revealed = selectedChoiceId !== null;
+  // ============================================================
+  // MAIN VIEW: 30-STEP VOCAB LEARNING PATH (Clean, Simple, Direct)
+  // ============================================================
+  const overallPct = Math.round((learnedTotal / ALL_VOCAB_WORDS.length) * 100);
 
-                let bg: string = COLORS.subtle;
-                let border: string = COLORS.borderDefault;
-                let txtColor: string = COLORS.ink;
+  return (
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.pathScroll}
+      showsVerticalScrollIndicator={false}
+    >
+      {/* Compact Progress & Quick Action Card */}
+      <View style={[ui.card, styles.pathHeroCard]}>
+        <View style={styles.rowBetween}>
+          <Text style={ui.kicker}>NEXT STEP · TOPIC {nextTopic.num}</Text>
+          <Text style={styles.progressCountText}>
+            {learnedTotal} / {ALL_VOCAB_WORDS.length} words
+          </Text>
+        </View>
+        <Text style={styles.heroTitle}>{nextTopic.title}</Text>
+        <View style={styles.track}>
+          <View
+            style={[
+              styles.trackFill,
+              {
+                backgroundColor: nextTopic.color,
+                width: `${Math.max(overallPct, learnedTotal > 0 ? 4 : 3)}%`,
+              },
+            ]}
+          />
+        </View>
+        <View style={styles.heroActionsRow}>
+          <Pressable
+            style={[ui.btnPrimary, { flex: 1 }]}
+            onPress={() => openTopic(nextTopic.id)}
+          >
+            <IconPlay size={13} color={COLORS.inkInverse} />
+            <Text style={ui.btnPrimaryText}>Learn Topic {nextTopic.num}</Text>
+          </Pressable>
+          <Pressable
+            style={ui.btnSecondary}
+            onPress={() => {
+              tapHaptic('light');
+              onChangeView({ mode: 'quiz' });
+            }}
+          >
+            <Text style={ui.btnSecondaryText}>Quiz</Text>
+          </Pressable>
+        </View>
+      </View>
 
-                if (revealed && isAnswer) {
-                  bg = COLORS.foundationsSoft;
-                  border = COLORS.foundations;
-                  txtColor = COLORS.foundations;
-                } else if (picked && !isAnswer) {
-                  bg = COLORS.homeSoft;
-                  border = COLORS.home;
-                  txtColor = COLORS.home;
-                }
+      {/* Simple Word Search */}
+      <View style={styles.searchBox}>
+        <IconSearch size={16} color={COLORS.inkTertiary} />
+        <TextInput
+          value={query}
+          onChangeText={setQuery}
+          placeholder="Search any of 1,500 words..."
+          placeholderTextColor={COLORS.inkMuted}
+          style={styles.searchInput}
+        />
+        {query.trim().length > 0 ? (
+          <Pressable onPress={() => setQuery('')} style={styles.clearBtn}>
+            <Text style={styles.clearBtnText}>Clear</Text>
+          </Pressable>
+        ) : null}
+      </View>
+
+      {/* Search Results OR 30-Step Vertical Path */}
+      {query.trim().length > 0 ? (
+        <View style={{ gap: 8 }}>
+          <Text style={styles.waveHeading}>
+            Results ({searchMatches.length})
+          </Text>
+          {searchMatches.length === 0 ? (
+            <View style={[ui.card, { alignItems: 'center', paddingVertical: 20 }]}>
+              <Text style={styles.wordHintText}>No matching words found.</Text>
+            </View>
+          ) : (
+            searchMatches.map((item) => {
+              const cat = categoryMap[item.catId];
+              return (
+                <Pressable
+                  key={item.id}
+                  onPress={() => {
+                    tapHaptic('light');
+                    speakText(item.word);
+                  }}
+                  style={styles.wordCard}
+                >
+                  <View style={styles.wordSvgFrame}>
+                    <VocabWordSvg svgKey={item.svg} size={50} />
+                  </View>
+                  <View style={styles.wordTextCol}>
+                    <Text style={styles.wordName}>{item.word}</Text>
+                    <Text style={styles.wordHintText} numberOfLines={1}>
+                      {cat.num} {cat.title} · {item.hint}
+                    </Text>
+                  </View>
+                  <Pressable
+                    onPress={() => {
+                      setSpotlightId(item.id);
+                      setQuery('');
+                      onChangeView({ mode: 'topic', catId: item.catId });
+                    }}
+                    style={[ui.btnSecondary, ui.btnSmall]}
+                  >
+                    <Text style={[ui.btnSecondaryText, { fontSize: 12 }]}>Open</Text>
+                  </Pressable>
+                </Pressable>
+              );
+            })
+          )}
+        </View>
+      ) : (
+        waveGroups.map((group) => (
+          <View key={group.wave} style={styles.waveBlock}>
+            <Text style={styles.waveHeading}>Stage {group.wave}</Text>
+            <View style={styles.pathRail}>
+              {group.categories.map((cat, idx) => {
+                const counts = catCounts[cat.id] || { learned: 0, total: 50 };
+                const isDone = counts.learned >= counts.total;
+                const isNext = cat.id === nextTopic.id;
+                const pct = Math.round((counts.learned / Math.max(1, counts.total)) * 100);
+                const isLastInStage = idx === group.categories.length - 1;
 
                 return (
-                  <Pressable
-                    key={option.id}
-                    onPress={() => handleQuizPick(option)}
-                    style={[
-                      styles.choiceBtn,
-                      { backgroundColor: bg, borderColor: border },
-                    ]}
-                  >
-                    <Text style={[styles.choiceText, { color: txtColor }]}>
-                      {option.word}
-                    </Text>
-                  </Pressable>
+                  <View key={cat.id} style={styles.railRowWrap}>
+                    <View style={styles.railCol}>
+                      <View
+                        style={[
+                          styles.pathNode,
+                          isDone && { backgroundColor: cat.soft, borderColor: cat.color },
+                          isNext && { backgroundColor: cat.color, borderColor: cat.color },
+                        ]}
+                      >
+                        {isDone ? (
+                          <IconCheck size={14} color={cat.color} />
+                        ) : (
+                          <Text
+                            style={[
+                              styles.pathNodeNum,
+                              isNext && { color: '#FFFFFF' },
+                            ]}
+                          >
+                            {cat.num}
+                          </Text>
+                        )}
+                      </View>
+                      {!isLastInStage ? <View style={styles.railConnector} /> : null}
+                    </View>
+
+                    <Pressable
+                      onPress={() => openTopic(cat.id)}
+                      style={[
+                        styles.stepCard,
+                        isNext && { borderColor: cat.color, backgroundColor: cat.soft },
+                      ]}
+                    >
+                      <View style={{ flex: 1, gap: 4 }}>
+                        <View style={styles.rowBetween}>
+                          <Text style={styles.stepTitle}>{cat.title}</Text>
+                          <Text style={[styles.stepCount, { color: cat.color }]}>
+                            {counts.learned}/{counts.total}
+                          </Text>
+                        </View>
+                        <Text style={styles.stepPreview} numberOfLines={1}>
+                          {cat.diagramWords.join(', ')}
+                        </Text>
+                        <View style={styles.miniTrack}>
+                          <View
+                            style={[
+                              styles.trackFill,
+                              { backgroundColor: cat.color, width: `${pct}%` },
+                            ]}
+                          />
+                        </View>
+                      </View>
+                      <IconChevronRight size={17} color={COLORS.inkMuted} />
+                    </Pressable>
+                  </View>
                 );
               })}
             </View>
-
-            {selectedChoiceId !== null ? (
-              <View style={styles.quizFeedbackBox}>
-                <Text style={styles.quizFeedbackText}>
-                  {selectedChoiceId === quizItem.id
-                    ? `Correct! "${quizItem.word}" means: ${quizItem.hint}`
-                    : `Answer: "${quizItem.word}" (${quizItem.hint})`}
-                </Text>
-                <Pressable
-                  onPress={handleNextQuestion}
-                  style={[ui.btnPrimary, styles.nextQuizBtn]}
-                >
-                  <Text style={ui.btnPrimaryText}>Next Picture</Text>
-                </Pressable>
-              </View>
-            ) : null}
           </View>
-        </ScrollView>
-      ) : null}
-
-      {mode === 'roadmap' ? (
-        <ScrollView
-          contentContainerStyle={styles.roadmapScroll}
-          showsVerticalScrollIndicator={false}
-        >
-          <View style={[ui.card, styles.roadmapIntro]}>
-            <Text style={ui.kicker}>30-TOPIC MODULAR PLAN</Text>
-            <Text style={styles.roadmapHeading}>
-              10 Waves x 3 Topics = 1,500 Visual Words
-            </Text>
-            <Text style={ui.screenSub}>
-              Each wave adds 3 focused topics (50 unique words per topic) with bespoke illustrations and interactive scene maps.
-            </Text>
-          </View>
-
-          {waveGroups.map((group) => {
-            const waveReady = group.categories.every((cat) => cat.ready);
-            return (
-              <View key={group.wave} style={styles.waveSection}>
-                <View style={styles.waveHeaderRow}>
-                  <Text style={styles.waveTitle}>Wave {group.wave}</Text>
-                  <View
-                    style={[
-                      styles.waveStatusBadge,
-                      waveReady
-                        ? styles.waveStatusLive
-                        : styles.waveStatusPlanned,
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.waveStatusText,
-                        waveReady
-                          ? styles.waveStatusLiveText
-                          : styles.waveStatusPlannedText,
-                      ]}
-                    >
-                      {waveReady ? 'Live (150 words)' : 'Planned (150 words)'}
-                    </Text>
-                  </View>
-                </View>
-
-                {group.categories.map((cat) => (
-                  <Pressable
-                    key={cat.id}
-                    disabled={!cat.ready}
-                    onPress={() => handleSelectCategory(cat.id)}
-                    style={[
-                      styles.topicRoadmapCard,
-                      cat.ready && { borderColor: cat.color },
-                      !cat.ready && styles.topicRoadmapPending,
-                    ]}
-                  >
-                    <View style={styles.topicLeft}>
-                      <View
-                        style={[
-                          styles.topicNumPill,
-                          { backgroundColor: cat.ready ? cat.soft : COLORS.muted },
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            styles.topicNumText,
-                            { color: cat.ready ? cat.color : COLORS.inkTertiary },
-                          ]}
-                        >
-                          {cat.num}
-                        </Text>
-                      </View>
-                      <View style={styles.topicTitleWrap}>
-                        <Text style={styles.topicTitleText}>{cat.title}</Text>
-                        <Text style={styles.topicWordsPreview}>
-                          Key words: {cat.diagramWords.join(', ')}
-                        </Text>
-                      </View>
-                    </View>
-
-                    <Text
-                      style={[
-                        styles.topicOpenLabel,
-                        { color: cat.ready ? cat.color : COLORS.inkMuted },
-                      ]}
-                    >
-                      {cat.ready ? 'Open' : 'Wave ' + cat.wave}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-            );
-          })}
-        </ScrollView>
-      ) : null}
-    </View>
+        ))
+      )}
+    </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: COLORS.canvas,
-  },
-  topHeader: {
-    backgroundColor: COLORS.elevated,
-    paddingHorizontal: 16,
-    paddingTop: 14,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.borderSubtle,
-    gap: 6,
-  },
-  headerTitle: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: COLORS.ink,
-  },
-  modeTabs: {
+  screen: { flex: 1, backgroundColor: COLORS.canvas },
+  pathScroll: { padding: 16, paddingBottom: 36, gap: 14 },
+  pathHeroCard: { gap: 10 },
+  rowBetween: {
     flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     gap: 8,
-    marginTop: 4,
   },
-  listContent: {
-    padding: 16,
-    paddingBottom: 36,
-    gap: 10,
+  progressCountText: { fontSize: 12, fontWeight: '700', color: COLORS.inkSecondary },
+  heroTitle: { fontSize: 20, fontWeight: '800', color: COLORS.ink },
+  track: {
+    height: 6,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.muted,
+    overflow: 'hidden',
   },
-  listHeaderWrap: {
-    gap: 12,
-    marginBottom: 4,
-  },
-  catChipRow: {
-    gap: 8,
-    paddingVertical: 2,
-  },
+  trackFill: { height: '100%', borderRadius: RADIUS.pill },
+  heroActionsRow: { flexDirection: 'row', gap: 8, marginTop: 2 },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -708,38 +666,75 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.borderDefault,
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    height: 44,
     gap: 8,
   },
-  searchInput: {
-    flex: 1,
-    fontSize: 14.5,
-    color: COLORS.ink,
-    paddingVertical: 2,
-  },
+  searchInput: { flex: 1, fontSize: 14, color: COLORS.ink },
   clearBtn: {
-    paddingHorizontal: 8,
+    paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: RADIUS.sm,
     backgroundColor: COLORS.subtle,
   },
-  clearBtnText: {
+  clearBtnText: { fontSize: 12, fontWeight: '700', color: COLORS.inkSecondary },
+  waveBlock: { gap: 8, marginTop: 4 },
+  waveHeading: {
     fontSize: 12,
-    fontWeight: '700',
-    color: COLORS.inkSecondary,
+    fontWeight: '800',
+    letterSpacing: 0.7,
+    textTransform: 'uppercase',
+    color: COLORS.inkTertiary,
   },
-  spotlightCard: {
-    gap: 12,
+  pathRail: { gap: 0 },
+  railRowWrap: { flexDirection: 'row', alignItems: 'stretch', gap: 10 },
+  railCol: { width: 36, alignItems: 'center' },
+  pathNode: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 2,
     borderColor: COLORS.borderDefault,
-  },
-  spotlightTopRow: {
-    flexDirection: 'row',
-    gap: 14,
+    backgroundColor: COLORS.elevated,
     alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 14,
   },
+  pathNodeNum: { fontSize: 11.5, fontWeight: '800', color: COLORS.inkSecondary },
+  railConnector: {
+    flex: 1,
+    width: 2.5,
+    backgroundColor: COLORS.borderSubtle,
+    marginVertical: 2,
+  },
+  stepCard: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: COLORS.elevated,
+    borderRadius: RADIUS.lg,
+    borderWidth: 1.5,
+    borderColor: COLORS.borderSubtle,
+    padding: 13,
+    marginBottom: 10,
+  },
+  stepTitle: { fontSize: 15.5, fontWeight: '700', color: COLORS.ink },
+  stepCount: { fontSize: 12, fontWeight: '800' },
+  stepPreview: { fontSize: 12.5, color: COLORS.inkSecondary },
+  miniTrack: {
+    height: 3.5,
+    borderRadius: RADIUS.pill,
+    backgroundColor: 'rgba(23,23,20,0.08)',
+    overflow: 'hidden',
+    marginTop: 2,
+  },
+  listContent: { padding: 16, paddingBottom: 36, gap: 10 },
+  topicHeaderStack: { gap: 12, marginBottom: 4 },
+  spotlightCard: { gap: 12 },
+  spotlightTopRow: { flexDirection: 'row', gap: 12, alignItems: 'center' },
   spotlightArtBox: {
-    width: 96,
-    height: 96,
+    width: 90,
+    height: 90,
     borderRadius: RADIUS.lg,
     backgroundColor: COLORS.subtle,
     borderWidth: 1,
@@ -747,94 +742,41 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  spotlightInfo: {
-    flex: 1,
-    gap: 4,
-  },
-  spotlightTitleRow: {
+  spotlightInfo: { flex: 1, gap: 4 },
+  wordTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
-    gap: 8,
-  },
-  spotlightWord: {
-    fontSize: 21,
-    fontWeight: '800',
-    color: COLORS.ink,
-  },
-  spotlightTopic: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: COLORS.town,
-  },
-  spotlightHint: {
-    fontSize: 14,
-    color: COLORS.inkSecondary,
-    lineHeight: 20,
-  },
-  spotlightActions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  actionBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
   },
+  spotlightWord: { fontSize: 20, fontWeight: '800', color: COLORS.ink },
+  spotlightHint: { fontSize: 13.5, color: COLORS.inkSecondary, lineHeight: 19 },
+  spotlightActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  actionBtn: { height: 40, paddingHorizontal: 14 },
   learnedBtn: {
+    height: 40,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: 12,
-    paddingVertical: 10,
     borderRadius: RADIUS.md,
     borderWidth: 1.5,
     borderColor: COLORS.foundations,
     backgroundColor: COLORS.foundationsSoft,
   },
-  learnedBtnActive: {
-    backgroundColor: COLORS.foundations,
-  },
-  learnedBtnText: {
-    fontSize: 13.5,
-    fontWeight: '700',
-    color: COLORS.foundations,
-  },
-  learnedBtnTextActive: {
-    color: '#FFFFFF',
-  },
+  learnedBtnActive: { backgroundColor: COLORS.foundations },
+  learnedBtnText: { fontSize: 13.5, fontWeight: '700', color: COLORS.foundations },
+  learnedBtnTextActive: { color: '#FFFFFF' },
   chatPracticeBtn: {
+    height: 40,
+    justifyContent: 'center',
     paddingHorizontal: 12,
-    paddingVertical: 10,
     borderRadius: RADIUS.md,
     borderWidth: 1,
     borderColor: COLORS.town,
     backgroundColor: COLORS.townSoft,
   },
-  chatPracticeText: {
-    fontSize: 13.5,
-    fontWeight: '700',
-    color: COLORS.town,
-  },
-  countBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 2,
-  },
-  countText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: COLORS.inkSecondary,
-  },
-  learnedCountText: {
-    fontSize: 12.5,
-    fontWeight: '700',
-    color: COLORS.foundations,
-  },
+  chatPracticeText: { fontSize: 13.5, fontWeight: '700', color: COLORS.town },
   wordCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -843,16 +785,25 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.borderSubtle,
     padding: 10,
-    gap: 12,
+    gap: 10,
   },
   wordCardSelected: {
     borderColor: COLORS.town,
     borderWidth: 1.5,
     backgroundColor: COLORS.townSoft,
   },
+  stepIndexBadge: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: COLORS.subtle,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepIndexText: { fontSize: 11, fontWeight: '800', color: COLORS.inkSecondary },
   wordSvgFrame: {
-    width: 62,
-    height: 62,
+    width: 58,
+    height: 58,
     borderRadius: RADIUS.md,
     backgroundColor: COLORS.canvas,
     borderWidth: 1,
@@ -860,41 +811,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  wordTextCol: {
-    flex: 1,
-    gap: 3,
-  },
-  wordTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: 6,
-  },
-  wordName: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: COLORS.ink,
-  },
-  ukMiniBadge: {
-    backgroundColor: COLORS.subtle,
-    borderRadius: RADIUS.xs,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-  },
-  ukMiniText: {
-    fontSize: 10.5,
-    fontWeight: '700',
-    color: COLORS.inkSecondary,
-  },
-  wordHintText: {
-    fontSize: 13,
-    color: COLORS.inkSecondary,
-    lineHeight: 18,
-  },
-  rowRightActions: {
-    flexDirection: 'row',
-    gap: 6,
-  },
+  wordTextCol: { flex: 1, gap: 2 },
+  wordName: { fontSize: 15.5, fontWeight: '800', color: COLORS.ink },
+  wordHintText: { fontSize: 12.5, color: COLORS.inkSecondary, lineHeight: 17 },
   roundIconBtn: {
     width: 34,
     height: 34,
@@ -909,44 +828,9 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.foundations,
     borderColor: COLORS.foundations,
   },
-  emptyCard: {
-    backgroundColor: COLORS.elevated,
-    borderRadius: RADIUS.lg,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
-    padding: 24,
-    alignItems: 'center',
-    gap: 8,
-  },
-  emptyTitle: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: COLORS.ink,
-  },
-  emptySub: {
-    fontSize: 13.5,
-    color: COLORS.inkSecondary,
-    textAlign: 'center',
-  },
-  resetBtn: {
-    marginTop: 6,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-  },
-  quizScroll: {
-    padding: 16,
-    paddingBottom: 40,
-  },
-  quizCard: {
-    gap: 14,
-    alignItems: 'center',
-  },
-  quizHeaderRow: {
-    width: '100%',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
+  nextTopicBtn: { marginTop: 8 },
+  quizScroll: { padding: 16, paddingBottom: 40 },
+  quizCard: { gap: 14, alignItems: 'center' },
   quizPromptTitle: {
     fontSize: 18,
     fontWeight: '800',
@@ -963,11 +847,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  quizHintText: {
-    fontSize: 14,
-    color: COLORS.inkSecondary,
-    textAlign: 'center',
-  },
+  quizHintText: { fontSize: 14, color: COLORS.inkSecondary, textAlign: 'center' },
   quizAudioBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -979,15 +859,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.town,
   },
-  quizAudioText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: COLORS.town,
-  },
-  choicesGrid: {
-    width: '100%',
-    gap: 8,
-  },
+  quizAudioText: { fontSize: 13, fontWeight: '700', color: COLORS.town },
+  choicesGrid: { width: '100%', gap: 8 },
   choiceBtn: {
     width: '100%',
     paddingVertical: 12,
@@ -996,10 +869,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     alignItems: 'center',
   },
-  choiceText: {
-    fontSize: 15.5,
-    fontWeight: '700',
-  },
+  choiceText: { fontSize: 15.5, fontWeight: '700' },
   quizFeedbackBox: {
     width: '100%',
     backgroundColor: COLORS.subtle,
@@ -1009,108 +879,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   quizFeedbackText: {
-    fontSize: 13.5,
+    fontSize: 14,
     fontWeight: '700',
     color: COLORS.ink,
     textAlign: 'center',
-  },
-  nextQuizBtn: {
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-  },
-  roadmapScroll: {
-    padding: 16,
-    paddingBottom: 40,
-    gap: 16,
-  },
-  roadmapIntro: {
-    gap: 6,
-  },
-  roadmapHeading: {
-    fontSize: 17,
-    fontWeight: '800',
-    color: COLORS.ink,
-  },
-  waveSection: {
-    gap: 8,
-  },
-  waveHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  waveTitle: {
-    fontSize: 15.5,
-    fontWeight: '800',
-    color: COLORS.ink,
-  },
-  waveStatusBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: RADIUS.pill,
-  },
-  waveStatusLive: {
-    backgroundColor: COLORS.foundationsSoft,
-  },
-  waveStatusPlanned: {
-    backgroundColor: COLORS.muted,
-  },
-  waveStatusText: {
-    fontSize: 11.5,
-    fontWeight: '800',
-  },
-  waveStatusLiveText: {
-    color: COLORS.foundations,
-  },
-  waveStatusPlannedText: {
-    color: COLORS.inkTertiary,
-  },
-  topicRoadmapCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: COLORS.elevated,
-    borderRadius: RADIUS.md,
-    borderWidth: 1.5,
-    borderColor: COLORS.borderSubtle,
-    padding: 12,
-    gap: 10,
-  },
-  topicRoadmapPending: {
-    opacity: 0.78,
-  },
-  topicLeft: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  topicNumPill: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  topicNumText: {
-    fontSize: 12.5,
-    fontWeight: '800',
-  },
-  topicTitleWrap: {
-    flex: 1,
-    gap: 2,
-  },
-  topicTitleText: {
-    fontSize: 14.5,
-    fontWeight: '800',
-    color: COLORS.ink,
-  },
-  topicWordsPreview: {
-    fontSize: 12,
-    color: COLORS.inkSecondary,
-  },
-  topicOpenLabel: {
-    fontSize: 12.5,
-    fontWeight: '800',
   },
 });

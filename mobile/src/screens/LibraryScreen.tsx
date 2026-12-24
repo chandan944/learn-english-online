@@ -38,56 +38,78 @@ const BOOK_COVER_ART: Record<string, number> = {
 };
 
 interface LibraryScreenProps {
+  openBookId: string | null;
+  activeSubCode?: string | null;
   completedCodes?: string[];
+  onSelectBook: (id: string | null) => void;
+  onSelectSub?: (next: { code: string; title: string } | null) => void;
   onMarkComplete?: (code: string) => void;
   onOpenLevel1Games?: () => void;
   onPracticeInChat?: (phrase?: string) => void;
 }
 
 export const LibraryScreen: React.FC<LibraryScreenProps> = ({
+  openBookId,
+  activeSubCode = null,
   completedCodes = [],
+  onSelectBook,
+  onSelectSub,
   onMarkComplete,
   onOpenLevel1Games,
   onPracticeInChat,
 }) => {
-  const [openBookId, setOpenBookId] = useState<string | null>(null);
-
   const openBook = LIBRARY_BOOKS.find((b) => b.id === openBookId) ?? null;
 
   if (openBook) {
     return (
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <Pressable style={styles.backPill} onPress={() => setOpenBookId(null)}>
-          <Text style={styles.backTxt}>All Books</Text>
-        </Pressable>
-
-        <View style={styles.studioHero}>
-          <Image source={BOOK_COVER_ART[openBook.id] ?? HERO_ART} style={styles.heroImg} resizeMode="cover" />
-          <View style={styles.studioHeroBody}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Text style={[styles.studioTitle, { flex: 1 }]}>{openBook.title}</Text>
-              <Pressable onPress={() => speakText(openBook.title)} hitSlop={8}>
-                <IconVolume size={18} color={COLORS.foundations} />
-              </Pressable>
+        {!activeSubCode ? (
+          <View style={styles.studioHero}>
+            <Image source={BOOK_COVER_ART[openBook.id] ?? HERO_ART} style={styles.heroImg} resizeMode="cover" />
+            <View style={styles.studioHeroBody}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Text style={[styles.studioTitle, { flex: 1 }]}>{openBook.title}</Text>
+                <Pressable onPress={() => speakText(openBook.title)} hitSlop={8}>
+                  <IconVolume size={18} color={COLORS.foundations} />
+                </Pressable>
+              </View>
+              <Text style={ui.screenSub}>{openBook.subtitle}</Text>
             </View>
-            <Text style={ui.screenSub}>{openBook.subtitle}</Text>
           </View>
-        </View>
+        ) : null}
 
         {openBook.id === 'vocab-builder' && <VocabAtlasStudio />}
         {openBook.id === 'dictionary' && <DictionaryStudio />}
         {openBook.id === 'everyday-1500' && (
-          <PhrasesStudio onPracticeInChat={onPracticeInChat ?? (() => setOpenBookId(null))} />
+          <PhrasesStudio onPracticeInChat={onPracticeInChat ?? (() => onSelectBook(null))} />
         )}
         {openBook.id === 'grammar-guide' && <GrammarStudio />}
         {openBook.id === 'level-2' && (
-          <Level2to4Studio level="2" completedCodes={completedCodes} onMarkComplete={onMarkComplete} />
+          <Level2to4Studio
+            level="2"
+            completedCodes={completedCodes}
+            activeSubCode={activeSubCode}
+            onSelectSub={onSelectSub}
+            onMarkComplete={onMarkComplete}
+          />
         )}
         {openBook.id === 'level-3' && (
-          <Level2to4Studio level="3" completedCodes={completedCodes} onMarkComplete={onMarkComplete} />
+          <Level2to4Studio
+            level="3"
+            completedCodes={completedCodes}
+            activeSubCode={activeSubCode}
+            onSelectSub={onSelectSub}
+            onMarkComplete={onMarkComplete}
+          />
         )}
         {openBook.id === 'level-4' && (
-          <Level2to4Studio level="4" completedCodes={completedCodes} onMarkComplete={onMarkComplete} />
+          <Level2to4Studio
+            level="4"
+            completedCodes={completedCodes}
+            activeSubCode={activeSubCode}
+            onSelectSub={onSelectSub}
+            onMarkComplete={onMarkComplete}
+          />
         )}
       </ScrollView>
     );
@@ -95,11 +117,6 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
 
   return (
     <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-      <View style={{ gap: 4 }}>
-        <Text style={ui.screenTitle}>Books</Text>
-        <Text style={ui.screenSub}>Tap any book to learn with pictures and voice.</Text>
-      </View>
-
       {LIBRARY_BOOKS.map((book) => (
         <Pressable
           key={book.id}
@@ -109,7 +126,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
             if (book.id === 'level-1' && onOpenLevel1Games) {
               onOpenLevel1Games();
             } else {
-              setOpenBookId(book.id);
+              onSelectBook(book.id);
             }
           }}
         >

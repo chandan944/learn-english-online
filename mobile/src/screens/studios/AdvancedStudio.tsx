@@ -82,16 +82,24 @@ const L4_GAME_LIST: Array<{ code: string; title: string; focus: string; icon: Wo
 export const AdvancedStudio: React.FC<{
   level: '3' | '4';
   completedCodes?: string[];
+  activeSubCode?: string | null;
+  onSelectSub?: (next: { code: string; title: string } | null) => void;
   onMarkComplete?: (code: string) => void;
-}> = ({ level, completedCodes = [], onMarkComplete }) => {
+}> = ({ level, completedCodes = [], activeSubCode, onSelectSub, onMarkComplete }) => {
   const [ans, setAns] = useState<Record<number, string>>({});
   const [tab, setTab] = useState<'games' | 'lab' | 'syllabus'>('games');
-  const [activeGame, setActiveGame] = useState<string | null>(null);
+  const [localGame, setLocalGame] = useState<string | null>(null);
   const [localDone, setLocalDone] = useState<string[]>([]);
   const [timelineFocus, setTimelineFocus] = useState<'perfect' | 'continuous' | 'simple'>('perfect');
   const [isPassive, setIsPassive] = useState(true);
   const [condTier, setCondTier] = useState<0 | 1 | 2 | 3>(2);
   const [isInverted, setIsInverted] = useState(true);
+
+  const activeGame = activeSubCode !== undefined ? activeSubCode : localGame;
+  const chooseGame = (code: string | null, title?: string) => {
+    setLocalGame(code);
+    onSelectSub?.(code ? { code, title: title || code } : null);
+  };
 
   const syllabus = level === '3' ? L3_UNITS : L4_UNITS;
   const gameList = level === '3' ? L3_GAME_LIST : L4_GAME_LIST;
@@ -101,7 +109,7 @@ export const AdvancedStudio: React.FC<{
     tapHaptic('success');
     if (!localDone.includes(code)) setLocalDone((p) => [...p, code]);
     onMarkComplete?.(code);
-    setActiveGame(null);
+    chooseGame(null);
   };
 
   const labs =
@@ -128,9 +136,6 @@ export const AdvancedStudio: React.FC<{
   if (activeGame) {
     return (
       <View style={{ gap: 11 }}>
-        <Pressable style={advStyles.backPill} onPress={() => setActiveGame(null)}>
-          <Text style={styles.bold}>All Level {level} Interactive Games</Text>
-        </Pressable>
         {activeGame === 'L3-01' && <L3Game01Conversation onFinish={() => completeGame('L3-01')} />}
         {activeGame === 'L3-02' && <L3Game02TensesStory onFinish={() => completeGame('L3-02')} />}
         {activeGame === 'L3-03' && <L3Game03PhrasalsVoice onFinish={() => completeGame('L3-03')} />}
@@ -175,7 +180,7 @@ export const AdvancedStudio: React.FC<{
                 style={[ui.card, styles.row, isDone && styles.ok]}
                 onPress={() => {
                   tapHaptic('light');
-                  setActiveGame(g.code);
+                  chooseGame(g.code, g.title);
                 }}
               >
                 <IllustratedWordSvg icon={g.icon} size={50} />

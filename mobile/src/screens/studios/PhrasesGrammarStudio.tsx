@@ -372,11 +372,19 @@ const L2_PLAYABLE = new Set(Array.from({ length: 49 }, (_, i) => String(i + 1).p
 export const Level2to4Studio: React.FC<{
   level: '2' | '3' | '4';
   completedCodes?: string[];
+  activeSubCode?: string | null;
+  onSelectSub?: (next: { code: string; title: string } | null) => void;
   onMarkComplete?: (code: string) => void;
-}> = ({ level, completedCodes = [], onMarkComplete }) => {
+}> = ({ level, completedCodes = [], activeSubCode, onSelectSub, onMarkComplete }) => {
   const [ans, setAns] = useState<Record<number, string>>({});
-  const [activeL2, setActiveL2] = useState<string | null>(null);
+  const [localL2, setLocalL2] = useState<string | null>(null);
   const [doneL2, setDoneL2] = useState<string[]>([]);
+  const activeL2 = activeSubCode !== undefined ? activeSubCode : localL2;
+
+  const chooseL2 = (code: string | null, label?: string) => {
+    setLocalL2(code);
+    onSelectSub?.(code ? { code, title: label || `Level 2 Unit ${code}` } : null);
+  };
 
   if (level === '2') {
     if (activeL2) {
@@ -384,13 +392,10 @@ export const Level2to4Studio: React.FC<{
         tapHaptic('success');
         if (!doneL2.includes(code)) setDoneL2((p) => [...p, code]);
         onMarkComplete?.(`L2-${code}`);
-        setActiveL2(null);
+        chooseL2(null);
       };
       return (
         <View style={{ gap: 11 }}>
-          <Pressable style={styles.backPill} onPress={() => setActiveL2(null)}>
-            <Text style={styles.bold}>Back to Level 2 Units</Text>
-          </Pressable>
           {(activeL2 === '01' || activeL2 === '02' || activeL2 === '03') && (
             <L2Unit03Wearing onFinish={() => finishL2(activeL2)} />
           )}
@@ -483,7 +488,7 @@ export const Level2to4Studio: React.FC<{
                 <Pressable
                   key={f.code}
                   style={[styles.l2Tile, isDone && styles.ok]}
-                  onPress={() => { tapHaptic('light'); setActiveL2(f.code); }}
+                  onPress={() => { tapHaptic('light'); chooseL2(f.code, `Unit ${f.label}`); }}
                 >
                   <IllustratedWordSvg icon={f.icon} size={46} />
                   <Text style={styles.l2Lbl} numberOfLines={1}>{f.label}</Text>
@@ -503,7 +508,7 @@ export const Level2to4Studio: React.FC<{
                 style={[styles.uRow, playable && { borderColor: COLORS.routinesBorder }]}
                 onPress={() => {
                   tapHaptic('light');
-                  if (playable) setActiveL2(u.code);
+                  if (playable) chooseL2(u.code, `Unit ${u.code}: ${u.title}`);
                   else speakText(`${u.title}. ${u.focus}`);
                 }}
               >
@@ -528,6 +533,8 @@ export const Level2to4Studio: React.FC<{
     <AdvancedStudio
       level={level}
       completedCodes={completedCodes}
+      activeSubCode={activeSubCode}
+      onSelectSub={onSelectSub}
       onMarkComplete={onMarkComplete}
     />
   );

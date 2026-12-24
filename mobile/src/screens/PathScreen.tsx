@@ -13,8 +13,6 @@ import {
   IconCheck,
   IconChevronRight,
   IconClose,
-  IconGrid,
-  IconList,
   IconMessage,
   IconPlay,
   IconSearch,
@@ -63,7 +61,6 @@ export const PathScreen: React.FC<PathScreenProps> = ({
   onPracticeInChat,
 }) => {
   const [filter, setFilter] = useState<ChapterId | 'all'>('all');
-  const [mode, setMode] = useState<'path' | 'grid'>('path');
   const [selected, setSelected] = useState<CurriculumUnit | null>(null);
   const [query, setQuery] = useState('');
 
@@ -175,21 +172,6 @@ export const PathScreen: React.FC<PathScreenProps> = ({
               );
             })}
           </ScrollView>
-
-          <View style={styles.modeSwitch}>
-            <Pressable
-              style={[styles.modeBtn, mode === 'path' && styles.modeBtnActive]}
-              onPress={() => setMode('path')}
-            >
-              <IconList size={15} color={mode === 'path' ? COLORS.ink : COLORS.inkTertiary} />
-            </Pressable>
-            <Pressable
-              style={[styles.modeBtn, mode === 'grid' && styles.modeBtnActive]}
-              onPress={() => setMode('grid')}
-            >
-              <IconGrid size={15} color={mode === 'grid' ? COLORS.ink : COLORS.inkTertiary} />
-            </Pressable>
-          </View>
         </View>
 
         {/* Chapters & Lessons */}
@@ -221,8 +203,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                 />
               </View>
 
-              {mode === 'path' ? (
-                <View style={{ gap: 8 }}>
+              <View style={{ gap: 8 }}>
                   {list.map((unit) => {
                     const isDone = doneSet.has(unit.code);
                     const isNext = unit.code === currentUnit.code && !isDone;
@@ -277,35 +258,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                       </Pressable>
                     );
                   })}
-                </View>
-              ) : (
-                <View style={styles.grid}>
-                  {list.map((unit) => {
-                    const isDone = doneSet.has(unit.code);
-                    return (
-                      <Pressable
-                        key={unit.code}
-                        style={[
-                          styles.tile,
-                          isDone && { borderColor: t.bd, backgroundColor: t.bg },
-                        ]}
-                        onPress={() => {
-                          tapHaptic('light');
-                          setSelected(unit);
-                        }}
-                      >
-                        <View style={styles.rowBetween}>
-                          <Text style={[styles.tileCode, { color: t.fg }]}>{unit.code}</Text>
-                          {isDone && <IconCheck size={12} color={t.fg} />}
-                        </View>
-                        <Text style={styles.tileTitle} numberOfLines={2}>
-                          {unit.title}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              )}
+              </View>
             </View>
           );
         })}

@@ -1,14 +1,16 @@
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { type AvatarId } from './src/components/AvatarSvg';
 import {
   BrandMark,
+  IconArrowLeft,
   IconBook,
   IconCards,
   IconMessage,
   IconPuzzle,
+  IconRefresh,
   IconRoute,
   IconSearch,
   IconUsers,
@@ -25,6 +27,7 @@ import {
   sendCloudFriendAction,
   syncCloudAll,
 } from './src/core/cloudSync';
+import { LIBRARY_BOOKS } from './src/data/books';
 import {
   INITIAL_SOCIAL,
   LEGACY_BOT_IDS,
@@ -33,13 +36,14 @@ import {
   type PeerProfile,
   type SocialData,
 } from './src/data/social';
+import { VOCAB_CATEGORIES } from './src/data/vocabs/registry';
 import { ChatScreen } from './src/screens/ChatScreen';
 import { FriendsScreen } from './src/screens/FriendsScreen';
-import { GameHubScreen } from './src/screens/GameHubScreen';
+import { GameHubScreen, getGameTitle } from './src/screens/GameHubScreen';
 import { LibraryScreen } from './src/screens/LibraryScreen';
 import { OnboardingScreen } from './src/screens/OnboardingScreen';
 import { PathScreen } from './src/screens/PathScreen';
-import { VocabsScreen } from './src/screens/VocabsScreen';
+import { VocabsScreen, type VocabView } from './src/screens/VocabsScreen';
 import { COLORS, RADIUS } from './src/theme/tokens';
 
 type TabId = 'path' | 'games' | 'vocabs' | 'friends' | 'chat' | 'books';
@@ -51,7 +55,7 @@ const ONBOARDED_KEY = 'leo.onboarded.v1';
 const TABS: Array<{ id: TabId; label: string; title: string }> = [
   { id: 'path', label: 'Learn', title: 'Learn English' },
   { id: 'games', label: 'Games', title: 'Games' },
-  { id: 'vocabs', label: 'Vocabs', title: '1,500 Vocabs' },
+  { id: 'vocabs', label: 'Vocabs', title: 'Vocab Path' },
   { id: 'friends', label: 'Friends', title: 'Friends' },
   { id: 'chat', label: 'Chat', title: 'Chats' },
   { id: 'books', label: 'Books', title: 'Books' },
@@ -62,8 +66,11 @@ export default function App() {
   const [completed, setCompleted] = useState<string[]>([]);
   const [social, setSocial] = useState<SocialData>(INITIAL_SOCIAL);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [vocabView, setVocabView] = useState<VocabView>(null);
   const [gameTarget, setGameTarget] = useState<string | null>(null);
   const [chatPeerId, setChatPeerId] = useState<string | null>(null);
+  const [openBookId, setOpenBookId] = useState<string | null>(null);
+  const [bookSub, setBookSub] = useState<{ code: string; title: string } | null>(null);
   const [chatPrompt, setChatPrompt] = useState<string | null>(null);
   const [cloudSession, setCloudSession] = useState<CloudSession | null>(null);
   const [cloudLeaderRows, setCloudLeaderRows] = useState<
@@ -406,6 +413,55 @@ export default function App() {
   const currentTitle = TABS.find((t) => t.id === tab)?.title ?? 'Learn English online';
   const dailyDone = Math.min(social.profile.dailyGoal, completed.length);
 
+  let subHeader: { title: string; onBack: () => void; onRefresh?: () => void } | null = null;
+  if (tab === 'vocabs' && vocabView) {
+    if (vocabView.mode === 'quiz') {
+      subHeader = { title: 'Picture Quiz', onBack: () => setVocabView(null) };
+    } else {
+      const cat = VOCAB_CATEGORIES.find((c) => c.id === vocabView.catId);
+      subHeader = {
+        title: cat ? `${cat.num} ${cat.title}` : 'Topic',
+        onBack: () => setVocabView(null),
+      };
+    }
+  } else if (tab === 'games' && gameTarget) {
+    subHeader = {
+      title: getGameTitle(gameTarget),
+      onBack: () => setGameTarget(null),
+    };
+  } else if (tab === 'chat' && chatPeerId) {
+    const peer = social.peers.find((p) => p.id === chatPeerId);
+    subHeader = {
+      title: peer ? peer.displayName : 'Chat',
+      onBack: () => setChatPeerId(null),
+      onRefresh: cloudSession?.edgeUrl ? () => { void runLightweightPull(); } : undefined,
+    };
+  } else if (tab === 'books' && openBookId) {
+    if (bookSub) {
+      subHeader = {
+        title: bookSub.title,
+        onBack: () => setBookSub(null),
+      };
+    } else {
+      const book = LIBRARY_BOOKS.find((b) => b.id === openBookId);
+      subHeader = {
+        title: book ? book.title : 'Book',
+        onBack: () => setOpenBookId(null),
+      };
+    }
+  }
+
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (subHeader) {
+        subHeader.onBack();
+        return true;
+      }
+      return false;
+    });
+    return () => sub.remove();
+  }, [subHeader?.title, tab, vocabView, gameTarget, chatPeerId, openBookId, bookSub]);
+
   if (!bootReady) {
     return (
       <SafeAreaProvider>
@@ -437,39 +493,74 @@ export default function App() {
       <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
         <StatusBar style="dark" />
 
-        {/* Native Header */}
+        {/* Single Unified App Header */}
         <View style={styles.header}>
-          <Pressable
-            style={styles.brand}
-            onPress={() => {
-              tapHaptic('light');
-              setTab('path');
-            }}
-          >
-            {tab === 'path' && <BrandMark size={26} />}
-            <Text style={styles.headerTitle} numberOfLines={1}>
-              {currentTitle}
-            </Text>
-          </Pressable>
-
-          <View style={styles.headerRight}>
-            <View style={styles.goalChip}>
-              <ProgressRing progress={dailyDone / Math.max(1, social.profile.dailyGoal)} size={16} />
-              <Text style={styles.goalText}>
-                {dailyDone}/{social.profile.dailyGoal}
+          {subHeader ? (
+            <View style={styles.subHeaderLeft}>
+              <Pressable
+                style={styles.backBtn}
+                onPress={() => {
+                  tapHaptic('light');
+                  subHeader?.onBack();
+                }}
+                hitSlop={8}
+              >
+                <IconArrowLeft size={17} color={COLORS.ink} />
+                <Text style={styles.backBtnText}>Back</Text>
+              </Pressable>
+              <Text style={styles.headerTitle} numberOfLines={1}>
+                {subHeader.title}
               </Text>
             </View>
+          ) : (
             <Pressable
-              style={styles.iconBtn}
+              style={styles.brand}
               onPress={() => {
                 tapHaptic('light');
                 setTab('path');
-                setSearchOpen(true);
               }}
-              hitSlop={6}
             >
-              <IconSearch size={18} color={COLORS.ink} />
+              {tab === 'path' && <BrandMark size={26} />}
+              <Text style={styles.headerTitle} numberOfLines={1}>
+                {currentTitle}
+              </Text>
             </Pressable>
+          )}
+
+          <View style={styles.headerRight}>
+            {subHeader?.onRefresh ? (
+              <Pressable
+                style={styles.iconBtn}
+                onPress={() => {
+                  tapHaptic('light');
+                  subHeader?.onRefresh?.();
+                }}
+                hitSlop={6}
+              >
+                <IconRefresh size={17} color={COLORS.foundations} />
+              </Pressable>
+            ) : !subHeader ? (
+              <>
+                <View style={styles.goalChip}>
+                  <ProgressRing progress={dailyDone / Math.max(1, social.profile.dailyGoal)} size={16} />
+                  <Text style={styles.goalText}>
+                    {dailyDone}/{social.profile.dailyGoal}
+                  </Text>
+                </View>
+                {tab === 'path' ? (
+                  <Pressable
+                    style={styles.iconBtn}
+                    onPress={() => {
+                      tapHaptic('light');
+                      setSearchOpen(true);
+                    }}
+                    hitSlop={6}
+                  >
+                    <IconSearch size={18} color={COLORS.ink} />
+                  </Pressable>
+                ) : null}
+              </>
+            ) : null}
           </View>
         </View>
 
@@ -490,16 +581,19 @@ export default function App() {
           )}
           {tab === 'games' && (
             <GameHubScreen
-              key={gameTarget ?? 'hub'}
-              initialUnit={gameTarget}
+              activeCode={gameTarget}
               completedCodes={completed}
-              onClearInitial={() => setGameTarget(null)}
+              onSelectCode={setGameTarget}
               onMarkComplete={markComplete}
               onPracticeInChat={() => openChat(firstFriendId)}
             />
           )}
           {tab === 'vocabs' && (
-            <VocabsScreen onPracticeInChat={(phrase) => openChat(firstFriendId, phrase)} />
+            <VocabsScreen
+              view={vocabView}
+              onChangeView={setVocabView}
+              onPracticeInChat={(phrase) => openChat(firstFriendId, phrase)}
+            />
           )}
           {tab === 'friends' && (
             <FriendsScreen
@@ -538,7 +632,14 @@ export default function App() {
           )}
           {tab === 'books' && (
             <LibraryScreen
+              openBookId={openBookId}
+              activeSubCode={bookSub?.code ?? null}
               completedCodes={completed}
+              onSelectBook={(id) => {
+                setBookSub(null);
+                setOpenBookId(id);
+              }}
+              onSelectSub={setBookSub}
               onMarkComplete={markComplete}
               onOpenLevel1Games={() => setTab('games')}
               onPracticeInChat={(phrase) => openChat(firstFriendId, phrase)}
@@ -558,9 +659,19 @@ export default function App() {
                 style={styles.tabBtn}
                 onPress={() => {
                   tapHaptic('light');
-                  if (t.id !== 'games') setGameTarget(null);
-                  if (t.id !== 'chat') setChatPeerId(null);
-                  setTab(t.id);
+                  if (t.id === tab) {
+                    if (t.id === 'vocabs') setVocabView(null);
+                    if (t.id === 'games') setGameTarget(null);
+                    if (t.id === 'chat') setChatPeerId(null);
+                    if (t.id === 'books') {
+                      if (bookSub) setBookSub(null);
+                      else setOpenBookId(null);
+                    }
+                  } else {
+                    if (t.id !== 'games') setGameTarget(null);
+                    if (t.id !== 'chat') setChatPeerId(null);
+                    setTab(t.id);
+                  }
                 }}
               >
                 <View style={[styles.tabIconWrap, active && styles.tabIconActive]}>
@@ -601,7 +712,20 @@ const styles = StyleSheet.create({
     borderBottomColor: COLORS.borderSubtle,
   },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 9, flex: 1 },
-  headerTitle: { fontSize: 16, fontWeight: '700', letterSpacing: -0.3, color: COLORS.ink },
+  subHeaderLeft: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 },
+  backBtn: {
+    height: 34,
+    paddingHorizontal: 10,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.elevated,
+    borderWidth: 1,
+    borderColor: COLORS.borderDefault,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  backBtnText: { fontSize: 13, fontWeight: '700', color: COLORS.ink },
+  headerTitle: { flex: 1, fontSize: 16, fontWeight: '700', letterSpacing: -0.3, color: COLORS.ink },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   goalChip: {
     height: 30,

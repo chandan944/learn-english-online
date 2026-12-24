@@ -2449,17 +2449,8 @@ export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> =
 
   return (
     <View style={[uiCardBox.card, { borderColor: category.color }]}>
-      <View style={uiCardBox.header}>
-        <View style={[uiCardBox.numBadge, { backgroundColor: category.soft }]}>
-          <Text style={[uiCardBox.numText, { color: category.color }]}>
-            TOPIC {category.num}
-          </Text>
-        </View>
-        <Text style={uiCardBox.title}>{category.title}</Text>
-      </View>
-
       <Text style={uiCardBox.subtitle}>
-        Visual Topic Map - tap any label below to hear and inspect the word
+        Visual Scene - tap any picture or word below to hear it
       </Text>
 
       <View style={uiCardBox.diagramWrap}>

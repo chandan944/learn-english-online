@@ -11,7 +11,6 @@ import {
 } from 'react-native';
 import { AvatarSvg } from '../components/AvatarSvg';
 import {
-  IconArrowLeft,
   IconClose,
   IconRefresh,
   IconSend,
@@ -94,30 +93,6 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         keyboardVerticalOffset={90}
       >
-        <View style={styles.chatHead}>
-          <Pressable onPress={() => onSelectPeer(null)} hitSlop={8}>
-            <IconArrowLeft size={20} color={COLORS.ink} />
-          </Pressable>
-          <AvatarSvg id={peer.avatarId} size={36} />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.name}>{peer.displayName}</Text>
-            <Text style={styles.sub}>
-              {peer.handle} · Unit {peer.unitCode}
-            </Text>
-          </View>
-          {cloudActive && onSyncNow ? (
-            <Pressable
-              style={[ui.btnSecondary, ui.btnSmall]}
-              onPress={() => {
-                tapHaptic('light');
-                onSyncNow();
-              }}
-            >
-              <IconRefresh size={13} color={COLORS.foundations} />
-            </Pressable>
-          ) : null}
-        </View>
-
         {activePrompt ? (
           <View style={styles.promptBanner}>
             <View style={{ flex: 1 }}>
@@ -233,27 +208,19 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
 
   return (
     <ScrollView contentContainerStyle={styles.listScroll} showsVerticalScrollIndicator={false}>
-      <View style={{ gap: 4 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <View>
-            <Text style={ui.screenTitle}>Chats</Text>
-          </View>
-          {cloudActive && onSyncNow ? (
-            <Pressable
-              style={[ui.btnSecondary, ui.btnSmall]}
-              onPress={() => {
-                tapHaptic('light');
-                onSyncNow();
-              }}
-            >
-              <IconRefresh size={13} color={COLORS.foundations} />
-              <Text style={[ui.btnSecondaryText, { fontSize: 12 }]}>Refresh</Text>
-            </Pressable>
-          ) : null}
-        </View>
-        <Text style={styles.sub}>
-          Send messages directly to friends. Tap Hear to listen slowly.
-        </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <Text style={styles.sub}>Tap a friend to chat or press Hear to listen.</Text>
+        {cloudActive && onSyncNow ? (
+          <Pressable
+            style={[ui.btnSecondary, ui.btnSmall]}
+            onPress={() => {
+              tapHaptic('light');
+              onSyncNow();
+            }}
+          >
+            <IconRefresh size={13} color={COLORS.foundations} />
+          </Pressable>
+        ) : null}
       </View>
 
       {activePrompt ? (
