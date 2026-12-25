@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   FlatList,
   KeyboardAvoidingView,
@@ -66,6 +66,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   onSend,
 }) => {
   const [draft, setDraft] = useState('');
+  const listRef = useRef<FlatList<ChatMsg> | null>(null);
   const lastMsgByPeer = useMemo(() => {
     const map = new Map<string, ChatMsg>();
     for (const m of messages) {
@@ -137,6 +138,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           </View>
         ) : (
           <FlatList
+            ref={listRef}
             style={{ flex: 1 }}
             data={thread}
             keyExtractor={(m) => m.id}
@@ -145,6 +147,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             initialNumToRender={18}
             maxToRenderPerBatch={12}
             windowSize={7}
+            onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
+            onLayout={() => listRef.current?.scrollToEnd({ animated: false })}
             renderItem={({ item: m }) => {
               const mine = m.sender === 'me';
               return (

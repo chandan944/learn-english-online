@@ -57,6 +57,62 @@ export const LEGACY_BOT_IDS = new Set([
   'peer-lucas',
 ]);
 
+export const DEMO_PEER_ID = 'demo-alex';
+
+export const DEMO_PEER: PeerProfile = {
+  id: DEMO_PEER_ID,
+  displayName: 'Alex Morgan (Demo)',
+  handle: '@alex_demo',
+  avatarId: 'lucas',
+  unitCode: '12',
+  focus: 'Practice buddy · Replies right away',
+  xp: 340,
+  relation: 'friend',
+  isCloud: false,
+};
+
+export const INITIAL_DEMO_MESSAGE: ChatMsg = {
+  id: 'm-demo-welcome',
+  peerId: DEMO_PEER_ID,
+  sender: 'peer',
+  body: 'Hi! I am Alex, your demo chat friend. Say hello or practice a sentence from Sunny Cafe!',
+  createdAt: 1700000000000,
+};
+
+export function ensureDemoPeer(peers: PeerProfile[]): PeerProfile[] {
+  if (peers.some((p) => p.id === DEMO_PEER_ID)) return peers;
+  return [DEMO_PEER, ...peers];
+}
+
+export function generateDemoReply(userText: string, turnIndex: number): string {
+  const lower = userText.trim().toLowerCase();
+  if (/^(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(lower)) {
+    return 'Hello! Nice to meet you! How is your day going today?';
+  }
+  if (/how are you|doing (good|great|well)|i am (good|fine|great)/.test(lower)) {
+    return 'I am glad to hear that! What would you like to talk about — food, travel, or hobbies?';
+  }
+  if (/coffee|tea|juice|cafe|croissant|muffin|order/.test(lower)) {
+    return 'That sounds delicious! At Sunny Cafe, I always order a large iced tea and a warm croissant.';
+  }
+  if (/practice english|want to practice/.test(lower)) {
+    return 'Yes, let us practice! Tell me one thing you did this morning in simple English.';
+  }
+  if (/thank|thanks|bye|see you|good night/.test(lower)) {
+    return 'You are welcome! Keep practicing every day — you are doing great!';
+  }
+  if (lower.includes('?')) {
+    return 'Great question! I study English for 15 minutes every evening. What is your favorite way to learn?';
+  }
+  const followUps = [
+    'Nice sentence! Can you tell me what your favorite food or drink is?',
+    'Well said! Where are you practicing English from today?',
+    'Awesome! Try using "because" in your next message to make a longer sentence.',
+    'That is great! What hobbies do you enjoy on weekends?',
+  ];
+  return followUps[turnIndex % followUps.length];
+}
+
 export const INITIAL_SOCIAL: SocialData = {
   profile: {
     displayName: 'Guest Learner',
@@ -68,7 +124,7 @@ export const INITIAL_SOCIAL: SocialData = {
     streakDays: 1,
     lastStudyDate: '',
   },
-  peers: [],
-  messages: [],
+  peers: [DEMO_PEER],
+  messages: [INITIAL_DEMO_MESSAGE],
   unread: {},
 };

@@ -30,6 +30,10 @@ import {
 } from './src/core/cloudSync';
 import { LIBRARY_BOOKS } from './src/data/books';
 import {
+  DEMO_PEER_ID,
+  ensureDemoPeer,
+  generateDemoReply,
+  INITIAL_DEMO_MESSAGE,
   INITIAL_SOCIAL,
   LEGACY_BOT_IDS,
   type CloudSession,
@@ -108,6 +112,14 @@ export default function App() {
   const [onboardingStep, setOnboardingStep] = useState<number | null>(null);
   const activeChatRef = useRef<string | null>(null);
   activeChatRef.current = tab === 'chat' ? chatPeerId : null;
+  const demoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const demoTurnRef = useRef(0);
+
+  useEffect(() => {
+    return () => {
+      if (demoTimerRef.current) clearTimeout(demoTimerRef.current);
+    };
+  }, []);
 
   const applyDeltaMerge = (
     remotePeers: PeerProfile[],
@@ -127,13 +139,14 @@ export default function App() {
           }
         }
       }
-      const samePeers = peersEqual(prev.peers, remotePeers);
+      const mergedPeers = ensureDemoPeer(remotePeers);
+      const samePeers = peersEqual(prev.peers, mergedPeers);
       if (added.length === 0 && samePeers && !nextUnread) {
         return prev;
       }
       const next: SocialData = {
         ...prev,
-        peers: samePeers ? prev.peers : remotePeers,
+        peers: samePeers ? prev.peers : mergedPeers,
         messages: added.length > 0 ? [...prev.messages, ...added] : prev.messages,
         unread: nextUnread ?? prev.unread,
       };
@@ -188,8 +201,11 @@ export default function App() {
         loadJson<boolean>(ONBOARDED_KEY, false),
       ]);
       setCompleted(c);
-      const cleanPeers = s.peers.filter((p) => !LEGACY_BOT_IDS.has(p.id));
-      const cleanMsgs = s.messages.filter((m) => !LEGACY_BOT_IDS.has(m.peerId));
+      const cleanPeersRaw = s.peers.filter((p) => !LEGACY_BOT_IDS.has(p.id));
+      const cleanPeers = ensureDemoPeer(cleanPeersRaw);
+      const cleanMsgsRaw = s.messages.filter((m) => !LEGACY_BOT_IDS.has(m.peerId));
+      const hasDemoMsg = cleanMsgsRaw.some((m) => m.peerId === DEMO_PEER_ID);
+      const cleanMsgs = hasDemoMsg ? cleanMsgsRaw : [INITIAL_DEMO_MESSAGE, ...cleanMsgsRaw];
       const cleanUnread: Record<string, number> = {};
       let unreadDirty = false;
       for (const [k, v] of Object.entries(s.unread || {})) {
@@ -314,7 +330,7 @@ export default function App() {
       void saveJson(SOCIAL_KEY, next);
       return next;
     });
-    if (cloudSession?.edgeUrl) {
+    if (cloudSession?.edgeUrl && peerId !== DEMO_PEER_ID) {
       const action =
         relation === 'outgoing'
           ? 'request'
@@ -425,6 +441,36 @@ export default function App() {
       messages: [...social.messages, { id: msgId, peerId, sender: 'me', body, createdAt: now }],
     };
     persistSocial(withMine);
+
+    if (peerId === DEMO_PEER_ID) {
+      const replyText = generateDemoReply(body, demoTurnRef.current);
+      demoTurnRef.current += 1;
+      if (demoTimerRef.current) clearTimeout(demoTimerRef.current);
+      demoTimerRef.current = setTimeout(() => {
+        const replyAt = Date.now();
+        setSocial((prev) => {
+          const replyMsg = {
+            id: `m-demo-${replyAt}`,
+            peerId: DEMO_PEER_ID,
+            sender: 'peer' as const,
+            body: replyText,
+            createdAt: replyAt,
+          };
+          const nextUnread =
+            activeChatRef.current === DEMO_PEER_ID
+              ? prev.unread
+              : { ...prev.unread, [DEMO_PEER_ID]: (prev.unread[DEMO_PEER_ID] ?? 0) + 1 };
+          const updated: SocialData = {
+            ...prev,
+            messages: [...prev.messages, replyMsg],
+            unread: nextUnread,
+          };
+          void saveJson(SOCIAL_KEY, updated);
+          return updated;
+        });
+      }, 620);
+      return;
+    }
 
     if (cloudSession?.edgeUrl) {
       void sendCloudChat(cloudSession, msgId, peerId, body)
