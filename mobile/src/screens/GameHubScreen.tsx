@@ -162,7 +162,10 @@ import {
   type ToyBannerKind,
 } from './games/KidsPlayGames';
 import { CafeBannerSvg, CafeSimulation } from './games/CafeSimulation';
-import { useI18n } from '../i18n/I18nContext';
+import { UnitBridgeCard } from '../components/UnitBridgeCard';
+import { getLocalizedUnitOverlay } from '../i18n/curriculum/resolveLevel1';
+import { getUiBundle, useI18n } from '../i18n/I18nContext';
+import type { SourceLanguage } from '../i18n/types';
 
 const ARCADE_GAMES: Array<{
   code: string;
@@ -330,12 +333,19 @@ const renderCover = (code: string, h = 128) => {
   }
 };
 
-export function getGameTitle(code: string): string {
-  if (code === 'SIM-CAFE') return 'At Sunny Cafe';
+export function getGameTitle(
+  code: string,
+  lang: SourceLanguage = 'en',
+  showNativeHints = true,
+): string {
+  const uiTxt = getUiBundle(lang);
+  if (code === 'SIM-CAFE') return uiTxt.interactiveSimTitle;
   const arcade = ARCADE_GAMES.find((a) => a.code === code);
   if (arcade) return arcade.title;
   const item = HUB_ITEMS.find((x) => x.code === code);
-  return item ? `${item.code} ${item.title}` : `Lesson ${code}`;
+  if (!item) return `${uiTxt.gameWordFallbackPrefix} ${code}`;
+  const ov = getLocalizedUnitOverlay(item.code, lang, showNativeHints);
+  return `${item.code} ${ov ? ov.title : item.title}`;
 }
 
 interface GameHubScreenProps {
@@ -353,7 +363,7 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
   onMarkComplete,
   onPracticeInChat,
 }) => {
-  const { t } = useI18n();
+  const { t, sourceLang, showNativeHints } = useI18n();
   const [doneCode, setDoneCode] = useState<string | null>(null);
   const [chFilter, setChFilter] = useState<'ALL' | 'INTERACTIVE' | 'BEGINNER' | 'L3 B1' | 'L4 C1'>('INTERACTIVE');
   const doneSet = new Set(completedCodes);
@@ -378,16 +388,19 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
   if (completedView) {
     const idx = HUB_ITEMS.findIndex((x) => x.code === completedView);
     const next = idx >= 0 ? HUB_ITEMS[idx + 1] : undefined;
+    const nextOv = next ? getLocalizedUnitOverlay(next.code, sourceLang, showNativeHints) : null;
     return (
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.doneCard}>
           <View style={styles.doneCircle}>
             <IconCheck size={26} color="#FFFFFF" strokeWidth={2.6} />
           </View>
-          <Text style={ui.kicker}>WELL DONE</Text>
-          <Text style={styles.doneTitle}>Lesson {completedView} finished</Text>
+          <Text style={ui.kicker}>{t('unitWellDone')}</Text>
+          <Text style={styles.doneTitle}>
+            {t('unitLessonFinishedPrefix')} {completedView} {t('unitLessonFinishedSuffix')}
+          </Text>
           <Text style={[ui.screenSub, { textAlign: 'center' }]}>
-            You earned +50 points! Keep going.
+            {t('unitEarnedPoints')}
           </Text>
           <View style={{ width: '100%', gap: 9, marginTop: 6 }}>
             {next && (
@@ -398,12 +411,14 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
                   onSelectCode(next.code);
                 }}
               >
-                <Text style={ui.btnPrimaryText}>Next: {next.title}</Text>
+                <Text style={ui.btnPrimaryText}>
+                  {t('unitNextPrefix')} {nextOv ? nextOv.title : next.title}
+                </Text>
               </Pressable>
             )}
             <Pressable style={ui.btnSecondary} onPress={() => onPracticeInChat()}>
               <IconMessage size={15} color={COLORS.ink} />
-              <Text style={ui.btnSecondaryText}>Say Hi to a Friend</Text>
+              <Text style={ui.btnSecondaryText}>{t('unitSayHiFriend')}</Text>
             </Pressable>
             <Pressable
               style={ui.btnSecondary}
@@ -412,7 +427,7 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
                 onSelectCode(null);
               }}
             >
-              <Text style={ui.btnSecondaryText}>Back to Games</Text>
+              <Text style={ui.btnSecondaryText}>{t('unitBackToGames')}</Text>
             </Pressable>
           </View>
         </View>
@@ -437,11 +452,11 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
               {(
                 [
-                  ['INTERACTIVE', `Play Games (${ARCADE_GAMES.length})`],
-                  ['ALL', 'All Units'],
-                  ['BEGINNER', 'Beginner'],
-                  ['L3 B1', 'Intermediate'],
-                  ['L4 C1', 'Advanced'],
+                  ['INTERACTIVE', `${t('gamePlayGames')} (${ARCADE_GAMES.length})`],
+                  ['ALL', t('gameAllUnits')],
+                  ['BEGINNER', t('gameBeginner')],
+                  ['L3 B1', t('gameIntermediate')],
+                  ['L4 C1', t('gameAdvanced')],
                 ] as const
               ).map(([id, label]) => (
                 <Pressable key={id} style={[ui.chip, chFilter === id && ui.chipActive]} onPress={() => setChFilter(id)}>
@@ -517,6 +532,7 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
         }
         renderItem={({ item }) => {
           const isDone = doneSet.has(item.code);
+          const ov = getLocalizedUnitOverlay(item.code, sourceLang, showNativeHints);
           return (
             <Pressable
               style={[styles.hubCard, isDone && { borderColor: COLORS.foundationsBorder }]}
@@ -530,9 +546,14 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
               <View style={styles.hubBody}>
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={styles.meta}>
-                    STEP {item.code}{isDone ? ' · DONE' : ''}
+                    {t('gameStepPrefix')} {item.code}{isDone ? ` · ${t('gameDoneTag')}` : ''}
                   </Text>
                   <Text style={styles.title}>{item.title}</Text>
+                  {ov && (
+                    <Text style={[styles.sub, { lineHeight: 19 }]} numberOfLines={1}>
+                      {ov.title}
+                    </Text>
+                  )}
                 </View>
                 <IconChevronRight size={18} color={COLORS.inkMuted} />
               </View>
@@ -572,11 +593,13 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
       {active === 'ARCADE-SENTENCE' && <ArcadeSentenceBuilder onFinish={() => finish('ARCADE-SENTENCE')} />}
       {active === 'ARCADE-BLITZ' && <ArcadeTrueFalseBlitz onFinish={() => finish('ARCADE-BLITZ')} />}
 
+      {(active === '01' || active === '02') && <UnitBridgeCard code={active} compact />}
       {active === '01' && <Unit01Game banner={UNIT_01_ART} onFinish={() => finish('01')} />}
       {active === '02' && <Unit02Countries banner={UNIT_02_ART} onFinish={() => finish('02')} />}
       {active !== '01' && active !== '02' && !active.startsWith('L3-') && !active.startsWith('L4-') && !active.startsWith('ARCADE-') && (
         <View style={styles.sceneBanner}>{renderCover(active, 152)}</View>
       )}
+      {/^\d{2}$/.test(active) && active !== '01' && active !== '02' && <UnitBridgeCard code={active} />}
       {active === '03' && <Unit03Ages onFinish={() => finish('03')} />}
       {active === '04' && <Unit04FamilyPets onFinish={() => finish('04')} />}
       {active === '05' && <Unit05Possessives onFinish={() => finish('05')} />}

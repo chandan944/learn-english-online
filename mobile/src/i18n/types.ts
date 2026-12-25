@@ -20,6 +20,27 @@ export interface LocalizedVocabGloss {
   bridge?: string;
 }
 
+export interface LocalizedChapterText {
+  title: string;
+  shortTitle: string;
+  summary: string;
+}
+
+export interface UnitBridgeInfo {
+  title: string;
+  rule: string;
+  exampleEn: string;
+  exampleNative: string;
+}
+
+export interface LocalizedUnitText {
+  title: string;
+  subtitle: string;
+  skill?: string;
+  chatPrompt: string;
+  bridge: UnitBridgeInfo;
+}
+
 export const LANGUAGE_TRACKS: Record<SourceLanguage, LanguageTrackMeta> = {
   en: {
     code: 'en',

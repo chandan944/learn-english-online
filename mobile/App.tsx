@@ -540,7 +540,7 @@ export default function App() {
     }
   } else if (tab === 'games' && gameTarget) {
     subHeader = {
-      title: getGameTitle(gameTarget),
+      title: getGameTitle(gameTarget, activeLang, showHints),
       onBack: () => setGameTarget(null),
     };
   } else if (tab === 'chat' && chatPeerId) {

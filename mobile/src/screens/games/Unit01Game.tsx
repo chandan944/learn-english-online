@@ -12,6 +12,7 @@ import Svg, { Path, Text as SvgText } from 'react-native-svg';
 import { AvatarSvg, type AvatarId } from '../../components/AvatarSvg';
 import { IconCheck, IconPlay, IconVolume } from '../../components/Icons';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useUnitLabels } from '../../i18n/curriculum/resolveLevel1';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -77,6 +78,7 @@ interface Unit01GameProps {
 }
 
 export const Unit01Game: React.FC<Unit01GameProps> = ({ banner, onFinish }) => {
+  const labels = useUnitLabels();
   const [step, setStep] = useState(0);
   const [comparePick, setComparePick] = useState<string | null>(null);
   const [spelled, setSpelled] = useState('MAYA');
@@ -178,7 +180,7 @@ export const Unit01Game: React.FC<Unit01GameProps> = ({ banner, onFinish }) => {
                 ))}
               </View>
               <Pressable onPress={() => setSpelled('')}>
-                <Text style={[styles.tag, { alignSelf: 'flex-end' }]}>CLEAR</Text>
+                <Text style={[styles.tag, { alignSelf: 'flex-end' }]}>{labels.clear}</Text>
               </Pressable>
             </View>
 
@@ -336,7 +338,7 @@ export const Unit01Game: React.FC<Unit01GameProps> = ({ banner, onFinish }) => {
               }}
             >
               <Text style={ui.btnPrimaryText}>
-                {snapState === 'ok' ? (snapIdx < SNAP_GOALS.length - 1 ? 'Next Puzzle' : 'Next: Listen & Order') : 'Snap & Check'}
+                {snapState === 'ok' ? (snapIdx < SNAP_GOALS.length - 1 ? labels.nextStep : `${labels.next}: Listen & Order`) : labels.checkAnswer}
               </Text>
             </Pressable>
           </View>
@@ -404,7 +406,7 @@ export const Unit01Game: React.FC<Unit01GameProps> = ({ banner, onFinish }) => {
                 tapHaptic(ok ? 'success' : 'light');
               }}
             >
-              <Text style={ui.btnPrimaryText}>{orderState === 'ok' ? 'Next: Flowchart' : 'Check Order'}</Text>
+              <Text style={ui.btnPrimaryText}>{orderState === 'ok' ? `${labels.next}: Flowchart` : labels.checkAnswer}</Text>
             </Pressable>
           </View>
         )}
@@ -491,7 +493,7 @@ export const Unit01Game: React.FC<Unit01GameProps> = ({ banner, onFinish }) => {
               </View>
             )}
             <Pressable style={[ui.btnPrimary, roleStep === 0 && { opacity: 0.45 }]} disabled={roleStep === 0} onPress={onFinish}>
-              <Text style={ui.btnPrimaryText}>Complete Unit 01</Text>
+              <Text style={ui.btnPrimaryText}>{labels.finishUnit} 01</Text>
             </Pressable>
           </View>
         )}
