@@ -16,6 +16,11 @@ import {
   IconVolume,
 } from '../components/Icons';
 import { VocabCategoryDiagramCard } from '../components/vocabs/VocabDiagramRenderer';
+import {
+  VocabHeroVisualBanner,
+  VocabLevelArtwork,
+  VocabStageBanner,
+} from '../components/vocabs/VocabPathVisuals';
 import { VocabWordSvg } from '../components/vocabs/VocabWordSvg';
 import { speakText, tapHaptic } from '../core/adapters';
 import { ALL_VOCAB_WORDS } from '../data/vocabs/allWords';
@@ -91,6 +96,18 @@ for (let wave = 1; wave <= 12; wave += 1) {
     wave,
     categories: VOCAB_CATEGORIES.filter((cat) => cat.wave === wave),
   });
+}
+
+const CAT_PREVIEW_ENTRIES: Record<string, ModularVocabEntry[]> = {};
+const CAT_PREVIEW_KEYS: Record<string, string[]> = {};
+for (const cat of VOCAB_CATEGORIES) {
+  const fromDiagram = cat.diagramWords
+    .map((w) => WORD_BY_LOWER.get(w.toLowerCase()))
+    .filter((entry): entry is ModularVocabEntry => Boolean(entry));
+  const fallback = WORDS_BY_CAT.get(cat.id) ?? [];
+  const chosen = fromDiagram.length >= 3 ? fromDiagram.slice(0, 3) : fallback.slice(0, 3);
+  CAT_PREVIEW_ENTRIES[cat.id] = chosen;
+  CAT_PREVIEW_KEYS[cat.id] = chosen.map((item) => item.svg);
 }
 
 export const VocabsScreen: React.FC<VocabsScreenProps> = ({
@@ -460,14 +477,19 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
   const overallPct = Math.round((learnedTotal / ALL_VOCAB_WORDS.length) * 100);
   const isSearching = query.trim().length > 0;
 
+  const heroPreviewKeys = CAT_PREVIEW_KEYS[nextTopic.id] ?? [];
+
   const mainHeader = (
     <View style={{ gap: 14, marginBottom: 4 }}>
       <View style={[ui.card, styles.pathHeroCard]}>
+        <VocabHeroVisualBanner topic={nextTopic} previewSvgKeys={heroPreviewKeys} />
         <View style={styles.rowBetween}>
           <Text style={ui.kicker}>NEXT STEP · TOPIC {nextTopic.num}</Text>
-          <Text style={styles.progressCountText}>
-            {learnedTotal} / {ALL_VOCAB_WORDS.length} words
-          </Text>
+          <View style={styles.masteryBadge}>
+            <Text style={styles.progressCountText}>
+              {learnedTotal} / {ALL_VOCAB_WORDS.length} words ({overallPct}%)
+            </Text>
+          </View>
         </View>
         <Text style={styles.heroTitle}>{nextTopic.title}</Text>
         <View style={styles.track}>
@@ -588,73 +610,122 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
       windowSize={5}
       removeClippedSubviews
       ListHeaderComponent={mainHeader}
-      renderItem={({ item: group }) => (
-        <View style={styles.waveBlock}>
-          <Text style={styles.waveHeading}>Stage {group.wave}</Text>
-          <View style={styles.pathRail}>
-            {group.categories.map((cat, idx) => {
-              const learned = learnedByCat[cat.id] || 0;
-              const total = CAT_TOTALS[cat.id] || 50;
-              const isDone = learned >= total;
-              const isNext = cat.id === nextTopic.id;
-              const pct = Math.round((learned / Math.max(1, total)) * 100);
-              const isLastInStage = idx === group.categories.length - 1;
+      renderItem={({ item: group }) => {
+        const learnedInStage = group.categories.reduce(
+          (sum, cat) => sum + (learnedByCat[cat.id] || 0),
+          0,
+        );
+        const totalInStage = group.categories.reduce(
+          (sum, cat) => sum + (CAT_TOTALS[cat.id] || 50),
+          0,
+        );
 
-              return (
-                <View key={cat.id} style={styles.railRowWrap}>
-                  <View style={styles.railCol}>
-                    <View
-                      style={[
-                        styles.pathNode,
-                        isDone && { backgroundColor: cat.soft, borderColor: cat.color },
-                        isNext && { backgroundColor: cat.color, borderColor: cat.color },
-                      ]}
-                    >
-                      {isDone ? (
-                        <IconCheck size={14} color={cat.color} />
-                      ) : (
-                        <Text style={[styles.pathNodeNum, isNext && { color: '#FFFFFF' }]}>
-                          {cat.num}
-                        </Text>
-                      )}
-                    </View>
-                    {!isLastInStage ? <View style={styles.railConnector} /> : null}
-                  </View>
+        return (
+          <View style={styles.waveBlock}>
+            <VocabStageBanner
+              wave={group.wave}
+              learnedInStage={learnedInStage}
+              totalInStage={totalInStage}
+            />
+            <View style={styles.pathRail}>
+              {group.categories.map((cat, idx) => {
+                const learned = learnedByCat[cat.id] || 0;
+                const total = CAT_TOTALS[cat.id] || 50;
+                const isDone = learned >= total;
+                const isNext = cat.id === nextTopic.id;
+                const pct = Math.round((learned / Math.max(1, total)) * 100);
+                const isLastInStage = idx === group.categories.length - 1;
+                const previews = CAT_PREVIEW_ENTRIES[cat.id] ?? [];
+                const heroKey = previews[0]?.svg;
+                const miniChips = previews.slice(1, 3);
 
-                  <Pressable
-                    onPress={() => openTopic(cat.id)}
-                    style={[
-                      styles.stepCard,
-                      isNext && { borderColor: cat.color, backgroundColor: cat.soft },
-                    ]}
-                  >
-                    <View style={{ flex: 1, gap: 4 }}>
-                      <View style={styles.rowBetween}>
-                        <Text style={styles.stepTitle}>{cat.title}</Text>
-                        <Text style={[styles.stepCount, { color: cat.color }]}>
-                          {learned}/{total}
-                        </Text>
+                return (
+                  <View key={cat.id} style={styles.railRowWrap}>
+                    <View style={styles.railCol}>
+                      <View
+                        style={[
+                          styles.pathNode,
+                          isDone && { backgroundColor: cat.soft, borderColor: cat.color },
+                          isNext && { backgroundColor: cat.color, borderColor: cat.color },
+                        ]}
+                      >
+                        {isDone ? (
+                          <IconCheck size={14} color={cat.color} />
+                        ) : (
+                          <Text style={[styles.pathNodeNum, isNext && { color: '#FFFFFF' }]}>
+                            {cat.num}
+                          </Text>
+                        )}
                       </View>
-                      <Text style={styles.stepPreview} numberOfLines={1}>
-                        {cat.diagramWords.join(', ')}
-                      </Text>
-                      <View style={styles.miniTrack}>
+                      {!isLastInStage ? (
                         <View
                           style={[
-                            styles.trackFill,
-                            { backgroundColor: cat.color, width: `${pct}%` },
+                            styles.railConnector,
+                            isDone && { backgroundColor: `${cat.color}66` },
                           ]}
                         />
-                      </View>
+                      ) : null}
                     </View>
-                    <IconChevronRight size={17} color={COLORS.inkMuted} />
-                  </Pressable>
-                </View>
-              );
-            })}
+
+                    <Pressable
+                      onPress={() => openTopic(cat.id)}
+                      style={[
+                        styles.stepCard,
+                        isNext && { borderColor: cat.color, backgroundColor: `${cat.soft}B0` },
+                      ]}
+                    >
+                      <VocabLevelArtwork
+                        cat={cat}
+                        heroSvgKey={heroKey}
+                        size={60}
+                        isDone={isDone}
+                        isNext={isNext}
+                      />
+
+                      <View style={styles.stepContent}>
+                        <View style={styles.rowBetween}>
+                          <Text style={styles.stepTitle} numberOfLines={1}>
+                            {cat.title}
+                          </Text>
+                          <View style={[styles.stepCountBadge, { backgroundColor: cat.soft }]}>
+                            <Text style={[styles.stepCount, { color: cat.color }]}>
+                              {learned}/{total}
+                            </Text>
+                          </View>
+                        </View>
+
+                        <View style={styles.stepVisualRow}>
+                          {miniChips.map((chip) => (
+                            <View key={chip.id} style={styles.miniWordPill}>
+                              <VocabWordSvg svgKey={chip.svg} size={15} />
+                              <Text style={styles.miniWordText} numberOfLines={1}>
+                                {chip.word}
+                              </Text>
+                            </View>
+                          ))}
+                          {total > miniChips.length + 1 ? (
+                            <Text style={styles.moreCountText}>+{total - 2}</Text>
+                          ) : null}
+                        </View>
+
+                        <View style={styles.miniTrack}>
+                          <View
+                            style={[
+                              styles.trackFill,
+                              { backgroundColor: cat.color, width: `${Math.max(pct, isNext ? 6 : 0)}%` },
+                            ]}
+                          />
+                        </View>
+                      </View>
+                      <IconChevronRight size={17} color={isNext ? cat.color : COLORS.inkMuted} />
+                    </Pressable>
+                  </View>
+                );
+              })}
+            </View>
           </View>
-        </View>
-      )}
+        );
+      }}
     />
   );
 };
@@ -669,7 +740,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
   },
-  progressCountText: { fontSize: 12, fontWeight: '700', color: COLORS.inkSecondary },
+  progressCountText: { fontSize: 11.5, fontWeight: '700', color: COLORS.inkSecondary },
+  masteryBadge: {
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.subtle,
+  },
   heroTitle: { fontSize: 20, fontWeight: '800', color: COLORS.ink },
   track: {
     height: 6,
@@ -698,7 +775,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.subtle,
   },
   clearBtnText: { fontSize: 12, fontWeight: '700', color: COLORS.inkSecondary },
-  waveBlock: { gap: 8, marginTop: 4 },
+  waveBlock: { gap: 10, marginTop: 6 },
   waveHeading: {
     fontSize: 12,
     fontWeight: '800',
@@ -708,19 +785,19 @@ const styles = StyleSheet.create({
   },
   pathRail: { gap: 0 },
   railRowWrap: { flexDirection: 'row', alignItems: 'stretch', gap: 10 },
-  railCol: { width: 36, alignItems: 'center' },
+  railCol: { width: 34, alignItems: 'center' },
   pathNode: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     borderWidth: 2,
     borderColor: COLORS.borderDefault,
     backgroundColor: COLORS.elevated,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 14,
+    marginTop: 24,
   },
-  pathNodeNum: { fontSize: 11.5, fontWeight: '800', color: COLORS.inkSecondary },
+  pathNodeNum: { fontSize: 11, fontWeight: '800', color: COLORS.inkSecondary },
   railConnector: {
     flex: 1,
     width: 2.5,
@@ -736,18 +813,44 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.lg,
     borderWidth: 1.5,
     borderColor: COLORS.borderSubtle,
-    padding: 13,
+    padding: 11,
     marginBottom: 10,
   },
-  stepTitle: { fontSize: 15.5, fontWeight: '700', color: COLORS.ink },
-  stepCount: { fontSize: 12, fontWeight: '800' },
-  stepPreview: { fontSize: 12.5, color: COLORS.inkSecondary },
+  stepContent: { flex: 1, gap: 6 },
+  stepTitle: { flex: 1, fontSize: 14.5, fontWeight: '800', color: COLORS.ink },
+  stepCountBadge: {
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: RADIUS.pill,
+  },
+  stepCount: { fontSize: 11, fontWeight: '800' },
+  stepVisualRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'nowrap',
+    gap: 5,
+    overflow: 'hidden',
+  },
+  miniWordPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.subtle,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+    maxWidth: '46%',
+  },
+  miniWordText: { fontSize: 11, fontWeight: '700', color: COLORS.inkSecondary, flexShrink: 1 },
+  moreCountText: { fontSize: 10.5, fontWeight: '700', color: COLORS.inkMuted, marginLeft: 2 },
   miniTrack: {
-    height: 3.5,
+    height: 4,
     borderRadius: RADIUS.pill,
     backgroundColor: 'rgba(23,23,20,0.08)',
     overflow: 'hidden',
-    marginTop: 2,
+    marginTop: 1,
   },
   listContent: { padding: 16, paddingBottom: 36, gap: 10 },
   topicHeaderStack: { gap: 12, marginBottom: 4 },
