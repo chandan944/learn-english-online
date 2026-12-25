@@ -13,6 +13,8 @@ export type KidsLessonId =
   | 'stories';
 
 export type KidsGameId =
+  | 'odd_one_out'
+  | 'peekaboo'
   | 'feed_monster'
   | 'paint_trace'
   | 'rocket_launch'
@@ -155,13 +157,13 @@ export interface KidsGameSpec {
 }
 
 export const KIDS_STEPS: KidsStepSpec[] = [
-  { id: 'abc', num: '01', title: 'ABC Alphabet', shortDesc: '26 letters with big pictures & phonics', color: '#E11D48', soft: '#FFF1F2', gameId: 'paint_trace' },
+  { id: 'abc', num: '01', title: 'ABC Alphabet', shortDesc: '26 letters with big pictures & phonics', color: '#E11D48', soft: '#FFF1F2', gameId: 'pop_letter' },
   { id: 'phonics', num: '02', title: 'Phonics & Sounds', shortDesc: '14 word families and 56 sound words', color: '#7C3AED', soft: '#F5F3FF', gameId: 'musical_xylophone' },
   { id: 'numbers', num: '03', title: 'Numbers 1 to 100', shortDesc: 'Visual stars and tens counting blocks', color: '#0284C7', soft: '#E0F2FE', gameId: 'count_stars' },
-  { id: 'colors_shapes', num: '04', title: 'Colors & Shapes', shortDesc: '12 bright colors and 10 cute shapes', color: '#D97706', soft: '#FEF3C7', gameId: 'color_shape' },
-  { id: 'animals', num: '05', title: 'Animal Friends', shortDesc: '18 wild, farm & ocean creatures', color: '#16A34A', soft: '#DCFCE7', gameId: 'animal_sound' },
+  { id: 'colors_shapes', num: '04', title: 'Colors & Shapes', shortDesc: '12 bright colors and 10 cute shapes', color: '#D97706', soft: '#FEF3C7', gameId: 'paint_trace' },
+  { id: 'animals', num: '05', title: 'Animal Friends', shortDesc: '18 wild, farm & ocean creatures', color: '#16A34A', soft: '#DCFCE7', gameId: 'peekaboo' },
   { id: 'food', num: '06', title: 'Yummy Food', shortDesc: '16 healthy fruits, meals and snacks', color: '#EA580C', soft: '#FFEDD5', gameId: 'feed_monster' },
-  { id: 'opposites', num: '07', title: 'Opposites Match', shortDesc: '12 clear visual contrast word pairs', color: '#0F766E', soft: '#CCFBF1', gameId: 'opposite_match' },
+  { id: 'opposites', num: '07', title: 'Opposites Match', shortDesc: '12 clear visual contrast word pairs', color: '#0F766E', soft: '#CCFBF1', gameId: 'odd_one_out' },
   { id: 'body_clothes', num: '08', title: 'My Body & Clothes', shortDesc: '12 body parts & cozy outfits', color: '#DB2777', soft: '#FCE7F3', gameId: 'picture_hunt' },
   { id: 'weather_nature', num: '09', title: 'Weather & Nature', shortDesc: '12 sky, seasons and garden cards', color: '#0EA5E9', soft: '#E0F2FE', gameId: 'magic_garden' },
   { id: 'vehicles', num: '10', title: 'Rides & Space', shortDesc: '10 fast cars, trains, boats & rockets', color: '#DC2626', soft: '#FEE2E2', gameId: 'rocket_launch' },
@@ -170,8 +172,10 @@ export const KIDS_STEPS: KidsStepSpec[] = [
 ];
 
 export const KIDS_GAMES: KidsGameSpec[] = [
+  { id: 'odd_one_out', title: 'Odd One Out', shortDesc: '1-tap fun: spot which card looks silly', color: '#0284C7', soft: '#E0F2FE' },
+  { id: 'peekaboo', title: 'Peekaboo Box', shortDesc: 'Guess who is hiding from the clue', color: '#EA580C', soft: '#FFEDD5' },
+  { id: 'paint_trace', title: 'Color Splash', shortDesc: 'Tap bright paint pots to color scenes', color: '#DB2777', soft: '#FCE7F3' },
   { id: 'feed_monster', title: 'Feed Monster', shortDesc: 'Feed yummy food & count to the monster', color: '#9333EA', soft: '#F3E8FF' },
-  { id: 'paint_trace', title: 'Paint & Trace', shortDesc: 'Finger-paint big ABC letters & numbers', color: '#DB2777', soft: '#FCE7F3' },
   { id: 'rocket_launch', title: 'Build & Blastoff', shortDesc: 'Build a rocket & count 1-2-3 launch', color: '#4F46E5', soft: '#EEF2FF' },
   { id: 'magic_garden', title: 'Magic Garden', shortDesc: 'Water seeds & grow blooming flowers', color: '#16A34A', soft: '#DCFCE7' },
   { id: 'musical_xylophone', title: 'Music Xylophone', shortDesc: 'Tap rainbow keys to play & hear words', color: '#D97706', soft: '#FEF3C7' },

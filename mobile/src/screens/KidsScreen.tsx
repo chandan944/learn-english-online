@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  FlatList,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -50,25 +51,28 @@ import {
   InteractivePictureHunt,
 } from './games/InteractivePlayLab';
 import {
+  AnimalPeekabooGame,
   FeedMonsterGame,
   KidsToyBannerSvg,
   MagicGardenGame,
   MusicalXylophoneGame,
+  OddOneOutGame,
   PaintTraceGame,
   RocketLaunchGame,
+  type ToyBannerKind,
 } from './games/KidsPlayGames';
 import { COLORS, RADIUS } from '../theme/tokens';
+import { ui } from '../theme/ui';
 
-const TOY_BANNER_KIND: Partial<
-  Record<KidsGameId, 'monster' | 'paint' | 'rocket' | 'garden' | 'music'>
-> = {
+const TOY_BANNER_KIND: Partial<Record<KidsGameId, ToyBannerKind>> = {
+  odd_one_out: 'odd',
+  peekaboo: 'peekaboo',
   feed_monster: 'monster',
   paint_trace: 'paint',
   rocket_launch: 'rocket',
   magic_garden: 'garden',
   musical_xylophone: 'music',
 };
-import { ui } from '../theme/ui';
 
 export type KidsView =
   | null
@@ -491,6 +495,30 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
       return (
         <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
           <MagicGardenGame
+            onFinish={() => {
+              onEarnXp?.(45);
+              onChangeView(null);
+            }}
+          />
+        </ScrollView>
+      );
+    }
+    if (view.gameId === 'odd_one_out') {
+      return (
+        <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+          <OddOneOutGame
+            onFinish={() => {
+              onEarnXp?.(45);
+              onChangeView(null);
+            }}
+          />
+        </ScrollView>
+      );
+    }
+    if (view.gameId === 'peekaboo') {
+      return (
+        <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+          <AnimalPeekabooGame
             onFinish={() => {
               onEarnXp?.(45);
               onChangeView(null);
@@ -1219,12 +1247,19 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
 
       <View style={{ gap: 8 }}>
         <Text style={styles.sectionLabel}>PLAY & LEARN GAMES ({KIDS_GAMES.length})</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
-          {KIDS_GAMES.map((g) => {
+        <FlatList
+          horizontal
+          data={KIDS_GAMES}
+          keyExtractor={(g) => g.id}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 10 }}
+          initialNumToRender={5}
+          maxToRenderPerBatch={4}
+          windowSize={5}
+          renderItem={({ item: g }) => {
             const toyKind = TOY_BANNER_KIND[g.id];
             return (
               <Pressable
-                key={g.id}
                 onPress={() => openGame(g.id)}
                 style={[styles.gameHubCard, { backgroundColor: g.soft, borderColor: g.color }]}
               >
@@ -1239,8 +1274,8 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
                 <Text style={styles.gameHubSub} numberOfLines={2}>{g.shortDesc}</Text>
               </Pressable>
             );
-          })}
-        </ScrollView>
+          }}
+        />
       </View>
 
       <View style={{ gap: 8 }}>

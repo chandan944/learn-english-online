@@ -1,27 +1,30 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, {
   Circle,
-  Ellipse,
   G,
   Line,
   Path,
   Polygon,
-  Polyline,
   Rect,
   Text as SvgText,
 } from 'react-native-svg';
-import { IconCheck, IconPlay, IconRefresh, IconVolume } from '../../components/Icons';
+import { IconCheck, IconPlay, IconVolume } from '../../components/Icons';
 import { VocabWordSvg } from '../../components/vocabs/VocabWordSvg';
-import { speakText, tapHaptic } from '../../core/adapters';
+import { playGentleBoop, playNoteTone, playSuccessChime, speakText, tapHaptic } from '../../core/adapters';
 import { ALL_VOCAB_WORDS } from '../../data/vocabs/allWords';
 import type { ModularVocabEntry } from '../../data/vocabs/types';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
+const VOCAB_BY_LOWER = new Map<string, ModularVocabEntry>();
+for (const entry of ALL_VOCAB_WORDS) {
+  VOCAB_BY_LOWER.set(entry.word.toLowerCase(), entry);
+}
+const BALLOON_POOL = ALL_VOCAB_WORDS.filter((w) => w.word.length <= 10);
+
 function pickVocab(word: string): ModularVocabEntry {
-  const lw = word.toLowerCase();
-  return ALL_VOCAB_WORDS.find((w) => w.word.toLowerCase() === lw) || ALL_VOCAB_WORDS[0];
+  return VOCAB_BY_LOWER.get(word.toLowerCase()) || ALL_VOCAB_WORDS[0];
 }
 
 // ============================================================
@@ -107,52 +110,30 @@ export const InteractiveBalloonPop: React.FC<{ onFinish: () => void }> = ({ onFi
   const [poppedWrong, setPoppedWrong] = useState<string[]>([]);
   const [poppedCorrect, setPoppedCorrect] = useState(false);
   const [score, setScore] = useState(0);
-  const bobAnim = useRef(new Animated.Value(0)).current;
 
-  useEffect(() => {
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(bobAnim, {
-          toValue: 1,
-          duration: 1400,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-        Animated.timing(bobAnim, {
-          toValue: 0,
-          duration: 1400,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [bobAnim]);
-
-  const TOTAL_ROUNDS = 8;
+  const TOTAL_ROUNDS = 6;
   const balloons = useMemo(() => {
-    const pool = ALL_VOCAB_WORDS.filter((w) => w.word.length <= 10);
-    const base = (round * 43 + 9) % pool.length;
+    const base = (round * 43 + 9) % BALLOON_POOL.length;
     const picks: ModularVocabEntry[] = [];
-    for (let i = 0; i < 6; i += 1) {
-      picks.push(pool[(base + i * 29) % pool.length]);
+    for (let i = 0; i < 4; i += 1) {
+      picks.push(BALLOON_POOL[(base + i * 29) % BALLOON_POOL.length]);
     }
     return picks;
   }, [round]);
 
-  const target = balloons[(round * 5 + 1) % balloons.length];
+  const target = balloons[(round * 3 + 1) % balloons.length];
 
   const tapBalloon = (item: ModularVocabEntry) => {
     if (poppedCorrect || poppedWrong.includes(item.id)) return;
     if (item.id === target.id) {
       tapHaptic('success');
+      playSuccessChime();
       speakText(`${item.word}!`);
       setPoppedCorrect(true);
       setScore((s) => s + 1);
     } else {
       tapHaptic('light');
-      speakText(item.word);
+      playGentleBoop();
       setPoppedWrong((prev) => [...prev, item.id]);
     }
   };
@@ -167,9 +148,6 @@ export const InteractiveBalloonPop: React.FC<{ onFinish: () => void }> = ({ onFi
     }
   };
 
-  const floatUp = bobAnim.interpolate({ inputRange: [0, 1], outputRange: [0, -10] });
-  const floatDown = bobAnim.interpolate({ inputRange: [0, 1], outputRange: [-10, 0] });
-
   return (
     <View style={[ui.card, { gap: 14 }]}>
       <View style={styles.rowBetween}>
@@ -181,14 +159,14 @@ export const InteractiveBalloonPop: React.FC<{ onFinish: () => void }> = ({ onFi
 
       <View style={styles.promptBanner}>
         <View style={{ flex: 1, gap: 2 }}>
-          <Text style={styles.promptSub}>LISTEN AND POP THE BALLOON FOR:</Text>
+          <Text style={styles.promptSub}>TAP THE BALLOON FOR:</Text>
           <Text style={styles.promptWord}>{target.word}</Text>
         </View>
         <Pressable
           style={styles.hearBtn}
           onPress={() => {
             tapHaptic('light');
-            speakText(`Pop the balloon for ${target.word}`);
+            speakText(`Pop ${target.word}`);
           }}
         >
           <IconVolume size={16} color={COLORS.town} />
@@ -201,17 +179,13 @@ export const InteractiveBalloonPop: React.FC<{ onFinish: () => void }> = ({ onFi
           const pal = BALLOON_PALETTE[idx % BALLOON_PALETTE.length];
           const isGone = poppedWrong.includes(b.id);
           const isHit = poppedCorrect && b.id === target.id;
-          const animTranslate = idx % 2 === 0 ? floatUp : floatDown;
 
           return (
-            <Animated.View
+            <View
               key={b.id}
               style={[
                 styles.balloonWrap,
-                {
-                  transform: [{ translateY: animTranslate }],
-                  opacity: isGone ? 0.2 : 1,
-                },
+                { opacity: isGone ? 0.2 : 1 },
               ]}
             >
               <Pressable
@@ -225,16 +199,16 @@ export const InteractiveBalloonPop: React.FC<{ onFinish: () => void }> = ({ onFi
                 ]}
               >
                 {isHit ? (
-                  <IconCheck size={32} color="#14532D" strokeWidth={3} />
+                  <IconCheck size={34} color="#14532D" strokeWidth={3} />
                 ) : (
-                  <VocabWordSvg svgKey={b.svg} size={52} />
+                  <VocabWordSvg svgKey={b.svg} size={56} />
                 )}
               </Pressable>
               <View style={[styles.balloonString, { backgroundColor: pal.fill }]} />
               <Text style={styles.balloonLabel} numberOfLines={1}>
                 {b.word}
               </Text>
-            </Animated.View>
+            </View>
           );
         })}
       </View>
@@ -242,7 +216,7 @@ export const InteractiveBalloonPop: React.FC<{ onFinish: () => void }> = ({ onFi
       {poppedCorrect ? (
         <Pressable style={ui.btnPrimary} onPress={nextRound}>
           <Text style={ui.btnPrimaryText}>
-            {round + 1 >= TOTAL_ROUNDS ? 'Finish & Collect +50 XP' : 'Next Wave of Balloons'}
+            {round + 1 >= TOTAL_ROUNDS ? 'Finish & Collect +50 XP' : 'Next Balloons'}
           </Text>
         </Pressable>
       ) : null}
@@ -299,12 +273,14 @@ export const InteractiveLineConnect: React.FC<{ onFinish: () => void }> = ({ onF
 
     if (leftWord === rightWord) {
       tapHaptic('success');
+      playNoteTone(523.25);
       speakText(rightWord);
       setConnections((prev) => [...prev, { leftIdx: selectedLeft, rightIdx: rIdx }]);
       setSelectedLeft(null);
       setWrongFlash(false);
     } else {
       tapHaptic('light');
+      playGentleBoop();
       setWrongFlash(true);
       setSelectedLeft(null);
     }
@@ -488,12 +464,13 @@ export const InteractivePictureHunt: React.FC<{ onFinish: () => void }> = ({ onF
     if (!currentTarget || foundIds.includes(id)) return;
     if (id === currentTarget.id) {
       tapHaptic('success');
+      playSuccessChime();
       speakText(`Found the ${spokenName}!`);
       setWrongMsg(null);
       setFoundIds((prev) => [...prev, id]);
     } else {
       tapHaptic('light');
-      speakText(spokenName);
+      playGentleBoop();
       setWrongMsg(`That is the ${spokenName} — keep looking for the ${currentTarget.label}!`);
     }
   };
@@ -710,10 +687,6 @@ const SORT_DECK: Array<{ word: string; bin: BinType }> = [
   { word: 'Clock', bin: 'thing' },
   { word: 'Banana', bin: 'food' },
   { word: 'Frog', bin: 'animal' },
-  { word: 'Guitar', bin: 'thing' },
-  { word: 'Cheese', bin: 'food' },
-  { word: 'Owl', bin: 'animal' },
-  { word: 'Umbrella', bin: 'thing' },
 ];
 
 export const InteractiveSortBins: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
@@ -744,6 +717,7 @@ export const InteractiveSortBins: React.FC<{ onFinish: () => void }> = ({ onFini
     ]).start();
 
     if (right) {
+      playNoteTone(587.33);
       setScore((s) => s + 1);
       setFeedback('ok');
       sortTimerRef.current = setTimeout(() => {
@@ -753,8 +727,9 @@ export const InteractiveSortBins: React.FC<{ onFinish: () => void }> = ({ onFini
           setIdx((i) => i + 1);
           setFeedback(null);
         }
-      }, 360);
+      }, 300);
     } else {
+      playGentleBoop();
       setFeedback('bad');
     }
   };
@@ -958,21 +933,21 @@ const styles = StyleSheet.create({
   skyStage: {
     borderRadius: RADIUS.xl,
     backgroundColor: '#E0F2FE',
-    padding: 14,
+    padding: 16,
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-    gap: 10,
+    gap: 12,
   },
   balloonWrap: {
-    width: '30.5%',
+    width: '47.5%',
     alignItems: 'center',
-    gap: 2,
+    gap: 3,
   },
   balloonOrb: {
-    width: 74,
-    height: 74,
-    borderRadius: 37,
+    width: 84,
+    height: 84,
+    borderRadius: 42,
     borderWidth: 2.5,
     alignItems: 'center',
     justifyContent: 'center',

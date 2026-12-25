@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import {
   Unit06SceneBanner,
   Unit07SceneBanner,
@@ -151,12 +151,15 @@ import {
   PlayLabBannerSvg,
 } from './games/InteractivePlayLab';
 import {
+  AnimalPeekabooGame,
   FeedMonsterGame,
   KidsToyBannerSvg,
   MagicGardenGame,
   MusicalXylophoneGame,
+  OddOneOutGame,
   PaintTraceGame,
   RocketLaunchGame,
+  type ToyBannerKind,
 } from './games/KidsPlayGames';
 
 const ARCADE_GAMES: Array<{
@@ -171,21 +174,19 @@ const ARCADE_GAMES: Array<{
     | 'scramble'
     | 'sentence'
     | 'blitz'
-    | 'monster'
-    | 'paint'
-    | 'rocket'
-    | 'garden'
-    | 'music';
+    | ToyBannerKind;
   source: 'lab' | 'arcade' | 'toy';
   title: string;
   sub: string;
 }> = [
+  { code: 'ARCADE-ODD', kind: 'odd', source: 'toy', title: 'Odd One Out', sub: '1-tap fun: spot the card that looks different' },
+  { code: 'ARCADE-PEEK', kind: 'peekaboo', source: 'toy', title: 'Peekaboo Box', sub: 'Listen to a clue and open the surprise box' },
+  { code: 'ARCADE-PAINT', kind: 'paint', source: 'toy', title: 'Color Splash', sub: 'Tap bright paint pots to color fun pictures' },
   { code: 'ARCADE-MONSTER', kind: 'monster', source: 'toy', title: 'Feed Monster', sub: 'Feed the hungry monster yummy counted food' },
-  { code: 'ARCADE-PAINT', kind: 'paint', source: 'toy', title: 'Paint & Trace', sub: 'Finger-paint big ABC letters and numbers' },
   { code: 'ARCADE-ROCKET', kind: 'rocket', source: 'toy', title: 'Build & Blastoff', sub: 'Build a cosmic rocket and launch it to space' },
   { code: 'ARCADE-GARDEN', kind: 'garden', source: 'toy', title: 'Magic Garden', sub: 'Water seeds with matching colors to bloom' },
   { code: 'ARCADE-XYLO', kind: 'music', source: 'toy', title: 'Music Xylophone', sub: 'Play rainbow bars and English melodies' },
-  { code: 'ARCADE-BALLOON', kind: 'balloon', source: 'lab', title: 'Balloon Pop', sub: 'Tap floating balloons matching audio' },
+  { code: 'ARCADE-BALLOON', kind: 'balloon', source: 'lab', title: 'Balloon Pop', sub: 'Tap big balloons matching the word' },
   { code: 'ARCADE-HUNT', kind: 'hunt', source: 'lab', title: 'Picture Hunt', sub: 'Find hidden objects inside illustrated scenes' },
   { code: 'ARCADE-CONNECT', kind: 'connect', source: 'lab', title: 'Line Connect', sub: 'Draw matching lines from pictures to words' },
   { code: 'ARCADE-SORT', kind: 'sort', source: 'lab', title: 'Basket Sorter', sub: 'Sort cards into Food, Animals & Objects' },
@@ -350,7 +351,7 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
   onPracticeInChat,
 }) => {
   const [doneCode, setDoneCode] = useState<string | null>(null);
-  const [chFilter, setChFilter] = useState<'ALL' | 'INTERACTIVE' | 'BEGINNER' | 'L3 B1' | 'L4 C1'>('ALL');
+  const [chFilter, setChFilter] = useState<'ALL' | 'INTERACTIVE' | 'BEGINNER' | 'L3 B1' | 'L4 C1'>('INTERACTIVE');
   const doneSet = new Set(completedCodes);
   const active = activeCode;
   const completedView = active ? doneCode : null;
@@ -417,60 +418,71 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
 
   if (!active) {
     return (
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-          {(
-            [
-              ['ALL', 'All'],
-              ['INTERACTIVE', 'Interactive (14)'],
-              ['BEGINNER', 'Beginner'],
-              ['L3 B1', 'Intermediate'],
-              ['L4 C1', 'Advanced'],
-            ] as const
-          ).map(([id, label]) => (
-            <Pressable key={id} style={[ui.chip, chFilter === id && ui.chipActive]} onPress={() => setChFilter(id)}>
-              <Text style={[ui.chipText, chFilter === id && ui.chipTextActive]}>{label}</Text>
-            </Pressable>
-          ))}
-        </ScrollView>
+      <FlatList
+        data={visibleItems}
+        keyExtractor={(item) => item.code}
+        contentContainerStyle={styles.scroll}
+        showsVerticalScrollIndicator={false}
+        initialNumToRender={5}
+        maxToRenderPerBatch={4}
+        windowSize={5}
+        removeClippedSubviews
+        ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+        ListHeaderComponent={
+          <View style={{ gap: 13, marginBottom: visibleItems.length > 0 ? 12 : 0 }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+              {(
+                [
+                  ['INTERACTIVE', `Play Games (${ARCADE_GAMES.length})`],
+                  ['ALL', 'All Units'],
+                  ['BEGINNER', 'Beginner'],
+                  ['L3 B1', 'Intermediate'],
+                  ['L4 C1', 'Advanced'],
+                ] as const
+              ).map(([id, label]) => (
+                <Pressable key={id} style={[ui.chip, chFilter === id && ui.chipActive]} onPress={() => setChFilter(id)}>
+                  <Text style={[ui.chipText, chFilter === id && ui.chipTextActive]}>{label}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
 
-        {(chFilter === 'ALL' || chFilter === 'INTERACTIVE') ? (
-          <View style={{ gap: 10 }}>
-            <Text style={ui.kicker}>INTERACTIVE PLAYGROUND ({ARCADE_GAMES.length} GAMES)</Text>
-            <View style={styles.arcadeGrid}>
-              {ARCADE_GAMES.map((g) => {
-                const isDone = doneSet.has(g.code);
-                return (
-                  <Pressable
-                    key={g.code}
-                    onPress={() => {
-                      tapHaptic('light');
-                      setDoneCode(null);
-                      onSelectCode(g.code);
-                    }}
-                    style={[styles.arcadeGridCard, isDone && { borderColor: COLORS.foundations }]}
-                  >
-                    {g.source === 'toy' ? (
-                      <KidsToyBannerSvg kind={g.kind as 'monster' | 'paint' | 'rocket' | 'garden' | 'music'} height={72} />
-                    ) : g.source === 'lab' ? (
-                      <PlayLabBannerSvg kind={g.kind as 'balloon' | 'connect' | 'hunt' | 'sort' | 'clock'} height={72} />
-                    ) : (
-                      <ArcadeBannerSvg kind={g.kind as 'memory' | 'scramble' | 'sentence' | 'blitz'} height={72} />
-                    )}
-                    <Text style={styles.arcadeTitle} numberOfLines={1}>{g.title}</Text>
-                    <Text style={styles.arcadeSub} numberOfLines={2}>{g.sub}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+            {(chFilter === 'ALL' || chFilter === 'INTERACTIVE') ? (
+              <View style={{ gap: 10 }}>
+                <Text style={ui.kicker}>JOYFUL PLAYGROUND ({ARCADE_GAMES.length} GAMES)</Text>
+                <View style={styles.arcadeGrid}>
+                  {ARCADE_GAMES.map((g) => {
+                    const isDone = doneSet.has(g.code);
+                    return (
+                      <Pressable
+                        key={g.code}
+                        onPress={() => {
+                          tapHaptic('light');
+                          setDoneCode(null);
+                          onSelectCode(g.code);
+                        }}
+                        style={[styles.arcadeGridCard, isDone && { borderColor: COLORS.foundations }]}
+                      >
+                        {g.source === 'toy' ? (
+                          <KidsToyBannerSvg kind={g.kind as ToyBannerKind} height={72} />
+                        ) : g.source === 'lab' ? (
+                          <PlayLabBannerSvg kind={g.kind as 'balloon' | 'connect' | 'hunt' | 'sort' | 'clock'} height={72} />
+                        ) : (
+                          <ArcadeBannerSvg kind={g.kind as 'memory' | 'scramble' | 'sentence' | 'blitz'} height={72} />
+                        )}
+                        <Text style={styles.arcadeTitle} numberOfLines={1}>{g.title}</Text>
+                        <Text style={styles.arcadeSub} numberOfLines={2}>{g.sub}</Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+            ) : null}
           </View>
-        ) : null}
-
-        {visibleItems.map((item) => {
+        }
+        renderItem={({ item }) => {
           const isDone = doneSet.has(item.code);
           return (
             <Pressable
-              key={item.code}
               style={[styles.hubCard, isDone && { borderColor: COLORS.foundationsBorder }]}
               onPress={() => {
                 tapHaptic('light');
@@ -490,14 +502,16 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
               </View>
             </Pressable>
           );
-        })}
-      </ScrollView>
+        }}
+      />
     );
   }
 
   return (
     <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
 
+      {active === 'ARCADE-ODD' && <OddOneOutGame onFinish={() => finish('ARCADE-ODD')} />}
+      {active === 'ARCADE-PEEK' && <AnimalPeekabooGame onFinish={() => finish('ARCADE-PEEK')} />}
       {active === 'ARCADE-MONSTER' && <FeedMonsterGame onFinish={() => finish('ARCADE-MONSTER')} />}
       {active === 'ARCADE-PAINT' && <PaintTraceGame onFinish={() => finish('ARCADE-PAINT')} />}
       {active === 'ARCADE-ROCKET' && <RocketLaunchGame onFinish={() => finish('ARCADE-ROCKET')} />}

@@ -7,6 +7,8 @@ let cachedVoiceLabel = 'Natural Auto';
 let cachedEnglishVoices: Speech.Voice[] = [];
 let manualVoiceIdx = -1;
 let speakTimer: ReturnType<typeof setTimeout> | null = null;
+let lastSpeakAt = 0;
+let sharedAudioCtx: AudioContextLike | null = null;
 
 function scoreVoice(v: Speech.Voice): number {
   const lang = (v.language || '').toLowerCase();
@@ -89,7 +91,7 @@ function normalizeSpokenText(raw: string): string {
 
 export const speakText = (
   text: string,
-  options?: { rate?: number; pitch?: number },
+  options?: { rate?: number; pitch?: number; interrupt?: boolean },
 ): void => {
   const clean = normalizeSpokenText(text);
   if (!clean) return;
@@ -99,12 +101,17 @@ export const speakText = (
       clearTimeout(speakTimer);
       speakTimer = null;
     }
-    void Speech.stop();
+    const now = Date.now();
+    // Avoid blocking native Speech.stop() calls unless speech was triggered recently
+    if (options?.interrupt !== false && now - lastSpeakAt < 2200) {
+      void Speech.stop();
+    }
     speakTimer = setTimeout(() => {
       try {
         if (!cachedVoiceId) {
           void refreshEnglishVoices();
         }
+        lastSpeakAt = Date.now();
         Speech.speak(clean, {
           language: 'en-US',
           voice: cachedVoiceId,
@@ -114,14 +121,20 @@ export const speakText = (
       } catch {
         // ignore unavailable TTS engine
       }
-    }, 35);
+    }, 65);
   } catch {
     // ignore unavailable TTS engine
   }
 };
 
-export const playNoteTone = (freqHz: number): void => {
+function getSharedAudioContext(): AudioContextLike | null {
   try {
+    if (sharedAudioCtx) {
+      if (sharedAudioCtx.state === 'suspended' && sharedAudioCtx.resume) {
+        void sharedAudioCtx.resume();
+      }
+      return sharedAudioCtx;
+    }
     const g = globalThis as {
       window?: {
         AudioContext?: new () => AudioContextLike;
@@ -129,24 +142,47 @@ export const playNoteTone = (freqHz: number): void => {
       };
     };
     const Ctor = g.window?.AudioContext || g.window?.webkitAudioContext;
-    if (!Ctor) return;
-    const ctx = new Ctor();
+    if (!Ctor) return null;
+    sharedAudioCtx = new Ctor();
+    return sharedAudioCtx;
+  } catch {
+    return null;
+  }
+}
+
+export const playNoteTone = (freqHz: number): void => {
+  try {
+    const ctx = getSharedAudioContext();
+    if (!ctx) return;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(freqHz, ctx.currentTime);
     gain.gain.setValueAtTime(0.18, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start();
-    osc.stop(ctx.currentTime + 0.36);
+    osc.stop(ctx.currentTime + 0.34);
   } catch {
     // safe no-op where Web Audio API is absent
   }
 };
 
+export const playSuccessChime = (): void => {
+  const notes = [523.25, 659.25, 783.99];
+  notes.forEach((freq, i) => {
+    setTimeout(() => playNoteTone(freq), i * 75);
+  });
+};
+
+export const playGentleBoop = (): void => {
+  playNoteTone(196);
+};
+
 interface AudioContextLike {
+  state?: string;
+  resume?: () => Promise<void>;
   currentTime: number;
   destination: unknown;
   createOscillator: () => {
