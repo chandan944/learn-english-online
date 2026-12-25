@@ -45,6 +45,10 @@ import {
   type KidsGameId,
   type KidsLessonId,
 } from '../data/kids';
+import {
+  InteractiveBalloonPop,
+  InteractivePictureHunt,
+} from './games/InteractivePlayLab';
 import { COLORS, RADIUS } from '../theme/tokens';
 import { ui } from '../theme/ui';
 
@@ -401,6 +405,30 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
           <KidsScrambleGame
             onReward={() => onEarnXp?.(40)}
             onBack={() => onChangeView(null)}
+          />
+        </ScrollView>
+      );
+    }
+    if (view.gameId === 'balloon_pop') {
+      return (
+        <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+          <InteractiveBalloonPop
+            onFinish={() => {
+              onEarnXp?.(40);
+              onChangeView(null);
+            }}
+          />
+        </ScrollView>
+      );
+    }
+    if (view.gameId === 'picture_hunt') {
+      return (
+        <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+          <InteractivePictureHunt
+            onFinish={() => {
+              onEarnXp?.(40);
+              onChangeView(null);
+            }}
           />
         </ScrollView>
       );

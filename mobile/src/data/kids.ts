@@ -22,7 +22,9 @@ export type KidsGameId =
   | 'vehicle_ride'
   | 'weather_pick'
   | 'memory_flip'
-  | 'kid_scramble';
+  | 'kid_scramble'
+  | 'balloon_pop'
+  | 'picture_hunt';
 
 export interface KidsAbcEntry {
   letter: string;
@@ -173,6 +175,8 @@ export const KIDS_GAMES: KidsGameSpec[] = [
   { id: 'weather_pick', title: 'Weather Helper', shortDesc: 'Pick what fits sunny or rainy sky', color: '#0EA5E9', soft: '#E0F2FE' },
   { id: 'memory_flip', title: 'Animal Flip Pairs', shortDesc: 'Flip cute cards to find animal pairs', color: '#6D28D9', soft: '#F2EDFD' },
   { id: 'kid_scramble', title: 'Letter Scramble', shortDesc: 'Tap ABC letter blocks in order', color: '#DB2777', soft: '#FCE7F3' },
+  { id: 'balloon_pop', title: 'Balloon Sound Pop', shortDesc: 'Tap floating balloons matching voice', color: '#0EA5E9', soft: '#E0F2FE' },
+  { id: 'picture_hunt', title: 'Scene Picture Hunt', shortDesc: 'Find hidden objects inside big scenes', color: '#16A34A', soft: '#DCFCE7' },
 ];
 
 export const KIDS_ABC: KidsAbcEntry[] = [

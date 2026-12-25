@@ -142,12 +142,31 @@ import {
   ArcadeSpellScratch,
   ArcadeTrueFalseBlitz,
 } from './games/InteractiveArcadeGames';
+import {
+  InteractiveBalloonPop,
+  InteractiveClockLab,
+  InteractiveLineConnect,
+  InteractivePictureHunt,
+  InteractiveSortBins,
+  PlayLabBannerSvg,
+} from './games/InteractivePlayLab';
 
-const ARCADE_GAMES = [
-  { code: 'ARCADE-MEMORY', kind: 'memory' as const, title: 'Memory Pair Flip', sub: 'Flip picture & word cards to match 6 pairs' },
-  { code: 'ARCADE-SCRAMBLE', kind: 'scramble' as const, title: 'Word Letter Scramble', sub: 'Tap jumbled letters to spell illustrated words' },
-  { code: 'ARCADE-SENTENCE', kind: 'sentence' as const, title: 'Sentence Builder', sub: 'Snap word tiles into real English sentences' },
-  { code: 'ARCADE-BLITZ', kind: 'blitz' as const, title: 'True or False Blitz', sub: 'Fast visual picture check with streak combos' },
+const ARCADE_GAMES: Array<{
+  code: string;
+  kind: 'balloon' | 'connect' | 'hunt' | 'sort' | 'clock' | 'memory' | 'scramble' | 'sentence' | 'blitz';
+  source: 'lab' | 'arcade';
+  title: string;
+  sub: string;
+}> = [
+  { code: 'ARCADE-BALLOON', kind: 'balloon', source: 'lab', title: 'Balloon Pop', sub: 'Tap floating balloons matching audio' },
+  { code: 'ARCADE-HUNT', kind: 'hunt', source: 'lab', title: 'Picture Hunt', sub: 'Find hidden objects inside illustrated scenes' },
+  { code: 'ARCADE-CONNECT', kind: 'connect', source: 'lab', title: 'Line Connect', sub: 'Draw matching lines from pictures to words' },
+  { code: 'ARCADE-SORT', kind: 'sort', source: 'lab', title: 'Basket Sorter', sub: 'Sort cards into Food, Animals & Objects' },
+  { code: 'ARCADE-CLOCK', kind: 'clock', source: 'lab', title: 'Clock Spin Lab', sub: 'Spin real SVG clock hands to set the time' },
+  { code: 'ARCADE-MEMORY', kind: 'memory', source: 'arcade', title: 'Memory Flip', sub: 'Match 6 picture-word pairs by memory' },
+  { code: 'ARCADE-SCRAMBLE', kind: 'scramble', source: 'arcade', title: 'Word Scramble', sub: 'Tap jumbled letters to spell words' },
+  { code: 'ARCADE-SENTENCE', kind: 'sentence', source: 'arcade', title: 'Sentence Builder', sub: 'Arrange word tiles in order' },
+  { code: 'ARCADE-BLITZ', kind: 'blitz', source: 'arcade', title: 'True or False', sub: 'Rapid visual check with streak combos' },
 ];
 
 const UNIT_01_ART = require('../../assets/illustrations/unit01-intro.jpg');
@@ -304,13 +323,15 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
   onPracticeInChat,
 }) => {
   const [doneCode, setDoneCode] = useState<string | null>(null);
-  const [chFilter, setChFilter] = useState<'ALL' | 'BEGINNER' | 'L3 B1' | 'L4 C1'>('ALL');
+  const [chFilter, setChFilter] = useState<'ALL' | 'INTERACTIVE' | 'BEGINNER' | 'L3 B1' | 'L4 C1'>('ALL');
   const doneSet = new Set(completedCodes);
   const active = activeCode;
   const completedView = active ? doneCode : null;
 
   const visibleItems =
-    chFilter === 'ALL'
+    chFilter === 'INTERACTIVE'
+      ? []
+      : chFilter === 'ALL'
       ? HUB_ITEMS
       : chFilter === 'BEGINNER'
       ? HUB_ITEMS.filter((i) => i.ch.startsWith('CH'))
@@ -370,34 +391,11 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
   if (!active) {
     return (
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <View style={{ gap: 8 }}>
-          <Text style={ui.kicker}>INTERACTIVE ARCADE</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
-            {ARCADE_GAMES.map((g) => {
-              const isDone = doneSet.has(g.code);
-              return (
-                <Pressable
-                  key={g.code}
-                  onPress={() => {
-                    tapHaptic('light');
-                    setDoneCode(null);
-                    onSelectCode(g.code);
-                  }}
-                  style={[styles.arcadeCard, isDone && { borderColor: COLORS.foundations }]}
-                >
-                  <ArcadeBannerSvg kind={g.kind} height={82} />
-                  <Text style={styles.arcadeTitle}>{g.title}</Text>
-                  <Text style={styles.arcadeSub} numberOfLines={2}>{g.sub}</Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-        </View>
-
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
           {(
             [
               ['ALL', 'All'],
+              ['INTERACTIVE', 'Interactive (9)'],
               ['BEGINNER', 'Beginner'],
               ['L3 B1', 'Intermediate'],
               ['L4 C1', 'Advanced'],
@@ -408,6 +406,36 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
             </Pressable>
           ))}
         </ScrollView>
+
+        {(chFilter === 'ALL' || chFilter === 'INTERACTIVE') ? (
+          <View style={{ gap: 10 }}>
+            <Text style={ui.kicker}>INTERACTIVE PLAYGROUND ({ARCADE_GAMES.length} GAMES)</Text>
+            <View style={styles.arcadeGrid}>
+              {ARCADE_GAMES.map((g) => {
+                const isDone = doneSet.has(g.code);
+                return (
+                  <Pressable
+                    key={g.code}
+                    onPress={() => {
+                      tapHaptic('light');
+                      setDoneCode(null);
+                      onSelectCode(g.code);
+                    }}
+                    style={[styles.arcadeGridCard, isDone && { borderColor: COLORS.foundations }]}
+                  >
+                    {g.source === 'lab' ? (
+                      <PlayLabBannerSvg kind={g.kind as 'balloon' | 'connect' | 'hunt' | 'sort' | 'clock'} height={72} />
+                    ) : (
+                      <ArcadeBannerSvg kind={g.kind as 'memory' | 'scramble' | 'sentence' | 'blitz'} height={72} />
+                    )}
+                    <Text style={styles.arcadeTitle} numberOfLines={1}>{g.title}</Text>
+                    <Text style={styles.arcadeSub} numberOfLines={2}>{g.sub}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        ) : null}
 
         {visibleItems.map((item) => {
           const isDone = doneSet.has(item.code);
@@ -441,6 +469,11 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
   return (
     <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
 
+      {active === 'ARCADE-BALLOON' && <InteractiveBalloonPop onFinish={() => finish('ARCADE-BALLOON')} />}
+      {active === 'ARCADE-HUNT' && <InteractivePictureHunt onFinish={() => finish('ARCADE-HUNT')} />}
+      {active === 'ARCADE-CONNECT' && <InteractiveLineConnect onFinish={() => finish('ARCADE-CONNECT')} />}
+      {active === 'ARCADE-SORT' && <InteractiveSortBins onFinish={() => finish('ARCADE-SORT')} />}
+      {active === 'ARCADE-CLOCK' && <InteractiveClockLab onFinish={() => finish('ARCADE-CLOCK')} />}
       {active === 'ARCADE-MEMORY' && <ArcadeMemoryMatch onFinish={() => finish('ARCADE-MEMORY')} />}
       {active === 'ARCADE-SCRAMBLE' && <ArcadeSpellScratch onFinish={() => finish('ARCADE-SCRAMBLE')} />}
       {active === 'ARCADE-SENTENCE' && <ArcadeSentenceBuilder onFinish={() => finish('ARCADE-SENTENCE')} />}
@@ -513,8 +546,9 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
 
 const styles = StyleSheet.create({
   scroll: { padding: 16, paddingBottom: 30, gap: 13 },
-  arcadeCard: {
-    width: 176,
+  arcadeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  arcadeGridCard: {
+    width: '48.3%',
     borderRadius: RADIUS.lg,
     backgroundColor: COLORS.elevated,
     borderWidth: 1.5,
