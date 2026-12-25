@@ -23,6 +23,7 @@ import { speakText, tapHaptic } from '../core/adapters';
 import { Unit20SceneBanner } from '../components/TownVisuals';
 import { Unit36SceneBanner } from '../components/Chapter6Visuals';
 import { Unit48SceneBanner } from '../components/Chapter7Visuals';
+import { CafeBannerSvg } from './games/CafeSimulation';
 import { LEVEL_1_CHAPTERS, LEVEL_1_UNITS } from '../data/level1';
 import type { ChapterId, CurriculumUnit } from '../data/pathTypes';
 import { COLORS, RADIUS } from '../theme/tokens';
@@ -150,6 +151,32 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                 </Pressable>
               </View>
             </View>
+
+            {/* Real-World Conversation Simulation (1 Scenario) */}
+            <Pressable
+              style={[
+                styles.simBannerCard,
+                doneSet.has('SIM-CAFE') && { borderColor: COLORS.foundations },
+              ]}
+              onPress={() => {
+                tapHaptic('light');
+                onLaunchUnitGame('SIM-CAFE');
+              }}
+            >
+              <CafeBannerSvg height={74} />
+              <View style={styles.simBannerBody}>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={[styles.eyebrow, { color: COLORS.foundations }]}>
+                    REAL-WORLD CONVERSATION · LIVE ROLEPLAY
+                  </Text>
+                  <Text style={styles.unitTitle}>At Sunny Cafe</Text>
+                  <Text style={styles.unitSub} numberOfLines={1}>
+                    Practice ordering drinks, snacks & paying step by step
+                  </Text>
+                </View>
+                <IconChevronRight size={17} color={COLORS.foundations} />
+              </View>
+            </Pressable>
 
             {/* Simple Chapter Filter */}
             <View style={styles.controls}>
@@ -429,6 +456,8 @@ export const PathScreen: React.FC<PathScreenProps> = ({
 const styles = StyleSheet.create({
   scroll: { padding: 16, paddingBottom: 28, gap: 18 },
   heroCardOuter: { borderRadius: RADIUS.xl, overflow: 'hidden', borderWidth: 1, borderColor: COLORS.borderSubtle, backgroundColor: COLORS.elevated },
+  simBannerCard: { borderRadius: RADIUS.xl, overflow: 'hidden', borderWidth: 1.5, borderColor: COLORS.foundationsBorder, backgroundColor: COLORS.elevated },
+  simBannerBody: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 },
   heroArt: { width: '100%', height: 158 },
   hero: { padding: 15, gap: 10 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },

@@ -161,6 +161,7 @@ import {
   RocketLaunchGame,
   type ToyBannerKind,
 } from './games/KidsPlayGames';
+import { CafeBannerSvg, CafeSimulation } from './games/CafeSimulation';
 
 const ARCADE_GAMES: Array<{
   code: string;
@@ -329,6 +330,7 @@ const renderCover = (code: string, h = 128) => {
 };
 
 export function getGameTitle(code: string): string {
+  if (code === 'SIM-CAFE') return 'At Sunny Cafe';
   const arcade = ARCADE_GAMES.find((a) => a.code === code);
   if (arcade) return arcade.title;
   const item = HUB_ITEMS.find((x) => x.code === code);
@@ -340,7 +342,7 @@ interface GameHubScreenProps {
   completedCodes: string[];
   onSelectCode: (code: string | null) => void;
   onMarkComplete: (code: string) => void;
-  onPracticeInChat: () => void;
+  onPracticeInChat: (phrase?: string) => void;
 }
 
 export const GameHubScreen: React.FC<GameHubScreenProps> = ({
@@ -397,7 +399,7 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
                 <Text style={ui.btnPrimaryText}>Next: {next.title}</Text>
               </Pressable>
             )}
-            <Pressable style={ui.btnSecondary} onPress={onPracticeInChat}>
+            <Pressable style={ui.btnSecondary} onPress={() => onPracticeInChat()}>
               <IconMessage size={15} color={COLORS.ink} />
               <Text style={ui.btnSecondaryText}>Say Hi to a Friend</Text>
             </Pressable>
@@ -447,33 +449,65 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
             </ScrollView>
 
             {(chFilter === 'ALL' || chFilter === 'INTERACTIVE') ? (
-              <View style={{ gap: 10 }}>
-                <Text style={ui.kicker}>JOYFUL PLAYGROUND ({ARCADE_GAMES.length} GAMES)</Text>
-                <View style={styles.arcadeGrid}>
-                  {ARCADE_GAMES.map((g) => {
-                    const isDone = doneSet.has(g.code);
-                    return (
-                      <Pressable
-                        key={g.code}
-                        onPress={() => {
-                          tapHaptic('light');
-                          setDoneCode(null);
-                          onSelectCode(g.code);
-                        }}
-                        style={[styles.arcadeGridCard, isDone && { borderColor: COLORS.foundations }]}
-                      >
-                        {g.source === 'toy' ? (
-                          <KidsToyBannerSvg kind={g.kind as ToyBannerKind} height={72} />
-                        ) : g.source === 'lab' ? (
-                          <PlayLabBannerSvg kind={g.kind as 'balloon' | 'connect' | 'hunt' | 'sort' | 'clock'} height={72} />
-                        ) : (
-                          <ArcadeBannerSvg kind={g.kind as 'memory' | 'scramble' | 'sentence' | 'blitz'} height={72} />
-                        )}
-                        <Text style={styles.arcadeTitle} numberOfLines={1}>{g.title}</Text>
-                        <Text style={styles.arcadeSub} numberOfLines={2}>{g.sub}</Text>
-                      </Pressable>
-                    );
-                  })}
+              <View style={{ gap: 13 }}>
+                {/* Featured Real-World Simulation Section (First Scenario) */}
+                <View style={{ gap: 8 }}>
+                  <Text style={ui.kicker}>REAL-WORLD CONVERSATION (1)</Text>
+                  <Pressable
+                    onPress={() => {
+                      tapHaptic('light');
+                      setDoneCode(null);
+                      onSelectCode('SIM-CAFE');
+                    }}
+                    style={[
+                      styles.simFeatureCard,
+                      doneSet.has('SIM-CAFE') && { borderColor: COLORS.foundations },
+                    ]}
+                  >
+                    <CafeBannerSvg height={96} />
+                    <View style={styles.simCardBody}>
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <Text style={styles.meta}>
+                          LIVE ROLEPLAY · 6 TURNS{doneSet.has('SIM-CAFE') ? ' · DONE' : ''}
+                        </Text>
+                        <Text style={styles.title}>At Sunny Cafe</Text>
+                        <Text style={styles.sub} numberOfLines={2}>
+                          Order coffee, iced tea or juice, pick a snack, and pay step by step.
+                        </Text>
+                      </View>
+                      <IconChevronRight size={18} color={COLORS.foundations} />
+                    </View>
+                  </Pressable>
+                </View>
+
+                <View style={{ gap: 10 }}>
+                  <Text style={ui.kicker}>JOYFUL PLAYGROUND ({ARCADE_GAMES.length} GAMES)</Text>
+                  <View style={styles.arcadeGrid}>
+                    {ARCADE_GAMES.map((g) => {
+                      const isDone = doneSet.has(g.code);
+                      return (
+                        <Pressable
+                          key={g.code}
+                          onPress={() => {
+                            tapHaptic('light');
+                            setDoneCode(null);
+                            onSelectCode(g.code);
+                          }}
+                          style={[styles.arcadeGridCard, isDone && { borderColor: COLORS.foundations }]}
+                        >
+                          {g.source === 'toy' ? (
+                            <KidsToyBannerSvg kind={g.kind as ToyBannerKind} height={72} />
+                          ) : g.source === 'lab' ? (
+                            <PlayLabBannerSvg kind={g.kind as 'balloon' | 'connect' | 'hunt' | 'sort' | 'clock'} height={72} />
+                          ) : (
+                            <ArcadeBannerSvg kind={g.kind as 'memory' | 'scramble' | 'sentence' | 'blitz'} height={72} />
+                          )}
+                          <Text style={styles.arcadeTitle} numberOfLines={1}>{g.title}</Text>
+                          <Text style={styles.arcadeSub} numberOfLines={2}>{g.sub}</Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
                 </View>
               </View>
             ) : null}
@@ -503,6 +537,15 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
             </Pressable>
           );
         }}
+      />
+    );
+  }
+
+  if (active === 'SIM-CAFE') {
+    return (
+      <CafeSimulation
+        onFinish={() => onMarkComplete('SIM-CAFE')}
+        onPracticeInChat={(phrase) => onPracticeInChat(phrase)}
       />
     );
   }
@@ -594,6 +637,14 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
 
 const styles = StyleSheet.create({
   scroll: { padding: 16, paddingBottom: 30, gap: 13 },
+  simFeatureCard: {
+    borderRadius: RADIUS.xl,
+    backgroundColor: COLORS.elevated,
+    borderWidth: 1.5,
+    borderColor: COLORS.foundationsBorder,
+    overflow: 'hidden',
+  },
+  simCardBody: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 13 },
   arcadeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   arcadeGridCard: {
     width: '48.3%',

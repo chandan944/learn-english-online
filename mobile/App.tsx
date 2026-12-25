@@ -637,7 +637,7 @@ export default function App() {
               completedCodes={completed}
               onSelectCode={setGameTarget}
               onMarkComplete={markComplete}
-              onPracticeInChat={() => openChat(firstFriendId)}
+              onPracticeInChat={(phrase) => openChat(firstFriendId, phrase)}
             />
           )}
           {tab === 'vocabs' && (
