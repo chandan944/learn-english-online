@@ -17,9 +17,11 @@ import {
 } from '../components/Icons';
 import { VocabCategoryDiagramCard } from '../components/vocabs/VocabDiagramRenderer';
 import {
+  getStageMeta,
   VocabHeroVisualBanner,
   VocabLevelArtwork,
   VocabStageBanner,
+  VocabWordBackdrop,
 } from '../components/vocabs/VocabPathVisuals';
 import { VocabWordSvg } from '../components/vocabs/VocabWordSvg';
 import { speakText, tapHaptic } from '../core/adapters';
@@ -116,6 +118,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
   onPracticeInChat,
 }) => {
   const [query, setQuery] = useState('');
+  const [stageFilter, setStageFilter] = useState<number | null>(null);
   const [spotlightId, setSpotlightId] = useState<string>(ALL_VOCAB_WORDS[0].id);
   const [learnedIds, setLearnedIds] = useState<Record<string, boolean>>({});
   const [learnedByCat, setLearnedByCat] = useState<Record<string, number>>({});
@@ -231,6 +234,10 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
   // QUIZ SCREEN (uses the single top App header + Back button)
   // ============================================================
   if (view?.mode === 'quiz') {
+    const quizCat = CATEGORY_MAP[quizItem.catId];
+    const quizAcc =
+      quizScore.total > 0 ? Math.round((quizScore.correct / quizScore.total) * 100) : null;
+
     return (
       <ScrollView
         style={styles.screen}
@@ -239,18 +246,29 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
       >
         <View style={[ui.card, styles.quizCard]}>
           <View style={styles.rowBetween}>
-            <Text style={ui.kicker}>SCORE</Text>
+            <View style={[styles.topicTagPill, { backgroundColor: quizCat.soft }]}>
+              <Text style={[styles.topicTagText, { color: quizCat.color }]}>
+                {quizCat.num} · {quizCat.title}
+              </Text>
+            </View>
             <View style={ui.badge}>
               <Text style={ui.badgeText}>
-                {quizScore.correct} / {quizScore.total}
+                {quizScore.correct}/{quizScore.total}
+                {quizAcc !== null ? ` (${quizAcc}%)` : ''}
               </Text>
             </View>
           </View>
 
           <Text style={styles.quizPromptTitle}>What is this picture?</Text>
 
-          <View style={styles.quizPictureBox}>
-            <VocabWordSvg svgKey={quizItem.svg} size={116} />
+          <View
+            style={[
+              styles.quizPictureBox,
+              { backgroundColor: quizCat.soft, borderColor: `${quizCat.color}55` },
+            ]}
+          >
+            <VocabWordBackdrop catId={quizCat.id} color={quizCat.color} size={156} />
+            <VocabWordSvg svgKey={quizItem.svg} size={118} />
           </View>
 
           <Text style={styles.quizHintText}>{quizItem.hint}</Text>
@@ -281,9 +299,9 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
                 border = COLORS.foundations;
                 txtColor = COLORS.foundations;
               } else if (picked && !isAnswer) {
-                bg = COLORS.homeSoft;
-                border = COLORS.home;
-                txtColor = COLORS.home;
+                bg = COLORS.abilitiesSoft;
+                border = COLORS.abilities;
+                txtColor = COLORS.abilities;
               }
 
               return (
@@ -324,6 +342,19 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
     const idx = VOCAB_CATEGORIES.findIndex((c) => c.id === activeCategory.id);
     const nextCat = idx >= 0 && idx + 1 < VOCAB_CATEGORIES.length ? VOCAB_CATEGORIES[idx + 1] : null;
     const isSpotlightLearned = Boolean(learnedIds[spotlight.id]);
+    const spotIndex = Math.max(
+      0,
+      topicWords.findIndex((w) => w.id === spotlight.id),
+    );
+    const stepSpotlight = (delta: number) => {
+      if (topicWords.length === 0) return;
+      const target = topicWords[(spotIndex + delta + topicWords.length) % topicWords.length];
+      if (target) {
+        tapHaptic('light');
+        setSpotlightId(target.id);
+        speakText(target.word);
+      }
+    };
 
     const renderTopicHeader = () => (
       <View style={styles.topicHeaderStack}>
@@ -332,10 +363,45 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
           onSelectWord={handleSelectWordName}
         />
 
-        <View style={[ui.card, styles.spotlightCard]}>
+        <View
+          style={[
+            ui.card,
+            styles.spotlightCard,
+            { borderColor: `${activeCategory.color}44` },
+          ]}
+        >
+          <View style={styles.rowBetween}>
+            <View style={[styles.topicTagPill, { backgroundColor: activeCategory.soft }]}>
+              <Text style={[styles.topicTagText, { color: activeCategory.color }]}>
+                WORD {spotIndex + 1} OF {topicWords.length}
+              </Text>
+            </View>
+            <View style={styles.stepPagerRow}>
+              <Pressable onPress={() => stepSpotlight(-1)} style={styles.stepPagerBtn}>
+                <Text style={styles.stepPagerTxt}>Prev</Text>
+              </Pressable>
+              <Pressable onPress={() => stepSpotlight(1)} style={styles.stepPagerBtn}>
+                <Text style={styles.stepPagerTxt}>Next</Text>
+              </Pressable>
+            </View>
+          </View>
+
           <View style={styles.spotlightTopRow}>
-            <View style={styles.spotlightArtBox}>
-              <VocabWordSvg svgKey={spotlight.svg} size={82} />
+            <View
+              style={[
+                styles.spotlightArtBox,
+                {
+                  backgroundColor: activeCategory.soft,
+                  borderColor: `${activeCategory.color}55`,
+                },
+              ]}
+            >
+              <VocabWordBackdrop
+                catId={activeCategory.id}
+                color={activeCategory.color}
+                size={106}
+              />
+              <VocabWordSvg svgKey={spotlight.svg} size={86} />
             </View>
             <View style={styles.spotlightInfo}>
               <View style={styles.wordTitleRow}>
@@ -433,7 +499,15 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
               <View style={styles.stepIndexBadge}>
                 <Text style={styles.stepIndexText}>{index + 1}</Text>
               </View>
-              <View style={styles.wordSvgFrame}>
+              <View
+                style={[
+                  styles.wordSvgFrame,
+                  {
+                    backgroundColor: activeCategory.soft,
+                    borderColor: `${activeCategory.color}30`,
+                  },
+                ]}
+              >
                 <VocabWordSvg svgKey={item.svg} size={52} />
               </View>
               <View style={styles.wordTextCol}>
@@ -477,12 +551,22 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
   const overallPct = Math.round((learnedTotal / ALL_VOCAB_WORDS.length) * 100);
   const isSearching = query.trim().length > 0;
 
-  const heroPreviewKeys = CAT_PREVIEW_KEYS[nextTopic.id] ?? [];
+  const heroPreviewItems = CAT_PREVIEW_ENTRIES[nextTopic.id] ?? [];
+  const visibleStages = stageFilter
+    ? WAVE_GROUPS.filter((g) => g.wave === stageFilter)
+    : WAVE_GROUPS;
 
   const mainHeader = (
-    <View style={{ gap: 14, marginBottom: 4 }}>
+    <View style={{ gap: 12, marginBottom: 4 }}>
       <View style={[ui.card, styles.pathHeroCard]}>
-        <VocabHeroVisualBanner topic={nextTopic} previewSvgKeys={heroPreviewKeys} />
+        <VocabHeroVisualBanner
+          topic={nextTopic}
+          previewItems={heroPreviewItems}
+          onPressWord={(word) => {
+            tapHaptic('light');
+            speakText(word);
+          }}
+        />
         <View style={styles.rowBetween}>
           <Text style={ui.kicker}>NEXT STEP · TOPIC {nextTopic.num}</Text>
           <View style={styles.masteryBadge}>
@@ -541,7 +625,52 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
 
       {isSearching ? (
         <Text style={styles.waveHeading}>Results ({searchMatches.length})</Text>
-      ) : null}
+      ) : (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.stageChipsRow}
+        >
+          <Pressable
+            onPress={() => {
+              tapHaptic('light');
+              setStageFilter(null);
+            }}
+            style={[ui.chip, stageFilter === null && ui.chipActive]}
+          >
+            <Text style={[ui.chipText, stageFilter === null && ui.chipTextActive]}>
+              All 12 Stages
+            </Text>
+          </Pressable>
+          {WAVE_GROUPS.map((g) => {
+            const meta = getStageMeta(g.wave);
+            const active = stageFilter === g.wave;
+            return (
+              <Pressable
+                key={g.wave}
+                onPress={() => {
+                  tapHaptic('light');
+                  setStageFilter(active ? null : g.wave);
+                }}
+                style={[
+                  ui.chip,
+                  active && { backgroundColor: meta.accent, borderColor: meta.accent },
+                ]}
+              >
+                <View
+                  style={[
+                    styles.stageChipDot,
+                    { backgroundColor: active ? '#FFFFFF' : meta.accent },
+                  ]}
+                />
+                <Text style={[ui.chipText, active && ui.chipTextActive]}>
+                  {g.wave}. {meta.short}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      )}
     </View>
   );
 
@@ -572,7 +701,12 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
               }}
               style={styles.wordCard}
             >
-              <View style={styles.wordSvgFrame}>
+              <View
+                style={[
+                  styles.wordSvgFrame,
+                  { backgroundColor: cat.soft, borderColor: `${cat.color}30` },
+                ]}
+              >
                 <VocabWordSvg svgKey={item.svg} size={50} />
               </View>
               <View style={styles.wordTextCol}>
@@ -601,13 +735,13 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
   return (
     <FlatList
       style={styles.screen}
-      data={WAVE_GROUPS}
+      data={visibleStages}
       keyExtractor={(group) => String(group.wave)}
       contentContainerStyle={styles.pathScroll}
       showsVerticalScrollIndicator={false}
-      initialNumToRender={3}
-      maxToRenderPerBatch={3}
-      windowSize={5}
+      initialNumToRender={2}
+      maxToRenderPerBatch={2}
+      windowSize={4}
       removeClippedSubviews
       ListHeaderComponent={mainHeader}
       renderItem={({ item: group }) => {
@@ -626,6 +760,11 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
               wave={group.wave}
               learnedInStage={learnedInStage}
               totalInStage={totalInStage}
+              catDots={group.categories.map((c) => {
+                const done = learnedByCat[c.id] || 0;
+                const tot = CAT_TOTALS[c.id] || 50;
+                return { id: c.id, done: done >= tot, started: done > 0 };
+              })}
             />
             <View style={styles.pathRail}>
               {group.categories.map((cat, idx) => {
@@ -775,6 +914,8 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.subtle,
   },
   clearBtnText: { fontSize: 12, fontWeight: '700', color: COLORS.inkSecondary },
+  stageChipsRow: { flexDirection: 'row', gap: 7, paddingVertical: 2 },
+  stageChipDot: { width: 7, height: 7, borderRadius: 3.5 },
   waveBlock: { gap: 10, marginTop: 6 },
   waveHeading: {
     fontSize: 12,
@@ -855,16 +996,45 @@ const styles = StyleSheet.create({
   listContent: { padding: 16, paddingBottom: 36, gap: 10 },
   topicHeaderStack: { gap: 12, marginBottom: 4 },
   spotlightCard: { gap: 12 },
-  spotlightTopRow: { flexDirection: 'row', gap: 12, alignItems: 'center' },
-  spotlightArtBox: {
-    width: 90,
-    height: 90,
-    borderRadius: RADIUS.lg,
+  topicTagPill: {
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: RADIUS.pill,
+  },
+  topicTagText: {
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.4,
+  },
+  stepPagerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  stepPagerBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: RADIUS.pill,
     backgroundColor: COLORS.subtle,
     borderWidth: 1,
+    borderColor: COLORS.borderDefault,
+  },
+  stepPagerTxt: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: COLORS.ink,
+  },
+  spotlightTopRow: { flexDirection: 'row', gap: 12, alignItems: 'center' },
+  spotlightArtBox: {
+    width: 106,
+    height: 106,
+    borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.subtle,
+    borderWidth: 1.5,
     borderColor: COLORS.borderSubtle,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
   spotlightInfo: { flex: 1, gap: 4 },
   wordTitleRow: {
@@ -962,14 +1132,15 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   quizPictureBox: {
-    width: 144,
-    height: 144,
+    width: 156,
+    height: 156,
     borderRadius: RADIUS.xl,
     backgroundColor: COLORS.subtle,
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: COLORS.borderDefault,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
   quizHintText: { fontSize: 14, color: COLORS.inkSecondary, textAlign: 'center' },
   quizAudioBtn: {

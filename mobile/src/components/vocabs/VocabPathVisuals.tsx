@@ -1,5 +1,5 @@
 import React, { memo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, {
   Circle,
   Ellipse,
@@ -15,6 +15,7 @@ import type { VocabCatId, VocabCategorySpec } from '../../data/vocabs/types';
 import { COLORS, RADIUS } from '../../theme/tokens';
 
 export interface StageMeta {
+  short: string;
   title: string;
   subtitle: string;
   accent: string;
@@ -23,18 +24,18 @@ export interface StageMeta {
 }
 
 export const VOCAB_STAGE_META: Record<number, StageMeta> = {
-  1: { title: 'Foundations & People', subtitle: 'Greetings, numbers, clock & family', accent: '#0F766E', bg: '#E6F4F1', border: '#B5DDD5' },
-  2: { title: 'Body & Wellness', subtitle: 'Anatomy, senses & medical care', accent: '#BE123C', bg: '#FCECEF', border: '#F2C2CE' },
-  3: { title: 'Cozy Home & Living', subtitle: 'Rooms, bedroom, bath & chores', accent: '#4D7C0F', bg: '#EEF6E2', border: '#CAE0AA' },
-  4: { title: 'Kitchen & Dining', subtitle: 'Cookware, meals, drinks & sweets', accent: '#C2410C', bg: '#FDF0E6', border: '#F4C9AE' },
-  5: { title: 'Fresh Market & Harvest', subtitle: 'Fruits, veggies, dairy & seafood', accent: '#047857', bg: '#E6F6EE', border: '#B2DFC8' },
-  6: { title: 'Style & Color Studio', subtitle: 'Clothes, wearables & textures', accent: '#0369A1', bg: '#E7F2FA', border: '#B4D6EE' },
-  7: { title: 'Shops, Money & Town', subtitle: 'Markets, banking & city landmarks', accent: '#0F766E', bg: '#E5F5F3', border: '#B2DDD6' },
-  8: { title: 'Travel & Navigation', subtitle: 'Flights, roads & compass maps', accent: '#1D4ED8', bg: '#EAF1FE', border: '#BFCFFA' },
-  9: { title: 'Work, Office & Campus', subtitle: 'Careers, meetings & study desk', accent: '#6D28D9', bg: '#F2ECFD', border: '#D4C2F8' },
-  10: { title: 'Tech, Wildlife & Earth', subtitle: 'Devices, animals & sky seasons', accent: '#047857', bg: '#E6F5EE', border: '#B3DEC8' },
-  11: { title: 'Sports, Arts & Craft', subtitle: 'Games, music & workshop tools', accent: '#7C3AED', bg: '#F2EBFE', border: '#D5C3FA' },
-  12: { title: 'Space, Joy & Actions', subtitle: 'Planets, festivals & daily verbs', accent: '#4338CA', bg: '#EBEFFD', border: '#C1C9F7' },
+  1: { short: 'Basics', title: 'Foundations & People', subtitle: 'Greetings, numbers, clock & family', accent: '#0F766E', bg: '#E6F4F1', border: '#B5DDD5' },
+  2: { short: 'Body', title: 'Body & Wellness', subtitle: 'Anatomy, senses & medical care', accent: '#BE123C', bg: '#FCECEF', border: '#F2C2CE' },
+  3: { short: 'Home', title: 'Cozy Home & Living', subtitle: 'Rooms, bedroom, bath & chores', accent: '#4D7C0F', bg: '#EEF6E2', border: '#CAE0AA' },
+  4: { short: 'Kitchen', title: 'Kitchen & Dining', subtitle: 'Cookware, meals, drinks & sweets', accent: '#C2410C', bg: '#FDF0E6', border: '#F4C9AE' },
+  5: { short: 'Market', title: 'Fresh Market & Harvest', subtitle: 'Fruits, veggies, dairy & seafood', accent: '#047857', bg: '#E6F6EE', border: '#B2DFC8' },
+  6: { short: 'Style', title: 'Style & Color Studio', subtitle: 'Clothes, wearables & textures', accent: '#0369A1', bg: '#E7F2FA', border: '#B4D6EE' },
+  7: { short: 'Town', title: 'Shops, Money & Town', subtitle: 'Markets, banking & city landmarks', accent: '#0F766E', bg: '#E5F5F3', border: '#B2DDD6' },
+  8: { short: 'Travel', title: 'Travel & Navigation', subtitle: 'Flights, roads & compass maps', accent: '#1D4ED8', bg: '#EAF1FE', border: '#BFCFFA' },
+  9: { short: 'Work', title: 'Work, Office & Campus', subtitle: 'Careers, meetings & study desk', accent: '#6D28D9', bg: '#F2ECFD', border: '#D4C2F8' },
+  10: { short: 'Nature', title: 'Tech, Wildlife & Earth', subtitle: 'Devices, animals & sky seasons', accent: '#047857', bg: '#E6F5EE', border: '#B3DEC8' },
+  11: { short: 'Play & Art', title: 'Sports, Arts & Craft', subtitle: 'Games, music & workshop tools', accent: '#7C3AED', bg: '#F2EBFE', border: '#D5C3FA' },
+  12: { short: 'Cosmos', title: 'Space, Joy & Actions', subtitle: 'Planets, festivals & daily verbs', accent: '#4338CA', bg: '#EBEFFD', border: '#C1C9F7' },
 };
 
 export function getStageMeta(wave: number): StageMeta {
@@ -371,6 +372,14 @@ const LevelBackdropSvg: React.FC<{ kind: MotifKind; color: string; size?: number
   );
 });
 
+export const VocabWordBackdrop: React.FC<{
+  catId: VocabCatId;
+  color: string;
+  size?: number;
+}> = memo(({ catId, color, size = 64 }) => (
+  <LevelBackdropSvg kind={LEVEL_MOTIF[catId] ?? 'sunburst'} color={color} size={size} />
+));
+
 export const VocabLevelArtwork: React.FC<{
   cat: VocabCategorySpec;
   heroSvgKey?: string;
@@ -565,7 +574,8 @@ export const VocabStageBanner: React.FC<{
   wave: number;
   learnedInStage: number;
   totalInStage: number;
-}> = memo(({ wave, learnedInStage, totalInStage }) => {
+  catDots?: { id: string; done: boolean; started: boolean }[];
+}> = memo(({ wave, learnedInStage, totalInStage, catDots }) => {
   const meta = getStageMeta(wave);
   return (
     <View
@@ -582,9 +592,28 @@ export const VocabStageBanner: React.FC<{
           </View>
           <View style={styles.stageCountPill}>
             <Text style={[styles.stageCountText, { color: meta.accent }]}>
-              {learnedInStage}/{totalInStage} words
+              {learnedInStage}/{totalInStage}
             </Text>
           </View>
+          {catDots && catDots.length > 0 ? (
+            <View style={styles.stageDotsWrap}>
+              {catDots.map((dot) => (
+                <View
+                  key={dot.id}
+                  style={[
+                    styles.stageStepDot,
+                    {
+                      backgroundColor: dot.done
+                        ? meta.accent
+                        : dot.started
+                        ? `${meta.accent}70`
+                        : 'rgba(23,23,20,0.16)',
+                    },
+                  ]}
+                />
+              ))}
+            </View>
+          ) : null}
         </View>
         <Text style={styles.stageTitle} numberOfLines={1}>
           {meta.title}
@@ -602,31 +631,48 @@ export const VocabStageBanner: React.FC<{
 // ============================================================
 export const VocabHeroVisualBanner: React.FC<{
   topic: VocabCategorySpec;
-  previewSvgKeys: string[];
-}> = memo(({ topic, previewSvgKeys }) => {
-  const mainKey = previewSvgKeys[0];
-  const sideKeyA = previewSvgKeys[1];
-  const sideKeyB = previewSvgKeys[2];
+  previewItems: { word: string; svg: string }[];
+  onPressWord?: (word: string) => void;
+}> = memo(({ topic, previewItems, onPressWord }) => {
+  const mainItem = previewItems[0];
+  const sideA = previewItems[1];
+  const sideB = previewItems[2];
   const meta = getStageMeta(topic.wave);
 
   return (
     <View style={[styles.heroBanner, { backgroundColor: topic.soft, borderColor: `${topic.color}38` }]}>
-      <StageSceneSvg wave={topic.wave} accent={topic.color} height={110} />
+      <StageSceneSvg wave={topic.wave} accent={topic.color} height={116} />
       <View style={styles.heroShowcaseRow}>
-        <View style={styles.heroSideOrb}>
-          {sideKeyA ? <VocabWordSvg svgKey={sideKeyA} size={28} /> : null}
-        </View>
-        <View style={[styles.heroMainOrb, { borderColor: topic.color }]}>
-          <LevelBackdropSvg kind={LEVEL_MOTIF[topic.id] ?? 'sunburst'} color={topic.color} size={66} />
-          {mainKey ? <VocabWordSvg svgKey={mainKey} size={48} /> : null}
-        </View>
-        <View style={styles.heroSideOrb}>
-          {sideKeyB ? <VocabWordSvg svgKey={sideKeyB} size={28} /> : null}
-        </View>
+        <Pressable
+          onPress={() => sideA && onPressWord?.(sideA.word)}
+          disabled={!sideA || !onPressWord}
+          style={({ pressed }) => [styles.heroSideOrb, pressed && { opacity: 0.78 }]}
+        >
+          {sideA ? <VocabWordSvg svgKey={sideA.svg} size={28} /> : null}
+        </Pressable>
+        <Pressable
+          onPress={() => mainItem && onPressWord?.(mainItem.word)}
+          disabled={!mainItem || !onPressWord}
+          style={({ pressed }) => [
+            styles.heroMainOrb,
+            { borderColor: topic.color },
+            pressed && { transform: [{ scale: 0.96 }] },
+          ]}
+        >
+          <LevelBackdropSvg kind={LEVEL_MOTIF[topic.id] ?? 'sunburst'} color={topic.color} size={68} />
+          {mainItem ? <VocabWordSvg svgKey={mainItem.svg} size={48} /> : null}
+        </Pressable>
+        <Pressable
+          onPress={() => sideB && onPressWord?.(sideB.word)}
+          disabled={!sideB || !onPressWord}
+          style={({ pressed }) => [styles.heroSideOrb, pressed && { opacity: 0.78 }]}
+        >
+          {sideB ? <VocabWordSvg svgKey={sideB.svg} size={28} /> : null}
+        </Pressable>
       </View>
       <View style={styles.heroMetaPill}>
         <Text style={[styles.heroMetaPillText, { color: topic.color }]}>
-          Stage {topic.wave}: {meta.title}
+          Stage {topic.wave}: {meta.title} · Tap picture to hear
         </Text>
       </View>
     </View>
@@ -681,6 +727,17 @@ const styles = StyleSheet.create({
     fontSize: 10.5,
     fontWeight: '800',
   },
+  stageDotsWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginLeft: 2,
+  },
+  stageStepDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+  },
   stageTitle: {
     fontSize: 15.5,
     fontWeight: '800',
@@ -695,7 +752,7 @@ const styles = StyleSheet.create({
   heroBanner: {
     borderRadius: RADIUS.md,
     borderWidth: 1,
-    height: 110,
+    height: 116,
     paddingHorizontal: 12,
     paddingVertical: 10,
     justifyContent: 'space-between',
@@ -708,8 +765,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   heroMainOrb: {
-    width: 66,
-    height: 66,
+    width: 68,
+    height: 68,
     borderRadius: 18,
     backgroundColor: '#FFFFFF',
     borderWidth: 2,

@@ -1,4 +1,5 @@
 import React, { memo } from 'react';
+import { WaveTileBg } from './WaveTileBg';
 import Svg, {
   Circle,
   Ellipse,
@@ -1374,6 +1375,7 @@ export const Wave11WordSvg: React.FC<{ svgKey: string; size?: number }> = memo((
 
   return (
     <Svg width={size} height={size} viewBox="0 0 64 64">
+      <WaveTileBg svgKey={svgKey} />
       {renderIcon()}
     </Svg>
   );

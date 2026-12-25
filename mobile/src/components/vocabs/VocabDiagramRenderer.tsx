@@ -12,9 +12,19 @@ import Svg, {
   Text as SvgText,
 } from 'react-native-svg';
 import { IconVolume } from '../Icons';
+import { VocabWordSvg } from './VocabWordSvg';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { ALL_VOCAB_WORDS } from '../../data/vocabs/allWords';
 import { VocabCategorySpec } from '../../data/vocabs/types';
 import { COLORS, RADIUS } from '../../theme/tokens';
+
+const DIAGRAM_SVG_BY_WORD = new Map<string, string>();
+for (const entry of ALL_VOCAB_WORDS) {
+  const key = entry.word.toLowerCase();
+  if (!DIAGRAM_SVG_BY_WORD.has(key)) {
+    DIAGRAM_SVG_BY_WORD.set(key, entry.svg);
+  }
+}
 
 interface VocabCategoryDiagramCardProps {
   category: VocabCategorySpec;
@@ -2537,25 +2547,29 @@ export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> =
       </View>
 
       <View style={uiCardBox.wordRow}>
-        {category.diagramWords.map((word) => (
-          <Pressable
-            key={word}
-            onPress={() => handlePick(word)}
-            style={({ pressed }) => [
-              uiCardBox.wordChip,
-              {
-                backgroundColor: category.soft,
-                borderColor: category.color,
-                opacity: pressed ? 0.78 : 1,
-              },
-            ]}
-          >
-            <IconVolume size={13} color={category.color} />
-            <Text style={[uiCardBox.wordChipText, { color: category.color }]}>
-              {word}
-            </Text>
-          </Pressable>
-        ))}
+        {category.diagramWords.map((word) => {
+          const iconKey = DIAGRAM_SVG_BY_WORD.get(word.toLowerCase());
+          return (
+            <Pressable
+              key={word}
+              onPress={() => handlePick(word)}
+              style={({ pressed }) => [
+                uiCardBox.wordChip,
+                {
+                  backgroundColor: category.soft,
+                  borderColor: `${category.color}66`,
+                  opacity: pressed ? 0.78 : 1,
+                },
+              ]}
+            >
+              {iconKey ? <VocabWordSvg svgKey={iconKey} size={18} /> : null}
+              <Text style={[uiCardBox.wordChipText, { color: category.color }]}>
+                {word}
+              </Text>
+              <IconVolume size={12} color={category.color} />
+            </Pressable>
+          );
+        })}
       </View>
     </View>
   );
