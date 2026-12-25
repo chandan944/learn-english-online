@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -63,6 +63,273 @@ export function getKidsTitle(view: KidsView): string {
   return game ? game.title : 'Kids Game';
 }
 
+const KID_SCRAMBLE_WORDS = [
+  { word: 'CAT', letter: 'C' },
+  { word: 'SUN', letter: 'S' },
+  { word: 'HAT', letter: 'H' },
+  { word: 'VAN', letter: 'V' },
+  { word: 'OWL', letter: 'O' },
+  { word: 'FROG', letter: 'F' },
+  { word: 'LION', letter: 'L' },
+  { word: 'MOON', letter: 'M' },
+];
+
+const KidsMemoryGame: React.FC<{ onReward: () => void; onBack: () => void }> = ({
+  onReward,
+  onBack,
+}) => {
+  const [seed, setSeed] = useState(1);
+  const [openIdx, setOpenIdx] = useState<number[]>([]);
+  const [matched, setMatched] = useState<string[]>([]);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const cards = useMemo(() => {
+    const picks = KIDS_ANIMALS.slice(seed % 6, (seed % 6) + 4);
+    const list: Array<{ uid: string; id: string; name: string }> = [];
+    for (const a of picks) {
+      list.push({ uid: `${a.id}-1`, id: a.id, name: a.name });
+      list.push({ uid: `${a.id}-2`, id: a.id, name: a.name });
+    }
+    for (let i = list.length - 1; i > 0; i -= 1) {
+      const j = (seed * 7 + i * 3) % (i + 1);
+      const t = list[i];
+      list[i] = list[j];
+      list[j] = t;
+    }
+    return list;
+  }, [seed]);
+
+  const flip = (idx: number) => {
+    const card = cards[idx];
+    if (!card || matched.includes(card.id) || openIdx.includes(idx) || openIdx.length >= 2) {
+      return;
+    }
+    tapHaptic('light');
+    speakText(card.name);
+    const next = [...openIdx, idx];
+    setOpenIdx(next);
+    if (next.length === 2) {
+      const a = cards[next[0]];
+      const b = cards[next[1]];
+      if (a.id === b.id) {
+        tapHaptic('success');
+        setMatched((prev) => [...prev, a.id]);
+        setOpenIdx([]);
+      } else {
+        timerRef.current = setTimeout(() => setOpenIdx([]), 700);
+      }
+    }
+  };
+
+  if (matched.length >= 4) {
+    return (
+      <View style={styles.rewardCard}>
+        <KidsTrophyStarSvg size={78} />
+        <Text style={ui.kicker}>MEMORY CHAMPION!</Text>
+        <Text style={styles.rewardTitle}>All 4 animal pairs matched!</Text>
+        <Pressable
+          style={[ui.btnPrimary, { width: '100%' }]}
+          onPress={() => {
+            onReward();
+            setSeed((s) => s + 2);
+            setMatched([]);
+            setOpenIdx([]);
+          }}
+        >
+          <Text style={ui.btnPrimaryText}>Play New Animals</Text>
+        </Pressable>
+        <Pressable style={[ui.btnSecondary, { width: '100%' }]} onPress={onBack}>
+          <Text style={ui.btnSecondaryText}>Back to Kids Path</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  return (
+    <View style={[ui.card, { gap: 14 }]}>
+      <View style={styles.rowBetween}>
+        <Text style={ui.kicker}>TAP TO FLIP ANIMALS</Text>
+        <View style={ui.badge}>
+          <Text style={ui.badgeText}>Pairs: {matched.length} / 4</Text>
+        </View>
+      </View>
+      <View style={styles.grid2x2}>
+        {cards.map((c, idx) => {
+          const isMatch = matched.includes(c.id);
+          const isOpen = isMatch || openIdx.includes(idx);
+          return (
+            <Pressable
+              key={c.uid}
+              onPress={() => flip(idx)}
+              style={[
+                styles.kidFlipCard,
+                isOpen && styles.kidFlipOpen,
+                isMatch && { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
+              ]}
+            >
+              {isOpen ? (
+                <>
+                  <KidsAnimalSvg animalId={c.id} size={52} />
+                  <Text style={styles.gameChoiceTxt}>{c.name}</Text>
+                </>
+              ) : (
+                <Text style={styles.kidFlipQ}>?</Text>
+              )}
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+};
+
+const KidsScrambleGame: React.FC<{ onReward: () => void; onBack: () => void }> = ({
+  onReward,
+  onBack,
+}) => {
+  const [round, setRound] = useState(0);
+  const [picked, setPicked] = useState<number[]>([]);
+  const [done, setDone] = useState(false);
+
+  const cur = KID_SCRAMBLE_WORDS[round % KID_SCRAMBLE_WORDS.length];
+  const letters = cur.word.split('');
+
+  const scrambled = useMemo(() => {
+    const arr = letters.map((ch, i) => ({ ch, i }));
+    for (let i = arr.length - 1; i > 0; i -= 1) {
+      const j = (round * 5 + i * 3 + 1) % (i + 1);
+      const t = arr[i];
+      arr[i] = arr[j];
+      arr[j] = t;
+    }
+    if (arr.map((x) => x.ch).join('') === cur.word && arr.length >= 2) {
+      const t = arr[0];
+      arr[0] = arr[arr.length - 1];
+      arr[arr.length - 1] = t;
+    }
+    return arr;
+  }, [round, cur.word]);
+
+  const formed = picked.map((idx) => scrambled[idx].ch).join('');
+  const complete = formed.length === letters.length;
+  const ok = complete && formed === cur.word;
+
+  const tapTile = (ti: number) => {
+    if (picked.includes(ti) || ok) return;
+    tapHaptic('light');
+    const next = [...picked, ti];
+    setPicked(next);
+    if (next.map((i) => scrambled[i].ch).join('') === cur.word) {
+      tapHaptic('success');
+      speakText(cur.word);
+    }
+  };
+
+  if (done) {
+    return (
+      <View style={styles.rewardCard}>
+        <KidsTrophyStarSvg size={78} />
+        <Text style={ui.kicker}>WORD BUILDER STAR!</Text>
+        <Text style={styles.rewardTitle}>You spelled all 8 words!</Text>
+        <Pressable
+          style={[ui.btnPrimary, { width: '100%' }]}
+          onPress={() => {
+            setRound(0);
+            setPicked([]);
+            setDone(false);
+          }}
+        >
+          <Text style={ui.btnPrimaryText}>Play Again</Text>
+        </Pressable>
+        <Pressable style={[ui.btnSecondary, { width: '100%' }]} onPress={onBack}>
+          <Text style={ui.btnSecondaryText}>Back to Kids Path</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  return (
+    <View style={[ui.card, { gap: 14, alignItems: 'center' }]}>
+      <View style={[styles.rowBetween, { width: '100%' }]}>
+        <Text style={ui.kicker}>WORD {round + 1} OF {KID_SCRAMBLE_WORDS.length}</Text>
+        <Pressable style={styles.hearPill} onPress={() => speakText(cur.word)}>
+          <IconVolume size={14} color={COLORS.town} />
+          <Text style={styles.hearPillTxt}>Hear</Text>
+        </Pressable>
+      </View>
+
+      <KidsAbcPictureSvg letter={cur.letter} size={76} />
+
+      <View style={styles.scrambleRow}>
+        {letters.map((_, pos) => {
+          const ti = picked[pos];
+          const ch = ti !== undefined ? scrambled[ti].ch : '_';
+          return (
+            <Pressable
+              key={pos}
+              onPress={() => {
+                if (ti !== undefined && !ok) setPicked((prev) => prev.filter((x) => x !== ti));
+              }}
+              style={[
+                styles.kidSlot,
+                ok && { backgroundColor: COLORS.foundationsSoft, borderColor: COLORS.foundations },
+                complete && !ok && { backgroundColor: COLORS.abilitiesSoft, borderColor: COLORS.abilities },
+              ]}
+            >
+              <Text style={styles.kidSlotTxt}>{ch}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <View style={styles.scrambleRow}>
+        {scrambled.map((t, idx) => {
+          const used = picked.includes(idx);
+          return (
+            <Pressable
+              key={idx}
+              disabled={used}
+              onPress={() => tapTile(idx)}
+              style={[styles.kidTile, used && { opacity: 0.25 }]}
+            >
+              <Text style={styles.kidSlotTxt}>{t.ch}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      {ok ? (
+        <Pressable
+          style={[ui.btnPrimary, { width: '100%' }]}
+          onPress={() => {
+            if (round + 1 >= KID_SCRAMBLE_WORDS.length) {
+              onReward();
+              setDone(true);
+            } else {
+              setRound((r) => r + 1);
+              setPicked([]);
+            }
+          }}
+        >
+          <Text style={ui.btnPrimaryText}>
+            {round + 1 >= KID_SCRAMBLE_WORDS.length ? 'See Reward' : 'Next Word'}
+          </Text>
+        </Pressable>
+      ) : (
+        <Pressable style={[ui.btnSecondary, { width: '100%' }]} onPress={() => setPicked([])}>
+          <Text style={ui.btnSecondaryText}>Clear Letters</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+};
+
 interface KidsScreenProps {
   view: KidsView;
   completedCodes: string[];
@@ -118,6 +385,27 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
   // GAME MODE (8 Visual Mini-Games x 8 Rounds Each)
   // ============================================================
   if (view?.mode === 'game') {
+    if (view.gameId === 'memory_flip') {
+      return (
+        <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+          <KidsMemoryGame
+            onReward={() => onEarnXp?.(40)}
+            onBack={() => onChangeView(null)}
+          />
+        </ScrollView>
+      );
+    }
+    if (view.gameId === 'kid_scramble') {
+      return (
+        <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+          <KidsScrambleGame
+            onReward={() => onEarnXp?.(40)}
+            onBack={() => onChangeView(null)}
+          />
+        </ScrollView>
+      );
+    }
+
     const TOTAL_ROUNDS = 8;
 
     if (finishedGame) {
@@ -1078,4 +1366,42 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   rewardTitle: { fontSize: 22, fontWeight: '800', color: COLORS.ink },
+  kidFlipCard: {
+    width: '48.2%',
+    height: 92,
+    borderRadius: RADIUS.lg,
+    backgroundColor: '#6D28D9',
+    borderWidth: 2,
+    borderColor: '#4C1D95',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  },
+  kidFlipOpen: {
+    backgroundColor: '#FFFFFF',
+    borderColor: COLORS.town,
+  },
+  kidFlipQ: { fontSize: 28, fontWeight: '800', color: '#FDE047' },
+  scrambleRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap', justifyContent: 'center' },
+  kidSlot: {
+    width: 44,
+    height: 48,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.canvas,
+    borderWidth: 2,
+    borderColor: COLORS.borderDefault,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  kidTile: {
+    width: 46,
+    height: 50,
+    borderRadius: RADIUS.md,
+    backgroundColor: '#FCE7F3',
+    borderWidth: 2,
+    borderColor: '#DB2777',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  kidSlotTxt: { fontSize: 21, fontWeight: '800', color: COLORS.ink },
 });

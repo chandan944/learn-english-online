@@ -135,6 +135,20 @@ import { Unit45Adverbs } from './games/Unit45Adverbs';
 import { Unit46SkillLevel } from './games/Unit46SkillLevel';
 import { Unit47Wishes } from './games/Unit47Wishes';
 import { Unit48Studying } from './games/Unit48Studying';
+import {
+  ArcadeBannerSvg,
+  ArcadeMemoryMatch,
+  ArcadeSentenceBuilder,
+  ArcadeSpellScratch,
+  ArcadeTrueFalseBlitz,
+} from './games/InteractiveArcadeGames';
+
+const ARCADE_GAMES = [
+  { code: 'ARCADE-MEMORY', kind: 'memory' as const, title: 'Memory Pair Flip', sub: 'Flip picture & word cards to match 6 pairs' },
+  { code: 'ARCADE-SCRAMBLE', kind: 'scramble' as const, title: 'Word Letter Scramble', sub: 'Tap jumbled letters to spell illustrated words' },
+  { code: 'ARCADE-SENTENCE', kind: 'sentence' as const, title: 'Sentence Builder', sub: 'Snap word tiles into real English sentences' },
+  { code: 'ARCADE-BLITZ', kind: 'blitz' as const, title: 'True or False Blitz', sub: 'Fast visual picture check with streak combos' },
+];
 
 const UNIT_01_ART = require('../../assets/illustrations/unit01-intro.jpg');
 const UNIT_02_ART = require('../../assets/illustrations/unit02-world.jpg');
@@ -268,6 +282,8 @@ const renderCover = (code: string, h = 128) => {
 };
 
 export function getGameTitle(code: string): string {
+  const arcade = ARCADE_GAMES.find((a) => a.code === code);
+  if (arcade) return arcade.title;
   const item = HUB_ITEMS.find((x) => x.code === code);
   return item ? `${item.code} ${item.title}` : `Lesson ${code}`;
 }
@@ -354,6 +370,30 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
   if (!active) {
     return (
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <View style={{ gap: 8 }}>
+          <Text style={ui.kicker}>INTERACTIVE ARCADE</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
+            {ARCADE_GAMES.map((g) => {
+              const isDone = doneSet.has(g.code);
+              return (
+                <Pressable
+                  key={g.code}
+                  onPress={() => {
+                    tapHaptic('light');
+                    setDoneCode(null);
+                    onSelectCode(g.code);
+                  }}
+                  style={[styles.arcadeCard, isDone && { borderColor: COLORS.foundations }]}
+                >
+                  <ArcadeBannerSvg kind={g.kind} height={82} />
+                  <Text style={styles.arcadeTitle}>{g.title}</Text>
+                  <Text style={styles.arcadeSub} numberOfLines={2}>{g.sub}</Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        </View>
+
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
           {(
             [
@@ -401,9 +441,14 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
   return (
     <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
 
+      {active === 'ARCADE-MEMORY' && <ArcadeMemoryMatch onFinish={() => finish('ARCADE-MEMORY')} />}
+      {active === 'ARCADE-SCRAMBLE' && <ArcadeSpellScratch onFinish={() => finish('ARCADE-SCRAMBLE')} />}
+      {active === 'ARCADE-SENTENCE' && <ArcadeSentenceBuilder onFinish={() => finish('ARCADE-SENTENCE')} />}
+      {active === 'ARCADE-BLITZ' && <ArcadeTrueFalseBlitz onFinish={() => finish('ARCADE-BLITZ')} />}
+
       {active === '01' && <Unit01Game banner={UNIT_01_ART} onFinish={() => finish('01')} />}
       {active === '02' && <Unit02Countries banner={UNIT_02_ART} onFinish={() => finish('02')} />}
-      {active !== '01' && active !== '02' && !active.startsWith('L3-') && !active.startsWith('L4-') && (
+      {active !== '01' && active !== '02' && !active.startsWith('L3-') && !active.startsWith('L4-') && !active.startsWith('ARCADE-') && (
         <View style={styles.sceneBanner}>{renderCover(active, 152)}</View>
       )}
       {active === '03' && <Unit03Ages onFinish={() => finish('03')} />}
@@ -468,6 +513,17 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
 
 const styles = StyleSheet.create({
   scroll: { padding: 16, paddingBottom: 30, gap: 13 },
+  arcadeCard: {
+    width: 176,
+    borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.elevated,
+    borderWidth: 1.5,
+    borderColor: COLORS.borderSubtle,
+    padding: 10,
+    gap: 6,
+  },
+  arcadeTitle: { fontSize: 14, fontWeight: '800', color: COLORS.ink },
+  arcadeSub: { fontSize: 11.5, color: COLORS.inkSecondary, lineHeight: 15 },
   hubCard: { borderRadius: RADIUS.xl, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderSubtle, overflow: 'hidden' },
   coverWrap: { height: 128, width: '100%', overflow: 'hidden', backgroundColor: COLORS.subtle },
   sceneBanner: { height: 152, borderRadius: RADIUS.xl, overflow: 'hidden', borderWidth: 1, borderColor: COLORS.borderSubtle },

@@ -14,13 +14,15 @@ export type KidsLessonId =
 
 export type KidsGameId =
   | 'pop_letter'
+  | 'spell_word'
   | 'count_stars'
   | 'color_shape'
   | 'animal_sound'
   | 'opposite_match'
-  | 'spell_word'
   | 'vehicle_ride'
-  | 'weather_pick';
+  | 'weather_pick'
+  | 'memory_flip'
+  | 'kid_scramble';
 
 export interface KidsAbcEntry {
   letter: string;
@@ -169,6 +171,8 @@ export const KIDS_GAMES: KidsGameSpec[] = [
   { id: 'opposite_match', title: 'Opposites Snap', shortDesc: 'Pick the opposite picture pair', color: '#0F766E', soft: '#CCFBF1' },
   { id: 'vehicle_ride', title: 'Ride & Sound', shortDesc: 'Match vehicles to sounds & clues', color: '#DC2626', soft: '#FEE2E2' },
   { id: 'weather_pick', title: 'Weather Helper', shortDesc: 'Pick what fits sunny or rainy sky', color: '#0EA5E9', soft: '#E0F2FE' },
+  { id: 'memory_flip', title: 'Animal Flip Pairs', shortDesc: 'Flip cute cards to find animal pairs', color: '#6D28D9', soft: '#F2EDFD' },
+  { id: 'kid_scramble', title: 'Letter Scramble', shortDesc: 'Tap ABC letter blocks in order', color: '#DB2777', soft: '#FCE7F3' },
 ];
 
 export const KIDS_ABC: KidsAbcEntry[] = [
