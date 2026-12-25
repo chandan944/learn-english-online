@@ -450,9 +450,9 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
 
             {(chFilter === 'ALL' || chFilter === 'INTERACTIVE') ? (
               <View style={{ gap: 13 }}>
-                {/* Featured Real-World Simulation Section (First Scenario) */}
+                {/* Featured Interactive Simulation Section (First Scenario) */}
                 <View style={{ gap: 8 }}>
-                  <Text style={ui.kicker}>REAL-WORLD CONVERSATION (1)</Text>
+                  <Text style={ui.kicker}>INTERACTIVE SIMULATION (1)</Text>
                   <Pressable
                     onPress={() => {
                       tapHaptic('light');
@@ -468,11 +468,11 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
                     <View style={styles.simCardBody}>
                       <View style={{ flex: 1, gap: 2 }}>
                         <Text style={styles.meta}>
-                          LIVE ROLEPLAY · 6 TURNS{doneSet.has('SIM-CAFE') ? ' · DONE' : ''}
+                          HANDS-ON SIMULATION{doneSet.has('SIM-CAFE') ? ' · DONE' : ''}
                         </Text>
                         <Text style={styles.title}>At Sunny Cafe</Text>
                         <Text style={styles.sub} numberOfLines={2}>
-                          Order coffee, iced tea or juice, pick a snack, and pay step by step.
+                          Ring the bell, pour drinks, resize cups, pick bakery treats & pay by card or cash.
                         </Text>
                       </View>
                       <IconChevronRight size={18} color={COLORS.foundations} />

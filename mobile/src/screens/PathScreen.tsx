@@ -167,11 +167,11 @@ export const PathScreen: React.FC<PathScreenProps> = ({
               <View style={styles.simBannerBody}>
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={[styles.eyebrow, { color: COLORS.foundations }]}>
-                    REAL-WORLD CONVERSATION · LIVE ROLEPLAY
+                    INTERACTIVE SIMULATION · AT THE COUNTER
                   </Text>
                   <Text style={styles.unitTitle}>At Sunny Cafe</Text>
                   <Text style={styles.unitSub} numberOfLines={1}>
-                    Practice ordering drinks, snacks & paying step by step
+                    Pour drinks, pick pastries & pay by card or cash
                   </Text>
                 </View>
                 <IconChevronRight size={17} color={COLORS.foundations} />

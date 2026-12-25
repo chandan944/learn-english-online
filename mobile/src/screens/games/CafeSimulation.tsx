@@ -11,22 +11,24 @@ import Svg, {
   Text as SvgText,
 } from 'react-native-svg';
 import { IconCheck, IconMessage, IconRefresh, IconVolume } from '../../components/Icons';
-import { playGentleBoop, playNoteTone, playSuccessChime, speakText, tapHaptic } from '../../core/adapters';
+import { playNoteTone, playSuccessChime, speakText, tapHaptic } from '../../core/adapters';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
 type DrinkKind = 'none' | 'coffee' | 'tea' | 'juice';
-type SizeKind = 'small' | 'large';
-type SnackKind = 'none' | 'croissant' | 'muffin';
+type SizeKind = 'small' | 'medium' | 'large';
+type SnackKind = 'none' | 'croissant' | 'muffin' | 'donut';
 type DineKind = 'unset' | 'here' | 'togo';
 type PayKind = 'unset' | 'card' | 'cash';
 
 interface OrderState {
+  greeted: boolean;
   drink: DrinkKind;
   size: SizeKind;
   snack: SnackKind;
   dine: DineKind;
   pay: PayKind;
+  cashTendered: number;
 }
 
 interface DialogueLine {
@@ -35,18 +37,10 @@ interface DialogueLine {
   text: string;
 }
 
-interface SimOption {
-  id: string;
-  text: string;
-  cue: string;
-  coachTip?: string;
-  nextStep?: number;
-  applyOrder?: (prev: OrderState) => OrderState;
-  baristaReply?: (order: OrderState) => string;
-}
+const STEP_LABELS = ['Greet', 'Pour', 'Size', 'Bakery', 'Pay', 'Done'] as const;
 
 const formatDrinkLabel = (o: OrderState): string => {
-  const sizeWord = o.size === 'large' ? 'large' : 'small';
+  const sizeWord = o.size === 'large' ? 'large' : o.size === 'medium' ? 'medium' : 'small';
   if (o.drink === 'coffee') return `${sizeWord} hot coffee`;
   if (o.drink === 'tea') return `${sizeWord} iced tea`;
   if (o.drink === 'juice') return `${sizeWord} orange juice`;
@@ -55,7 +49,7 @@ const formatDrinkLabel = (o: OrderState): string => {
 
 const computeTotal = (o: OrderState): number => {
   if (o.drink === 'none') return 0;
-  let total = o.size === 'large' ? 4 : 3;
+  let total = o.size === 'large' ? 5 : o.size === 'medium' ? 4 : 3;
   if (o.snack !== 'none') total += 2;
   return total;
 };
@@ -67,19 +61,16 @@ export const CafeBannerSvg: React.FC<{ height?: number }> = memo(({ height = 96 
   <Svg width="100%" height={height} viewBox="0 0 320 96">
     <Rect width="320" height="96" rx="12" fill="#FEF3C7" />
     <Rect y="68" width="320" height="28" fill="#B45309" />
-    {/* Menu Board */}
     <Rect x="22" y="14" width="76" height="40" rx="5" fill="#1E293B" stroke="#78350F" strokeWidth="2" />
     <Line x1="32" y1="26" x2="84" y2="26" stroke="#FDE047" strokeWidth="2.5" strokeLinecap="round" />
     <Line x1="32" y1="36" x2="72" y2="36" stroke="#E2E8F0" strokeWidth="2" strokeLinecap="round" />
     <Line x1="32" y1="44" x2="78" y2="44" stroke="#E2E8F0" strokeWidth="2" strokeLinecap="round" />
-    {/* Barista Maya */}
     <Circle cx="152" cy="34" r="13" fill="#E6B89C" />
     <Path d="M139 33 C140 20 164 20 165 33 Z" fill="#1F2937" />
     <Path d="M132 68 C134 50 170 50 172 68 Z" fill="#0F766E" />
     <Circle cx="148" cy="34" r="1.4" fill="#171714" />
     <Circle cx="156" cy="34" r="1.4" fill="#171714" />
     <Path d="M148 39 Q152 42 156 39" fill="none" stroke="#7C4F38" strokeWidth="1.4" strokeLinecap="round" />
-    {/* Coffee Cup + Croissant on Counter */}
     <Rect x="218" y="46" width="24" height="22" rx="4" fill="#FFFFFF" stroke="#78350F" strokeWidth="2" />
     <Path d="M242 51 C250 51 250 62 242 62" fill="none" stroke="#78350F" strokeWidth="2.2" strokeLinecap="round" />
     <Path d="M225 40 Q228 34 225 30" fill="none" stroke="#D97706" strokeWidth="2" strokeLinecap="round" />
@@ -90,306 +81,448 @@ export const CafeBannerSvg: React.FC<{ height?: number }> = memo(({ height = 96 
 ));
 
 // ============================================================
-// LIVE INTERACTIVE CAFE STAGE (Updates as You Order!)
+// SMALL INLINE ASSET ICONS FOR VISUAL CONTROL TILES
 // ============================================================
-const CafeStageSvg: React.FC<{ order: OrderState; step: number }> = memo(({ order, step }) => {
-  const isLarge = order.size === 'large';
-  const cupHeight = isLarge ? 38 : 28;
-  const cupY = 128 - cupHeight;
+const MiniDrinkSvg: React.FC<{ kind: DrinkKind; size?: number }> = memo(({ kind, size = 34 }) => (
+  <Svg width={size} height={size} viewBox="0 0 40 40">
+    {kind === 'coffee' ? (
+      <G>
+        <Rect x="9" y="13" width="18" height="20" rx="3.5" fill="#FFFFFF" stroke="#78350F" strokeWidth="2" />
+        <Rect x="9" y="13" width="18" height="5" rx="1.5" fill="#6D4C41" />
+        <Path d="M27 18 C33 18 33 27 27 27" fill="none" stroke="#78350F" strokeWidth="2" strokeLinecap="round" />
+        <Path d="M15 9 Q17 5 15 3" fill="none" stroke="#EA580C" strokeWidth="1.8" strokeLinecap="round" />
+        <Path d="M21 9 Q23 5 21 3" fill="none" stroke="#EA580C" strokeWidth="1.8" strokeLinecap="round" />
+      </G>
+    ) : kind === 'tea' ? (
+      <G>
+        <Rect x="10" y="11" width="19" height="23" rx="4" fill="#FEF08A" stroke="#0F766E" strokeWidth="2" />
+        <Rect x="12" y="16" width="15" height="16" rx="2" fill="#F59E0B" opacity={0.7} />
+        <Rect x="14" y="18" width="5" height="5" rx="1" fill="#E0F2FE" />
+        <Line x1="22" y1="16" x2="29" y2="5" stroke="#0F766E" strokeWidth="2.4" strokeLinecap="round" />
+      </G>
+    ) : (
+      <G>
+        <Rect x="10" y="12" width="19" height="22" rx="4" fill="#FED7AA" stroke="#C2410C" strokeWidth="2" />
+        <Rect x="12" y="16" width="15" height="16" rx="2" fill="#F97316" />
+        <Circle cx="28" cy="12" r="4.5" fill="#FACC15" stroke="#EA580C" strokeWidth="1.2" />
+        <Line x1="19" y1="16" x2="14" y2="5" stroke="#DC2626" strokeWidth="2.4" strokeLinecap="round" />
+      </G>
+    )}
+  </Svg>
+));
+
+const MiniSnackSvg: React.FC<{ kind: SnackKind; size?: number }> = memo(({ kind, size = 34 }) => (
+  <Svg width={size} height={size} viewBox="0 0 40 40">
+    {kind === 'croissant' ? (
+      <G>
+        <Ellipse cx="20" cy="29" rx="15" ry="3.5" fill="#E2E8F0" />
+        <Path d="M7 26 Q20 10 33 26 Q20 21 7 26 Z" fill="#F59E0B" stroke="#92400E" strokeWidth="1.8" />
+      </G>
+    ) : kind === 'muffin' ? (
+      <G>
+        <Polygon points="12,21 28,21 25,33 15,33" fill="#B45309" />
+        <Path d="M9 21 C9 10 31 10 31 21 Z" fill="#7C3AED" stroke="#4C1D95" strokeWidth="1.6" />
+        <Circle cx="16" cy="16" r="1.8" fill="#BAE6FD" />
+        <Circle cx="24" cy="17" r="1.8" fill="#BAE6FD" />
+      </G>
+    ) : kind === 'donut' ? (
+      <G>
+        <Circle cx="20" cy="21" r="12" fill="#F59E0B" stroke="#92400E" strokeWidth="1.5" />
+        <Circle cx="20" cy="20" r="10.5" fill="#F472B6" />
+        <Circle cx="20" cy="21" r="4" fill="#FFFFFF" />
+      </G>
+    ) : (
+      <G>
+        <Circle cx="20" cy="20" r="11" fill="none" stroke="#94A3B8" strokeWidth="2.2" />
+        <Line x1="13" y1="27" x2="27" y2="13" stroke="#94A3B8" strokeWidth="2.2" strokeLinecap="round" />
+      </G>
+    )}
+  </Svg>
+));
+
+// ============================================================
+// INTERACTIVE HANDS-ON CAFE STAGE (Every Object Responds to Touch!)
+// ============================================================
+interface InteractiveCafeStageProps {
+  step: number;
+  order: OrderState;
+  pouring: DrinkKind;
+  bellGlow: boolean;
+  cardApproved: boolean;
+  onTapBell: () => void;
+  onPourDrink: (drink: Exclude<DrinkKind, 'none'>) => void;
+  onPickSize: (size: SizeKind) => void;
+  onPickSnack: (snack: SnackKind) => void;
+  onPickDine: (dine: Exclude<DineKind, 'unset'>) => void;
+  onTapCardReader: () => void;
+  onSpeakScenePhrase: (phrase: string) => void;
+}
+
+const InteractiveCafeStage: React.FC<InteractiveCafeStageProps> = memo(({
+  step,
+  order,
+  pouring,
+  bellGlow,
+  cardApproved,
+  onTapBell,
+  onPourDrink,
+  onPickSize,
+  onPickSnack,
+  onPickDine,
+  onTapCardReader,
+  onSpeakScenePhrase,
+}) => {
+  const cupHeight = order.size === 'large' ? 40 : order.size === 'medium' ? 32 : 25;
+  const cupW = order.size === 'large' ? 34 : order.size === 'medium' ? 30 : 26;
+  const cupY = 166 - cupHeight;
+  const total = computeTotal(order);
+
+  const streamColor =
+    pouring === 'coffee' ? '#6D4C41' : pouring === 'tea' ? '#F59E0B' : pouring === 'juice' ? '#EA580C' : '';
 
   return (
-    <Svg width="100%" height={176} viewBox="0 0 340 176">
-      {/* Cafe Wall & Cozy Lights */}
-      <Rect width="340" height="176" rx="14" fill="#FFFBEB" />
-      <Line x1="88" y1="0" x2="88" y2="16" stroke="#78350F" strokeWidth="2" />
-      <Polygon points="76,16 100,16 106,28 70,28" fill="#F59E0B" />
-      <Line x1="252" y1="0" x2="252" y2="16" stroke="#78350F" strokeWidth="2" />
-      <Polygon points="240,16 264,16 270,28 234,28" fill="#F59E0B" />
+    <Svg width="100%" height={214} viewBox="0 0 340 214">
+      {/* Cafe Interior Backdrop */}
+      <Rect width="340" height="214" rx="14" fill="#FFFBEB" />
+      <Line x1="76" y1="0" x2="76" y2="14" stroke="#78350F" strokeWidth="2" />
+      <Polygon points="65,14 87,14 93,24 59,24" fill="#F59E0B" />
+      <Line x1="264" y1="0" x2="264" y2="14" stroke="#78350F" strokeWidth="2" />
+      <Polygon points="253,14 275,14 281,24 247,24" fill="#F59E0B" />
 
-      {/* Chalkboard Menu */}
-      <Rect x="16" y="34" width="90" height="58" rx="6" fill="#1E293B" stroke="#92400E" strokeWidth="2.5" />
-      <SvgText x="61" y="49" fontSize="9.5" fontWeight="bold" fill="#FDE047" textAnchor="middle">
-        SUNNY CAFE
-      </SvgText>
-      <SvgText x="24" y="63" fontSize="8" fill="#F8FAFC">Coffee / Tea  $3-$4</SvgText>
-      <SvgText x="24" y="75" fontSize="8" fill="#F8FAFC">Croissant      $2</SvgText>
-      <SvgText x="24" y="86" fontSize="8" fill="#F8FAFC">Muffin          $2</SvgText>
-
-      {/* Espresso Machine */}
-      <Rect x="256" y="54" width="66" height="54" rx="6" fill="#64748B" stroke="#334155" strokeWidth="2" />
-      <Rect x="264" y="62" width="50" height="16" rx="3" fill="#CBD5E1" />
-      <Circle cx="274" cy="70" r="3" fill="#16A34A" />
-      <Circle cx="286" cy="70" r="3" fill="#FACC15" />
-      <Rect x="272" y="88" width="32" height="16" rx="2" fill="#1E293B" />
-
-      {/* Barista Maya Behind Counter */}
+      {/* Left Interactive Beverage Bar (3 Tappable Dispensers!) */}
       <G>
-        <Circle cx="170" cy="54" r="18" fill="#E6B89C" />
-        <Path d="M152 52 C152 34 188 34 188 52 Z" fill="#1F2937" />
-        <Circle cx="164" cy="54" r="2" fill="#171714" />
-        <Circle cx="176" cy="54" r="2" fill="#171714" />
-        <Path d="M164 61 Q170 66 176 61" fill="none" stroke="#7C4F38" strokeWidth="1.8" strokeLinecap="round" />
-        <Path d="M140 108 C142 78 198 78 200 108 Z" fill="#0F766E" />
-        <Rect x="158" y="88" width="24" height="20" rx="3" fill="#FFFFFF" opacity={0.22} />
+        <Rect
+          x="10"
+          y="32"
+          width="112"
+          height="78"
+          rx="8"
+          fill="#E2E8F0"
+          stroke={step === 1 ? '#0F766E' : '#64748B'}
+          strokeWidth={step === 1 ? 2.4 : 1.6}
+        />
+        <Rect x="14" y="36" width="104" height="16" rx="4" fill="#1E293B" />
+        <SvgText x="66" y="47" fontSize="8" fontWeight="bold" fill="#FDE047" textAnchor="middle">
+          {step === 1 ? 'TAP A DRINK TO POUR' : 'DRINK STATION'}
+        </SvgText>
+
+        {/* Dispenser 1: Hot Coffee */}
+        <G onPress={() => (step === 1 ? onPourDrink('coffee') : onSpeakScenePhrase('hot coffee'))}>
+          <Rect
+            x="16"
+            y="56"
+            width="29"
+            height="46"
+            rx="5"
+            fill={order.drink === 'coffee' ? '#FEF3C7' : '#FFFFFF'}
+            stroke={order.drink === 'coffee' ? '#92400E' : '#94A3B8'}
+            strokeWidth={order.drink === 'coffee' ? 2 : 1.4}
+          />
+          <Rect x="22" y="64" width="16" height="18" rx="3" fill="#6D4C41" />
+          <SvgText x="30.5" y="95" fontSize="7" fontWeight="bold" fill="#451A03" textAnchor="middle">
+            Coffee
+          </SvgText>
+        </G>
+
+        {/* Dispenser 2: Iced Tea */}
+        <G onPress={() => (step === 1 ? onPourDrink('tea') : onSpeakScenePhrase('iced tea'))}>
+          <Rect
+            x="51"
+            y="56"
+            width="29"
+            height="46"
+            rx="5"
+            fill={order.drink === 'tea' ? '#E0F2FE' : '#FFFFFF'}
+            stroke={order.drink === 'tea' ? '#0F766E' : '#94A3B8'}
+            strokeWidth={order.drink === 'tea' ? 2 : 1.4}
+          />
+          <Rect x="57" y="64" width="16" height="18" rx="3" fill="#F59E0B" />
+          <Rect x="60" y="67" width="6" height="6" rx="1" fill="#BAE6FD" />
+          <SvgText x="65.5" y="95" fontSize="7" fontWeight="bold" fill="#0F766E" textAnchor="middle">
+            Tea
+          </SvgText>
+        </G>
+
+        {/* Dispenser 3: Orange Juice */}
+        <G onPress={() => (step === 1 ? onPourDrink('juice') : onSpeakScenePhrase('orange juice'))}>
+          <Rect
+            x="86"
+            y="56"
+            width="30"
+            height="46"
+            rx="5"
+            fill={order.drink === 'juice' ? '#FFEDD5' : '#FFFFFF'}
+            stroke={order.drink === 'juice' ? '#EA580C' : '#94A3B8'}
+            strokeWidth={order.drink === 'juice' ? 2 : 1.4}
+          />
+          <Circle cx="101" cy="73" r="8" fill="#F97316" />
+          <SvgText x="101" y="95" fontSize="7" fontWeight="bold" fill="#9A3412" textAnchor="middle">
+            Juice
+          </SvgText>
+        </G>
       </G>
 
-      {/* Warm Wooden Countertop */}
-      <Rect y="108" width="340" height="68" fill="#D97706" />
-      <Rect y="108" width="340" height="8" fill="#92400E" />
-      {/* Serving Tray */}
-      <Rect x="82" y="128" width="176" height="10" rx="5" fill="#FDE68A" stroke="#92400E" strokeWidth="1.8" />
+      {/* Center Barista Maya Behind Counter */}
+      <G onPress={onTapBell}>
+        <Circle cx="170" cy="48" r="17" fill="#E6B89C" />
+        <Path d="M153 46 C153 28 187 28 187 46 Z" fill="#1F2937" />
+        <Circle cx="164" cy="48" r="2" fill="#171714" />
+        <Circle cx="176" cy="48" r="2" fill="#171714" />
+        <Path
+          d={order.greeted ? 'M163 54 Q170 60 177 54' : 'M165 55 Q170 57 175 55'}
+          fill="none"
+          stroke="#7C4F38"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+        />
+        <Path d="M142 110 C144 74 196 74 198 110 Z" fill="#0F766E" />
+        <Rect x="158" y="84" width="24" height="19" rx="3" fill="#FFFFFF" opacity={0.22} />
+        {order.greeted ? (
+          <Path d="M196 86 Q207 72 204 60" fill="none" stroke="#E6B89C" strokeWidth="5" strokeLinecap="round" />
+        ) : null}
+      </G>
 
-      {/* Dynamic Drink on Tray */}
-      {order.drink === 'coffee' ? (
-        <G>
-          <Rect x="112" y={cupY} width="32" height={cupHeight} rx="5" fill="#FFFFFF" stroke="#78350F" strokeWidth="2.2" />
-          <Rect x="112" y={cupY} width="32" height="7" rx="2" fill="#6D4C41" />
-          <Path d={`M144 ${cupY + 8} C154 ${cupY + 8} 154 ${cupY + 21} 144 ${cupY + 21}`} fill="none" stroke="#78350F" strokeWidth="2.5" strokeLinecap="round" />
-          <Path d={`M122 ${cupY - 4} Q125 ${cupY - 12} 122 ${cupY - 17}`} fill="none" stroke="#EA580C" strokeWidth="2" strokeLinecap="round" />
-          <Path d={`M134 ${cupY - 4} Q137 ${cupY - 12} 134 ${cupY - 17}`} fill="none" stroke="#EA580C" strokeWidth="2" strokeLinecap="round" />
-        </G>
-      ) : order.drink === 'tea' ? (
-        <G>
-          <Rect x="113" y={cupY} width="30" height={cupHeight} rx="5" fill="#FEF08A" stroke="#0F766E" strokeWidth="2" />
-          <Rect x="116" y={cupY + 8} width="24" height={cupHeight - 10} rx="3" fill="#F59E0B" opacity={0.65} />
-          <Rect x="120" y={cupY + 12} width="8" height="8" rx="1.5" fill="#E0F2FE" />
-          <Rect x="129" y={cupY + 17} width="8" height="8" rx="1.5" fill="#E0F2FE" />
-          <Line x1="134" y1={cupY + 12} x2="144" y2={cupY - 10} stroke="#0F766E" strokeWidth="3" strokeLinecap="round" />
-        </G>
-      ) : order.drink === 'juice' ? (
-        <G>
-          <Rect x="113" y={cupY} width="30" height={cupHeight} rx="5" fill="#FED7AA" stroke="#C2410C" strokeWidth="2" />
-          <Rect x="116" y={cupY + 7} width="24" height={cupHeight - 9} rx="3" fill="#F97316" />
-          <Circle cx="141" cy={cupY + 2} r="7" fill="#FACC15" stroke="#EA580C" strokeWidth="1.5" />
-          <Line x1="126" y1={cupY + 12} x2="120" y2={cupY - 10} stroke="#DC2626" strokeWidth="3" strokeLinecap="round" />
-        </G>
-      ) : (
-        <SvgText x="132" y="123" fontSize="9" fontWeight="bold" fill="#92400E" textAnchor="middle">
-          Tray Ready
+      {/* Right Glass Bakery Display Case (3 Tappable Treats!) */}
+      <G>
+        <Rect
+          x="218"
+          y="32"
+          width="112"
+          height="78"
+          rx="8"
+          fill="#F0F9FF"
+          stroke={step === 3 ? '#D97706' : '#64748B'}
+          strokeWidth={step === 3 ? 2.4 : 1.6}
+        />
+        <Rect x="222" y="36" width="104" height="16" rx="4" fill="#78350F" />
+        <SvgText x="274" y="47" fontSize="8" fontWeight="bold" fill="#FEF3C7" textAnchor="middle">
+          {step === 3 ? 'TAP A PASTRY (+$2)' : 'BAKERY CASE $2'}
         </SvgText>
-      )}
 
-      {/* Dynamic Snack on Plate */}
-      {order.snack === 'croissant' ? (
-        <G>
-          <Ellipse cx="204" cy="126" rx="26" ry="5" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1.5" />
-          <Path d="M184 123 Q204 102 224 123 Q204 117 184 123 Z" fill="#F59E0B" stroke="#92400E" strokeWidth="2" />
-        </G>
-      ) : order.snack === 'muffin' ? (
-        <G>
-          <Ellipse cx="204" cy="126" rx="24" ry="5" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1.5" />
-          <Polygon points="191,114 217,114 213,125 195,125" fill="#B45309" />
-          <Path d="M187 114 C187 98 221 98 221 114 Z" fill="#7C3AED" stroke="#4C1D95" strokeWidth="1.8" />
-          <Circle cx="198" cy="107" r="2.2" fill="#E0F2FE" />
-          <Circle cx="210" cy="108" r="2.2" fill="#E0F2FE" />
-        </G>
-      ) : null}
-
-      {/* Takeaway Bag or Payment Indicator */}
-      {order.dine === 'togo' ? (
-        <G>
-          <Rect x="278" y="96" width="38" height="40" rx="4" fill="#FDE68A" stroke="#78350F" strokeWidth="2" />
-          <Path d="M289 96 C289 87 305 87 305 96" fill="none" stroke="#78350F" strokeWidth="2.2" strokeLinecap="round" />
-          <Circle cx="297" cy="116" r="6" fill="#16A34A" />
-        </G>
-      ) : null}
-
-      {order.pay === 'card' ? (
-        <G>
-          <Rect x="24" y="106" width="44" height="28" rx="5" fill="#0F766E" stroke="#FFFFFF" strokeWidth="1.8" />
-          <SvgText x="46" y="123" fontSize="9.5" fontWeight="bold" fill="#FFFFFF" textAnchor="middle">
-            CARD OK
+        {/* Croissant */}
+        <G onPress={() => (step === 3 ? onPickSnack('croissant') : onSpeakScenePhrase('warm croissant'))}>
+          <Rect
+            x="224"
+            y="56"
+            width="31"
+            height="46"
+            rx="5"
+            fill={order.snack === 'croissant' ? '#FEF3C7' : '#FFFFFF'}
+            stroke={order.snack === 'croissant' ? '#D97706' : '#CBD5E1'}
+            strokeWidth={order.snack === 'croissant' ? 2 : 1.3}
+          />
+          <Path d="M229 79 Q239.5 64 250 79 Q239.5 74 229 79 Z" fill="#F59E0B" stroke="#92400E" strokeWidth="1.4" />
+          <SvgText x="239.5" y="95" fontSize="6.5" fontWeight="bold" fill="#78350F" textAnchor="middle">
+            Croissant
           </SvgText>
         </G>
-      ) : order.pay === 'cash' ? (
-        <G>
-          <Rect x="24" y="108" width="44" height="24" rx="4" fill="#16A34A" stroke="#FFFFFF" strokeWidth="1.8" />
-          <SvgText x="46" y="123" fontSize="10" fontWeight="bold" fill="#FFFFFF" textAnchor="middle">
-            CASH
+
+        {/* Blueberry Muffin */}
+        <G onPress={() => (step === 3 ? onPickSnack('muffin') : onSpeakScenePhrase('blueberry muffin'))}>
+          <Rect
+            x="259"
+            y="56"
+            width="31"
+            height="46"
+            rx="5"
+            fill={order.snack === 'muffin' ? '#EDE9FE' : '#FFFFFF'}
+            stroke={order.snack === 'muffin' ? '#7C3AED' : '#CBD5E1'}
+            strokeWidth={order.snack === 'muffin' ? 2 : 1.3}
+          />
+          <Polygon points="269,76 280,76 278,84 271,84" fill="#B45309" />
+          <Path d="M266 76 C266 66 283 66 283 76 Z" fill="#7C3AED" />
+          <SvgText x="274.5" y="95" fontSize="6.5" fontWeight="bold" fill="#4C1D95" textAnchor="middle">
+            Muffin
           </SvgText>
+        </G>
+
+        {/* Glazed Donut */}
+        <G onPress={() => (step === 3 ? onPickSnack('donut') : onSpeakScenePhrase('glazed donut'))}>
+          <Rect
+            x="294"
+            y="56"
+            width="31"
+            height="46"
+            rx="5"
+            fill={order.snack === 'donut' ? '#FCE7F3' : '#FFFFFF'}
+            stroke={order.snack === 'donut' ? '#BE185D' : '#CBD5E1'}
+            strokeWidth={order.snack === 'donut' ? 2 : 1.3}
+          />
+          <Circle cx="309.5" cy="74" r="8.5" fill="#F472B6" stroke="#9D174D" strokeWidth="1.2" />
+          <Circle cx="309.5" cy="74" r="3" fill="#FFFFFF" />
+          <SvgText x="309.5" y="95" fontSize="6.5" fontWeight="bold" fill="#831843" textAnchor="middle">
+            Donut
+          </SvgText>
+        </G>
+      </G>
+
+      {/* Pouring Liquid Animation Stream */}
+      {pouring !== 'none' ? (
+        <Line x1="138" y1="102" x2="138" y2={cupY + 4} stroke={streamColor} strokeWidth="6" strokeLinecap="round" />
+      ) : null}
+
+      {/* Wooden Cafe Countertop */}
+      <Rect y="110" width="340" height="104" fill="#D97706" />
+      <Rect y="110" width="340" height="8" fill="#92400E" />
+
+      {/* Interactive Service Bell on Left Counter */}
+      <G onPress={onTapBell}>
+        <Rect
+          x="16"
+          y="150"
+          width="38"
+          height="24"
+          rx="6"
+          fill={bellGlow ? '#FEF08A' : '#78350F'}
+          stroke={step === 0 ? '#FDE047' : '#92400E'}
+          strokeWidth={step === 0 ? 2.4 : 1.2}
+        />
+        <Path d="M23 163 A12 11 0 0 1 47 163 Z" fill="#FACC15" stroke="#92400E" strokeWidth="1.5" />
+        <Circle cx="35" cy="151" r="2.2" fill="#FFFFFF" />
+        <SvgText x="35" y="172" fontSize="6.5" fontWeight="bold" fill={bellGlow ? '#78350F' : '#FEF3C7'} textAnchor="middle">
+          BELL
+        </SvgText>
+      </G>
+
+      {/* Live Interactive Serving Tray (Drink + Snack + Size) */}
+      <Rect x="72" y="164" width="166" height="12" rx="6" fill="#FDE68A" stroke="#92400E" strokeWidth="2" />
+
+      {/* Interactive Drink Cup on Tray (Tap in Step 2 to Cycle Sizes!) */}
+      <G
+        onPress={() => {
+          if (step === 2) {
+            const nextSz: SizeKind =
+              order.size === 'small' ? 'medium' : order.size === 'medium' ? 'large' : 'small';
+            onPickSize(nextSz);
+          } else if (order.drink !== 'none') {
+            onSpeakScenePhrase(formatDrinkLabel(order));
+          }
+        }}
+      >
+        {order.drink === 'coffee' ? (
+          <G>
+            <Rect x={125 - cupW / 2} y={cupY} width={cupW} height={cupHeight} rx="5" fill="#FFFFFF" stroke="#78350F" strokeWidth="2.2" />
+            <Rect x={125 - cupW / 2} y={cupY} width={cupW} height="7" rx="2" fill="#6D4C41" />
+            <Path d={`M${125 + cupW / 2} ${cupY + 8} C${135 + cupW / 2} ${cupY + 8} ${135 + cupW / 2} ${cupY + 20} ${125 + cupW / 2} ${cupY + 20}`} fill="none" stroke="#78350F" strokeWidth="2.4" strokeLinecap="round" />
+            <SvgText x="125" y={cupY + cupHeight / 2 + 6} fontSize="8" fontWeight="bold" fill="#78350F" textAnchor="middle">
+              {order.size.toUpperCase()[0]}
+            </SvgText>
+          </G>
+        ) : order.drink === 'tea' ? (
+          <G>
+            <Rect x={125 - cupW / 2} y={cupY} width={cupW} height={cupHeight} rx="5" fill="#FEF08A" stroke="#0F766E" strokeWidth="2" />
+            <Rect x={125 - cupW / 2 + 3} y={cupY + 7} width={cupW - 6} height={cupHeight - 9} rx="3" fill="#F59E0B" opacity={0.65} />
+            <Line x1="130" y1={cupY + 10} x2="140" y2={cupY - 9} stroke="#0F766E" strokeWidth="2.8" strokeLinecap="round" />
+            <SvgText x="125" y={cupY + cupHeight / 2 + 6} fontSize="8" fontWeight="bold" fill="#0F766E" textAnchor="middle">
+              {order.size.toUpperCase()[0]}
+            </SvgText>
+          </G>
+        ) : order.drink === 'juice' ? (
+          <G>
+            <Rect x={125 - cupW / 2} y={cupY} width={cupW} height={cupHeight} rx="5" fill="#FED7AA" stroke="#C2410C" strokeWidth="2" />
+            <Rect x={125 - cupW / 2 + 3} y={cupY + 7} width={cupW - 6} height={cupHeight - 9} rx="3" fill="#F97316" />
+            <Circle cx={125 + cupW / 2} cy={cupY + 2} r="6" fill="#FACC15" stroke="#EA580C" strokeWidth="1.4" />
+            <SvgText x="125" y={cupY + cupHeight / 2 + 6} fontSize="8" fontWeight="bold" fill="#FFFFFF" textAnchor="middle">
+              {order.size.toUpperCase()[0]}
+            </SvgText>
+          </G>
+        ) : (
+          <SvgText x="125" y="159" fontSize="9" fontWeight="bold" fill="#92400E" textAnchor="middle">
+            Empty Tray
+          </SvgText>
+        )}
+      </G>
+
+      {/* Chosen Pastry on Tray Plate */}
+      {order.snack !== 'none' ? (
+        <G onPress={() => onSpeakScenePhrase(order.snack)}>
+          <Ellipse cx="196" cy="162" rx="26" ry="5" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1.5" />
+          {order.snack === 'croissant' ? (
+            <Path d="M176 159 Q196 138 216 159 Q196 153 176 159 Z" fill="#F59E0B" stroke="#92400E" strokeWidth="1.8" />
+          ) : order.snack === 'muffin' ? (
+            <G>
+              <Polygon points="184,149 208,149 204,160 188,160" fill="#B45309" />
+              <Path d="M180 149 C180 134 212 134 212 149 Z" fill="#7C3AED" stroke="#4C1D95" strokeWidth="1.6" />
+            </G>
+          ) : (
+            <G>
+              <Circle cx="196" cy="152" r="11" fill="#F472B6" stroke="#9D174D" strokeWidth="1.6" />
+              <Circle cx="196" cy="152" r="4" fill="#FFFFFF" />
+            </G>
+          )}
         </G>
       ) : null}
 
-      {/* Counter Total Pill */}
-      {step >= 5 ? (
-        <G>
-          <Rect x="108" y="146" width="124" height="20" rx="10" fill="#78350F" />
-          <SvgText x="170" y="159" fontSize="10" fontWeight="bold" fill="#FEF3C7" textAnchor="middle">
-            Total: ${computeTotal(order)} · Real Order
-          </SvgText>
-        </G>
-      ) : null}
+      {/* Interactive Dine-in Table Marker vs Takeaway Bag */}
+      <G onPress={() => (step === 4 ? onPickDine(order.dine === 'togo' ? 'here' : 'togo') : null)}>
+        {order.dine === 'togo' ? (
+          <G>
+            <Rect x="252" y="128" width="32" height="36" rx="4" fill="#FDE68A" stroke="#78350F" strokeWidth="2" />
+            <Path d="M261 128 C261 119 275 119 275 128" fill="none" stroke="#78350F" strokeWidth="2.2" strokeLinecap="round" />
+            <SvgText x="268" y="150" fontSize="7" fontWeight="bold" fill="#78350F" textAnchor="middle">
+              TO GO
+            </SvgText>
+          </G>
+        ) : (
+          <G>
+            <Rect
+              x="252"
+              y="142"
+              width="32"
+              height="24"
+              rx="4"
+              fill={order.dine === 'here' ? '#0F766E' : '#F1F5F9'}
+              stroke="#475569"
+              strokeWidth="1.6"
+            />
+            <SvgText x="268" y="157" fontSize="7" fontWeight="bold" fill={order.dine === 'here' ? '#FFFFFF' : '#334155'} textAnchor="middle">
+              HERE
+            </SvgText>
+          </G>
+        )}
+      </G>
+
+      {/* Interactive Card Reader POS Terminal on Right Counter */}
+      <G onPress={() => (step === 4 ? onTapCardReader() : null)}>
+        <Rect
+          x="292"
+          y="124"
+          width="38"
+          height="46"
+          rx="6"
+          fill="#1E293B"
+          stroke={step === 4 ? '#38BDF8' : '#475569'}
+          strokeWidth={step === 4 ? 2.2 : 1.5}
+        />
+        <Rect x="297" y="129" width="28" height="17" rx="3" fill={cardApproved ? '#16A34A' : '#0EA5E9'} />
+        <SvgText x="311" y="140" fontSize="7.5" fontWeight="bold" fill="#FFFFFF" textAnchor="middle">
+          {cardApproved ? 'PAID!' : total > 0 ? `$${total}` : 'POS'}
+        </SvgText>
+        <SvgText x="311" y="162" fontSize="6.5" fontWeight="bold" fill="#CBD5E1" textAnchor="middle">
+          TAP CARD
+        </SvgText>
+      </G>
+
+      {/* Bottom Live Receipt / Total Bar */}
+      <Rect x="16" y="182" width="308" height="22" rx="11" fill="#78350F" />
+      <SvgText x="170" y="196" fontSize="9.5" fontWeight="bold" fill="#FEF3C7" textAnchor="middle">
+        {order.drink === 'none'
+          ? 'Your Tray: Empty · Interact with Maya & the Counter!'
+          : `Tray: ${formatDrinkLabel(order)}${order.snack !== 'none' ? ` + ${order.snack}` : ''} · Total $${total}`}
+      </SvgText>
     </Svg>
   );
 });
 
 const INITIAL_ORDER: OrderState = {
+  greeted: false,
   drink: 'none',
   size: 'small',
   snack: 'none',
   dine: 'unset',
   pay: 'unset',
+  cashTendered: 0,
 };
-
-function buildTurnOptions(step: number, order: OrderState): SimOption[] {
-  const total = computeTotal(order);
-  switch (step) {
-    case 0:
-      return [
-        {
-          id: 'greet-warm',
-          text: 'Hi! I am doing well, thank you!',
-          cue: 'Warm and friendly greeting',
-          nextStep: 1,
-          baristaReply: () => 'Awesome! What would you like to drink today?',
-        },
-        {
-          id: 'greet-ready',
-          text: 'Hello! I am ready to order, please.',
-          cue: 'Polite and ready to order',
-          nextStep: 1,
-          baristaReply: () => 'Sure thing! What can I get for you to drink?',
-        },
-        {
-          id: 'greet-blunt',
-          text: 'Drink now.',
-          cue: 'Test this reply',
-          coachTip: 'In a cafe, starting with "Hi!" or "Hello, please!" sounds much friendlier!',
-        },
-      ];
-    case 1:
-      return [
-        {
-          id: 'drink-coffee',
-          text: 'Can I have a hot coffee, please?',
-          cue: 'Hot coffee ($3)',
-          nextStep: 2,
-          applyOrder: (o) => ({ ...o, drink: 'coffee' }),
-          baristaReply: () => 'Hot coffee is a classic! Small or large cup?',
-        },
-        {
-          id: 'drink-tea',
-          text: 'I would like an iced tea, please.',
-          cue: 'Cold iced tea ($3)',
-          nextStep: 2,
-          applyOrder: (o) => ({ ...o, drink: 'tea' }),
-          baristaReply: () => 'Cool and refreshing! Would you like small or large?',
-        },
-        {
-          id: 'drink-juice',
-          text: 'Fresh orange juice, please.',
-          cue: 'Fresh orange juice ($3)',
-          nextStep: 2,
-          applyOrder: (o) => ({ ...o, drink: 'juice' }),
-          baristaReply: () => 'Fresh orange juice coming up! Small or large glass?',
-        },
-      ];
-    case 2:
-      return [
-        {
-          id: 'size-small',
-          text: 'Small, please.',
-          cue: 'Regular size ($3)',
-          nextStep: 3,
-          applyOrder: (o) => ({ ...o, size: 'small' }),
-          baristaReply: () => 'Got it, small! Would you like a warm croissant or muffin too?',
-        },
-        {
-          id: 'size-large',
-          text: 'Make it large, please.',
-          cue: 'Large size ($4)',
-          nextStep: 3,
-          applyOrder: (o) => ({ ...o, size: 'large' }),
-          baristaReply: () => 'Large size noted! Would you like a croissant or muffin with that?',
-        },
-        {
-          id: 'size-wrong',
-          text: 'Yesterday, please.',
-          cue: 'Test this reply',
-          coachTip: '"Yesterday" talks about time! Use "Small" or "Large" for cup sizes.',
-        },
-      ];
-    case 3:
-      return [
-        {
-          id: 'snack-croissant',
-          text: 'Yes, one croissant, please.',
-          cue: 'Add warm croissant (+$2)',
-          nextStep: 4,
-          applyOrder: (o) => ({ ...o, snack: 'croissant' }),
-          baristaReply: (nextO) =>
-            `Delicious! Total is $${computeTotal(nextO)}. For here or to go?`,
-        },
-        {
-          id: 'snack-muffin',
-          text: 'A blueberry muffin, please.',
-          cue: 'Add blueberry muffin (+$2)',
-          nextStep: 4,
-          applyOrder: (o) => ({ ...o, snack: 'muffin' }),
-          baristaReply: (nextO) =>
-            `Great pick! That comes to $${computeTotal(nextO)}. For here or to go?`,
-        },
-        {
-          id: 'snack-none',
-          text: 'No, thank you. Just the drink.',
-          cue: 'Polite decline (+$0)',
-          nextStep: 4,
-          applyOrder: (o) => ({ ...o, snack: 'none' }),
-          baristaReply: (nextO) =>
-            `No problem! Your total is $${computeTotal(nextO)}. For here or to go?`,
-        },
-      ];
-    case 4:
-      return [
-        {
-          id: 'pay-card',
-          text: 'For here, please. Can I pay by card?',
-          cue: `Sit inside · Pay $${total} by card`,
-          nextStep: 5,
-          applyOrder: (o) => ({ ...o, dine: 'here', pay: 'card' }),
-          baristaReply: (nextO) => {
-            const snackTxt = nextO.snack === 'none' ? '' : ` and ${nextO.snack}`;
-            return `Tap your card here. Here is your ${formatDrinkLabel(nextO)}${snackTxt}!`;
-          },
-        },
-        {
-          id: 'pay-cash',
-          text: 'To go, please. Paying with cash.',
-          cue: `Takeaway bag · Pay $${total} cash`,
-          nextStep: 5,
-          applyOrder: (o) => ({ ...o, dine: 'togo', pay: 'cash' }),
-          baristaReply: (nextO) => {
-            const snackTxt = nextO.snack === 'none' ? '' : ` and ${nextO.snack}`;
-            return `Thank you! Packed your ${formatDrinkLabel(nextO)}${snackTxt} to go!`;
-          },
-        },
-        {
-          id: 'pay-free',
-          text: 'No money today!',
-          cue: 'Test this reply',
-          coachTip: 'At a real cafe counter, ask "Can I pay by card?" or "Here is cash."',
-        },
-      ];
-    case 5:
-    default:
-      return [
-        {
-          id: 'bye-nice',
-          text: 'Thank you so much! Have a great day!',
-          cue: 'Warm polite goodbye',
-          nextStep: 6,
-          baristaReply: () => 'You are very welcome! Enjoy Sunny Cafe!',
-        },
-        {
-          id: 'bye-quick',
-          text: 'Thanks a lot! See you next time!',
-          cue: 'Friendly closing',
-          nextStep: 6,
-          baristaReply: () => 'See you next time! Enjoy!',
-        },
-      ];
-  }
-}
 
 interface CafeSimulationProps {
   onFinish: () => void;
@@ -403,90 +536,203 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
   const [step, setStep] = useState(0);
   const [order, setOrder] = useState<OrderState>(INITIAL_ORDER);
   const [slowVoice, setSlowVoice] = useState(false);
-  const [coachTip, setCoachTip] = useState<string | null>(null);
+  const [pouring, setPouring] = useState<DrinkKind>('none');
+  const [bellGlow, setBellGlow] = useState(false);
+  const [cardApproved, setCardApproved] = useState(false);
+  const [cashMode, setCashMode] = useState(false);
+  const [cashAdded, setCashAdded] = useState(0);
+  const [youSaidLine, setYouSaidLine] = useState('Ring the counter bell or tap a greeting to begin.');
   const [history, setHistory] = useState<DialogueLine[]>([
-    { id: 'b-0', speaker: 'barista', text: 'Hello! Welcome to Sunny Cafe. How are you today?' },
+    { id: 'b-0', speaker: 'barista', text: 'Good morning! Welcome to Sunny Cafe! Ring the bell when you are ready.' },
   ]);
 
   const replyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const baristaBounce = useRef(new Animated.Value(1)).current;
+  const pourTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stageScale = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
     return () => {
       if (replyTimerRef.current) clearTimeout(replyTimerRef.current);
+      if (pourTimerRef.current) clearTimeout(pourTimerRef.current);
     };
   }, []);
 
   const voiceRate = slowVoice ? 0.84 : 0.98;
+  const total = computeTotal(order);
   const lastBaristaLine =
     [...history].reverse().find((h) => h.speaker === 'barista')?.text ?? '';
-  const options = step < 6 ? buildTurnOptions(step, order) : [];
-  const completed = step >= 6;
 
-  const pulseScene = () => {
+  const pulseStage = () => {
     Animated.sequence([
-      Animated.timing(baristaBounce, { toValue: 1.03, duration: 90, useNativeDriver: true }),
-      Animated.spring(baristaBounce, { toValue: 1, useNativeDriver: true }),
+      Animated.timing(stageScale, { toValue: 1.025, duration: 85, useNativeDriver: true }),
+      Animated.spring(stageScale, { toValue: 1, useNativeDriver: true }),
     ]).start();
   };
 
-  const handleChoose = (opt: SimOption) => {
-    if (opt.coachTip) {
-      tapHaptic('light');
-      playGentleBoop();
-      setCoachTip(opt.coachTip);
-      return;
-    }
+  const commitTurn = (youText: string, baristaText: string, nextStepVal: number) => {
+    setYouSaidLine(youText);
+    setHistory((prev) => [...prev, { id: `u-${step}-${Date.now()}`, speaker: 'you', text: youText }]);
+    setStep(nextStepVal);
+    speakText(youText, { rate: voiceRate });
 
+    if (replyTimerRef.current) clearTimeout(replyTimerRef.current);
+    replyTimerRef.current = setTimeout(() => {
+      setHistory((prev) => [...prev, { id: `b-${nextStepVal}-${Date.now()}`, speaker: 'barista', text: baristaText }]);
+      if (nextStepVal >= 5) {
+        playSuccessChime();
+        onFinish();
+      }
+      speakText(baristaText, { rate: voiceRate });
+    }, 520);
+  };
+
+  // Step 0: Ring Bell / Greet Maya
+  const handleGreet = (phrase = 'Hi Maya! Good morning!') => {
+    if (step !== 0) return;
     tapHaptic('success');
+    playNoteTone(659.25);
+    pulseStage();
+    setBellGlow(true);
+    setOrder((prev) => ({ ...prev, greeted: true }));
+    commitTurn(phrase, 'Nice to see you! Tap the coffee machine, tea, or juice to pour your drink.', 1);
+  };
+
+  // Step 1: Pour Drink from Dispenser
+  const handlePourDrink = (drink: Exclude<DrinkKind, 'none'>) => {
+    if (step !== 1) return;
+    tapHaptic('success');
+    playNoteTone(drink === 'coffee' ? 440 : drink === 'tea' ? 523.25 : 587.33);
+    pulseStage();
+    setPouring(drink);
+    if (pourTimerRef.current) clearTimeout(pourTimerRef.current);
+    pourTimerRef.current = setTimeout(() => setPouring('none'), 550);
+
+    setOrder((prev) => ({ ...prev, drink }));
+    const phrase =
+      drink === 'coffee'
+        ? 'Could I have a hot coffee, please?'
+        : drink === 'tea'
+        ? 'I would love an iced tea, please.'
+        : 'Fresh orange juice, please!';
+    commitTurn(phrase, 'Pouring it fresh! Now tap Small, Medium, or Large cup size.', 2);
+  };
+
+  // Step 2: Live Cup Resizer
+  const handlePickSize = (size: SizeKind) => {
+    if (step !== 2) return;
+    tapHaptic('light');
+    playNoteTone(size === 'large' ? 659.25 : size === 'medium' ? 587.33 : 523.25);
+    setOrder((prev) => ({ ...prev, size }));
+    const previewPhrase = `Let me check the ${size} cup size.`;
+    setYouSaidLine(previewPhrase);
+  };
+
+  const handleConfirmSize = () => {
+    if (step !== 2) return;
+    tapHaptic('success');
+    pulseStage();
+    const sizeLabel = order.size;
+    commitTurn(
+      `Make it a ${sizeLabel} size, please!`,
+      `One ${formatDrinkLabel(order)} ready! Pick a pastry from the bakery case or tap Just the Drink.`,
+      3,
+    );
+  };
+
+  // Step 3: Pick Pastry from Bakery Case
+  const handlePickSnack = (snack: SnackKind) => {
+    if (step !== 3) return;
+    tapHaptic('success');
+    playNoteTone(snack === 'none' ? 493.88 : 659.25);
+    pulseStage();
+    const updated = { ...order, snack };
+    setOrder(updated);
+    const nextTotal = computeTotal(updated);
+    const phrase =
+      snack === 'none'
+        ? 'No pastry, thank you. Just the drink.'
+        : `I would like a warm ${snack} too, please!`;
+    commitTurn(
+      phrase,
+      `Your total is $${nextTotal}. Choose For Here or To Go, then tap Card or Cash to pay!`,
+      4,
+    );
+  };
+
+  // Step 4: Dine Choice & Interactive Checkout
+  const handlePickDine = (dine: Exclude<DineKind, 'unset'>) => {
+    if (step !== 4) return;
+    tapHaptic('light');
     playNoteTone(523.25);
-    setCoachTip(null);
-    pulseScene();
+    setOrder((prev) => ({ ...prev, dine }));
+    setYouSaidLine(dine === 'here' ? 'For here at a table, please.' : 'To go in a bag, please.');
+    speakText(dine === 'here' ? 'For here, please.' : 'To go, please.', { rate: voiceRate });
+  };
 
-    const nextOrder = opt.applyOrder ? opt.applyOrder(order) : order;
-    setOrder(nextOrder);
+  const ensureDineSelected = (nextOrder: OrderState): OrderState =>
+    nextOrder.dine === 'unset' ? { ...nextOrder, dine: 'here' } : nextOrder;
 
-    const userMsg: DialogueLine = {
-      id: `u-${step}-${opt.id}`,
-      speaker: 'you',
-      text: opt.text,
-    };
+  const handlePayByCard = () => {
+    if (step !== 4) return;
+    tapHaptic('success');
+    playNoteTone(783.99);
+    pulseStage();
+    setCardApproved(true);
+    const finalOrder = ensureDineSelected({ ...order, pay: 'card' });
+    setOrder(finalOrder);
+    const dineTxt = finalOrder.dine === 'togo' ? 'To go' : 'For here';
+    commitTurn(
+      `${dineTxt}, please! Paying $${computeTotal(finalOrder)} by card.`,
+      `Card approved! Here is your ${formatDrinkLabel(finalOrder)}${finalOrder.snack !== 'none' ? ` and ${finalOrder.snack}` : ''}. Enjoy Sunny Cafe!`,
+      5,
+    );
+  };
 
-    speakText(opt.text, { rate: voiceRate });
+  const handleAddCash = (bill: number) => {
+    if (step !== 4) return;
+    tapHaptic('light');
+    playNoteTone(587.33);
+    const nextSum = cashAdded + bill;
+    setCashAdded(nextSum);
+    setYouSaidLine(`Here is $${nextSum} in cash.`);
+  };
 
-    if (opt.nextStep !== undefined && opt.baristaReply) {
-      const nextStepIdx = opt.nextStep;
-      const replyTxt = opt.baristaReply(nextOrder);
-      setHistory((prev) => [...prev, userMsg]);
-      setStep(nextStepIdx);
-
-      if (replyTimerRef.current) clearTimeout(replyTimerRef.current);
-      replyTimerRef.current = setTimeout(() => {
-        setHistory((prev) => [
-          ...prev,
-          { id: `b-${nextStepIdx}`, speaker: 'barista', text: replyTxt },
-        ]);
-        if (nextStepIdx >= 6) {
-          playSuccessChime();
-          onFinish();
-        }
-        speakText(replyTxt, { rate: voiceRate });
-      }, 420);
-    }
+  const handleCompleteCash = () => {
+    if (step !== 4 || cashAdded < total) return;
+    tapHaptic('success');
+    pulseStage();
+    const change = cashAdded - total;
+    const finalOrder = ensureDineSelected({ ...order, pay: 'cash', cashTendered: cashAdded });
+    setOrder(finalOrder);
+    const dineTxt = finalOrder.dine === 'togo' ? 'To go' : 'For here';
+    const reply =
+      change > 0
+        ? `Thank you for $${cashAdded}! Here is your $${change} change and your ${formatDrinkLabel(finalOrder)}. Enjoy!`
+        : `Exact change, awesome! Enjoy your ${formatDrinkLabel(finalOrder)}!`;
+    commitTurn(`${dineTxt}, please! Here is $${cashAdded} cash.`, reply, 5);
   };
 
   const resetSim = () => {
     if (replyTimerRef.current) clearTimeout(replyTimerRef.current);
+    if (pourTimerRef.current) clearTimeout(pourTimerRef.current);
     tapHaptic('light');
     setStep(0);
     setOrder(INITIAL_ORDER);
-    setCoachTip(null);
+    setPouring('none');
+    setBellGlow(false);
+    setCardApproved(false);
+    setCashMode(false);
+    setCashAdded(0);
+    setYouSaidLine('Ring the counter bell or tap a greeting to begin.');
     setHistory([
-      { id: 'b-0', speaker: 'barista', text: 'Hello! Welcome to Sunny Cafe. How are you today?' },
+      { id: 'b-0', speaker: 'barista', text: 'Good morning! Welcome to Sunny Cafe! Ring the bell when you are ready.' },
     ]);
   };
 
-  const shareSummary = `Hi! Today at Sunny Cafe I ordered a ${formatDrinkLabel(order)}.`;
+  const completed = step >= 5;
+  const shareSummary = `At Sunny Cafe interactive sim, I poured a ${formatDrinkLabel(order)}${
+    order.snack !== 'none' ? ` with a ${order.snack}` : ''
+  }!`;
 
   return (
     <ScrollView
@@ -494,10 +740,10 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
       contentContainerStyle={styles.scroll}
       showsVerticalScrollIndicator={false}
     >
-      {/* Top Progress + Voice Speed Row */}
+      {/* Top Progress Stepper + Voice Speed */}
       <View style={styles.rowBetween}>
         <Text style={ui.kicker}>
-          {completed ? 'CONVERSATION COMPLETE' : `AT SUNNY CAFE · STEP ${step + 1} / 6`}
+          {completed ? 'ORDER COMPLETE' : `INTERACTIVE CAFE · ${STEP_LABELS[step].toUpperCase()}`}
         </Text>
         <View style={styles.topPills}>
           <Pressable
@@ -524,65 +770,287 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
         </View>
       </View>
 
-      {/* Interactive SVG Cafe Scene */}
-      <Animated.View style={[styles.stageWrap, { transform: [{ scale: baristaBounce }] }]}>
-        <CafeStageSvg order={order} step={step} />
-      </Animated.View>
-
-      {/* Barista Speech Bubble */}
-      <View style={styles.baristaCard}>
-        <View style={styles.rowBetween}>
-          <Text style={styles.baristaName}>MAYA · BARISTA</Text>
-          <Pressable
-            onPress={() => speakText(lastBaristaLine, { rate: voiceRate })}
-            hitSlop={8}
-          >
-            <IconVolume size={16} color={COLORS.foundations} />
-          </Pressable>
-        </View>
-        <Text style={styles.baristaLine}>{lastBaristaLine}</Text>
+      {/* 6-Stage Mini Timeline Pills */}
+      <View style={styles.stepperRow}>
+        {STEP_LABELS.map((label, idx) => {
+          const active = idx === step;
+          const done = idx < step;
+          return (
+            <View
+              key={label}
+              style={[
+                styles.stepPill,
+                done && styles.stepPillDone,
+                active && styles.stepPillActive,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.stepPillTxt,
+                  done && { color: COLORS.foundations },
+                  active && styles.stepPillTxtActive,
+                ]}
+              >
+                {label}
+              </Text>
+            </View>
+          );
+        })}
       </View>
 
-      {/* Gentle Coaching Tip if awkward reply tested */}
-      {coachTip ? (
-        <View style={ui.feedbackWarn}>
-          <Text style={ui.feedbackTextWarn}>{coachTip}</Text>
+      {/* Interactive Touchable SVG Cafe Stage */}
+      <Animated.View style={[styles.stageWrap, { transform: [{ scale: stageScale }] }]}>
+        <InteractiveCafeStage
+          step={step}
+          order={order}
+          pouring={pouring}
+          bellGlow={bellGlow}
+          cardApproved={cardApproved}
+          onTapBell={() => handleGreet('Hi Maya! Good morning!')}
+          onPourDrink={handlePourDrink}
+          onPickSize={handlePickSize}
+          onPickSnack={handlePickSnack}
+          onPickDine={handlePickDine}
+          onTapCardReader={handlePayByCard}
+          onSpeakScenePhrase={(phrase) => {
+            tapHaptic('light');
+            speakText(phrase, { rate: voiceRate });
+          }}
+        />
+      </Animated.View>
+
+      {/* Live Dialogue Pair: Barista Maya + What You Say */}
+      <View style={styles.dialogueGrid}>
+        <View style={styles.baristaCard}>
+          <View style={styles.rowBetween}>
+            <Text style={styles.baristaName}>MAYA · BARISTA</Text>
+            <Pressable onPress={() => speakText(lastBaristaLine, { rate: voiceRate })} hitSlop={8}>
+              <IconVolume size={15} color={COLORS.foundations} />
+            </Pressable>
+          </View>
+          <Text style={styles.baristaLine}>{lastBaristaLine}</Text>
+        </View>
+
+        <Pressable
+          onPress={() => {
+            tapHaptic('light');
+            speakText(youSaidLine, { rate: voiceRate });
+          }}
+          style={styles.youCard}
+        >
+          <View style={styles.rowBetween}>
+            <Text style={styles.youName}>YOU SPEAK</Text>
+            <IconVolume size={14} color={COLORS.town} />
+          </View>
+          <Text style={styles.youLine}>"{youSaidLine}"</Text>
+        </Pressable>
+      </View>
+
+      {/* Interactive Station Deck Matched to Current Step */}
+      {step === 0 ? (
+        <View style={styles.deckCard}>
+          <Text style={styles.choosePrompt}>ACTION: RING THE COUNTER BELL OR PICK A GREETING</Text>
+          <View style={styles.tileRow}>
+            <Pressable
+              onPress={() => handleGreet('Hi Maya! Good morning!')}
+              style={({ pressed }) => [styles.actionTile, pressed && styles.tilePressed]}
+            >
+              <Text style={styles.tileTitle}>Ring Bell & Say Hi</Text>
+              <Text style={styles.tileSub}>"Hi Maya! Good morning!"</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => handleGreet('Hello! I am ready to order, please.')}
+              style={({ pressed }) => [styles.actionTile, pressed && styles.tilePressed]}
+            >
+              <Text style={styles.tileTitle}>Ready to Order</Text>
+              <Text style={styles.tileSub}>"Hello! Ready to order, please."</Text>
+            </Pressable>
+          </View>
         </View>
       ) : null}
 
-      {/* Turn Reply Options OR Replay Transcript */}
-      {!completed ? (
-        <View style={{ gap: 9 }}>
-          <Text style={styles.choosePrompt}>TAP WHAT YOU WOULD SAY:</Text>
-          {options.map((opt) => (
+      {step === 1 ? (
+        <View style={styles.deckCard}>
+          <Text style={styles.choosePrompt}>ACTION: TAP A STATION ABOVE OR BELOW TO POUR ($3-$5)</Text>
+          <View style={styles.tileRow}>
+            {(
+              [
+                { kind: 'coffee' as const, label: 'Hot Coffee' },
+                { kind: 'tea' as const, label: 'Iced Tea' },
+                { kind: 'juice' as const, label: 'Orange Juice' },
+              ]
+            ).map((d) => (
+              <Pressable
+                key={d.kind}
+                onPress={() => handlePourDrink(d.kind)}
+                style={({ pressed }) => [styles.visualBtn, pressed && styles.tilePressed]}
+              >
+                <MiniDrinkSvg kind={d.kind} size={36} />
+                <Text style={styles.visualBtnLabel}>{d.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      ) : null}
+
+      {step === 2 ? (
+        <View style={styles.deckCard}>
+          <Text style={styles.choosePrompt}>ACTION: TAP CUP TO TEST SIZE, THEN CONFIRM</Text>
+          <View style={styles.tileRow}>
+            {(
+              [
+                { sz: 'small' as const, label: 'Small · $3', iconSize: 24 },
+                { sz: 'medium' as const, label: 'Medium · $4', iconSize: 30 },
+                { sz: 'large' as const, label: 'Large · $5', iconSize: 36 },
+              ]
+            ).map((item) => {
+              const selected = order.size === item.sz;
+              return (
+                <Pressable
+                  key={item.sz}
+                  onPress={() => handlePickSize(item.sz)}
+                  style={[
+                    styles.visualBtn,
+                    selected && { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
+                  ]}
+                >
+                  <MiniDrinkSvg kind={order.drink} size={item.iconSize} />
+                  <Text style={[styles.visualBtnLabel, selected && { color: COLORS.foundations }]}>
+                    {item.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          <Pressable onPress={handleConfirmSize} style={[ui.btnPrimary, { width: '100%' }]}>
+            <IconCheck size={16} color="#FFFFFF" />
+            <Text style={ui.btnPrimaryText}>
+              Confirm {order.size.toUpperCase()} ({formatDrinkLabel(order)})
+            </Text>
+          </Pressable>
+        </View>
+      ) : null}
+
+      {step === 3 ? (
+        <View style={styles.deckCard}>
+          <Text style={styles.choosePrompt}>ACTION: PICK A PASTRY FROM THE BAKERY CASE (+$2)</Text>
+          <View style={styles.tileRow}>
+            {(
+              [
+                { kind: 'croissant' as const, label: 'Croissant' },
+                { kind: 'muffin' as const, label: 'Muffin' },
+                { kind: 'donut' as const, label: 'Donut' },
+                { kind: 'none' as const, label: 'No Snack' },
+              ]
+            ).map((s) => (
+              <Pressable
+                key={s.kind}
+                onPress={() => handlePickSnack(s.kind)}
+                style={({ pressed }) => [styles.visualBtn, pressed && styles.tilePressed]}
+              >
+                <MiniSnackSvg kind={s.kind} size={32} />
+                <Text style={styles.visualBtnLabel}>{s.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      ) : null}
+
+      {step === 4 ? (
+        <View style={styles.deckCard}>
+          <Text style={styles.choosePrompt}>1. FOR HERE OR TO GO · 2. PAY ${total}</Text>
+          <View style={styles.tileRow}>
             <Pressable
-              key={opt.id}
-              onPress={() => handleChoose(opt)}
-              style={({ pressed }) => [
-                styles.replyCard,
-                pressed && { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
+              onPress={() => handlePickDine('here')}
+              style={[
+                styles.dinePill,
+                order.dine === 'here' && { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
               ]}
             >
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text style={styles.replyText}>"{opt.text}"</Text>
-                <Text style={styles.replyCue}>{opt.cue}</Text>
-              </View>
-              <IconVolume size={16} color={COLORS.inkTertiary} />
+              <Text style={styles.dineTxt}>For Here (Table)</Text>
             </Pressable>
-          ))}
+            <Pressable
+              onPress={() => handlePickDine('togo')}
+              style={[
+                styles.dinePill,
+                order.dine === 'togo' && { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
+              ]}
+            >
+              <Text style={styles.dineTxt}>To Go (Bag)</Text>
+            </Pressable>
+          </View>
+
+          <View style={styles.tileRow}>
+            <Pressable
+              onPress={handlePayByCard}
+              style={[ui.btnPrimary, { flex: 1, backgroundColor: '#0F766E' }]}
+            >
+              <Text style={ui.btnPrimaryText}>Tap Card (${total})</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => {
+                tapHaptic('light');
+                setCashMode((m) => !m);
+              }}
+              style={[ui.btnSecondary, { flex: 1 }]}
+            >
+              <Text style={ui.btnSecondaryText}>Pay with Cash</Text>
+            </Pressable>
+          </View>
+
+          {cashMode ? (
+            <View style={styles.cashBox}>
+              <Text style={styles.cashHeader}>
+                Total: ${total} · Handed Cash: ${cashAdded}
+                {cashAdded >= total ? ` · Change: $${cashAdded - total}` : ` · Need $${total - cashAdded} more`}
+              </Text>
+              <View style={styles.tileRow}>
+                {[1, 2, 5, 10].map((bill) => (
+                  <Pressable
+                    key={bill}
+                    onPress={() => handleAddCash(bill)}
+                    style={styles.billChip}
+                  >
+                    <Text style={styles.billTxt}>+${bill}</Text>
+                  </Pressable>
+                ))}
+                {cashAdded > 0 ? (
+                  <Pressable
+                    onPress={() => setCashAdded(0)}
+                    style={[styles.billChip, { backgroundColor: COLORS.subtle, borderColor: COLORS.borderDefault }]}
+                  >
+                    <Text style={[styles.billTxt, { color: COLORS.inkSecondary }]}>Clear</Text>
+                  </Pressable>
+                ) : null}
+              </View>
+              <Pressable
+                onPress={handleCompleteCash}
+                disabled={cashAdded < total}
+                style={[
+                  ui.btnPrimary,
+                  { width: '100%', opacity: cashAdded >= total ? 1 : 0.45 },
+                ]}
+              >
+                <Text style={ui.btnPrimaryText}>
+                  {cashAdded >= total ? `Hand $${cashAdded} Cash` : `Add at least $${total}`}
+                </Text>
+              </Pressable>
+            </View>
+          ) : null}
         </View>
-      ) : (
+      ) : null}
+
+      {completed ? (
         <View style={{ gap: 12 }}>
           <View style={ui.feedbackOk}>
             <IconCheck size={16} color={COLORS.foundations} />
             <Text style={ui.feedbackTextOk}>
-              Great job! You completed a real cafe order (+50 XP earned).
+              Simulation Complete! You ordered and paid cleanly (+50 XP earned).
             </Text>
           </View>
 
-          {/* Replay Script */}
           <View style={[ui.card, { gap: 8 }]}>
-            <Text style={ui.kicker}>YOUR CONVERSATION SCRIPT (TAP TO HEAR)</Text>
+            <Text style={ui.kicker}>FULL CONVERSATION REPLAY (TAP ANY LINE TO HEAR)</Text>
             {history.map((line) => (
               <Pressable
                 key={line.id}
@@ -606,7 +1074,7 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
           <View style={styles.actionRow}>
             <Pressable style={[ui.btnSecondary, { flex: 1 }]} onPress={resetSim}>
               <IconRefresh size={15} color={COLORS.ink} />
-              <Text style={ui.btnSecondaryText}>New Order</Text>
+              <Text style={ui.btnSecondaryText}>New Simulation</Text>
             </Pressable>
             {onPracticeInChat ? (
               <Pressable
@@ -622,14 +1090,14 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
             ) : null}
           </View>
         </View>
-      )}
+      ) : null}
     </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.canvas },
-  scroll: { padding: 16, paddingBottom: 32, gap: 12 },
+  scroll: { padding: 16, paddingBottom: 32, gap: 11 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   topPills: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   hearPill: {
@@ -644,35 +1112,109 @@ const styles = StyleSheet.create({
     borderColor: COLORS.town,
   },
   hearTxt: { fontSize: 12, fontWeight: '700', color: COLORS.town },
+  stepperRow: { flexDirection: 'row', gap: 4 },
+  stepPill: {
+    flex: 1,
+    paddingVertical: 5,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.subtle,
+    alignItems: 'center',
+  },
+  stepPillDone: { backgroundColor: COLORS.foundationsSoft },
+  stepPillActive: { backgroundColor: COLORS.foundations },
+  stepPillTxt: { fontSize: 10.5, fontWeight: '700', color: COLORS.inkTertiary },
+  stepPillTxtActive: { color: '#FFFFFF' },
   stageWrap: {
     borderRadius: RADIUS.xl,
     overflow: 'hidden',
     borderWidth: 1.5,
     borderColor: COLORS.borderSubtle,
   },
+  dialogueGrid: { gap: 8 },
   baristaCard: {
-    padding: 14,
+    padding: 12,
     borderRadius: RADIUS.lg,
     backgroundColor: COLORS.foundationsSoft,
     borderWidth: 1.5,
     borderColor: COLORS.foundationsBorder,
-    gap: 4,
+    gap: 3,
   },
-  baristaName: { fontSize: 10.5, fontWeight: '800', color: COLORS.foundations, letterSpacing: 0.6 },
-  baristaLine: { fontSize: 16.5, fontWeight: '700', color: COLORS.ink, lineHeight: 23 },
-  choosePrompt: { fontSize: 11, fontWeight: '800', color: COLORS.inkTertiary, letterSpacing: 0.7 },
-  replyCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    padding: 14,
+  baristaName: { fontSize: 10, fontWeight: '800', color: COLORS.foundations, letterSpacing: 0.6 },
+  baristaLine: { fontSize: 15, fontWeight: '700', color: COLORS.ink, lineHeight: 21 },
+  youCard: {
+    padding: 11,
     borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.townSoft,
+    borderWidth: 1,
+    borderColor: COLORS.townBorder,
+    gap: 2,
+  },
+  youName: { fontSize: 10, fontWeight: '800', color: COLORS.town, letterSpacing: 0.6 },
+  youLine: { fontSize: 14, fontWeight: '700', color: COLORS.ink },
+  deckCard: {
     backgroundColor: COLORS.elevated,
+    borderRadius: RADIUS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+    padding: 13,
+    gap: 10,
+  },
+  choosePrompt: { fontSize: 10.5, fontWeight: '800', color: COLORS.inkTertiary, letterSpacing: 0.6 },
+  tileRow: { flexDirection: 'row', gap: 8 },
+  actionTile: {
+    flex: 1,
+    padding: 12,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.canvas,
     borderWidth: 1.5,
     borderColor: COLORS.borderDefault,
+    gap: 3,
   },
-  replyText: { fontSize: 15, fontWeight: '700', color: COLORS.ink },
-  replyCue: { fontSize: 12, color: COLORS.inkSecondary },
+  tilePressed: { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
+  tileTitle: { fontSize: 13.5, fontWeight: '800', color: COLORS.ink },
+  tileSub: { fontSize: 11.5, color: COLORS.inkSecondary },
+  visualBtn: {
+    flex: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 6,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.canvas,
+    borderWidth: 1.5,
+    borderColor: COLORS.borderDefault,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+  },
+  visualBtnLabel: { fontSize: 11.5, fontWeight: '800', color: COLORS.ink, textAlign: 'center' },
+  dinePill: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.canvas,
+    borderWidth: 1.5,
+    borderColor: COLORS.borderDefault,
+    alignItems: 'center',
+  },
+  dineTxt: { fontSize: 12.5, fontWeight: '700', color: COLORS.ink },
+  cashBox: {
+    padding: 11,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.canvas,
+    borderWidth: 1,
+    borderColor: COLORS.borderDefault,
+    gap: 9,
+  },
+  cashHeader: { fontSize: 12, fontWeight: '700', color: COLORS.ink },
+  billChip: {
+    flex: 1,
+    paddingVertical: 8,
+    borderRadius: RADIUS.sm,
+    backgroundColor: COLORS.foundationsSoft,
+    borderWidth: 1.5,
+    borderColor: COLORS.foundationsBorder,
+    alignItems: 'center',
+  },
+  billTxt: { fontSize: 13, fontWeight: '800', color: COLORS.foundations },
   scriptRow: { padding: 9, borderRadius: RADIUS.md, flexDirection: 'row', gap: 6 },
   scriptMaya: { backgroundColor: COLORS.canvas },
   scriptYou: { backgroundColor: COLORS.foundationsSoft },
