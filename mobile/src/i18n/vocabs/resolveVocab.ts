@@ -10,6 +10,7 @@ import { DE_WAVE_08 } from './de/wave08';
 import { DE_WAVE_09 } from './de/wave09';
 import { DE_WAVE_10 } from './de/wave10';
 import { DE_WAVE_11 } from './de/wave11';
+import { DE_WAVE_12 } from './de/wave12';
 import { HI_WAVE_01 } from './hi/wave01';
 import { HI_WAVE_02 } from './hi/wave02';
 import { HI_WAVE_03 } from './hi/wave03';
@@ -21,6 +22,7 @@ import { HI_WAVE_08 } from './hi/wave08';
 import { HI_WAVE_09 } from './hi/wave09';
 import { HI_WAVE_10 } from './hi/wave10';
 import { HI_WAVE_11 } from './hi/wave11';
+import { HI_WAVE_12 } from './hi/wave12';
 
 const HI_VOCAB_MAP: Record<string, LocalizedVocabGloss> = {
   ...HI_WAVE_01,
@@ -34,6 +36,7 @@ const HI_VOCAB_MAP: Record<string, LocalizedVocabGloss> = {
   ...HI_WAVE_09,
   ...HI_WAVE_10,
   ...HI_WAVE_11,
+  ...HI_WAVE_12,
 };
 
 const DE_VOCAB_MAP: Record<string, LocalizedVocabGloss> = {
@@ -48,6 +51,7 @@ const DE_VOCAB_MAP: Record<string, LocalizedVocabGloss> = {
   ...DE_WAVE_09,
   ...DE_WAVE_10,
   ...DE_WAVE_11,
+  ...DE_WAVE_12,
 };
 
 export function getVocabGloss(
