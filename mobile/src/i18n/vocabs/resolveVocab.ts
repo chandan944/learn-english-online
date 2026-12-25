@@ -3,16 +3,19 @@ import { DE_WAVE_01 } from './de/wave01';
 import { DE_WAVE_02 } from './de/wave02';
 import { DE_WAVE_03 } from './de/wave03';
 import { DE_WAVE_04 } from './de/wave04';
+import { DE_WAVE_05 } from './de/wave05';
 import { HI_WAVE_01 } from './hi/wave01';
 import { HI_WAVE_02 } from './hi/wave02';
 import { HI_WAVE_03 } from './hi/wave03';
 import { HI_WAVE_04 } from './hi/wave04';
+import { HI_WAVE_05 } from './hi/wave05';
 
 const HI_VOCAB_MAP: Record<string, LocalizedVocabGloss> = {
   ...HI_WAVE_01,
   ...HI_WAVE_02,
   ...HI_WAVE_03,
   ...HI_WAVE_04,
+  ...HI_WAVE_05,
 };
 
 const DE_VOCAB_MAP: Record<string, LocalizedVocabGloss> = {
@@ -20,6 +23,7 @@ const DE_VOCAB_MAP: Record<string, LocalizedVocabGloss> = {
   ...DE_WAVE_02,
   ...DE_WAVE_03,
   ...DE_WAVE_04,
+  ...DE_WAVE_05,
 };
 
 export function getVocabGloss(
