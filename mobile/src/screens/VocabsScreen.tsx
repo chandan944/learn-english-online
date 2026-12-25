@@ -66,6 +66,33 @@ function buildQuizOptions(
   return picked.sort((a, b) => a.word.localeCompare(b.word));
 }
 
+const CATEGORY_MAP = {} as Record<VocabCatId, VocabCategorySpec>;
+const WORDS_BY_CAT = new Map<VocabCatId, ModularVocabEntry[]>();
+const CAT_TOTALS: Record<string, number> = {};
+const WORD_BY_LOWER = new Map<string, ModularVocabEntry>();
+
+for (const cat of VOCAB_CATEGORIES) {
+  CATEGORY_MAP[cat.id] = cat;
+  WORDS_BY_CAT.set(cat.id, []);
+  CAT_TOTALS[cat.id] = 0;
+}
+for (const w of ALL_VOCAB_WORDS) {
+  const bucket = WORDS_BY_CAT.get(w.catId);
+  if (bucket) {
+    bucket.push(w);
+    CAT_TOTALS[w.catId] = (CAT_TOTALS[w.catId] || 0) + 1;
+  }
+  WORD_BY_LOWER.set(w.word.toLowerCase(), w);
+}
+
+const WAVE_GROUPS: { wave: number; categories: VocabCategorySpec[] }[] = [];
+for (let wave = 1; wave <= 10; wave += 1) {
+  WAVE_GROUPS.push({
+    wave,
+    categories: VOCAB_CATEGORIES.filter((cat) => cat.wave === wave),
+  });
+}
+
 export const VocabsScreen: React.FC<VocabsScreenProps> = ({
   view,
   onChangeView,
@@ -74,79 +101,47 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
   const [query, setQuery] = useState('');
   const [spotlightId, setSpotlightId] = useState<string>(ALL_VOCAB_WORDS[0].id);
   const [learnedIds, setLearnedIds] = useState<Record<string, boolean>>({});
+  const [learnedByCat, setLearnedByCat] = useState<Record<string, number>>({});
+  const [learnedTotal, setLearnedTotal] = useState(0);
 
   // Quiz state
   const [quizIndex, setQuizIndex] = useState(0);
   const [selectedChoiceId, setSelectedChoiceId] = useState<string | null>(null);
   const [quizScore, setQuizScore] = useState({ correct: 0, total: 0 });
 
-  const categoryMap = useMemo(() => {
-    const map = {} as Record<VocabCatId, VocabCategorySpec>;
-    for (const cat of VOCAB_CATEGORIES) {
-      map[cat.id] = cat;
-    }
-    return map;
-  }, []);
-
-  const catCounts = useMemo(() => {
-    const totals: Record<string, { learned: number; total: number }> = {};
-    for (const cat of VOCAB_CATEGORIES) {
-      totals[cat.id] = { learned: 0, total: 0 };
-    }
-    for (const w of ALL_VOCAB_WORDS) {
-      const slot = totals[w.catId];
-      if (slot) {
-        slot.total += 1;
-        if (learnedIds[w.id]) {
-          slot.learned += 1;
-        }
-      }
-    }
-    return totals;
-  }, [learnedIds]);
-
-  const learnedTotal = useMemo(
-    () => Object.values(learnedIds).filter(Boolean).length,
-    [learnedIds],
-  );
-
   const nextTopic = useMemo(() => {
     return (
       VOCAB_CATEGORIES.find((cat) => {
-        const c = catCounts[cat.id];
-        return c && c.learned < c.total;
+        const done = learnedByCat[cat.id] || 0;
+        const tot = CAT_TOTALS[cat.id] || 50;
+        return done < tot;
       }) || VOCAB_CATEGORIES[0]
     );
-  }, [catCounts]);
-
-  const waveGroups = useMemo(() => {
-    const groups: { wave: number; categories: VocabCategorySpec[] }[] = [];
-    for (let wave = 1; wave <= 10; wave += 1) {
-      groups.push({
-        wave,
-        categories: VOCAB_CATEGORIES.filter((cat) => cat.wave === wave),
-      });
-    }
-    return groups;
-  }, []);
+  }, [learnedByCat]);
 
   const searchMatches = useMemo(() => {
     const clean = query.trim().toLowerCase();
     if (!clean) return [];
-    return ALL_VOCAB_WORDS.filter(
-      (item) =>
+    const hits: ModularVocabEntry[] = [];
+    for (const item of ALL_VOCAB_WORDS) {
+      if (
         item.word.toLowerCase().includes(clean) ||
         item.hint.toLowerCase().includes(clean) ||
-        (item.uk ? item.uk.toLowerCase().includes(clean) : false),
-    ).slice(0, 40);
+        (item.uk ? item.uk.toLowerCase().includes(clean) : false)
+      ) {
+        hits.push(item);
+        if (hits.length >= 40) break;
+      }
+    }
+    return hits;
   }, [query]);
 
   const activeCatId = view?.mode === 'topic' ? view.catId : null;
-  const activeCategory = activeCatId ? categoryMap[activeCatId] : null;
+  const activeCategory = activeCatId ? CATEGORY_MAP[activeCatId] : null;
 
   const topicWords = useMemo(() => {
     if (!activeCatId) return [];
-    return ALL_VOCAB_WORDS.filter((item) => item.catId === activeCatId);
+    return WORDS_BY_CAT.get(activeCatId) ?? [];
   }, [activeCatId]);
 
   const spotlight = useMemo(() => {
@@ -162,7 +157,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
 
   const openTopic = (catId: VocabCatId) => {
     tapHaptic('light');
-    const first = ALL_VOCAB_WORDS.find((item) => item.catId === catId);
+    const first = WORDS_BY_CAT.get(catId)?.[0];
     if (first) {
       setSpotlightId(first.id);
     }
@@ -171,7 +166,19 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
 
   const toggleLearned = (id: string) => {
     tapHaptic('success');
-    setLearnedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+    const entry = ALL_VOCAB_WORDS.find((w) => w.id === id);
+    setLearnedIds((prev) => {
+      const wasLearned = Boolean(prev[id]);
+      const delta = wasLearned ? -1 : 1;
+      setLearnedTotal((n) => Math.max(0, n + delta));
+      if (entry) {
+        setLearnedByCat((m) => ({
+          ...m,
+          [entry.catId]: Math.max(0, (m[entry.catId] || 0) + delta),
+        }));
+      }
+      return { ...prev, [id]: !wasLearned };
+    });
   };
 
   const handleSelectWordName = (wordName: string) => {
@@ -179,7 +186,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
     const match =
       topicWords.find((item) => item.word.toLowerCase() === clean) ||
       topicWords.find((item) => item.word.toLowerCase().includes(clean)) ||
-      ALL_VOCAB_WORDS.find((item) => item.word.toLowerCase() === clean);
+      WORD_BY_LOWER.get(clean);
     if (match) {
       setSpotlightId(match.id);
     }
@@ -448,17 +455,13 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
   }
 
   // ============================================================
-  // MAIN VIEW: 30-STEP VOCAB LEARNING PATH (Clean, Simple, Direct)
+  // MAIN VIEW: 30-STEP VOCAB LEARNING PATH (Virtualized FlatList)
   // ============================================================
   const overallPct = Math.round((learnedTotal / ALL_VOCAB_WORDS.length) * 100);
+  const isSearching = query.trim().length > 0;
 
-  return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.pathScroll}
-      showsVerticalScrollIndicator={false}
-    >
-      {/* Compact Progress & Quick Action Card */}
+  const mainHeader = (
+    <View style={{ gap: 14, marginBottom: 4 }}>
       <View style={[ui.card, styles.pathHeroCard]}>
         <View style={styles.rowBetween}>
           <Text style={ui.kicker}>NEXT STEP · TOPIC {nextTopic.num}</Text>
@@ -498,7 +501,6 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
         </View>
       </View>
 
-      {/* Simple Word Search */}
       <View style={styles.searchBox}>
         <IconSearch size={16} color={COLORS.inkTertiary} />
         <TextInput
@@ -508,133 +510,152 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
           placeholderTextColor={COLORS.inkMuted}
           style={styles.searchInput}
         />
-        {query.trim().length > 0 ? (
+        {isSearching ? (
           <Pressable onPress={() => setQuery('')} style={styles.clearBtn}>
             <Text style={styles.clearBtnText}>Clear</Text>
           </Pressable>
         ) : null}
       </View>
 
-      {/* Search Results OR 30-Step Vertical Path */}
-      {query.trim().length > 0 ? (
-        <View style={{ gap: 8 }}>
-          <Text style={styles.waveHeading}>
-            Results ({searchMatches.length})
-          </Text>
-          {searchMatches.length === 0 ? (
-            <View style={[ui.card, { alignItems: 'center', paddingVertical: 20 }]}>
-              <Text style={styles.wordHintText}>No matching words found.</Text>
-            </View>
-          ) : (
-            searchMatches.map((item) => {
-              const cat = categoryMap[item.catId];
+      {isSearching ? (
+        <Text style={styles.waveHeading}>Results ({searchMatches.length})</Text>
+      ) : null}
+    </View>
+  );
+
+  if (isSearching) {
+    return (
+      <FlatList
+        style={styles.screen}
+        data={searchMatches}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.pathScroll}
+        showsVerticalScrollIndicator={false}
+        initialNumToRender={10}
+        maxToRenderPerBatch={10}
+        windowSize={5}
+        ListHeaderComponent={mainHeader}
+        ListEmptyComponent={
+          <View style={[ui.card, { alignItems: 'center', paddingVertical: 20 }]}>
+            <Text style={styles.wordHintText}>No matching words found.</Text>
+          </View>
+        }
+        renderItem={({ item }) => {
+          const cat = CATEGORY_MAP[item.catId];
+          return (
+            <Pressable
+              onPress={() => {
+                tapHaptic('light');
+                speakText(item.word);
+              }}
+              style={styles.wordCard}
+            >
+              <View style={styles.wordSvgFrame}>
+                <VocabWordSvg svgKey={item.svg} size={50} />
+              </View>
+              <View style={styles.wordTextCol}>
+                <Text style={styles.wordName}>{item.word}</Text>
+                <Text style={styles.wordHintText} numberOfLines={1}>
+                  {cat.num} {cat.title} · {item.hint}
+                </Text>
+              </View>
+              <Pressable
+                onPress={() => {
+                  setSpotlightId(item.id);
+                  setQuery('');
+                  onChangeView({ mode: 'topic', catId: item.catId });
+                }}
+                style={[ui.btnSecondary, ui.btnSmall]}
+              >
+                <Text style={[ui.btnSecondaryText, { fontSize: 12 }]}>Open</Text>
+              </Pressable>
+            </Pressable>
+          );
+        }}
+      />
+    );
+  }
+
+  return (
+    <FlatList
+      style={styles.screen}
+      data={WAVE_GROUPS}
+      keyExtractor={(group) => String(group.wave)}
+      contentContainerStyle={styles.pathScroll}
+      showsVerticalScrollIndicator={false}
+      initialNumToRender={3}
+      maxToRenderPerBatch={3}
+      windowSize={5}
+      removeClippedSubviews
+      ListHeaderComponent={mainHeader}
+      renderItem={({ item: group }) => (
+        <View style={styles.waveBlock}>
+          <Text style={styles.waveHeading}>Stage {group.wave}</Text>
+          <View style={styles.pathRail}>
+            {group.categories.map((cat, idx) => {
+              const learned = learnedByCat[cat.id] || 0;
+              const total = CAT_TOTALS[cat.id] || 50;
+              const isDone = learned >= total;
+              const isNext = cat.id === nextTopic.id;
+              const pct = Math.round((learned / Math.max(1, total)) * 100);
+              const isLastInStage = idx === group.categories.length - 1;
+
               return (
-                <Pressable
-                  key={item.id}
-                  onPress={() => {
-                    tapHaptic('light');
-                    speakText(item.word);
-                  }}
-                  style={styles.wordCard}
-                >
-                  <View style={styles.wordSvgFrame}>
-                    <VocabWordSvg svgKey={item.svg} size={50} />
-                  </View>
-                  <View style={styles.wordTextCol}>
-                    <Text style={styles.wordName}>{item.word}</Text>
-                    <Text style={styles.wordHintText} numberOfLines={1}>
-                      {cat.num} {cat.title} · {item.hint}
-                    </Text>
-                  </View>
-                  <Pressable
-                    onPress={() => {
-                      setSpotlightId(item.id);
-                      setQuery('');
-                      onChangeView({ mode: 'topic', catId: item.catId });
-                    }}
-                    style={[ui.btnSecondary, ui.btnSmall]}
-                  >
-                    <Text style={[ui.btnSecondaryText, { fontSize: 12 }]}>Open</Text>
-                  </Pressable>
-                </Pressable>
-              );
-            })
-          )}
-        </View>
-      ) : (
-        waveGroups.map((group) => (
-          <View key={group.wave} style={styles.waveBlock}>
-            <Text style={styles.waveHeading}>Stage {group.wave}</Text>
-            <View style={styles.pathRail}>
-              {group.categories.map((cat, idx) => {
-                const counts = catCounts[cat.id] || { learned: 0, total: 50 };
-                const isDone = counts.learned >= counts.total;
-                const isNext = cat.id === nextTopic.id;
-                const pct = Math.round((counts.learned / Math.max(1, counts.total)) * 100);
-                const isLastInStage = idx === group.categories.length - 1;
-
-                return (
-                  <View key={cat.id} style={styles.railRowWrap}>
-                    <View style={styles.railCol}>
-                      <View
-                        style={[
-                          styles.pathNode,
-                          isDone && { backgroundColor: cat.soft, borderColor: cat.color },
-                          isNext && { backgroundColor: cat.color, borderColor: cat.color },
-                        ]}
-                      >
-                        {isDone ? (
-                          <IconCheck size={14} color={cat.color} />
-                        ) : (
-                          <Text
-                            style={[
-                              styles.pathNodeNum,
-                              isNext && { color: '#FFFFFF' },
-                            ]}
-                          >
-                            {cat.num}
-                          </Text>
-                        )}
-                      </View>
-                      {!isLastInStage ? <View style={styles.railConnector} /> : null}
-                    </View>
-
-                    <Pressable
-                      onPress={() => openTopic(cat.id)}
+                <View key={cat.id} style={styles.railRowWrap}>
+                  <View style={styles.railCol}>
+                    <View
                       style={[
-                        styles.stepCard,
-                        isNext && { borderColor: cat.color, backgroundColor: cat.soft },
+                        styles.pathNode,
+                        isDone && { backgroundColor: cat.soft, borderColor: cat.color },
+                        isNext && { backgroundColor: cat.color, borderColor: cat.color },
                       ]}
                     >
-                      <View style={{ flex: 1, gap: 4 }}>
-                        <View style={styles.rowBetween}>
-                          <Text style={styles.stepTitle}>{cat.title}</Text>
-                          <Text style={[styles.stepCount, { color: cat.color }]}>
-                            {counts.learned}/{counts.total}
-                          </Text>
-                        </View>
-                        <Text style={styles.stepPreview} numberOfLines={1}>
-                          {cat.diagramWords.join(', ')}
+                      {isDone ? (
+                        <IconCheck size={14} color={cat.color} />
+                      ) : (
+                        <Text style={[styles.pathNodeNum, isNext && { color: '#FFFFFF' }]}>
+                          {cat.num}
                         </Text>
-                        <View style={styles.miniTrack}>
-                          <View
-                            style={[
-                              styles.trackFill,
-                              { backgroundColor: cat.color, width: `${pct}%` },
-                            ]}
-                          />
-                        </View>
-                      </View>
-                      <IconChevronRight size={17} color={COLORS.inkMuted} />
-                    </Pressable>
+                      )}
+                    </View>
+                    {!isLastInStage ? <View style={styles.railConnector} /> : null}
                   </View>
-                );
-              })}
-            </View>
+
+                  <Pressable
+                    onPress={() => openTopic(cat.id)}
+                    style={[
+                      styles.stepCard,
+                      isNext && { borderColor: cat.color, backgroundColor: cat.soft },
+                    ]}
+                  >
+                    <View style={{ flex: 1, gap: 4 }}>
+                      <View style={styles.rowBetween}>
+                        <Text style={styles.stepTitle}>{cat.title}</Text>
+                        <Text style={[styles.stepCount, { color: cat.color }]}>
+                          {learned}/{total}
+                        </Text>
+                      </View>
+                      <Text style={styles.stepPreview} numberOfLines={1}>
+                        {cat.diagramWords.join(', ')}
+                      </Text>
+                      <View style={styles.miniTrack}>
+                        <View
+                          style={[
+                            styles.trackFill,
+                            { backgroundColor: cat.color, width: `${pct}%` },
+                          ]}
+                        />
+                      </View>
+                    </View>
+                    <IconChevronRight size={17} color={COLORS.inkMuted} />
+                  </Pressable>
+                </View>
+              );
+            })}
           </View>
-        ))
+        </View>
       )}
-    </ScrollView>
+    />
   );
 };
 

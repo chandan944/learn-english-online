@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Wave01WordSvg } from './Wave01SvgSet';
 import { Wave02WordSvg } from './Wave02SvgSet';
 import { Wave03WordSvg } from './Wave03SvgSet';
@@ -15,7 +15,7 @@ interface VocabWordSvgProps {
   size?: number;
 }
 
-export const VocabWordSvg: React.FC<VocabWordSvgProps> = ({
+export const VocabWordSvg: React.FC<VocabWordSvgProps> = memo(({
   svgKey,
   size = 56,
 }) => {
@@ -83,4 +83,4 @@ export const VocabWordSvg: React.FC<VocabWordSvgProps> = ({
     return <Wave10WordSvg svgKey={svgKey} size={size} />;
   }
   return <Wave01WordSvg svgKey={svgKey} size={size} />;
-};
+});

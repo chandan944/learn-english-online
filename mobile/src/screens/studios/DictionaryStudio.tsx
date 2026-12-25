@@ -31,57 +31,51 @@ function mapCatToGroup(catId: string): string {
   return 'Work, Tech & Nature';
 }
 
+const CAT_TITLES: Record<string, string> = {};
+for (const c of VOCAB_CATEGORIES) CAT_TITLES[c.id] = c.title;
+
+const ALL_DICT_ENTRIES: DictEntry[] = (() => {
+  const seen = new Set<string>();
+  const combined: DictEntry[] = [];
+  for (const v of VISUAL_DICTIONARY_WORDS) {
+    const lw = v.word.toLowerCase();
+    seen.add(lw);
+    combined.push({
+      key: `atlas-${v.word}`,
+      word: v.word,
+      category: v.category,
+      uk: v.uk,
+      hint: v.hint,
+      kind: 'atlas',
+      icon: v.icon,
+    });
+  }
+  for (const w of ALL_VOCAB_WORDS) {
+    const lw = w.word.toLowerCase();
+    if (seen.has(lw)) continue;
+    seen.add(lw);
+    combined.push({
+      key: `voc-${w.id}`,
+      word: w.word,
+      category: CAT_TITLES[w.catId] || mapCatToGroup(w.catId),
+      uk: w.uk,
+      hint: w.hint,
+      kind: 'vocab',
+      svgKey: w.svg,
+    });
+  }
+  return combined;
+})();
+
 export const DictionaryStudio: React.FC = () => {
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<string>('All');
-  const [limit, setLimit] = useState(48);
-
-  const catTitles = useMemo(() => {
-    const map: Record<string, string> = {};
-    for (const c of VOCAB_CATEGORIES) map[c.id] = c.title;
-    return map;
-  }, []);
-
-  const allEntries = useMemo<DictEntry[]>(() => {
-    const seen = new Set<string>();
-    const combined: DictEntry[] = [];
-
-    for (const v of VISUAL_DICTIONARY_WORDS) {
-      const lw = v.word.toLowerCase();
-      seen.add(lw);
-      combined.push({
-        key: `atlas-${v.word}`,
-        word: v.word,
-        category: v.category,
-        uk: v.uk,
-        hint: v.hint,
-        kind: 'atlas',
-        icon: v.icon,
-      });
-    }
-
-    for (const w of ALL_VOCAB_WORDS) {
-      const lw = w.word.toLowerCase();
-      if (seen.has(lw)) continue;
-      seen.add(lw);
-      combined.push({
-        key: `voc-${w.id}`,
-        word: w.word,
-        category: catTitles[w.catId] || mapCatToGroup(w.catId),
-        uk: w.uk,
-        hint: w.hint,
-        kind: 'vocab',
-        svgKey: w.svg,
-      });
-    }
-    return combined;
-  }, [catTitles]);
-
-  const [selected, setSelected] = useState<DictEntry>(allEntries[0]);
+  const [limit, setLimit] = useState(24);
+  const [selected, setSelected] = useState<DictEntry>(ALL_DICT_ENTRIES[0]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return allEntries.filter((e) => {
+    return ALL_DICT_ENTRIES.filter((e) => {
       const matchGroup = group === 'All' || e.category.toLowerCase().includes(group.toLowerCase());
       const matchQ =
         !q ||
@@ -91,7 +85,7 @@ export const DictionaryStudio: React.FC = () => {
         (e.uk && e.uk.toLowerCase().includes(q));
       return matchGroup && matchQ;
     });
-  }, [allEntries, query, group]);
+  }, [query, group]);
 
   const visible = filtered.slice(0, limit);
   const filters = ['All', 'Body', 'Food', 'Animals', 'Travel', 'Tech', 'School', 'Weather'];
@@ -102,12 +96,12 @@ export const DictionaryStudio: React.FC = () => {
         <IconSearch size={16} color={COLORS.inkTertiary} />
         <TextInput
           style={{ flex: 1, fontSize: 14, color: COLORS.ink }}
-          placeholder={`Search ${allEntries.length} visual words...`}
+          placeholder={`Search ${ALL_DICT_ENTRIES.length} visual words...`}
           placeholderTextColor={COLORS.inkMuted}
           value={query}
           onChangeText={(txt) => {
             setQuery(txt);
-            setLimit(48);
+            setLimit(24);
           }}
         />
       </View>
@@ -120,7 +114,7 @@ export const DictionaryStudio: React.FC = () => {
             onPress={() => {
               tapHaptic('light');
               setGroup(f);
-              setLimit(48);
+              setLimit(24);
             }}
           >
             <Text style={[ui.chipText, group === f && ui.chipTextActive]}>{f}</Text>

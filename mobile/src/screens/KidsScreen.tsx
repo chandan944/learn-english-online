@@ -1207,125 +1207,130 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
   const progressPct = Math.round((completedStepsCount / KIDS_STEPS.length) * 100);
 
   return (
-    <ScrollView
+    <FlatList
       style={styles.screen}
+      data={KIDS_STEPS}
+      keyExtractor={(s) => s.id}
       contentContainerStyle={styles.scroll}
       showsVerticalScrollIndicator={false}
-    >
-      <View style={[ui.card, { borderColor: nextStep.color, backgroundColor: nextStep.soft, gap: 10 }]}>
-        <View style={styles.rowBetween}>
-          <Text style={[ui.kicker, { color: nextStep.color }]}>
-            KIDS STEP {nextStep.num} OF {KIDS_STEPS.length}
-          </Text>
-          <Text style={[styles.countLabel, { color: nextStep.color }]}>
-            {completedStepsCount} / {KIDS_STEPS.length} stars
-          </Text>
-        </View>
-        <View style={styles.spotlightRow}>
-          <KidsStepBannerSvg lessonId={nextStep.id} size={56} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={styles.heroTitle}>{nextStep.title}</Text>
-            <Text style={styles.subText}>{nextStep.shortDesc}</Text>
-          </View>
-        </View>
-        <View style={styles.track}>
-          <View
-            style={[
-              styles.trackFill,
-              {
-                backgroundColor: nextStep.color,
-                width: `${Math.max(progressPct, completedStepsCount > 0 ? 6 : 4)}%`,
-              },
-            ]}
-          />
-        </View>
-        <Pressable style={ui.btnPrimary} onPress={() => openLesson(nextStep.id)}>
-          <IconPlay size={13} color="#FFFFFF" />
-          <Text style={ui.btnPrimaryText}>Start {nextStep.title}</Text>
-        </Pressable>
-      </View>
-
-      <View style={{ gap: 8 }}>
-        <Text style={styles.sectionLabel}>PLAY & LEARN GAMES ({KIDS_GAMES.length})</Text>
-        <FlatList
-          horizontal
-          data={KIDS_GAMES}
-          keyExtractor={(g) => g.id}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: 10 }}
-          initialNumToRender={5}
-          maxToRenderPerBatch={4}
-          windowSize={5}
-          renderItem={({ item: g }) => {
-            const toyKind = TOY_BANNER_KIND[g.id];
-            return (
-              <Pressable
-                onPress={() => openGame(g.id)}
-                style={[styles.gameHubCard, { backgroundColor: g.soft, borderColor: g.color }]}
-              >
-                {toyKind ? (
-                  <View style={{ width: '100%' }}>
-                    <KidsToyBannerSvg kind={toyKind} height={54} />
-                  </View>
-                ) : (
-                  <KidsTrophyStarSvg size={38} />
-                )}
-                <Text style={styles.gameHubTitle}>{g.title}</Text>
-                <Text style={styles.gameHubSub} numberOfLines={2}>{g.shortDesc}</Text>
-              </Pressable>
-            );
-          }}
-        />
-      </View>
-
-      <View style={{ gap: 8 }}>
-        <Text style={styles.sectionLabel}>12-STEP KIDS LEARNING PATH</Text>
-        <View style={styles.pathRail}>
-          {KIDS_STEPS.map((step, idx) => {
-            const isDone = doneSet.has(`K-${step.id}`);
-            const isNext = step.id === nextStep.id && !isDone;
-            const isLast = idx === KIDS_STEPS.length - 1;
-            return (
-              <View key={step.id} style={styles.railRowWrap}>
-                <View style={styles.railCol}>
-                  <View
-                    style={[
-                      styles.pathNode,
-                      isDone && { backgroundColor: step.soft, borderColor: step.color },
-                      isNext && { backgroundColor: step.color, borderColor: step.color },
-                    ]}
-                  >
-                    {isDone ? (
-                      <IconCheck size={14} color={step.color} />
-                    ) : (
-                      <Text style={[styles.pathNodeNum, isNext && { color: '#FFFFFF' }]}>
-                        {step.num}
-                      </Text>
-                    )}
-                  </View>
-                  {!isLast ? <View style={styles.railConnector} /> : null}
-                </View>
-
-                <Pressable
-                  onPress={() => openLesson(step.id)}
-                  style={[
-                    styles.stepCard,
-                    isNext && { borderColor: step.color, backgroundColor: step.soft },
-                  ]}
-                >
-                  <KidsStepBannerSvg lessonId={step.id} size={46} />
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={styles.cardTitle}>{step.title}</Text>
-                    <Text style={styles.subText} numberOfLines={1}>{step.shortDesc}</Text>
-                  </View>
-                  <IconChevronRight size={17} color={COLORS.inkMuted} />
-                </Pressable>
+      initialNumToRender={5}
+      maxToRenderPerBatch={4}
+      windowSize={5}
+      removeClippedSubviews
+      ListHeaderComponent={
+        <View style={{ gap: 16 }}>
+          <View style={[ui.card, { borderColor: nextStep.color, backgroundColor: nextStep.soft, gap: 10 }]}>
+            <View style={styles.rowBetween}>
+              <Text style={[ui.kicker, { color: nextStep.color }]}>
+                KIDS STEP {nextStep.num} OF {KIDS_STEPS.length}
+              </Text>
+              <Text style={[styles.countLabel, { color: nextStep.color }]}>
+                {completedStepsCount} / {KIDS_STEPS.length} stars
+              </Text>
+            </View>
+            <View style={styles.spotlightRow}>
+              <KidsStepBannerSvg lessonId={nextStep.id} size={56} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={styles.heroTitle}>{nextStep.title}</Text>
+                <Text style={styles.subText}>{nextStep.shortDesc}</Text>
               </View>
-            );
-          })}
+            </View>
+            <View style={styles.track}>
+              <View
+                style={[
+                  styles.trackFill,
+                  {
+                    backgroundColor: nextStep.color,
+                    width: `${Math.max(progressPct, completedStepsCount > 0 ? 6 : 4)}%`,
+                  },
+                ]}
+              />
+            </View>
+            <Pressable style={ui.btnPrimary} onPress={() => openLesson(nextStep.id)}>
+              <IconPlay size={13} color="#FFFFFF" />
+              <Text style={ui.btnPrimaryText}>Start {nextStep.title}</Text>
+            </Pressable>
+          </View>
+
+          <View style={{ gap: 8 }}>
+            <Text style={styles.sectionLabel}>PLAY & LEARN GAMES ({KIDS_GAMES.length})</Text>
+            <FlatList
+              horizontal
+              data={KIDS_GAMES}
+              keyExtractor={(g) => g.id}
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 10 }}
+              initialNumToRender={5}
+              maxToRenderPerBatch={4}
+              windowSize={5}
+              renderItem={({ item: g }) => {
+                const toyKind = TOY_BANNER_KIND[g.id];
+                return (
+                  <Pressable
+                    onPress={() => openGame(g.id)}
+                    style={[styles.gameHubCard, { backgroundColor: g.soft, borderColor: g.color }]}
+                  >
+                    {toyKind ? (
+                      <View style={{ width: '100%' }}>
+                        <KidsToyBannerSvg kind={toyKind} height={54} />
+                      </View>
+                    ) : (
+                      <KidsTrophyStarSvg size={38} />
+                    )}
+                    <Text style={styles.gameHubTitle}>{g.title}</Text>
+                    <Text style={styles.gameHubSub} numberOfLines={2}>{g.shortDesc}</Text>
+                  </Pressable>
+                );
+              }}
+            />
+          </View>
+
+          <Text style={styles.sectionLabel}>12-STEP KIDS LEARNING PATH</Text>
         </View>
-      </View>
-    </ScrollView>
+      }
+      renderItem={({ item: step, index: idx }) => {
+        const isDone = doneSet.has(`K-${step.id}`);
+        const isNext = step.id === nextStep.id && !isDone;
+        const isLast = idx === KIDS_STEPS.length - 1;
+        return (
+          <View style={styles.railRowWrap}>
+            <View style={styles.railCol}>
+              <View
+                style={[
+                  styles.pathNode,
+                  isDone && { backgroundColor: step.soft, borderColor: step.color },
+                  isNext && { backgroundColor: step.color, borderColor: step.color },
+                ]}
+              >
+                {isDone ? (
+                  <IconCheck size={14} color={step.color} />
+                ) : (
+                  <Text style={[styles.pathNodeNum, isNext && { color: '#FFFFFF' }]}>
+                    {step.num}
+                  </Text>
+                )}
+              </View>
+              {!isLast ? <View style={styles.railConnector} /> : null}
+            </View>
+
+            <Pressable
+              onPress={() => openLesson(step.id)}
+              style={[
+                styles.stepCard,
+                isNext && { borderColor: step.color, backgroundColor: step.soft },
+              ]}
+            >
+              <KidsStepBannerSvg lessonId={step.id} size={46} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={styles.cardTitle}>{step.title}</Text>
+                <Text style={styles.subText} numberOfLines={1}>{step.shortDesc}</Text>
+              </View>
+              <IconChevronRight size={17} color={COLORS.inkMuted} />
+            </Pressable>
+          </View>
+        );
+      }}
+    />
   );
 };
 

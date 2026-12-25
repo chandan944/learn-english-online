@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { AtlasSvg, type AtlasSvgId } from './AtlasVisuals';
 import {
   AbilitySvg,
@@ -53,7 +53,7 @@ export type WordIconRef =
   | `vb:${VocabSvgId}`;
 
 /** Unified SVG illustration resolver across all 200+ custom vector visuals. */
-export const IllustratedWordSvg: React.FC<{ icon: WordIconRef; size?: number }> = ({
+export const IllustratedWordSvg: React.FC<{ icon: WordIconRef; size?: number }> = memo(({
   icon,
   size = 54,
 }) => {
@@ -93,4 +93,4 @@ export const IllustratedWordSvg: React.FC<{ icon: WordIconRef; size?: number }> 
     default:
       return <AtlasSvg id={id as AtlasSvgId} size={size} />;
   }
-};
+});

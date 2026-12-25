@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  FlatList,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -65,14 +66,25 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   onSend,
 }) => {
   const [draft, setDraft] = useState('');
+  const lastMsgByPeer = useMemo(() => {
+    const map = new Map<string, ChatMsg>();
+    for (const m of messages) {
+      const existing = map.get(m.peerId);
+      if (!existing || m.createdAt > existing.createdAt) {
+        map.set(m.peerId, m);
+      }
+    }
+    return map;
+  }, [messages]);
+
   const friends = useMemo(() => {
     const list = peers.filter((p) => p.relation === 'friend');
     return [...list].sort((a, b) => {
-      const la = messages.filter((m) => m.peerId === a.id).reduce((acc, m) => Math.max(acc, m.createdAt), 0);
-      const lb = messages.filter((m) => m.peerId === b.id).reduce((acc, m) => Math.max(acc, m.createdAt), 0);
+      const la = lastMsgByPeer.get(a.id)?.createdAt ?? 0;
+      const lb = lastMsgByPeer.get(b.id)?.createdAt ?? 0;
       return lb - la;
     });
-  }, [peers, messages]);
+  }, [peers, lastMsgByPeer]);
 
   const peer = friends.find((p) => p.id === activePeerId) ?? null;
 
@@ -114,24 +126,29 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           </View>
         ) : null}
 
-        <ScrollView
-          style={{ flex: 1 }}
-          contentContainerStyle={styles.bubbles}
-          showsVerticalScrollIndicator={false}
-        >
-          {thread.length === 0 ? (
+        {thread.length === 0 ? (
+          <View style={{ flex: 1 }}>
             <View style={styles.emptyThread}>
               <Text style={styles.name}>Say hello to {peer.displayName}</Text>
               <Text style={styles.sub}>
                 Messages are delivered directly between learners and saved on your device.
               </Text>
             </View>
-          ) : (
-            thread.map((m) => {
+          </View>
+        ) : (
+          <FlatList
+            style={{ flex: 1 }}
+            data={thread}
+            keyExtractor={(m) => m.id}
+            contentContainerStyle={styles.bubbles}
+            showsVerticalScrollIndicator={false}
+            initialNumToRender={18}
+            maxToRenderPerBatch={12}
+            windowSize={7}
+            renderItem={({ item: m }) => {
               const mine = m.sender === 'me';
               return (
                 <View
-                  key={m.id}
                   style={[styles.bubbleWrap, mine ? styles.alignEnd : styles.alignStart]}
                 >
                   <View style={[styles.bubble, mine ? styles.bubbleMe : styles.bubblePeer]}>
@@ -154,9 +171,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                   </View>
                 </View>
               );
-            })
-          )}
-        </ScrollView>
+            }}
+          />
+        )}
 
         <ScrollView
           horizontal
@@ -254,9 +271,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         </View>
       ) : (
         friends.map((p) => {
-          const last = messages
-            .filter((m) => m.peerId === p.id)
-            .sort((a, b) => b.createdAt - a.createdAt)[0];
+          const last = lastMsgByPeer.get(p.id);
           const count = unread[p.id] || 0;
           return (
             <Pressable

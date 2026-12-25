@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, {
   Circle,
@@ -2441,7 +2441,7 @@ const Cat30WeatherGardenActionsDiagram: React.FC<{
   </Svg>
 );
 
-export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> = ({
+export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> = memo(({
   category,
   onSelectWord,
 }) => {
@@ -2549,7 +2549,7 @@ export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> =
       </View>
     </View>
   );
-};
+});
 
 const uiCardBox = StyleSheet.create({
   card: {

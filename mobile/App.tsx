@@ -64,6 +64,26 @@ const TABS: Array<{ id: TabId; label: string; title: string }> = [
   { id: 'books', label: 'Books', title: 'Books' },
 ];
 
+const peersEqual = (a: PeerProfile[], b: PeerProfile[]): boolean => {
+  if (a === b) return true;
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    const p = a[i];
+    const q = b[i];
+    if (
+      p.id !== q.id ||
+      p.relation !== q.relation ||
+      p.xp !== q.xp ||
+      p.unitCode !== q.unitCode ||
+      p.displayName !== q.displayName ||
+      p.avatarId !== q.avatarId
+    ) {
+      return false;
+    }
+  }
+  return true;
+};
+
 export default function App() {
   const [tab, setTab] = useState<TabId>('path');
   const [completed, setCompleted] = useState<string[]>([]);
@@ -94,24 +114,28 @@ export default function App() {
     newMessages: SocialData['messages']
   ) => {
     setSocial((prev) => {
-      const nextPeers = remotePeers;
       const seenMsgIds = new Set(prev.messages.map((m) => m.id));
-      const nextUnread = { ...prev.unread };
+      let nextUnread: Record<string, number> | null = null;
       const added: typeof prev.messages = [];
       for (const m of newMessages) {
         if (!seenMsgIds.has(m.id)) {
           seenMsgIds.add(m.id);
           added.push(m);
           if (m.sender === 'peer' && activeChatRef.current !== m.peerId) {
+            if (!nextUnread) nextUnread = { ...prev.unread };
             nextUnread[m.peerId] = (nextUnread[m.peerId] ?? 0) + 1;
           }
         }
       }
+      const samePeers = peersEqual(prev.peers, remotePeers);
+      if (added.length === 0 && samePeers && !nextUnread) {
+        return prev;
+      }
       const next: SocialData = {
         ...prev,
-        peers: nextPeers,
-        messages: [...prev.messages, ...added],
-        unread: nextUnread,
+        peers: samePeers ? prev.peers : remotePeers,
+        messages: added.length > 0 ? [...prev.messages, ...added] : prev.messages,
+        unread: nextUnread ?? prev.unread,
       };
       void saveJson(SOCIAL_KEY, next);
       return next;
@@ -167,9 +191,17 @@ export default function App() {
       const cleanPeers = s.peers.filter((p) => !LEGACY_BOT_IDS.has(p.id));
       const cleanMsgs = s.messages.filter((m) => !LEGACY_BOT_IDS.has(m.peerId));
       const cleanUnread: Record<string, number> = {};
+      let unreadDirty = false;
       for (const [k, v] of Object.entries(s.unread || {})) {
         if (!LEGACY_BOT_IDS.has(k)) cleanUnread[k] = v;
+        else unreadDirty = true;
       }
+      const needsInitWrite =
+        cleanPeers.length !== s.peers.length ||
+        cleanMsgs.length !== s.messages.length ||
+        unreadDirty ||
+        s.profile.xp === undefined ||
+        s.profile.streakDays === undefined;
       const nextSocial: SocialData = {
         profile: {
           ...INITIAL_SOCIAL.profile,
@@ -182,7 +214,9 @@ export default function App() {
         unread: cleanUnread,
       };
       setSocial(nextSocial);
-      void saveJson(SOCIAL_KEY, nextSocial);
+      if (needsInitWrite) {
+        void saveJson(SOCIAL_KEY, nextSocial);
+      }
       setHasOnboarded(onboarded);
       if (!onboarded) {
         setOnboardingStep(0);

@@ -50,6 +50,7 @@ const ODD_ONE_OUT = [
 export const VocabAtlasStudio: React.FC = () => {
   const [tab, setTab] = useState<'cards' | 'quiz' | 'drills' | 'syllabus'>('cards');
   const [cat, setCat] = useState<CatFilter>('All');
+  const [gridLimit, setGridLimit] = useState(24);
   const [active, setActive] = useState<VocabFlashEntry>(VISUAL_DICTIONARY_WORDS[0]);
   const [round, setRound] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
@@ -112,14 +113,14 @@ export const VocabAtlasStudio: React.FC = () => {
 
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
             {CATS.map((c) => (
-              <Pressable key={c} style={[ui.chip, cat === c && ui.chipActive]} onPress={() => setCat(c)}>
+              <Pressable key={c} style={[ui.chip, cat === c && ui.chipActive]} onPress={() => { setCat(c); setGridLimit(24); }}>
                 <Text style={[ui.chipText, cat === c && ui.chipTextActive]}>{c}</Text>
               </Pressable>
             ))}
           </ScrollView>
 
           <View style={styles.grid4}>
-            {visibleWords.map((w) => (
+            {visibleWords.slice(0, gridLimit).map((w) => (
               <Pressable
                 key={w.word}
                 style={[styles.tile, active.word === w.word && styles.ok]}
@@ -130,6 +131,11 @@ export const VocabAtlasStudio: React.FC = () => {
               </Pressable>
             ))}
           </View>
+          {visibleWords.length > gridLimit ? (
+            <Pressable style={ui.btnSecondary} onPress={() => setGridLimit((n) => n + 32)}>
+              <Text style={ui.btnSecondaryText}>Show More ({visibleWords.length - gridLimit} more)</Text>
+            </Pressable>
+          ) : null}
         </View>
       )}
 

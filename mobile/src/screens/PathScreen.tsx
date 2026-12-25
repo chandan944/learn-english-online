@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  FlatList,
   Image,
   Modal,
   Pressable,
@@ -36,6 +37,13 @@ const PLAYABLE = new Set([
   '36', '37', '38', '39', '40', '41', '42',
   '43', '44', '45', '46', '47', '48',
 ]);
+
+const UNITS_BY_CHAPTER = new Map<ChapterId, CurriculumUnit[]>();
+for (const u of LEVEL_1_UNITS) {
+  const list = UNITS_BY_CHAPTER.get(u.chapterId);
+  if (list) list.push(u);
+  else UNITS_BY_CHAPTER.set(u.chapterId, [u]);
+}
 
 const HERO_ART = require('../../assets/illustrations/hero-welcome.jpg');
 const UNIT01_ART = require('../../assets/illustrations/unit01-intro.jpg');
@@ -88,99 +96,106 @@ export const PathScreen: React.FC<PathScreenProps> = ({
 
   return (
     <>
-      <ScrollView
+      <FlatList
         style={{ flex: 1 }}
+        data={visibleChapters}
+        keyExtractor={(ch) => ch.id}
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
-      >
-        {/* Next Lesson Hero Card */}
-        <View style={styles.heroCardOuter}>
-          <Image source={HERO_ART} style={styles.heroArt} resizeMode="cover" />
-          <View style={styles.hero}>
-            <View style={styles.rowBetween}>
-              <Text style={[styles.eyebrow, { color: currentTheme.fg }]}>NEXT LESSON</Text>
-              <Pressable
-                style={styles.speakMini}
-                onPress={() => {
-                  tapHaptic('light');
-                  speakText(currentUnit.title);
-                }}
-              >
-                <IconVolume size={15} color={currentTheme.fg} />
-                <Text style={[styles.speakMiniTxt, { color: currentTheme.fg }]}>Listen</Text>
-              </Pressable>
-            </View>
-            <Text style={styles.heroTitle}>{currentUnit.title}</Text>
-            <View style={styles.track}>
-              <View
-                style={[
-                  styles.trackFill,
-                  {
-                    backgroundColor: currentTheme.fg,
-                    width: `${Math.max(pct, doneSet.size > 0 ? 4 : 3)}%`,
-                  },
-                ]}
-              />
-            </View>
-            <Pressable
-              style={ui.btnPrimary}
-              onPress={() => {
-                tapHaptic('light');
-                if (PLAYABLE.has(currentUnit.code)) onLaunchUnitGame(currentUnit.code);
-                else setSelected(currentUnit);
-              }}
-            >
-              <IconPlay size={13} color={COLORS.inkInverse} />
-              <Text style={ui.btnPrimaryText}>Start Lesson {currentUnit.code}</Text>
-            </Pressable>
-          </View>
-        </View>
-
-        {/* Simple Chapter Filter + View Toggle */}
-        <View style={styles.controls}>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.chipsRow}
-          >
-            <Pressable
-              style={[ui.chip, filter === 'all' && ui.chipActive]}
-              onPress={() => {
-                tapHaptic('light');
-                setFilter('all');
-              }}
-            >
-              <Text style={[ui.chipText, filter === 'all' && ui.chipTextActive]}>All</Text>
-            </Pressable>
-            {LEVEL_1_CHAPTERS.map((ch) => {
-              const t = resolveChapterColor(ch.id);
-              const active = filter === ch.id;
-              return (
+        initialNumToRender={2}
+        maxToRenderPerBatch={2}
+        windowSize={3}
+        removeClippedSubviews
+        ListHeaderComponent={
+          <View style={{ gap: 16 }}>
+            {/* Next Lesson Hero Card */}
+            <View style={styles.heroCardOuter}>
+              <Image source={HERO_ART} style={styles.heroArt} resizeMode="cover" />
+              <View style={styles.hero}>
+                <View style={styles.rowBetween}>
+                  <Text style={[styles.eyebrow, { color: currentTheme.fg }]}>NEXT LESSON</Text>
+                  <Pressable
+                    style={styles.speakMini}
+                    onPress={() => {
+                      tapHaptic('light');
+                      speakText(currentUnit.title);
+                    }}
+                  >
+                    <IconVolume size={15} color={currentTheme.fg} />
+                    <Text style={[styles.speakMiniTxt, { color: currentTheme.fg }]}>Listen</Text>
+                  </Pressable>
+                </View>
+                <Text style={styles.heroTitle}>{currentUnit.title}</Text>
+                <View style={styles.track}>
+                  <View
+                    style={[
+                      styles.trackFill,
+                      {
+                        backgroundColor: currentTheme.fg,
+                        width: `${Math.max(pct, doneSet.size > 0 ? 4 : 3)}%`,
+                      },
+                    ]}
+                  />
+                </View>
                 <Pressable
-                  key={ch.id}
-                  style={[ui.chip, active && ui.chipActive]}
+                  style={ui.btnPrimary}
                   onPress={() => {
                     tapHaptic('light');
-                    setFilter(active ? 'all' : ch.id);
+                    if (PLAYABLE.has(currentUnit.code)) onLaunchUnitGame(currentUnit.code);
+                    else setSelected(currentUnit);
                   }}
                 >
-                  <View style={[styles.dot, { backgroundColor: t.fg }]} />
-                  <Text style={[ui.chipText, active && ui.chipTextActive]}>
-                    {ch.shortTitle}
-                  </Text>
+                  <IconPlay size={13} color={COLORS.inkInverse} />
+                  <Text style={ui.btnPrimaryText}>Start Lesson {currentUnit.code}</Text>
                 </Pressable>
-              );
-            })}
-          </ScrollView>
-        </View>
+              </View>
+            </View>
 
-        {/* Chapters & Lessons */}
-        {visibleChapters.map((ch) => {
+            {/* Simple Chapter Filter */}
+            <View style={styles.controls}>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.chipsRow}
+              >
+                <Pressable
+                  style={[ui.chip, filter === 'all' && ui.chipActive]}
+                  onPress={() => {
+                    tapHaptic('light');
+                    setFilter('all');
+                  }}
+                >
+                  <Text style={[ui.chipText, filter === 'all' && ui.chipTextActive]}>All</Text>
+                </Pressable>
+                {LEVEL_1_CHAPTERS.map((ch) => {
+                  const t = resolveChapterColor(ch.id);
+                  const active = filter === ch.id;
+                  return (
+                    <Pressable
+                      key={ch.id}
+                      style={[ui.chip, active && ui.chipActive]}
+                      onPress={() => {
+                        tapHaptic('light');
+                        setFilter(active ? 'all' : ch.id);
+                      }}
+                    >
+                      <View style={[styles.dot, { backgroundColor: t.fg }]} />
+                      <Text style={[ui.chipText, active && ui.chipTextActive]}>
+                        {ch.shortTitle}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            </View>
+          </View>
+        }
+        renderItem={({ item: ch }) => {
           const t = resolveChapterColor(ch.id);
-          const list = LEVEL_1_UNITS.filter((u) => u.chapterId === ch.id);
+          const list = UNITS_BY_CHAPTER.get(ch.id) ?? [];
           const done = list.filter((u) => doneSet.has(u.code)).length;
           return (
-            <View key={ch.id} style={styles.chapterSection}>
+            <View style={styles.chapterSection}>
               <View style={styles.chapterArtWrap}>
                 {ch.id === 'foundations' && <Image source={UNIT01_ART} style={styles.chapterArtImg} resizeMode="cover" />}
                 {ch.id === 'routines' && <Image source={CH2_ART} style={styles.chapterArtImg} resizeMode="cover" />}
@@ -204,65 +219,65 @@ export const PathScreen: React.FC<PathScreenProps> = ({
               </View>
 
               <View style={{ gap: 8 }}>
-                  {list.map((unit) => {
-                    const isDone = doneSet.has(unit.code);
-                    const isNext = unit.code === currentUnit.code && !isDone;
-                    return (
-                      <Pressable
-                        key={unit.code}
-                        style={styles.railRow}
-                        onPress={() => {
-                          tapHaptic('light');
-                          setSelected(unit);
-                        }}
+                {list.map((unit) => {
+                  const isDone = doneSet.has(unit.code);
+                  const isNext = unit.code === currentUnit.code && !isDone;
+                  return (
+                    <Pressable
+                      key={unit.code}
+                      style={styles.railRow}
+                      onPress={() => {
+                        tapHaptic('light');
+                        setSelected(unit);
+                      }}
+                    >
+                      <View
+                        style={[
+                          styles.node,
+                          isDone && { backgroundColor: t.bg, borderColor: t.fg },
+                          isNext && { backgroundColor: t.fg, borderColor: t.fg },
+                        ]}
                       >
-                        <View
-                          style={[
-                            styles.node,
-                            isDone && { backgroundColor: t.bg, borderColor: t.fg },
-                            isNext && { backgroundColor: t.fg, borderColor: t.fg },
-                          ]}
-                        >
-                          {isDone ? (
-                            <IconCheck size={13} color={t.fg} />
-                          ) : (
-                            <Text style={[styles.nodeText, isNext && { color: '#FFFFFF' }]}>
-                              {unit.code}
-                            </Text>
-                          )}
+                        {isDone ? (
+                          <IconCheck size={13} color={t.fg} />
+                        ) : (
+                          <Text style={[styles.nodeText, isNext && { color: '#FFFFFF' }]}>
+                            {unit.code}
+                          </Text>
+                        )}
+                      </View>
+                      <View
+                        style={[
+                          styles.unitCard,
+                          isNext && { borderColor: t.bd, backgroundColor: t.bg },
+                        ]}
+                      >
+                        <View style={{ flex: 1 }}>
+                          <Text style={styles.unitTitle}>{unit.title}</Text>
+                          <Text style={styles.unitSub} numberOfLines={1}>
+                            {unit.subtitle}
+                          </Text>
                         </View>
-                        <View
-                          style={[
-                            styles.unitCard,
-                            isNext && { borderColor: t.bd, backgroundColor: t.bg },
-                          ]}
+                        <Pressable
+                          style={styles.soundTap}
+                          onPress={() => {
+                            tapHaptic('light');
+                            speakText(unit.title);
+                          }}
+                          hitSlop={8}
                         >
-                          <View style={{ flex: 1 }}>
-                            <Text style={styles.unitTitle}>{unit.title}</Text>
-                            <Text style={styles.unitSub} numberOfLines={1}>
-                              {unit.subtitle}
-                            </Text>
-                          </View>
-                          <Pressable
-                            style={styles.soundTap}
-                            onPress={() => {
-                              tapHaptic('light');
-                              speakText(unit.title);
-                            }}
-                            hitSlop={8}
-                          >
-                            <IconVolume size={15} color={t.fg} />
-                          </Pressable>
-                          <IconChevronRight size={15} color={COLORS.inkMuted} />
-                        </View>
-                      </Pressable>
-                    );
-                  })}
+                          <IconVolume size={15} color={t.fg} />
+                        </Pressable>
+                        <IconChevronRight size={15} color={COLORS.inkMuted} />
+                      </View>
+                    </Pressable>
+                  );
+                })}
               </View>
             </View>
           );
-        })}
-      </ScrollView>
+        }}
+      />
 
       {/* Simple Lesson Preview Sheet */}
       <Modal
