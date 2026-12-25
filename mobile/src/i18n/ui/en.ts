@@ -67,6 +67,12 @@ export const EN_UI = {
   vocabNextStepPrefix: 'Next Step',
   vocabStagePrefix: 'STAGE',
   vocabTapToHear: 'Tap picture to hear',
+  vocabDiagramSub: 'Visual Scene · Tap any picture or word below to hear it',
+  vocabBridgeTip: 'Tip',
+  vocabResultsLabel: 'Results',
+  vocabNoResults: 'No matching words found.',
+  vocabQuizCorrect: 'Correct!',
+  vocabQuizAnswer: 'Answer:',
 } as const;
 
 export type UiKey = keyof typeof EN_UI;

@@ -69,4 +69,10 @@ export const DE_UI: Record<UiKey, string> = {
   vocabNextStepPrefix: 'Nächster Schritt',
   vocabStagePrefix: 'STUFE',
   vocabTapToHear: 'Bild zum Hören antippen',
-};
+  vocabDiagramSub: 'Szene · Bild oder Wort antippen, um die Aussprache zu hören',
+  vocabBridgeTip: 'Lerntipp',
+  vocabResultsLabel: 'Treffer',
+  vocabNoResults: 'Keine passenden Vokabeln gefunden.',
+  vocabQuizCorrect: 'Richtig!',
+  vocabQuizAnswer: 'Lösung:',
+} as const;

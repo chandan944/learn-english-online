@@ -69,4 +69,10 @@ export const HI_UI: Record<UiKey, string> = {
   vocabNextStepPrefix: 'अगला कदम',
   vocabStagePrefix: 'चरण',
   vocabTapToHear: 'सुनने के लिए तस्वीर दबाएँ',
-};
+  vocabDiagramSub: 'दृश्य चित्र · सुनने के लिए किसी भी चित्र या शब्द पर टैप करें',
+  vocabBridgeTip: 'भाषा टिप',
+  vocabResultsLabel: 'परिणाम',
+  vocabNoResults: 'कोई मिलता-जुलता शब्द नहीं मिला।',
+  vocabQuizCorrect: 'शाबाश! सही जवाब:',
+  vocabQuizAnswer: 'सही उत्तर:',
+} as const;

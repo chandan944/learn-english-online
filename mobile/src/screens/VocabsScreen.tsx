@@ -27,6 +27,7 @@ import { VocabWordSvg } from '../components/vocabs/VocabWordSvg';
 import { speakText, tapHaptic } from '../core/adapters';
 import { useI18n } from '../i18n/I18nContext';
 import { CATEGORY_TITLES_LOCALIZED } from '../i18n/vocabs/registry.localized';
+import { formatGlossTitle, getVocabGloss } from '../i18n/vocabs/resolveVocab';
 import { ALL_VOCAB_WORDS } from '../data/vocabs/allWords';
 import { VOCAB_CATEGORIES } from '../data/vocabs/registry';
 import type {
@@ -119,11 +120,22 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
   onChangeView,
   onPracticeInChat,
 }) => {
-  const { sourceLang, showNativeHints, t } = useI18n();
+  const {
+    sourceLang,
+    showNativeHints,
+    showTranslit,
+    trackMeta,
+    speakTarget,
+    speakNative,
+    t,
+  } = useI18n();
   const catLabel = (cat: VocabCategorySpec): string =>
     sourceLang !== 'en' && showNativeHints
       ? CATEGORY_TITLES_LOCALIZED[sourceLang]?.[cat.id] ?? cat.title
       : cat.title;
+
+  const activeGlossFor = (wordId: string) =>
+    sourceLang !== 'en' && showNativeHints ? getVocabGloss(wordId, sourceLang) : null;
 
   const [query, setQuery] = useState('');
   const [stageFilter, setStageFilter] = useState<number | null>(null);
@@ -152,17 +164,23 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
     if (!clean) return [];
     const hits: ModularVocabEntry[] = [];
     for (const item of ALL_VOCAB_WORDS) {
+      const gloss = sourceLang !== 'en' ? getVocabGloss(item.id, sourceLang) : null;
       if (
         item.word.toLowerCase().includes(clean) ||
         item.hint.toLowerCase().includes(clean) ||
-        (item.uk ? item.uk.toLowerCase().includes(clean) : false)
+        (item.uk ? item.uk.toLowerCase().includes(clean) : false) ||
+        (gloss
+          ? gloss.native.toLowerCase().includes(clean) ||
+            gloss.hint.toLowerCase().includes(clean) ||
+            (gloss.translit ? gloss.translit.toLowerCase().includes(clean) : false)
+          : false)
       ) {
         hits.push(item);
         if (hits.length >= 40) break;
       }
     }
     return hits;
-  }, [query]);
+  }, [query, sourceLang]);
 
   const activeCatId = view?.mode === 'topic' ? view.catId : null;
   const activeCategory = activeCatId ? CATEGORY_MAP[activeCatId] : null;
@@ -224,7 +242,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
     if (selectedChoiceId) return;
     const isCorrect = picked.id === quizItem.id;
     tapHaptic(isCorrect ? 'success' : 'light');
-    speakText(quizItem.word);
+    speakTarget(quizItem.word);
     setSelectedChoiceId(picked.id);
     setQuizScore((prev) => ({
       correct: prev.correct + (isCorrect ? 1 : 0),
@@ -243,6 +261,8 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
   // ============================================================
   if (view?.mode === 'quiz') {
     const quizCat = CATEGORY_MAP[quizItem.catId];
+    const quizGloss = activeGlossFor(quizItem.id);
+    const quizNativeLine = formatGlossTitle(quizGloss, sourceLang, showTranslit);
     const quizAcc =
       quizScore.total > 0 ? Math.round((quizScore.correct / quizScore.total) * 100) : null;
 
@@ -279,12 +299,15 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
             <VocabWordSvg svgKey={quizItem.svg} size={118} />
           </View>
 
-          <Text style={styles.quizHintText}>{quizItem.hint}</Text>
+          <Text style={styles.quizHintText}>
+            {quizGloss ? quizGloss.hint : quizItem.hint}
+          </Text>
 
           <Pressable
             onPress={() => {
               tapHaptic('light');
-              speakText(quizItem.hint);
+              if (quizGloss) speakNative(quizGloss.hint);
+              else speakTarget(quizItem.hint);
             }}
             style={styles.quizAudioBtn}
           >
@@ -330,9 +353,12 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
             <View style={styles.quizFeedbackBox}>
               <Text style={styles.quizFeedbackText}>
                 {selectedChoiceId === quizItem.id
-                  ? `Correct! "${quizItem.word}"`
-                  : `Answer: "${quizItem.word}"`}
+                  ? `${t('vocabQuizCorrect')} "${quizItem.word}"`
+                  : `${t('vocabQuizAnswer')} "${quizItem.word}"`}
               </Text>
+              {quizNativeLine ? (
+                <Text style={styles.quizNativeLine}>{quizNativeLine}</Text>
+              ) : null}
               <Pressable onPress={handleNextQuestion} style={[ui.btnPrimary, { width: '100%' }]}>
                 <Text style={ui.btnPrimaryText}>{t('vocabQuizNext')}</Text>
               </Pressable>
@@ -350,6 +376,8 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
     const idx = VOCAB_CATEGORIES.findIndex((c) => c.id === activeCategory.id);
     const nextCat = idx >= 0 && idx + 1 < VOCAB_CATEGORIES.length ? VOCAB_CATEGORIES[idx + 1] : null;
     const isSpotlightLearned = Boolean(learnedIds[spotlight.id]);
+    const spotGloss = activeGlossFor(spotlight.id);
+    const spotNativeLine = formatGlossTitle(spotGloss, sourceLang, showTranslit);
     const spotIndex = Math.max(
       0,
       topicWords.findIndex((w) => w.id === spotlight.id),
@@ -360,7 +388,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
       if (target) {
         tapHaptic('light');
         setSpotlightId(target.id);
-        speakText(target.word);
+        speakTarget(target.word);
       }
     };
 
@@ -420,15 +448,40 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
                   </View>
                 ) : null}
               </View>
-              <Text style={styles.spotlightHint}>{spotlight.hint}</Text>
+              {spotNativeLine && spotGloss ? (
+                <Pressable
+                  onPress={() => {
+                    tapHaptic('light');
+                    speakNative(spotGloss.native);
+                  }}
+                  style={[styles.nativeGlossPill, { backgroundColor: trackMeta.soft, borderColor: `${trackMeta.accent}44` }]}
+                >
+                  <Text style={[styles.nativeGlossTxt, { color: trackMeta.accent }]}>
+                    {spotNativeLine}
+                  </Text>
+                  <IconVolume size={13} color={trackMeta.accent} />
+                </Pressable>
+              ) : null}
+              <Text style={styles.spotlightHint}>
+                {spotGloss ? spotGloss.hint : spotlight.hint}
+              </Text>
             </View>
           </View>
+
+          {spotGloss?.bridge ? (
+            <View style={[styles.bridgeTipBox, { backgroundColor: trackMeta.soft, borderColor: `${trackMeta.accent}40` }]}>
+              <Text style={[styles.bridgeTipLabel, { color: trackMeta.accent }]}>
+                {t('vocabBridgeTip')}:
+              </Text>
+              <Text style={styles.bridgeTipText}>{spotGloss.bridge}</Text>
+            </View>
+          ) : null}
 
           <View style={styles.spotlightActions}>
             <Pressable
               onPress={() => {
                 tapHaptic('light');
-                speakText(spotlight.word);
+                speakTarget(spotlight.word);
               }}
               style={[ui.btnPrimary, styles.actionBtn]}
             >
@@ -495,12 +548,14 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
         renderItem={({ item, index }) => {
           const isSelected = item.id === spotlight.id;
           const isLearned = Boolean(learnedIds[item.id]);
+          const rowGloss = activeGlossFor(item.id);
+          const rowNative = formatGlossTitle(rowGloss, sourceLang, showTranslit);
           return (
             <Pressable
               onPress={() => {
                 tapHaptic('light');
                 setSpotlightId(item.id);
-                speakText(item.word);
+                speakTarget(item.word);
               }}
               style={[styles.wordCard, isSelected && styles.wordCardSelected]}
             >
@@ -519,15 +574,22 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
                 <VocabWordSvg svgKey={item.svg} size={52} />
               </View>
               <View style={styles.wordTextCol}>
-                <Text style={styles.wordName}>{item.word}</Text>
+                <View style={styles.wordNameRow}>
+                  <Text style={styles.wordName}>{item.word}</Text>
+                  {rowNative ? (
+                    <Text style={[styles.wordNativeInline, { color: trackMeta.accent }]} numberOfLines={1}>
+                      {rowNative}
+                    </Text>
+                  ) : null}
+                </View>
                 <Text style={styles.wordHintText} numberOfLines={2}>
-                  {item.hint}
+                  {rowGloss ? rowGloss.hint : item.hint}
                 </Text>
               </View>
               <Pressable
                 onPress={() => {
                   tapHaptic('light');
-                  speakText(item.word);
+                  speakTarget(item.word);
                 }}
                 style={styles.roundIconBtn}
               >
@@ -632,7 +694,9 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
       </View>
 
       {isSearching ? (
-        <Text style={styles.waveHeading}>Results ({searchMatches.length})</Text>
+        <Text style={styles.waveHeading}>
+          {t('vocabResultsLabel')} ({searchMatches.length})
+        </Text>
       ) : (
         <ScrollView
           horizontal
@@ -696,16 +760,18 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
         ListHeaderComponent={mainHeader}
         ListEmptyComponent={
           <View style={[ui.card, { alignItems: 'center', paddingVertical: 20 }]}>
-            <Text style={styles.wordHintText}>No matching words found.</Text>
+            <Text style={styles.wordHintText}>{t('vocabNoResults')}</Text>
           </View>
         }
         renderItem={({ item }) => {
           const cat = CATEGORY_MAP[item.catId];
+          const searchGloss = activeGlossFor(item.id);
+          const searchNative = formatGlossTitle(searchGloss, sourceLang, showTranslit);
           return (
             <Pressable
               onPress={() => {
                 tapHaptic('light');
-                speakText(item.word);
+                speakTarget(item.word);
               }}
               style={styles.wordCard}
             >
@@ -718,9 +784,16 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
                 <VocabWordSvg svgKey={item.svg} size={50} />
               </View>
               <View style={styles.wordTextCol}>
-                <Text style={styles.wordName}>{item.word}</Text>
+                <View style={styles.wordNameRow}>
+                  <Text style={styles.wordName}>{item.word}</Text>
+                  {searchNative ? (
+                    <Text style={[styles.wordNativeInline, { color: trackMeta.accent }]} numberOfLines={1}>
+                      {searchNative}
+                    </Text>
+                  ) : null}
+                </View>
                 <Text style={styles.wordHintText} numberOfLines={1}>
-                  {cat.num} {cat.title} · {item.hint}
+                  {cat.num} {catLabel(cat)} · {searchGloss ? searchGloss.hint : item.hint}
                 </Text>
               </View>
               <Pressable
@@ -731,7 +804,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
                 }}
                 style={[ui.btnSecondary, ui.btnSmall]}
               >
-                <Text style={[ui.btnSecondaryText, { fontSize: 12 }]}>Open</Text>
+                <Text style={[ui.btnSecondaryText, { fontSize: 12 }]}>{t('open')}</Text>
               </Pressable>
             </Pressable>
           );
@@ -1052,7 +1125,30 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   spotlightWord: { fontSize: 20, fontWeight: '800', color: COLORS.ink },
-  spotlightHint: { fontSize: 13.5, color: COLORS.inkSecondary, lineHeight: 19 },
+  nativeGlossPill: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: RADIUS.pill,
+    borderWidth: 1,
+    marginTop: 2,
+  },
+  nativeGlossTxt: { fontSize: 13.5, fontWeight: '800', lineHeight: 20 },
+  spotlightHint: { fontSize: 13.5, color: COLORS.inkSecondary, lineHeight: 20 },
+  bridgeTipBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 6,
+    paddingHorizontal: 11,
+    paddingVertical: 8,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+  },
+  bridgeTipLabel: { fontSize: 12, fontWeight: '800', lineHeight: 18 },
+  bridgeTipText: { flex: 1, fontSize: 12.5, fontWeight: '600', color: COLORS.ink, lineHeight: 18 },
   spotlightActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   actionBtn: { height: 40, paddingHorizontal: 14 },
   learnedBtn: {
@@ -1114,8 +1210,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   wordTextCol: { flex: 1, gap: 2 },
+  wordNameRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 },
   wordName: { fontSize: 15.5, fontWeight: '800', color: COLORS.ink },
-  wordHintText: { fontSize: 12.5, color: COLORS.inkSecondary, lineHeight: 17 },
+  wordNativeInline: { fontSize: 13, fontWeight: '700', lineHeight: 19, flexShrink: 1 },
+  wordHintText: { fontSize: 12.5, color: COLORS.inkSecondary, lineHeight: 18 },
   roundIconBtn: {
     width: 34,
     height: 34,
@@ -1150,7 +1248,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  quizHintText: { fontSize: 14, color: COLORS.inkSecondary, textAlign: 'center' },
+  quizHintText: { fontSize: 14, color: COLORS.inkSecondary, textAlign: 'center', lineHeight: 21 },
   quizAudioBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1186,5 +1284,12 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: COLORS.ink,
     textAlign: 'center',
+  },
+  quizNativeLine: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: COLORS.foundations,
+    textAlign: 'center',
+    lineHeight: 20,
   },
 });

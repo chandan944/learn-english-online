@@ -14,15 +14,17 @@ import Svg, {
 import { IconVolume } from '../Icons';
 import { VocabWordSvg } from './VocabWordSvg';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useI18n } from '../../i18n/I18nContext';
+import { getVocabGloss } from '../../i18n/vocabs/resolveVocab';
 import { ALL_VOCAB_WORDS } from '../../data/vocabs/allWords';
-import { VocabCategorySpec } from '../../data/vocabs/types';
+import type { ModularVocabEntry, VocabCategorySpec } from '../../data/vocabs/types';
 import { COLORS, RADIUS } from '../../theme/tokens';
 
-const DIAGRAM_SVG_BY_WORD = new Map<string, string>();
+const DIAGRAM_ENTRY_BY_WORD = new Map<string, ModularVocabEntry>();
 for (const entry of ALL_VOCAB_WORDS) {
   const key = entry.word.toLowerCase();
-  if (!DIAGRAM_SVG_BY_WORD.has(key)) {
-    DIAGRAM_SVG_BY_WORD.set(key, entry.svg);
+  if (!DIAGRAM_ENTRY_BY_WORD.has(key)) {
+    DIAGRAM_ENTRY_BY_WORD.set(key, entry);
   }
 }
 
@@ -2456,12 +2458,13 @@ export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> =
   category,
   onSelectWord,
 }) => {
+  const { sourceLang, showNativeHints, t } = useI18n();
   const handlePick = (word: string) => speakAndSelect(word, onSelectWord);
 
   return (
     <View style={[uiCardBox.card, { borderColor: category.color }]}>
       <Text style={uiCardBox.subtitle}>
-        Visual Scene - tap any picture or word below to hear it
+        {t('vocabDiagramSub')}
       </Text>
 
       <View style={uiCardBox.diagramWrap}>
@@ -2548,7 +2551,12 @@ export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> =
 
       <View style={uiCardBox.wordRow}>
         {category.diagramWords.map((word) => {
-          const iconKey = DIAGRAM_SVG_BY_WORD.get(word.toLowerCase());
+          const entry = DIAGRAM_ENTRY_BY_WORD.get(word.toLowerCase());
+          const iconKey = entry?.svg;
+          const gloss =
+            entry && sourceLang !== 'en' && showNativeHints
+              ? getVocabGloss(entry.id, sourceLang)
+              : null;
           return (
             <Pressable
               key={word}
@@ -2563,8 +2571,9 @@ export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> =
               ]}
             >
               {iconKey ? <VocabWordSvg svgKey={iconKey} size={18} /> : null}
-              <Text style={[uiCardBox.wordChipText, { color: category.color }]}>
+              <Text style={[uiCardBox.wordChipText, { color: category.color }]} numberOfLines={1}>
                 {word}
+                {gloss ? ` · ${gloss.native}` : ''}
               </Text>
               <IconVolume size={12} color={category.color} />
             </Pressable>
