@@ -417,7 +417,7 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
     };
   }, []);
 
-  const voiceRate = slowVoice ? 0.78 : 0.92;
+  const voiceRate = slowVoice ? 0.84 : 0.98;
   const lastBaristaLine =
     [...history].reverse().find((h) => h.speaker === 'barista')?.text ?? '';
   const options = step < 6 ? buildTurnOptions(step, order) : [];
@@ -470,7 +470,7 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
           playSuccessChime();
           onFinish();
         }
-        speakText(replyTxt, { rate: voiceRate, pitch: 1.06 });
+        speakText(replyTxt, { rate: voiceRate });
       }, 420);
     }
   };
@@ -515,7 +515,7 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
             style={styles.hearPill}
             onPress={() => {
               tapHaptic('light');
-              speakText(lastBaristaLine, { rate: voiceRate, pitch: 1.06 });
+              speakText(lastBaristaLine, { rate: voiceRate });
             }}
           >
             <IconVolume size={14} color={COLORS.town} />
@@ -534,7 +534,7 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
         <View style={styles.rowBetween}>
           <Text style={styles.baristaName}>MAYA · BARISTA</Text>
           <Pressable
-            onPress={() => speakText(lastBaristaLine, { rate: voiceRate, pitch: 1.06 })}
+            onPress={() => speakText(lastBaristaLine, { rate: voiceRate })}
             hitSlop={8}
           >
             <IconVolume size={16} color={COLORS.foundations} />

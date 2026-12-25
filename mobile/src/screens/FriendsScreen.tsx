@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Modal,
   Pressable,
@@ -11,7 +11,7 @@ import {
 import { ALL_AVATARS, AvatarSvg, type AvatarId } from '../components/AvatarSvg';
 import { AchievementBadgeSvg, StreakFlameSvg, type BadgeId } from '../components/BadgeSvg';
 import { IconCheck, IconClose, IconCloud, IconMessage, IconPlus, IconRefresh, IconSearch, IconVolume } from '../components/Icons';
-import { cyclePreferredVoice, getSelectedVoiceLabel, speakText, tapHaptic } from '../core/adapters';
+import { cyclePreferredVoice, getSelectedVoiceLabel, refreshEnglishVoices, speakText, tapHaptic } from '../core/adapters';
 import type { CloudSession, MyProfile, PeerProfile } from '../data/social';
 import { COLORS, RADIUS } from '../theme/tokens';
 import { ui } from '../theme/ui';
@@ -55,6 +55,12 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [voiceLabel, setVoiceLabel] = useState(() => getSelectedVoiceLabel());
+
+  useEffect(() => {
+    void refreshEnglishVoices().then(() => {
+      setVoiceLabel(getSelectedVoiceLabel());
+    });
+  }, []);
   const [editOpen, setEditOpen] = useState(false);
   const [draftName, setDraftName] = useState(profile.displayName);
   const [draftHandle, setDraftHandle] = useState(profile.handle);

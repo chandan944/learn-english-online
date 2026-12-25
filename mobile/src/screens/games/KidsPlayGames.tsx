@@ -198,7 +198,7 @@ export const FeedMonsterGame: React.FC<{ onFinish: () => void }> = ({ onFinish }
       setRound((r) => r + 1);
       setEatenCount(0);
       setMsg('Tap the food below!');
-      speakText(nextM.prompt, { rate: 0.9, pitch: 1.06 });
+      speakText(nextM.prompt);
     }
   };
 
@@ -210,7 +210,7 @@ export const FeedMonsterGame: React.FC<{ onFinish: () => void }> = ({ onFinish }
           style={styles.hearBtn}
           onPress={() => {
             tapHaptic('light');
-            speakText(mission.prompt, { rate: 0.88, pitch: 1.08 });
+            speakText(mission.prompt);
           }}
         >
           <IconVolume size={14} color={COLORS.town} />
@@ -559,7 +559,7 @@ export const RocketLaunchGame: React.FC<{ onFinish: () => void }> = ({ onFinish 
   const blastOff = () => {
     tapHaptic('success');
     playSuccessChime();
-    speakText('Three, two, one, blast off!', { rate: 0.94, pitch: 1.08 });
+    speakText('Three, two, one, blast off!');
     setStage('launched');
     Animated.timing(launchAnim, {
       toValue: -165,

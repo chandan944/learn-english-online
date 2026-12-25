@@ -1,14 +1,26 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import * as Speech from 'expo-speech';
+import { Platform } from 'react-native';
+
+const PREFERRED_VOICE_KEY = 'leo.tts.voice.v1';
 
 let cachedVoiceId: string | undefined;
-let cachedVoiceLabel = 'Natural Auto';
+let cachedVoiceLabel = 'Natural HD';
 let cachedEnglishVoices: Speech.Voice[] = [];
 let manualVoiceIdx = -1;
-let speakTimer: ReturnType<typeof setTimeout> | null = null;
-let lastSpeakAt = 0;
+let isSpeakingNow = false;
+let utteranceSeq = 0;
+let safetyResetTimer: ReturnType<typeof setTimeout> | null = null;
 let sharedAudioCtx: AudioContextLike | null = null;
+
+function isNetworkVoiceId(id: string): boolean {
+  return /\bnetwork\b|-network|\bremote\b/.test(id);
+}
+
+function isLegacyRoboticVoice(id: string): boolean {
+  return /compact|espeak|festival|eloquence|pico|flite|svox|microsoft david|microsoft zira|microsoft mark/.test(id);
+}
 
 function scoreVoice(v: Speech.Voice): number {
   const lang = (v.language || '').toLowerCase();
@@ -17,29 +29,78 @@ function scoreVoice(v: Speech.Voice): number {
   const id = `${v.name || ''} ${v.identifier || ''}`.toLowerCase();
   let score = 0;
 
-  if (v.quality === Speech.VoiceQuality.Enhanced) score += 120;
-  if (/natural|neural|online|wavenet|studio/.test(id)) score += 110;
-  if (/jenny|aria|guy|samantha|ava|zoe|allison|nicky|serena|daniel/.test(id)) score += 85;
-  if (/google us english|google uk english/.test(id)) score += 90;
-  if (/network|en-us-x-tpf|en-us-x-iob|en-us-x-iol|en-gb-x-gba/.test(id)) score += 75;
-  if (lang === 'en-us' || lang === 'en_us') score += 25;
-  else if (lang === 'en-gb' || lang === 'en_gb') score += 20;
-  if (/compact|espeak|festival|eloquence|pico/.test(id)) score -= 90;
+  if (isLegacyRoboticVoice(id)) score -= 500;
+
+  if (Platform.OS === 'web') {
+    if (/natural|aria|jenny|andrew|emma|guy|sonia|libby|ryan|ava|google us english|google uk english/.test(id)) {
+      score += 180;
+    }
+    const webVoice = v as Speech.WebVoice;
+    if (webVoice.localService) score += 15;
+  } else {
+    // Reject cloud -network voices on native mobile because they stall 1-3s per tap
+    if (isNetworkVoiceId(id)) score -= 450;
+
+    if (v.quality === Speech.VoiceQuality.Enhanced) score += 160;
+    if (/\blocal\b|-local/.test(id)) score += 120;
+    if (/tpf-local|iob-local|sfg-local|iom-local|gba-local|rjs-local/.test(id)) score += 110;
+    if (/premium|enhanced|ava|zoe|samantha|allison|nicky|serena|daniel|karen|moira|siri/.test(id)) score += 130;
+  }
+
+  if (lang === 'en-us' || lang === 'en_us') score += 35;
+  else if (lang === 'en-gb' || lang === 'en_gb') score += 28;
+  else if (lang === 'en-au' || lang === 'en_au' || lang === 'en-ca' || lang === 'en_ca') score += 20;
 
   return score;
 }
 
+function formatVoiceLabel(v: Speech.Voice): string {
+  const raw = v.name || v.identifier || 'English HD';
+  const low = raw.toLowerCase();
+
+  if (low.includes('tpf-local')) return 'US Warm Neural HD';
+  if (low.includes('iob-local') || low.includes('iom-local')) return 'US Clear Neural HD';
+  if (low.includes('sfg-local') || low.includes('tpd-local') || low.includes('iol-local')) return 'US Friendly HD';
+  if (low.includes('en-gb-x-') && low.includes('-local')) return 'UK Natural HD';
+  if (low.includes('en-au-x-') && low.includes('-local')) return 'AU Natural HD';
+  if (low.includes('en-in-x-') && low.includes('-local')) return 'IN Natural HD';
+
+  const cleaned = raw
+    .replace(/^Microsoft\s+/i, '')
+    .replace(/\s+Online\s+\(Natural\)\s*-\s*English.*$/i, ' (Natural)')
+    .replace(/\s+\(Enhanced\)/i, ' HD')
+    .trim();
+
+  return cleaned.length > 24 ? `${cleaned.slice(0, 22)}..` : cleaned;
+}
+
 export async function refreshEnglishVoices(): Promise<Speech.Voice[]> {
   try {
-    const voices = await Speech.getAvailableVoicesAsync();
+    const [voices, savedVoiceId] = await Promise.all([
+      Speech.getAvailableVoicesAsync(),
+      loadJson<string | null>(PREFERRED_VOICE_KEY, null),
+    ]);
+
     const ranked = voices
       .filter((v) => (v.language || '').toLowerCase().startsWith('en'))
       .sort((a, b) => scoreVoice(b) - scoreVoice(a));
 
     cachedEnglishVoices = ranked;
+
     if (ranked.length > 0 && manualVoiceIdx < 0) {
-      cachedVoiceId = ranked[0].identifier;
-      cachedVoiceLabel = ranked[0].name || ranked[0].identifier;
+      const savedIdx =
+        savedVoiceId
+          ? ranked.findIndex(
+              (v) =>
+                v.identifier === savedVoiceId &&
+                (Platform.OS === 'web' || !isNetworkVoiceId(`${v.name} ${v.identifier}`.toLowerCase())),
+            )
+          : -1;
+
+      const chosen = savedIdx >= 0 ? ranked[savedIdx] : ranked[0];
+      cachedVoiceId = chosen.identifier;
+      cachedVoiceLabel = formatVoiceLabel(chosen);
+      if (savedIdx >= 0) manualVoiceIdx = savedIdx;
     }
     return ranked;
   } catch {
@@ -51,13 +112,20 @@ export async function cyclePreferredVoice(): Promise<string> {
   if (cachedEnglishVoices.length === 0) {
     await refreshEnglishVoices();
   }
-  if (cachedEnglishVoices.length === 0) {
+  const fastVoices =
+    Platform.OS === 'web'
+      ? cachedEnglishVoices
+      : cachedEnglishVoices.filter((v) => !isNetworkVoiceId(`${v.name} ${v.identifier}`.toLowerCase()));
+  const pool = fastVoices.length > 0 ? fastVoices : cachedEnglishVoices;
+
+  if (pool.length === 0) {
     return 'Device Default';
   }
-  manualVoiceIdx = (manualVoiceIdx + 1) % Math.min(8, cachedEnglishVoices.length);
-  const picked = cachedEnglishVoices[manualVoiceIdx];
+  manualVoiceIdx = (manualVoiceIdx + 1) % Math.min(6, pool.length);
+  const picked = pool[manualVoiceIdx];
   cachedVoiceId = picked.identifier;
-  cachedVoiceLabel = picked.name || picked.identifier;
+  cachedVoiceLabel = formatVoiceLabel(picked);
+  void saveJson(PREFERRED_VOICE_KEY, picked.identifier);
   return cachedVoiceLabel;
 }
 
@@ -65,7 +133,7 @@ export function getSelectedVoiceLabel(): string {
   return cachedVoiceLabel;
 }
 
-// Warm initialization at startup (plus web async voiceschanged hook)
+// Pre-warm native Android TextToSpeech binder & voice cache on startup
 void refreshEnglishVoices();
 try {
   const g = globalThis as {
@@ -78,52 +146,87 @@ try {
   // ignore in non-DOM runtime
 }
 
-function normalizeSpokenText(raw: string): string {
+function humanizeSpokenText(raw: string): string {
   return raw
-    .replace(/\s*->\s*/g, ', to ')
+    .replace(/\s*[·•]\s*/g, ', ')
+    .replace(/\s*->\s*/g, ', ')
     .replace(/\s*\/\s*/g, ', or ')
     .replace(/\s*\+\s*/g, ' and ')
     .replace(/\s*=\s*/g, ', equals ')
+    .replace(/:\s+/g, ', ')
     .replace(/_/g, ' ')
     .replace(/\s{2,}/g, ' ')
     .trim();
+}
+
+function dispatchUtterance(
+  seq: number,
+  clean: string,
+  options?: { rate?: number; pitch?: number },
+): void {
+  if (seq !== utteranceSeq) return;
+  if (safetyResetTimer) {
+    clearTimeout(safetyResetTimer);
+    safetyResetTimer = null;
+  }
+
+  isSpeakingNow = true;
+  safetyResetTimer = setTimeout(() => {
+    if (utteranceSeq === seq) {
+      isSpeakingNow = false;
+    }
+  }, 8500);
+
+  const doneHandler = () => {
+    if (utteranceSeq === seq) {
+      isSpeakingNow = false;
+      if (safetyResetTimer) {
+        clearTimeout(safetyResetTimer);
+        safetyResetTimer = null;
+      }
+    }
+  };
+
+  try {
+    Speech.speak(clean, {
+      language: 'en-US',
+      voice: cachedVoiceId,
+      // Native neural pitch (1.0) & conversational rate (0.98) prevent metallic DSP artifacts
+      rate: options?.rate ?? 0.98,
+      pitch: options?.pitch ?? 1.0,
+      onStart: () => {
+        if (utteranceSeq === seq) isSpeakingNow = true;
+      },
+      onDone: doneHandler,
+      onStopped: doneHandler,
+      onError: doneHandler,
+    });
+  } catch {
+    doneHandler();
+  }
 }
 
 export const speakText = (
   text: string,
   options?: { rate?: number; pitch?: number; interrupt?: boolean },
 ): void => {
-  const clean = normalizeSpokenText(text);
+  const clean = humanizeSpokenText(text);
   if (!clean) return;
 
-  try {
-    if (speakTimer) {
-      clearTimeout(speakTimer);
-      speakTimer = null;
-    }
-    const now = Date.now();
-    // Avoid blocking native Speech.stop() calls unless speech was triggered recently
-    if (options?.interrupt !== false && now - lastSpeakAt < 2200) {
-      void Speech.stop();
-    }
-    speakTimer = setTimeout(() => {
-      try {
-        if (!cachedVoiceId) {
-          void refreshEnglishVoices();
-        }
-        lastSpeakAt = Date.now();
-        Speech.speak(clean, {
-          language: 'en-US',
-          voice: cachedVoiceId,
-          rate: options?.rate ?? 0.90,
-          pitch: options?.pitch ?? 1.04,
-        });
-      } catch {
-        // ignore unavailable TTS engine
-      }
-    }, 65);
-  } catch {
-    // ignore unavailable TTS engine
+  const seq = ++utteranceSeq;
+  if (!cachedVoiceId) {
+    void refreshEnglishVoices();
+  }
+
+  if (options?.interrupt !== false && isSpeakingNow) {
+    // Only call Speech.stop() when audio is actually mid-utterance
+    Speech.stop()
+      .catch(() => {})
+      .finally(() => {
+        dispatchUtterance(seq, clean, options);
+      });
+  } else {
+    dispatchUtterance(seq, clean, options);
   }
 };
 
