@@ -8,6 +8,7 @@ import {
   IconArrowLeft,
   IconBook,
   IconCards,
+  IconKids,
   IconMessage,
   IconPuzzle,
   IconRefresh,
@@ -40,13 +41,14 @@ import { VOCAB_CATEGORIES } from './src/data/vocabs/registry';
 import { ChatScreen } from './src/screens/ChatScreen';
 import { FriendsScreen } from './src/screens/FriendsScreen';
 import { GameHubScreen, getGameTitle } from './src/screens/GameHubScreen';
+import { getKidsTitle, KidsScreen, type KidsView } from './src/screens/KidsScreen';
 import { LibraryScreen } from './src/screens/LibraryScreen';
 import { OnboardingScreen } from './src/screens/OnboardingScreen';
 import { PathScreen } from './src/screens/PathScreen';
 import { VocabsScreen, type VocabView } from './src/screens/VocabsScreen';
 import { COLORS, RADIUS } from './src/theme/tokens';
 
-type TabId = 'path' | 'games' | 'vocabs' | 'friends' | 'chat' | 'books';
+type TabId = 'path' | 'kids' | 'games' | 'vocabs' | 'friends' | 'chat' | 'books';
 
 const COMPLETED_KEY = 'leo.completed.v1';
 const SOCIAL_KEY = 'leo.social.v1';
@@ -54,6 +56,7 @@ const ONBOARDED_KEY = 'leo.onboarded.v1';
 
 const TABS: Array<{ id: TabId; label: string; title: string }> = [
   { id: 'path', label: 'Learn', title: 'Learn English' },
+  { id: 'kids', label: 'Kids', title: 'Kids Zone' },
   { id: 'games', label: 'Games', title: 'Games' },
   { id: 'vocabs', label: 'Vocabs', title: 'Vocab Path' },
   { id: 'friends', label: 'Friends', title: 'Friends' },
@@ -66,6 +69,7 @@ export default function App() {
   const [completed, setCompleted] = useState<string[]>([]);
   const [social, setSocial] = useState<SocialData>(INITIAL_SOCIAL);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [kidsView, setKidsView] = useState<KidsView>(null);
   const [vocabView, setVocabView] = useState<VocabView>(null);
   const [gameTarget, setGameTarget] = useState<string | null>(null);
   const [chatPeerId, setChatPeerId] = useState<string | null>(null);
@@ -414,7 +418,12 @@ export default function App() {
   const dailyDone = Math.min(social.profile.dailyGoal, completed.length);
 
   let subHeader: { title: string; onBack: () => void; onRefresh?: () => void } | null = null;
-  if (tab === 'vocabs' && vocabView) {
+  if (tab === 'kids' && kidsView) {
+    subHeader = {
+      title: getKidsTitle(kidsView),
+      onBack: () => setKidsView(null),
+    };
+  } else if (tab === 'vocabs' && vocabView) {
     if (vocabView.mode === 'quiz') {
       subHeader = { title: 'Picture Quiz', onBack: () => setVocabView(null) };
     } else {
@@ -460,7 +469,7 @@ export default function App() {
       return false;
     });
     return () => sub.remove();
-  }, [subHeader?.title, tab, vocabView, gameTarget, chatPeerId, openBookId, bookSub]);
+  }, [subHeader?.title, tab, kidsView, vocabView, gameTarget, chatPeerId, openBookId, bookSub]);
 
   if (!bootReady) {
     return (
@@ -579,6 +588,15 @@ export default function App() {
               }}
             />
           )}
+          {tab === 'kids' && (
+            <KidsScreen
+              view={kidsView}
+              completedCodes={completed}
+              onChangeView={setKidsView}
+              onCompleteStep={markComplete}
+              onEarnXp={bumpActivityXp}
+            />
+          )}
           {tab === 'games' && (
             <GameHubScreen
               activeCode={gameTarget}
@@ -660,6 +678,7 @@ export default function App() {
                 onPress={() => {
                   tapHaptic('light');
                   if (t.id === tab) {
+                    if (t.id === 'kids') setKidsView(null);
                     if (t.id === 'vocabs') setVocabView(null);
                     if (t.id === 'games') setGameTarget(null);
                     if (t.id === 'chat') setChatPeerId(null);
@@ -676,6 +695,7 @@ export default function App() {
               >
                 <View style={[styles.tabIconWrap, active && styles.tabIconActive]}>
                   {t.id === 'path' && <IconRoute size={19} color={color} />}
+                  {t.id === 'kids' && <IconKids size={19} color={color} />}
                   {t.id === 'games' && <IconPuzzle size={19} color={color} />}
                   {t.id === 'vocabs' && <IconCards size={19} color={color} />}
                   {t.id === 'friends' && <IconUsers size={19} color={color} />}
@@ -749,10 +769,10 @@ const styles = StyleSheet.create({
     borderTopColor: COLORS.borderSubtle,
     paddingHorizontal: 4,
   },
-  tabBtn: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3 },
-  tabIconWrap: { width: 36, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  tabBtn: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, paddingHorizontal: 1 },
+  tabIconWrap: { width: 32, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   tabIconActive: { backgroundColor: COLORS.muted },
-  tabLabel: { fontSize: 9.8, fontWeight: '500', color: COLORS.inkTertiary },
+  tabLabel: { fontSize: 9.2, fontWeight: '500', color: COLORS.inkTertiary },
   tabLabelActive: { fontWeight: '700', color: COLORS.ink },
   badge: { position: 'absolute', top: -2, right: 3, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 4, backgroundColor: COLORS.foundations, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: COLORS.canvas },
   badgeText: { color: '#FFFFFF', fontSize: 9, fontWeight: '700' },

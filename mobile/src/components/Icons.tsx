@@ -180,3 +180,12 @@ export const IconCards: React.FC<IconProps> = ({ size = 20, color = '#171714', s
     <Path d="M7.5 11h6M7.5 14.5h4" />
   </Svg>
 );
+
+export const IconKids: React.FC<IconProps> = ({ size = 20, color = '#171714', strokeWidth = 1.8 }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+    <Polygon points="12,3 14.9,8.7 21.2,9.6 16.6,14 17.7,20.3 12,17.3 6.3,20.3 7.4,14 2.8,9.6 9.1,8.7" />
+    <Circle cx="10" cy="11.5" r="0.8" fill={color} />
+    <Circle cx="14" cy="11.5" r="0.8" fill={color} />
+    <Path d="M10.2 14.2c1.1.9 2.5.9 3.6 0" />
+  </Svg>
+);
