@@ -150,14 +150,41 @@ import {
   InteractiveSortBins,
   PlayLabBannerSvg,
 } from './games/InteractivePlayLab';
+import {
+  FeedMonsterGame,
+  KidsToyBannerSvg,
+  MagicGardenGame,
+  MusicalXylophoneGame,
+  PaintTraceGame,
+  RocketLaunchGame,
+} from './games/KidsPlayGames';
 
 const ARCADE_GAMES: Array<{
   code: string;
-  kind: 'balloon' | 'connect' | 'hunt' | 'sort' | 'clock' | 'memory' | 'scramble' | 'sentence' | 'blitz';
-  source: 'lab' | 'arcade';
+  kind:
+    | 'balloon'
+    | 'connect'
+    | 'hunt'
+    | 'sort'
+    | 'clock'
+    | 'memory'
+    | 'scramble'
+    | 'sentence'
+    | 'blitz'
+    | 'monster'
+    | 'paint'
+    | 'rocket'
+    | 'garden'
+    | 'music';
+  source: 'lab' | 'arcade' | 'toy';
   title: string;
   sub: string;
 }> = [
+  { code: 'ARCADE-MONSTER', kind: 'monster', source: 'toy', title: 'Feed Monster', sub: 'Feed the hungry monster yummy counted food' },
+  { code: 'ARCADE-PAINT', kind: 'paint', source: 'toy', title: 'Paint & Trace', sub: 'Finger-paint big ABC letters and numbers' },
+  { code: 'ARCADE-ROCKET', kind: 'rocket', source: 'toy', title: 'Build & Blastoff', sub: 'Build a cosmic rocket and launch it to space' },
+  { code: 'ARCADE-GARDEN', kind: 'garden', source: 'toy', title: 'Magic Garden', sub: 'Water seeds with matching colors to bloom' },
+  { code: 'ARCADE-XYLO', kind: 'music', source: 'toy', title: 'Music Xylophone', sub: 'Play rainbow bars and English melodies' },
   { code: 'ARCADE-BALLOON', kind: 'balloon', source: 'lab', title: 'Balloon Pop', sub: 'Tap floating balloons matching audio' },
   { code: 'ARCADE-HUNT', kind: 'hunt', source: 'lab', title: 'Picture Hunt', sub: 'Find hidden objects inside illustrated scenes' },
   { code: 'ARCADE-CONNECT', kind: 'connect', source: 'lab', title: 'Line Connect', sub: 'Draw matching lines from pictures to words' },
@@ -395,7 +422,7 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
           {(
             [
               ['ALL', 'All'],
-              ['INTERACTIVE', 'Interactive (9)'],
+              ['INTERACTIVE', 'Interactive (14)'],
               ['BEGINNER', 'Beginner'],
               ['L3 B1', 'Intermediate'],
               ['L4 C1', 'Advanced'],
@@ -423,7 +450,9 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
                     }}
                     style={[styles.arcadeGridCard, isDone && { borderColor: COLORS.foundations }]}
                   >
-                    {g.source === 'lab' ? (
+                    {g.source === 'toy' ? (
+                      <KidsToyBannerSvg kind={g.kind as 'monster' | 'paint' | 'rocket' | 'garden' | 'music'} height={72} />
+                    ) : g.source === 'lab' ? (
                       <PlayLabBannerSvg kind={g.kind as 'balloon' | 'connect' | 'hunt' | 'sort' | 'clock'} height={72} />
                     ) : (
                       <ArcadeBannerSvg kind={g.kind as 'memory' | 'scramble' | 'sentence' | 'blitz'} height={72} />
@@ -469,6 +498,11 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
   return (
     <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
 
+      {active === 'ARCADE-MONSTER' && <FeedMonsterGame onFinish={() => finish('ARCADE-MONSTER')} />}
+      {active === 'ARCADE-PAINT' && <PaintTraceGame onFinish={() => finish('ARCADE-PAINT')} />}
+      {active === 'ARCADE-ROCKET' && <RocketLaunchGame onFinish={() => finish('ARCADE-ROCKET')} />}
+      {active === 'ARCADE-GARDEN' && <MagicGardenGame onFinish={() => finish('ARCADE-GARDEN')} />}
+      {active === 'ARCADE-XYLO' && <MusicalXylophoneGame onFinish={() => finish('ARCADE-XYLO')} />}
       {active === 'ARCADE-BALLOON' && <InteractiveBalloonPop onFinish={() => finish('ARCADE-BALLOON')} />}
       {active === 'ARCADE-HUNT' && <InteractivePictureHunt onFinish={() => finish('ARCADE-HUNT')} />}
       {active === 'ARCADE-CONNECT' && <InteractiveLineConnect onFinish={() => finish('ARCADE-CONNECT')} />}

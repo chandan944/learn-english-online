@@ -10,8 +10,8 @@ import {
 } from 'react-native';
 import { ALL_AVATARS, AvatarSvg, type AvatarId } from '../components/AvatarSvg';
 import { AchievementBadgeSvg, StreakFlameSvg, type BadgeId } from '../components/BadgeSvg';
-import { IconCheck, IconClose, IconCloud, IconMessage, IconPlus, IconRefresh, IconSearch } from '../components/Icons';
-import { tapHaptic } from '../core/adapters';
+import { IconCheck, IconClose, IconCloud, IconMessage, IconPlus, IconRefresh, IconSearch, IconVolume } from '../components/Icons';
+import { cyclePreferredVoice, getSelectedVoiceLabel, speakText, tapHaptic } from '../core/adapters';
 import type { CloudSession, MyProfile, PeerProfile } from '../data/social';
 import { COLORS, RADIUS } from '../theme/tokens';
 import { ui } from '../theme/ui';
@@ -54,6 +54,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
   onSearchCloud,
 }) => {
   const [query, setQuery] = useState('');
+  const [voiceLabel, setVoiceLabel] = useState(() => getSelectedVoiceLabel());
   const [editOpen, setEditOpen] = useState(false);
   const [draftName, setDraftName] = useState(profile.displayName);
   const [draftHandle, setDraftHandle] = useState(profile.handle);
@@ -178,6 +179,26 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                 </Pressable>
               )}
             </View>
+          </View>
+          <View style={styles.cloudBar}>
+            <View style={styles.offlineBadge}>
+              <IconVolume size={13} color={COLORS.foundations} />
+              <Text style={styles.offlineText} numberOfLines={1}>
+                Voice: {voiceLabel}
+              </Text>
+            </View>
+            <Pressable
+              style={[ui.btnSecondary, ui.btnSmall]}
+              onPress={() => {
+                tapHaptic('light');
+                cyclePreferredVoice().then((label) => {
+                  setVoiceLabel(label);
+                  speakText('Hi! Let us learn English together!');
+                });
+              }}
+            >
+              <Text style={[ui.btnSecondaryText, { fontSize: 11.5 }]}>Switch Voice</Text>
+            </Pressable>
           </View>
           {cloudError && <Text style={styles.errTxt}>{cloudError}</Text>}
           <View style={styles.statsRow}>

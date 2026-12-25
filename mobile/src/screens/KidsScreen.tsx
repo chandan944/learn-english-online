@@ -49,7 +49,25 @@ import {
   InteractiveBalloonPop,
   InteractivePictureHunt,
 } from './games/InteractivePlayLab';
+import {
+  FeedMonsterGame,
+  KidsToyBannerSvg,
+  MagicGardenGame,
+  MusicalXylophoneGame,
+  PaintTraceGame,
+  RocketLaunchGame,
+} from './games/KidsPlayGames';
 import { COLORS, RADIUS } from '../theme/tokens';
+
+const TOY_BANNER_KIND: Partial<
+  Record<KidsGameId, 'monster' | 'paint' | 'rocket' | 'garden' | 'music'>
+> = {
+  feed_monster: 'monster',
+  paint_trace: 'paint',
+  rocket_launch: 'rocket',
+  magic_garden: 'garden',
+  musical_xylophone: 'music',
+};
 import { ui } from '../theme/ui';
 
 export type KidsView =
@@ -427,6 +445,66 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
           <InteractivePictureHunt
             onFinish={() => {
               onEarnXp?.(40);
+              onChangeView(null);
+            }}
+          />
+        </ScrollView>
+      );
+    }
+    if (view.gameId === 'feed_monster') {
+      return (
+        <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+          <FeedMonsterGame
+            onFinish={() => {
+              onEarnXp?.(45);
+              onChangeView(null);
+            }}
+          />
+        </ScrollView>
+      );
+    }
+    if (view.gameId === 'paint_trace') {
+      return (
+        <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+          <PaintTraceGame
+            onFinish={() => {
+              onEarnXp?.(45);
+              onChangeView(null);
+            }}
+          />
+        </ScrollView>
+      );
+    }
+    if (view.gameId === 'rocket_launch') {
+      return (
+        <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+          <RocketLaunchGame
+            onFinish={() => {
+              onEarnXp?.(45);
+              onChangeView(null);
+            }}
+          />
+        </ScrollView>
+      );
+    }
+    if (view.gameId === 'magic_garden') {
+      return (
+        <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+          <MagicGardenGame
+            onFinish={() => {
+              onEarnXp?.(45);
+              onChangeView(null);
+            }}
+          />
+        </ScrollView>
+      );
+    }
+    if (view.gameId === 'musical_xylophone') {
+      return (
+        <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+          <MusicalXylophoneGame
+            onFinish={() => {
+              onEarnXp?.(45);
               onChangeView(null);
             }}
           />
@@ -1142,17 +1220,26 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
       <View style={{ gap: 8 }}>
         <Text style={styles.sectionLabel}>PLAY & LEARN GAMES ({KIDS_GAMES.length})</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
-          {KIDS_GAMES.map((g) => (
-            <Pressable
-              key={g.id}
-              onPress={() => openGame(g.id)}
-              style={[styles.gameHubCard, { backgroundColor: g.soft, borderColor: g.color }]}
-            >
-              <KidsTrophyStarSvg size={38} />
-              <Text style={styles.gameHubTitle}>{g.title}</Text>
-              <Text style={styles.gameHubSub} numberOfLines={2}>{g.shortDesc}</Text>
-            </Pressable>
-          ))}
+          {KIDS_GAMES.map((g) => {
+            const toyKind = TOY_BANNER_KIND[g.id];
+            return (
+              <Pressable
+                key={g.id}
+                onPress={() => openGame(g.id)}
+                style={[styles.gameHubCard, { backgroundColor: g.soft, borderColor: g.color }]}
+              >
+                {toyKind ? (
+                  <View style={{ width: '100%' }}>
+                    <KidsToyBannerSvg kind={toyKind} height={54} />
+                  </View>
+                ) : (
+                  <KidsTrophyStarSvg size={38} />
+                )}
+                <Text style={styles.gameHubTitle}>{g.title}</Text>
+                <Text style={styles.gameHubSub} numberOfLines={2}>{g.shortDesc}</Text>
+              </Pressable>
+            );
+          })}
         </ScrollView>
       </View>
 

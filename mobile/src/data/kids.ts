@@ -13,6 +13,11 @@ export type KidsLessonId =
   | 'stories';
 
 export type KidsGameId =
+  | 'feed_monster'
+  | 'paint_trace'
+  | 'rocket_launch'
+  | 'magic_garden'
+  | 'musical_xylophone'
   | 'pop_letter'
   | 'spell_word'
   | 'count_stars'
@@ -150,21 +155,26 @@ export interface KidsGameSpec {
 }
 
 export const KIDS_STEPS: KidsStepSpec[] = [
-  { id: 'abc', num: '01', title: 'ABC Alphabet', shortDesc: '26 letters with big pictures & phonics', color: '#E11D48', soft: '#FFF1F2', gameId: 'pop_letter' },
-  { id: 'phonics', num: '02', title: 'Phonics & Sounds', shortDesc: '14 word families and 56 sound words', color: '#7C3AED', soft: '#F5F3FF', gameId: 'spell_word' },
+  { id: 'abc', num: '01', title: 'ABC Alphabet', shortDesc: '26 letters with big pictures & phonics', color: '#E11D48', soft: '#FFF1F2', gameId: 'paint_trace' },
+  { id: 'phonics', num: '02', title: 'Phonics & Sounds', shortDesc: '14 word families and 56 sound words', color: '#7C3AED', soft: '#F5F3FF', gameId: 'musical_xylophone' },
   { id: 'numbers', num: '03', title: 'Numbers 1 to 100', shortDesc: 'Visual stars and tens counting blocks', color: '#0284C7', soft: '#E0F2FE', gameId: 'count_stars' },
   { id: 'colors_shapes', num: '04', title: 'Colors & Shapes', shortDesc: '12 bright colors and 10 cute shapes', color: '#D97706', soft: '#FEF3C7', gameId: 'color_shape' },
   { id: 'animals', num: '05', title: 'Animal Friends', shortDesc: '18 wild, farm & ocean creatures', color: '#16A34A', soft: '#DCFCE7', gameId: 'animal_sound' },
-  { id: 'food', num: '06', title: 'Yummy Food', shortDesc: '16 healthy fruits, meals and snacks', color: '#EA580C', soft: '#FFEDD5', gameId: 'count_stars' },
+  { id: 'food', num: '06', title: 'Yummy Food', shortDesc: '16 healthy fruits, meals and snacks', color: '#EA580C', soft: '#FFEDD5', gameId: 'feed_monster' },
   { id: 'opposites', num: '07', title: 'Opposites Match', shortDesc: '12 clear visual contrast word pairs', color: '#0F766E', soft: '#CCFBF1', gameId: 'opposite_match' },
-  { id: 'body_clothes', num: '08', title: 'My Body & Clothes', shortDesc: '12 body parts & cozy outfits', color: '#DB2777', soft: '#FCE7F3', gameId: 'weather_pick' },
-  { id: 'weather_nature', num: '09', title: 'Weather & Nature', shortDesc: '12 sky, seasons and garden cards', color: '#0EA5E9', soft: '#E0F2FE', gameId: 'weather_pick' },
-  { id: 'vehicles', num: '10', title: 'Rides & Space', shortDesc: '10 fast cars, trains, boats & rockets', color: '#DC2626', soft: '#FEE2E2', gameId: 'vehicle_ride' },
+  { id: 'body_clothes', num: '08', title: 'My Body & Clothes', shortDesc: '12 body parts & cozy outfits', color: '#DB2777', soft: '#FCE7F3', gameId: 'picture_hunt' },
+  { id: 'weather_nature', num: '09', title: 'Weather & Nature', shortDesc: '12 sky, seasons and garden cards', color: '#0EA5E9', soft: '#E0F2FE', gameId: 'magic_garden' },
+  { id: 'vehicles', num: '10', title: 'Rides & Space', shortDesc: '10 fast cars, trains, boats & rockets', color: '#DC2626', soft: '#FEE2E2', gameId: 'rocket_launch' },
   { id: 'sight_words', num: '11', title: 'First Sight Words', shortDesc: '16 high-frequency words & easy actions', color: '#9333EA', soft: '#F3E8FF', gameId: 'spell_word' },
-  { id: 'stories', num: '12', title: 'Picture Stories', shortDesc: '10 read-along short visual storybooks', color: '#4F46E5', soft: '#EEF2FF', gameId: 'animal_sound' },
+  { id: 'stories', num: '12', title: 'Picture Stories', shortDesc: '10 read-along short visual storybooks', color: '#4F46E5', soft: '#EEF2FF', gameId: 'balloon_pop' },
 ];
 
 export const KIDS_GAMES: KidsGameSpec[] = [
+  { id: 'feed_monster', title: 'Feed Monster', shortDesc: 'Feed yummy food & count to the monster', color: '#9333EA', soft: '#F3E8FF' },
+  { id: 'paint_trace', title: 'Paint & Trace', shortDesc: 'Finger-paint big ABC letters & numbers', color: '#DB2777', soft: '#FCE7F3' },
+  { id: 'rocket_launch', title: 'Build & Blastoff', shortDesc: 'Build a rocket & count 1-2-3 launch', color: '#4F46E5', soft: '#EEF2FF' },
+  { id: 'magic_garden', title: 'Magic Garden', shortDesc: 'Water seeds & grow blooming flowers', color: '#16A34A', soft: '#DCFCE7' },
+  { id: 'musical_xylophone', title: 'Music Xylophone', shortDesc: 'Tap rainbow keys to play & hear words', color: '#D97706', soft: '#FEF3C7' },
   { id: 'pop_letter', title: 'Letter Pop', shortDesc: 'Find the right ABC picture card', color: '#E11D48', soft: '#FFF1F2' },
   { id: 'spell_word', title: 'Spell Word', shortDesc: 'Pick the missing phonics letter', color: '#9333EA', soft: '#F3E8FF' },
   { id: 'count_stars', title: 'Count & Match', shortDesc: 'Count bright visual dots shown', color: '#0284C7', soft: '#E0F2FE' },
