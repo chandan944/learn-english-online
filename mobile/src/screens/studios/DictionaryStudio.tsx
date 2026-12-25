@@ -28,7 +28,9 @@ function mapCatToGroup(catId: string): string {
   if (n <= 15) return 'Home & Food';
   if (n <= 21) return 'Clothes, Shop & Town';
   if (n <= 24) return 'Travel & Directions';
-  return 'Work, Tech & Nature';
+  if (n <= 30) return 'Work, Tech & Nature';
+  if (n <= 33) return 'Sports, Art & Tools';
+  return 'Space, Events & Actions';
 }
 
 const CAT_TITLES: Record<string, string> = {};

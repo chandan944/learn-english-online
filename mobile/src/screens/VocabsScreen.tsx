@@ -86,7 +86,7 @@ for (const w of ALL_VOCAB_WORDS) {
 }
 
 const WAVE_GROUPS: { wave: number; categories: VocabCategorySpec[] }[] = [];
-for (let wave = 1; wave <= 10; wave += 1) {
+for (let wave = 1; wave <= 12; wave += 1) {
   WAVE_GROUPS.push({
     wave,
     categories: VOCAB_CATEGORIES.filter((cat) => cat.wave === wave),
@@ -455,7 +455,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
   }
 
   // ============================================================
-  // MAIN VIEW: 30-STEP VOCAB LEARNING PATH (Virtualized FlatList)
+  // MAIN VIEW: 36-STEP VOCAB LEARNING PATH (Virtualized FlatList)
   // ============================================================
   const overallPct = Math.round((learnedTotal / ALL_VOCAB_WORDS.length) * 100);
   const isSearching = query.trim().length > 0;
@@ -506,7 +506,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
         <TextInput
           value={query}
           onChangeText={setQuery}
-          placeholder="Search any of 1,500 words..."
+          placeholder="Search any of 1,800 words..."
           placeholderTextColor={COLORS.inkMuted}
           style={styles.searchInput}
         />

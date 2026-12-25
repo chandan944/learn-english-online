@@ -1,4 +1,5 @@
 import React, { memo } from 'react';
+import { ExtraVocabCategoryDiagram } from './VocabExtraDiagrams';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, {
   Circle,
@@ -2514,6 +2515,15 @@ export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> =
           <Cat29AnimalsOceanDiagram onPick={handlePick} />
         ) : category.id === 'cat30' ? (
           <Cat30WeatherGardenActionsDiagram onPick={handlePick} />
+        ) : (
+          category.id === 'cat31' ||
+          category.id === 'cat32' ||
+          category.id === 'cat33' ||
+          category.id === 'cat34' ||
+          category.id === 'cat35' ||
+          category.id === 'cat36'
+        ) ? (
+          <ExtraVocabCategoryDiagram catId={category.id} onPick={handlePick} />
         ) : (
           <View style={uiCardBox.comingBox}>
             <Text style={uiCardBox.comingTitle}>

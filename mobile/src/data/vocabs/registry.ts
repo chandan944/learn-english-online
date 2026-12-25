@@ -32,4 +32,10 @@ export const VOCAB_CATEGORIES: VocabCategorySpec[] = [
   { id: 'cat28', num: '28', title: 'Tech & Media', wave: 10, ready: true, color: '#0F766E', soft: '#E7F4F2', diagramWords: ['Phone', 'Laptop', 'Camera', 'Wi-Fi', 'Headphones', 'Browser'] },
   { id: 'cat29', num: '29', title: 'Animals & Ocean', wave: 10, ready: true, color: '#047857', soft: '#E7F5EF', diagramWords: ['Dog', 'Cat', 'Lion', 'Whale', 'Eagle', 'Shark'] },
   { id: 'cat30', num: '30', title: 'Weather, Garden & Actions', wave: 10, ready: true, color: '#D97706', soft: '#FEF3C7', diagramWords: ['Sun', 'Rain', 'Tree', 'Flower', 'Walk', 'Jump'] },
+  { id: 'cat31', num: '31', title: 'Sports & Games', wave: 11, ready: true, color: '#0369A1', soft: '#E0F2FE', diagramWords: ['Soccer', 'Basketball', 'Tennis', 'Chess', 'Trophy', 'Medal'] },
+  { id: 'cat32', num: '32', title: 'Music, Art & Hobbies', wave: 11, ready: true, color: '#7C3AED', soft: '#EDE9FE', diagramWords: ['Piano', 'Guitar', 'Palette', 'Easel', 'Origami', 'Telescope'] },
+  { id: 'cat33', num: '33', title: 'Tools & Hardware', wave: 11, ready: true, color: '#B45309', soft: '#FEF3C7', diagramWords: ['Hammer', 'Screwdriver', 'Wrench', 'Saw', 'Ladder', 'Toolbox'] },
+  { id: 'cat34', num: '34', title: 'Space, Science & Landforms', wave: 12, ready: true, color: '#4338CA', soft: '#E0E7FF', diagramWords: ['Saturn', 'Microscope', 'Magnet', 'Volcano', 'Island', 'Waterfall'] },
+  { id: 'cat35', num: '35', title: 'Celebrations & Gifts', wave: 12, ready: true, color: '#BE185D', soft: '#FCE7F3', diagramWords: ['Balloon', 'Gift box', 'Fireworks', 'Party hat', 'Bouquet', 'Graduation'] },
+  { id: 'cat36', num: '36', title: 'Everyday Action Verbs', wave: 12, ready: true, color: '#047857', soft: '#D1FAE5', diagramWords: ['Wake up', 'Cook', 'Drive', 'Clap', 'Sing', 'Celebrate'] },
 ];
