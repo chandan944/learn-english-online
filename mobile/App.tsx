@@ -2,7 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { type AvatarId } from './src/components/AvatarSvg';
+import { AvatarSvg, type AvatarId } from './src/components/AvatarSvg';
 import {
   BrandMark,
   IconArrowLeft,
@@ -114,6 +114,7 @@ export default function App() {
   activeChatRef.current = tab === 'chat' ? chatPeerId : null;
   const demoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const demoTurnRef = useRef(0);
+  const [typingPeerId, setTypingPeerId] = useState<string | null>(null);
 
   useEffect(() => {
     return () => {
@@ -445,9 +446,11 @@ export default function App() {
     if (peerId === DEMO_PEER_ID) {
       const replyText = generateDemoReply(body, demoTurnRef.current);
       demoTurnRef.current += 1;
+      setTypingPeerId(DEMO_PEER_ID);
       if (demoTimerRef.current) clearTimeout(demoTimerRef.current);
       demoTimerRef.current = setTimeout(() => {
         const replyAt = Date.now();
+        setTypingPeerId((curr) => (curr === DEMO_PEER_ID ? null : curr));
         setSocial((prev) => {
           const replyMsg = {
             id: `m-demo-${replyAt}`,
@@ -497,7 +500,14 @@ export default function App() {
   const currentTitle = TABS.find((t) => t.id === tab)?.title ?? 'Learn English online';
   const dailyDone = Math.min(social.profile.dailyGoal, completed.length);
 
-  let subHeader: { title: string; onBack: () => void; onRefresh?: () => void } | null = null;
+  let subHeader: {
+    title: string;
+    subtitle?: string;
+    avatarId?: AvatarId;
+    online?: boolean;
+    onBack: () => void;
+    onRefresh?: () => void;
+  } | null = null;
   if (tab === 'kids' && kidsView) {
     subHeader = {
       title: getKidsTitle(kidsView),
@@ -520,10 +530,21 @@ export default function App() {
     };
   } else if (tab === 'chat' && chatPeerId) {
     const peer = social.peers.find((p) => p.id === chatPeerId);
+    const isDemo = peer?.id === DEMO_PEER_ID;
     subHeader = {
       title: peer ? peer.displayName : 'Chat',
+      subtitle:
+        typingPeerId === chatPeerId
+          ? 'Typing...'
+          : peer
+          ? isDemo || peer.isCloud
+            ? `Online · ${peer.handle}`
+            : peer.handle
+          : undefined,
+      avatarId: peer?.avatarId,
+      online: Boolean(isDemo || peer?.isCloud),
       onBack: () => setChatPeerId(null),
-      onRefresh: cloudSession?.edgeUrl ? () => { void runLightweightPull(); } : undefined,
+      onRefresh: cloudSession?.edgeUrl && !isDemo ? () => { void runLightweightPull(); } : undefined,
     };
   } else if (tab === 'books' && openBookId) {
     if (bookSub) {
@@ -597,9 +618,28 @@ export default function App() {
                 <IconArrowLeft size={17} color={COLORS.ink} />
                 <Text style={styles.backBtnText}>Back</Text>
               </Pressable>
-              <Text style={styles.headerTitle} numberOfLines={1}>
-                {subHeader.title}
-              </Text>
+              {subHeader.avatarId ? (
+                <View style={styles.headerAvatarWrap}>
+                  <AvatarSvg id={subHeader.avatarId} size={30} />
+                  {subHeader.online ? <View style={styles.headerOnlineDot} /> : null}
+                </View>
+              ) : null}
+              <View style={{ flex: 1 }}>
+                <Text style={styles.headerTitle} numberOfLines={1}>
+                  {subHeader.title}
+                </Text>
+                {subHeader.subtitle ? (
+                  <Text
+                    style={[
+                      styles.headerSub,
+                      subHeader.subtitle === 'Typing...' && { color: COLORS.foundations, fontWeight: '700' },
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {subHeader.subtitle}
+                  </Text>
+                ) : null}
+              </View>
             </View>
           ) : (
             <Pressable
@@ -720,6 +760,7 @@ export default function App() {
               unread={social.unread}
               activePeerId={chatPeerId}
               activePrompt={chatPrompt}
+              isPeerTyping={typingPeerId === chatPeerId}
               cloudActive={Boolean(cloudSession?.edgeUrl)}
               onSyncNow={() => { void runLightweightPull(); }}
               onClearPrompt={() => setChatPrompt(null)}
@@ -825,7 +866,20 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   backBtnText: { fontSize: 13, fontWeight: '700', color: COLORS.ink },
-  headerTitle: { flex: 1, fontSize: 16, fontWeight: '700', letterSpacing: -0.3, color: COLORS.ink },
+  headerTitle: { flexShrink: 1, fontSize: 15.5, fontWeight: '700', letterSpacing: -0.3, color: COLORS.ink },
+  headerSub: { fontSize: 11, fontWeight: '500', color: COLORS.inkSecondary, marginTop: 0.5 },
+  headerAvatarWrap: { position: 'relative' },
+  headerOnlineDot: {
+    position: 'absolute',
+    right: -1,
+    bottom: -1,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#16A34A',
+    borderWidth: 1.5,
+    borderColor: COLORS.canvas,
+  },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   goalChip: {
     height: 30,

@@ -12,21 +12,26 @@ import {
 } from 'react-native';
 import { AvatarSvg } from '../components/AvatarSvg';
 import {
+  IconCheck,
+  IconChevronRight,
   IconClose,
   IconRefresh,
+  IconSearch,
   IconSend,
   IconUsers,
   IconVolume,
 } from '../components/Icons';
 import { speakText, tapHaptic } from '../core/adapters';
-import type { ChatMsg, PeerProfile } from '../data/social';
+import { DEMO_PEER_ID, type ChatMsg, type PeerProfile } from '../data/social';
 import { COLORS, RADIUS } from '../theme/tokens';
 import { ui } from '../theme/ui';
 
-const HELPERS = [
-  { label: 'Hi!', text: 'Hi! How are you?' },
-  { label: 'Good', text: 'I am good, thanks!' },
-  { label: 'Practice?', text: 'Want to practice English?' },
+const QUICK_STARTERS = [
+  { label: 'Say Hi', text: 'Hi! How is your day going?' },
+  { label: 'Doing well', text: 'I am doing great, thank you!' },
+  { label: 'Cafe talk', text: 'I would like to practice ordering coffee.' },
+  { label: 'Ask hobby', text: 'What hobbies do you enjoy on weekends?' },
+  { label: 'Practice?', text: 'Want to practice English together?' },
 ];
 
 const formatClock = (epochMs: number): string => {
@@ -38,12 +43,44 @@ const formatClock = (epochMs: number): string => {
   }
 };
 
+const getDayKey = (epochMs: number): string => {
+  const d = new Date(epochMs);
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+};
+
+const formatDayLabel = (epochMs: number): string => {
+  const now = new Date();
+  const d = new Date(epochMs);
+  const todayKey = getDayKey(now.getTime());
+  const targetKey = getDayKey(epochMs);
+  if (todayKey === targetKey) return 'Today';
+
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (getDayKey(yesterday.getTime()) === targetKey) return 'Yesterday';
+
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${months[d.getMonth()]} ${d.getDate()}`;
+};
+
+const formatInboxStamp = (epochMs: number): string => {
+  if (getDayKey(epochMs) === getDayKey(Date.now())) {
+    return formatClock(epochMs);
+  }
+  return formatDayLabel(epochMs);
+};
+
+type TimelineRow =
+  | { type: 'day'; id: string; label: string }
+  | { type: 'msg'; id: string; msg: ChatMsg; showAvatar: boolean };
+
 interface ChatScreenProps {
   peers: PeerProfile[];
   messages: ChatMsg[];
   unread: Record<string, number>;
   activePeerId: string | null;
   activePrompt?: string | null;
+  isPeerTyping?: boolean;
   cloudActive?: boolean;
   onSyncNow?: () => void;
   onClearPrompt?: () => void;
@@ -58,6 +95,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   unread,
   activePeerId,
   activePrompt,
+  isPeerTyping = false,
   cloudActive,
   onSyncNow,
   onClearPrompt,
@@ -66,7 +104,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   onSend,
 }) => {
   const [draft, setDraft] = useState('');
-  const listRef = useRef<FlatList<ChatMsg> | null>(null);
+  const [search, setSearch] = useState('');
+  const listRef = useRef<FlatList<TimelineRow> | null>(null);
+
   const lastMsgByPeer = useMemo(() => {
     const map = new Map<string, ChatMsg>();
     for (const m of messages) {
@@ -87,39 +127,103 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     });
   }, [peers, lastMsgByPeer]);
 
+  const visibleFriends = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return friends;
+    return friends.filter((p) => {
+      const lastTxt = lastMsgByPeer.get(p.id)?.body.toLowerCase() ?? '';
+      return (
+        p.displayName.toLowerCase().includes(q) ||
+        p.handle.toLowerCase().includes(q) ||
+        lastTxt.includes(q)
+      );
+    });
+  }, [friends, search, lastMsgByPeer]);
+
   const peer = friends.find((p) => p.id === activePeerId) ?? null;
 
-  const thread = useMemo(
-    () =>
-      peer
-        ? messages
-            .filter((m) => m.peerId === peer.id)
-            .sort((a, b) => a.createdAt - b.createdAt)
-        : [],
-    [peer, messages]
-  );
+  const timelineRows = useMemo<TimelineRow[]>(() => {
+    if (!peer) return [];
+    const sorted = messages
+      .filter((m) => m.peerId === peer.id)
+      .sort((a, b) => a.createdAt - b.createdAt);
 
+    const rows: TimelineRow[] = [];
+    let prevDay = '';
+    for (let i = 0; i < sorted.length; i += 1) {
+      const m = sorted[i];
+      const dayKey = getDayKey(m.createdAt);
+      if (dayKey !== prevDay) {
+        rows.push({
+          type: 'day',
+          id: `day-${dayKey}`,
+          label: formatDayLabel(m.createdAt),
+        });
+        prevDay = dayKey;
+      }
+      const nextMsg = sorted[i + 1];
+      const isLastInPeerRun =
+        m.sender === 'peer' &&
+        (!nextMsg ||
+          nextMsg.sender !== 'peer' ||
+          getDayKey(nextMsg.createdAt) !== dayKey);
+      rows.push({
+        type: 'msg',
+        id: m.id,
+        msg: m,
+        showAvatar: isLastInPeerRun,
+      });
+    }
+    return rows;
+  }, [peer, messages]);
+
+  const handleSendText = (textToSend?: string) => {
+    if (!peer) return;
+    const clean = (textToSend ?? draft).trim();
+    if (!clean) return;
+    tapHaptic('light');
+    onSend(peer.id, clean);
+    if (textToSend === undefined) {
+      setDraft('');
+    }
+  };
+
+  // ============================================================
+  // 1-ON-1 CONVERSATION ROOM
+  // ============================================================
   if (peer) {
     return (
       <KeyboardAvoidingView
-        style={styles.chatContainer}
+        style={styles.roomWrap}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         keyboardVerticalOffset={90}
       >
+        {/* Pinned Shared Lesson / Roleplay Phrase */}
         {activePrompt ? (
           <View style={styles.promptBanner}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.promptKicker}>SHARE LESSON PHRASE</Text>
-              <Text style={styles.promptText}>“{activePrompt}”</Text>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={styles.promptKicker}>PRACTICE PHRASE READY</Text>
+              <Text style={styles.promptText} numberOfLines={2}>
+                "{activePrompt}"
+              </Text>
             </View>
             <Pressable
-              style={[ui.btnSecondary, ui.btnSmall]}
+              style={[ui.btnPrimary, ui.btnSmall, { paddingHorizontal: 10 }]}
+              onPress={() => {
+                handleSendText(activePrompt);
+                onClearPrompt?.();
+              }}
+            >
+              <Text style={[ui.btnPrimaryText, { fontSize: 12 }]}>Send</Text>
+            </Pressable>
+            <Pressable
+              style={[ui.btnSecondary, ui.btnSmall, { paddingHorizontal: 9 }]}
               onPress={() => {
                 setDraft(activePrompt);
                 onClearPrompt?.();
               }}
             >
-              <Text style={[ui.btnSecondaryText, { fontSize: 12 }]}>Insert</Text>
+              <Text style={[ui.btnSecondaryText, { fontSize: 12 }]}>Edit</Text>
             </Pressable>
             <Pressable onPress={onClearPrompt} hitSlop={8}>
               <IconClose size={16} color={COLORS.inkTertiary} />
@@ -127,215 +231,588 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           </View>
         ) : null}
 
-        {thread.length === 0 ? (
-          <View style={{ flex: 1 }}>
-            <View style={styles.emptyThread}>
-              <Text style={styles.name}>Say hello to {peer.displayName}</Text>
-              <Text style={styles.sub}>
-                Messages are delivered directly between learners and saved on your device.
+        {/* Chat Message Feed */}
+        <View style={styles.chatCanvas}>
+          {timelineRows.length === 0 ? (
+            <View style={styles.emptyThreadCard}>
+              <AvatarSvg id={peer.avatarId} size={58} />
+              <Text style={styles.emptyTitle}>Start chatting with {peer.displayName}</Text>
+              <Text style={styles.emptySub}>
+                Say hello in English or tap a starter phrase below. Press Listen on any reply to hear it spoken clearly.
               </Text>
             </View>
-          </View>
-        ) : (
-          <FlatList
-            ref={listRef}
-            style={{ flex: 1 }}
-            data={thread}
-            keyExtractor={(m) => m.id}
-            contentContainerStyle={styles.bubbles}
-            showsVerticalScrollIndicator={false}
-            initialNumToRender={18}
-            maxToRenderPerBatch={12}
-            windowSize={7}
-            onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
-            onLayout={() => listRef.current?.scrollToEnd({ animated: false })}
-            renderItem={({ item: m }) => {
-              const mine = m.sender === 'me';
-              return (
-                <View
-                  style={[styles.bubbleWrap, mine ? styles.alignEnd : styles.alignStart]}
-                >
-                  <View style={[styles.bubble, mine ? styles.bubbleMe : styles.bubblePeer]}>
-                    <Text style={[styles.bubbleText, mine && { color: COLORS.inkInverse }]}>
-                      {m.body}
-                    </Text>
+          ) : (
+            <FlatList
+              ref={listRef}
+              style={{ flex: 1 }}
+              data={timelineRows}
+              keyExtractor={(row) => row.id}
+              contentContainerStyle={styles.bubblesList}
+              showsVerticalScrollIndicator={false}
+              initialNumToRender={18}
+              maxToRenderPerBatch={12}
+              windowSize={7}
+              onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
+              onLayout={() => listRef.current?.scrollToEnd({ animated: false })}
+              ListFooterComponent={
+                isPeerTyping ? (
+                  <View style={styles.incomingGroup}>
+                    <AvatarSvg id={peer.avatarId} size={26} />
+                    <View style={styles.typingBubble}>
+                      <View style={styles.typingDot} />
+                      <View style={[styles.typingDot, { opacity: 0.7 }]} />
+                      <View style={[styles.typingDot, { opacity: 0.45 }]} />
+                      <Text style={styles.typingLabel}>Typing...</Text>
+                    </View>
                   </View>
-                  <View style={styles.metaRow}>
-                    <Text style={styles.time}>{formatClock(m.createdAt)}</Text>
-                    <Pressable
-                      style={styles.speakRow}
-                      onPress={() => {
-                        tapHaptic('light');
-                        speakText(m.body);
-                      }}
-                    >
-                      <IconVolume size={12} color={COLORS.inkTertiary} />
-                      <Text style={styles.time}>Hear</Text>
-                    </Pressable>
+                ) : undefined
+              }
+              renderItem={({ item }) => {
+                if (item.type === 'day') {
+                  return (
+                    <View style={styles.dayPillWrap}>
+                      <View style={styles.dayPill}>
+                        <Text style={styles.dayPillText}>{item.label}</Text>
+                      </View>
+                    </View>
+                  );
+                }
+
+                const { msg, showAvatar } = item;
+                const mine = msg.sender === 'me';
+
+                if (mine) {
+                  return (
+                    <View style={styles.outgoingWrap}>
+                      <View style={styles.bubbleMe}>
+                        <Text style={styles.bubbleMeText}>{msg.body}</Text>
+                        <View style={styles.meMeta}>
+                          <Text style={styles.meTime}>{formatClock(msg.createdAt)}</Text>
+                          <IconCheck size={12} color="rgba(255,255,255,0.85)" strokeWidth={2.4} />
+                        </View>
+                      </View>
+                    </View>
+                  );
+                }
+
+                return (
+                  <View style={styles.incomingGroup}>
+                    <View style={styles.avatarSlot}>
+                      {showAvatar ? <AvatarSvg id={peer.avatarId} size={26} /> : null}
+                    </View>
+                    <View style={styles.bubblePeer}>
+                      <Text style={styles.bubblePeerText}>{msg.body}</Text>
+                      <View style={styles.peerFooter}>
+                        <Text style={styles.peerTime}>{formatClock(msg.createdAt)}</Text>
+                        <Pressable
+                          onPress={() => {
+                            tapHaptic('light');
+                            speakText(msg.body);
+                          }}
+                          style={styles.hearChip}
+                          hitSlop={6}
+                        >
+                          <IconVolume size={12} color={COLORS.foundations} />
+                          <Text style={styles.hearChipText}>Listen</Text>
+                        </Pressable>
+                      </View>
+                    </View>
                   </View>
-                </View>
-              );
-            }}
-          />
-        )}
+                );
+              }}
+            />
+          )}
+        </View>
 
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.helperRow}
-        >
-          {HELPERS.map((h) => (
-            <Pressable
-              key={h.label}
-              style={ui.chip}
-              onPress={() => setDraft((prev) => (prev ? `${prev} ${h.text}` : h.text))}
-            >
-              <Text style={ui.chipText}>{h.label}</Text>
-            </Pressable>
-          ))}
-        </ScrollView>
-
-        <View style={styles.composer}>
-          <TextInput
-            style={styles.composerInput}
-            placeholder={`Message ${peer.displayName}...`}
-            placeholderTextColor={COLORS.inkMuted}
-            value={draft}
-            onChangeText={setDraft}
-            returnKeyType="send"
-            onSubmitEditing={() => {
-              if (!draft.trim()) return;
-              tapHaptic('light');
-              onSend(peer.id, draft.trim());
-              setDraft('');
-            }}
-          />
-          <Pressable
-            style={[styles.sendBtn, !draft.trim() && { opacity: 0.35 }]}
-            disabled={!draft.trim()}
-            onPress={() => {
-              if (!draft.trim()) return;
-              tapHaptic('light');
-              onSend(peer.id, draft.trim());
-              setDraft('');
-            }}
+        {/* Bottom Dock: Quick Starters + Composer */}
+        <View style={styles.composerDock}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.helperRow}
           >
-            <IconSend size={16} color={COLORS.inkInverse} />
-          </Pressable>
+            {QUICK_STARTERS.map((h) => (
+              <Pressable
+                key={h.label}
+                style={styles.starterChip}
+                onPress={() => {
+                  tapHaptic('light');
+                  setDraft(h.text);
+                }}
+              >
+                <Text style={styles.starterChipText}>{h.label}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+
+          <View style={styles.composerBar}>
+            <TextInput
+              style={styles.composerInput}
+              placeholder={`Message ${peer.displayName.split(' ')[0]}...`}
+              placeholderTextColor={COLORS.inkMuted}
+              value={draft}
+              onChangeText={setDraft}
+              multiline
+              maxLength={600}
+              returnKeyType="send"
+              blurOnSubmit={false}
+              onSubmitEditing={() => handleSendText()}
+            />
+            <Pressable
+              style={[styles.sendBtn, !draft.trim() && styles.sendBtnDisabled]}
+              disabled={!draft.trim()}
+              onPress={() => handleSendText()}
+            >
+              <IconSend size={16} color="#FFFFFF" />
+            </Pressable>
+          </View>
         </View>
       </KeyboardAvoidingView>
     );
   }
 
+  // ============================================================
+  // MESSENGER INBOX (Friend List + Search + Quick Strip)
+  // ============================================================
   return (
-    <ScrollView contentContainerStyle={styles.listScroll} showsVerticalScrollIndicator={false}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <Text style={styles.sub}>Tap a friend to chat or press Hear to listen.</Text>
-        {cloudActive && onSyncNow ? (
-          <Pressable
-            style={[ui.btnSecondary, ui.btnSmall]}
-            onPress={() => {
-              tapHaptic('light');
-              onSyncNow();
-            }}
-          >
-            <IconRefresh size={13} color={COLORS.foundations} />
-          </Pressable>
-        ) : null}
-      </View>
-
-      {activePrompt ? (
-        <View style={styles.promptBanner}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.promptKicker}>PHRASE READY TO SHARE</Text>
-            <Text style={styles.promptText}>Pick a friend below to send: “{activePrompt}”</Text>
+    <FlatList
+      style={styles.screen}
+      data={visibleFriends}
+      keyExtractor={(p) => p.id}
+      contentContainerStyle={styles.inboxContent}
+      showsVerticalScrollIndicator={false}
+      initialNumToRender={12}
+      maxToRenderPerBatch={10}
+      windowSize={6}
+      ListHeaderComponent={
+        <View style={{ gap: 12, marginBottom: visibleFriends.length > 0 ? 10 : 0 }}>
+          {/* Search + Sync Row */}
+          <View style={styles.searchRow}>
+            <View style={styles.searchBox}>
+              <IconSearch size={16} color={COLORS.inkTertiary} />
+              <TextInput
+                style={styles.searchInput}
+                placeholder="Search chats..."
+                placeholderTextColor={COLORS.inkMuted}
+                value={search}
+                onChangeText={setSearch}
+              />
+              {search.length > 0 ? (
+                <Pressable onPress={() => setSearch('')} hitSlop={8}>
+                  <IconClose size={15} color={COLORS.inkTertiary} />
+                </Pressable>
+              ) : null}
+            </View>
+            {cloudActive && onSyncNow ? (
+              <Pressable
+                style={styles.syncCircle}
+                onPress={() => {
+                  tapHaptic('light');
+                  onSyncNow();
+                }}
+              >
+                <IconRefresh size={16} color={COLORS.foundations} />
+              </Pressable>
+            ) : null}
           </View>
-          <Pressable onPress={onClearPrompt} hitSlop={8}>
-            <IconClose size={16} color={COLORS.inkTertiary} />
-          </Pressable>
-        </View>
-      ) : null}
 
-      {friends.length === 0 ? (
+          {activePrompt ? (
+            <View style={styles.promptBanner}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.promptKicker}>PICK A FRIEND TO SEND</Text>
+                <Text style={styles.promptText}>"{activePrompt}"</Text>
+              </View>
+              <Pressable onPress={onClearPrompt} hitSlop={8}>
+                <IconClose size={16} color={COLORS.inkTertiary} />
+              </Pressable>
+            </View>
+          ) : null}
+
+          {/* Horizontal Quick Active Strip */}
+          {friends.length > 0 && !search.trim() ? (
+            <View style={{ gap: 7 }}>
+              <Text style={styles.sectionLabel}>ONLINE & READY</Text>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: 14, paddingRight: 6 }}
+              >
+                {friends.map((p) => {
+                  const isDemo = p.id === DEMO_PEER_ID;
+                  return (
+                    <Pressable
+                      key={`quick-${p.id}`}
+                      style={styles.quickAvatarBtn}
+                      onPress={() => {
+                        tapHaptic('light');
+                        onSelectPeer(p.id);
+                      }}
+                    >
+                      <View>
+                        <AvatarSvg id={p.avatarId} size={50} />
+                        <View
+                          style={[
+                            styles.onlineDotLarge,
+                            !isDemo && !p.isCloud && { backgroundColor: '#94A3B8' },
+                          ]}
+                        />
+                      </View>
+                      <Text style={styles.quickName} numberOfLines={1}>
+                        {p.displayName.split(' ')[0]}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            </View>
+          ) : null}
+
+          <Text style={styles.sectionLabel}>MESSAGES ({visibleFriends.length})</Text>
+        </View>
+      }
+      ItemSeparatorComponent={() => <View style={styles.threadDivider} />}
+      ListEmptyComponent={
         <View style={[ui.card, styles.emptyCard]}>
           <IconUsers size={28} color={COLORS.foundations} />
-          <Text style={styles.name}>No friend chats yet</Text>
-          <Text style={[ui.screenSub, { textAlign: 'center' }]}>
-            Browse learners in the Friends tab and accept or send a friend request to start chatting.
+          <Text style={styles.emptyTitle}>
+            {search.trim() ? 'No matching chats' : 'No friend chats yet'}
           </Text>
+          <Text style={styles.emptySub}>
+            {search.trim()
+              ? 'Try another friend name or handle.'
+              : 'Browse learners in the Friends tab to start a 1-on-1 chat.'}
+          </Text>
+          {!search.trim() ? (
+            <Pressable
+              style={[ui.btnPrimary, { width: '100%', marginTop: 6 }]}
+              onPress={() => {
+                tapHaptic('light');
+                onOpenFriends();
+              }}
+            >
+              <Text style={ui.btnPrimaryText}>Find Friends</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      }
+      ListFooterComponent={
+        friends.length > 0 ? (
           <Pressable
-            style={[ui.btnPrimary, { width: '100%', marginTop: 4 }]}
+            style={styles.findMoreRow}
             onPress={() => {
               tapHaptic('light');
               onOpenFriends();
             }}
           >
-            <Text style={ui.btnPrimaryText}>Find Friends</Text>
+            <IconUsers size={16} color={COLORS.foundations} />
+            <Text style={styles.findMoreText}>Add more friends to practice English</Text>
+            <IconChevronRight size={16} color={COLORS.inkMuted} />
           </Pressable>
-        </View>
-      ) : (
-        friends.map((p) => {
-          const last = lastMsgByPeer.get(p.id);
-          const count = unread[p.id] || 0;
-          return (
-            <Pressable
-              key={p.id}
-              style={styles.threadCard}
-              onPress={() => {
-                tapHaptic('light');
-                onSelectPeer(p.id);
-              }}
-            >
-              <AvatarSvg id={p.avatarId} size={46} />
-              <View style={{ flex: 1 }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Text style={styles.name}>{p.displayName}</Text>
-                  {last ? <Text style={styles.time}>{formatClock(last.createdAt)}</Text> : null}
+        ) : undefined
+      }
+      renderItem={({ item: p }) => {
+        const last = lastMsgByPeer.get(p.id);
+        const count = unread[p.id] || 0;
+        const isDemo = p.id === DEMO_PEER_ID;
+        return (
+          <Pressable
+            style={({ pressed }) => [styles.threadRow, pressed && { backgroundColor: COLORS.subtle }]}
+            onPress={() => {
+              tapHaptic('light');
+              onSelectPeer(p.id);
+            }}
+          >
+            <View>
+              <AvatarSvg id={p.avatarId} size={50} />
+              <View
+                style={[
+                  styles.onlineDotLarge,
+                  !isDemo && !p.isCloud && { backgroundColor: '#94A3B8' },
+                ]}
+              />
+            </View>
+            <View style={{ flex: 1, gap: 3 }}>
+              <View style={styles.threadTopRow}>
+                <View style={styles.nameBadgeRow}>
+                  <Text style={styles.threadName} numberOfLines={1}>
+                    {p.displayName}
+                  </Text>
+                  {isDemo ? (
+                    <View style={styles.demoTag}>
+                      <Text style={styles.demoTagText}>Practice</Text>
+                    </View>
+                  ) : null}
                 </View>
-                <Text style={styles.sub} numberOfLines={1}>
-                  {last ? `${last.sender === 'me' ? 'You: ' : ''}${last.body}` : `${p.handle} · Say hello`}
-                </Text>
+                {last ? (
+                  <Text style={[styles.stampText, count > 0 && { color: COLORS.foundations, fontWeight: '700' }]}>
+                    {formatInboxStamp(last.createdAt)}
+                  </Text>
+                ) : null}
               </View>
-              {count > 0 && (
-                <View style={styles.unreadBadge}>
-                  <Text style={styles.unreadText}>{count}</Text>
-                </View>
-              )}
-            </Pressable>
-          );
-        })
-      )}
-    </ScrollView>
+              <View style={styles.threadBottomRow}>
+                <Text
+                  style={[styles.threadPreview, count > 0 && { color: COLORS.ink, fontWeight: '600' }]}
+                  numberOfLines={1}
+                >
+                  {last
+                    ? `${last.sender === 'me' ? 'You: ' : ''}${last.body}`
+                    : `${p.handle} · Tap to say hello`}
+                </Text>
+                {count > 0 ? (
+                  <View style={styles.unreadPill}>
+                    <Text style={styles.unreadPillText}>{count}</Text>
+                  </View>
+                ) : null}
+              </View>
+            </View>
+          </Pressable>
+        );
+      }}
+    />
   );
 };
 
 const styles = StyleSheet.create({
-  listScroll: { padding: 16, gap: 12 },
-  threadCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 13, borderRadius: RADIUS.lg, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderSubtle },
-  emptyCard: { alignItems: 'center', gap: 8, paddingVertical: 24, marginTop: 6 },
-  emptyThread: { padding: 20, borderRadius: RADIUS.lg, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderSubtle, alignItems: 'center', gap: 4, marginTop: 24 },
-  name: { fontSize: 15, fontWeight: '700', color: COLORS.ink },
-  sub: { fontSize: 12.5, color: COLORS.inkSecondary, marginTop: 1 },
-  unreadBadge: { minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 6, backgroundColor: COLORS.foundations, alignItems: 'center', justifyContent: 'center' },
-  unreadText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
-  chatContainer: { flex: 1, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 10, gap: 8 },
-  chatHead: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: RADIUS.lg, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderSubtle },
-  promptBanner: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 11, borderRadius: RADIUS.md, backgroundColor: COLORS.foundationsSoft, borderWidth: 1, borderColor: COLORS.foundationsBorder },
-  promptKicker: { fontSize: 9.5, fontWeight: '700', color: COLORS.foundations, letterSpacing: 0.5 },
-  promptText: { fontSize: 12.5, color: COLORS.ink, marginTop: 2 },
-  bubbles: { gap: 8, paddingVertical: 6 },
-  bubbleWrap: { maxWidth: '82%' },
-  alignEnd: { alignSelf: 'flex-end', alignItems: 'flex-end' },
-  alignStart: { alignSelf: 'flex-start', alignItems: 'flex-start' },
-  bubble: { paddingHorizontal: 13, paddingVertical: 10, borderRadius: 16 },
-  bubbleMe: { backgroundColor: COLORS.ink, borderBottomRightRadius: 4 },
-  bubblePeer: { backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderSubtle, borderBottomLeftRadius: 4 },
-  bubbleText: { fontSize: 14, color: COLORS.ink, lineHeight: 20 },
-  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 3 },
-  speakRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  time: { fontSize: 10.5, color: COLORS.inkMuted },
-  helperRow: { gap: 6, paddingVertical: 2 },
-  composer: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 6, borderRadius: RADIUS.pill, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderDefault },
-  composerInput: { flex: 1, height: 36, paddingHorizontal: 12, fontSize: 14, color: COLORS.ink },
-  sendBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: COLORS.ink, alignItems: 'center', justifyContent: 'center' },
+  screen: { flex: 1, backgroundColor: COLORS.canvas },
+  inboxContent: { padding: 16, paddingBottom: 30 },
+  searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  searchBox: {
+    flex: 1,
+    height: 42,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.elevated,
+    borderWidth: 1,
+    borderColor: COLORS.borderDefault,
+    paddingHorizontal: 13,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  searchInput: { flex: 1, fontSize: 14, color: COLORS.ink },
+  syncCircle: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: COLORS.foundationsSoft,
+    borderWidth: 1,
+    borderColor: COLORS.foundationsBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sectionLabel: {
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.8,
+    color: COLORS.inkTertiary,
+  },
+  quickAvatarBtn: { width: 58, alignItems: 'center', gap: 5 },
+  quickName: { fontSize: 12, fontWeight: '600', color: COLORS.ink },
+  onlineDotLarge: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    width: 13,
+    height: 13,
+    borderRadius: 6.5,
+    backgroundColor: '#16A34A',
+    borderWidth: 2,
+    borderColor: COLORS.canvas,
+  },
+  threadRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 11,
+    paddingHorizontal: 6,
+    borderRadius: RADIUS.md,
+  },
+  threadDivider: {
+    height: 1,
+    backgroundColor: COLORS.borderSubtle,
+    marginLeft: 68,
+  },
+  threadTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
+  nameBadgeRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 },
+  threadName: { fontSize: 15.5, fontWeight: '700', color: COLORS.ink, flexShrink: 1 },
+  demoTag: {
+    paddingHorizontal: 7,
+    paddingVertical: 1.5,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.foundationsSoft,
+    borderWidth: 1,
+    borderColor: COLORS.foundationsBorder,
+  },
+  demoTagText: { fontSize: 10, fontWeight: '700', color: COLORS.foundations },
+  stampText: { fontSize: 11.5, color: COLORS.inkMuted },
+  threadBottomRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  threadPreview: { flex: 1, fontSize: 13, color: COLORS.inkSecondary },
+  unreadPill: {
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
+    paddingHorizontal: 6,
+    backgroundColor: COLORS.foundations,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  unreadPillText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
+  findMoreRow: {
+    marginTop: 14,
+    padding: 13,
+    borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.elevated,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  findMoreText: { flex: 1, fontSize: 13.5, fontWeight: '600', color: COLORS.ink },
+  emptyCard: { alignItems: 'center', gap: 8, paddingVertical: 26, marginTop: 8 },
+
+  // Conversation Room Styles
+  roomWrap: { flex: 1, backgroundColor: '#F1EDE4' },
+  chatCanvas: { flex: 1 },
+  emptyThreadCard: {
+    margin: 20,
+    marginTop: 32,
+    padding: 22,
+    borderRadius: RADIUS.xl,
+    backgroundColor: COLORS.elevated,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+    alignItems: 'center',
+    gap: 8,
+  },
+  emptyTitle: { fontSize: 16, fontWeight: '700', color: COLORS.ink, textAlign: 'center' },
+  emptySub: { fontSize: 13, color: COLORS.inkSecondary, textAlign: 'center', lineHeight: 19 },
+  promptBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    backgroundColor: COLORS.foundationsSoft,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.foundationsBorder,
+  },
+  promptKicker: { fontSize: 9.5, fontWeight: '800', color: COLORS.foundations, letterSpacing: 0.6 },
+  promptText: { fontSize: 12.5, fontWeight: '600', color: COLORS.ink },
+  bubblesList: { paddingHorizontal: 12, paddingVertical: 14, gap: 6 },
+  dayPillWrap: { alignItems: 'center', marginVertical: 6 },
+  dayPill: {
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: RADIUS.pill,
+    backgroundColor: 'rgba(23,23,20,0.08)',
+  },
+  dayPillText: { fontSize: 11, fontWeight: '700', color: COLORS.inkSecondary },
+  outgoingWrap: { alignItems: 'flex-end', paddingLeft: 48, marginVertical: 2 },
+  bubbleMe: {
+    backgroundColor: COLORS.foundations,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 18,
+    borderBottomRightRadius: 5,
+    maxWidth: '100%',
+    gap: 4,
+  },
+  bubbleMeText: { fontSize: 15, color: '#FFFFFF', lineHeight: 21 },
+  meMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
+  meTime: { fontSize: 10.5, color: 'rgba(255,255,255,0.78)' },
+  incomingGroup: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 7,
+    paddingRight: 42,
+    marginVertical: 2,
+  },
+  avatarSlot: { width: 26, alignItems: 'center' },
+  bubblePeer: {
+    backgroundColor: COLORS.elevated,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 18,
+    borderBottomLeftRadius: 5,
+    maxWidth: '100%',
+    gap: 5,
+  },
+  bubblePeerText: { fontSize: 15, color: COLORS.ink, lineHeight: 21 },
+  peerFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  peerTime: { fontSize: 10.5, color: COLORS.inkMuted },
+  hearChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.foundationsSoft,
+  },
+  hearChipText: { fontSize: 10.5, fontWeight: '700', color: COLORS.foundations },
+  typingBubble: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: COLORS.elevated,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+    borderRadius: 18,
+    borderBottomLeftRadius: 5,
+  },
+  typingDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: COLORS.foundations },
+  typingLabel: { fontSize: 12, fontWeight: '600', color: COLORS.inkSecondary, marginLeft: 3 },
+  composerDock: {
+    backgroundColor: COLORS.canvas,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.borderSubtle,
+    paddingTop: 8,
+    paddingBottom: 8,
+    paddingHorizontal: 12,
+    gap: 8,
+  },
+  helperRow: { gap: 6, paddingRight: 6 },
+  starterChip: {
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.elevated,
+    borderWidth: 1,
+    borderColor: COLORS.borderDefault,
+  },
+  starterChipText: { fontSize: 12, fontWeight: '600', color: COLORS.inkSecondary },
+  composerBar: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 8,
+    backgroundColor: COLORS.elevated,
+    borderWidth: 1,
+    borderColor: COLORS.borderDefault,
+    borderRadius: 24,
+    paddingLeft: 14,
+    paddingRight: 5,
+    paddingVertical: 5,
+  },
+  composerInput: {
+    flex: 1,
+    minHeight: 34,
+    maxHeight: 92,
+    fontSize: 15,
+    color: COLORS.ink,
+    paddingTop: Platform.OS === 'ios' ? 7 : 4,
+    paddingBottom: Platform.OS === 'ios' ? 7 : 4,
+  },
+  sendBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: COLORS.foundations,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sendBtnDisabled: { backgroundColor: COLORS.borderDefault },
 });
