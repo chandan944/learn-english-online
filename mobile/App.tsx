@@ -50,6 +50,8 @@ import { LibraryScreen } from './src/screens/LibraryScreen';
 import { OnboardingScreen } from './src/screens/OnboardingScreen';
 import { PathScreen } from './src/screens/PathScreen';
 import { VocabsScreen, type VocabView } from './src/screens/VocabsScreen';
+import { getUiBundle, I18nProvider } from './src/i18n/I18nContext';
+import { CATEGORY_TITLES_LOCALIZED } from './src/i18n/vocabs/registry.localized';
 import { COLORS, RADIUS } from './src/theme/tokens';
 
 type TabId = 'path' | 'kids' | 'games' | 'vocabs' | 'friends' | 'chat' | 'books';
@@ -58,14 +60,18 @@ const COMPLETED_KEY = 'leo.completed.v1';
 const SOCIAL_KEY = 'leo.social.v1';
 const ONBOARDED_KEY = 'leo.onboarded.v1';
 
-const TABS: Array<{ id: TabId; label: string; title: string }> = [
-  { id: 'path', label: 'Learn', title: 'Learn English' },
-  { id: 'kids', label: 'Kids', title: 'Kids Zone' },
-  { id: 'games', label: 'Games', title: 'Games' },
-  { id: 'vocabs', label: 'Vocabs', title: 'Vocab Path' },
-  { id: 'friends', label: 'Friends', title: 'Friends' },
-  { id: 'chat', label: 'Chat', title: 'Chats' },
-  { id: 'books', label: 'Books', title: 'Books' },
+const TAB_KEYS: Array<{
+  id: TabId;
+  labelKey: 'tabPath' | 'tabKids' | 'tabGames' | 'tabVocabs' | 'tabFriends' | 'tabChat' | 'tabBooks';
+  titleKey: 'titlePath' | 'titleKids' | 'titleGames' | 'titleVocabs' | 'titleFriends' | 'titleChat' | 'titleBooks';
+}> = [
+  { id: 'path', labelKey: 'tabPath', titleKey: 'titlePath' },
+  { id: 'kids', labelKey: 'tabKids', titleKey: 'titleKids' },
+  { id: 'games', labelKey: 'tabGames', titleKey: 'titleGames' },
+  { id: 'vocabs', labelKey: 'tabVocabs', titleKey: 'titleVocabs' },
+  { id: 'friends', labelKey: 'tabFriends', titleKey: 'titleFriends' },
+  { id: 'chat', labelKey: 'tabChat', titleKey: 'titleChat' },
+  { id: 'books', labelKey: 'tabBooks', titleKey: 'titleBooks' },
 ];
 
 const peersEqual = (a: PeerProfile[], b: PeerProfile[]): boolean => {
@@ -497,7 +503,12 @@ export default function App() {
     () => social.peers.filter((p) => p.relation === 'incoming').length,
     [social.peers]
   );
-  const currentTitle = TABS.find((t) => t.id === tab)?.title ?? 'Learn English online';
+  const activeLang = social.profile.sourceLang ?? 'en';
+  const showHints = social.profile.showNativeHints ?? true;
+  const uiTxt = getUiBundle(activeLang);
+
+  const activeTabMeta = TAB_KEYS.find((t) => t.id === tab);
+  const currentTitle = activeTabMeta ? uiTxt[activeTabMeta.titleKey] : 'Learn English online';
   const dailyDone = Math.min(social.profile.dailyGoal, completed.length);
 
   let subHeader: {
@@ -515,11 +526,15 @@ export default function App() {
     };
   } else if (tab === 'vocabs' && vocabView) {
     if (vocabView.mode === 'quiz') {
-      subHeader = { title: 'Picture Quiz', onBack: () => setVocabView(null) };
+      subHeader = { title: uiTxt.vocabQuizTitle, onBack: () => setVocabView(null) };
     } else {
       const cat = VOCAB_CATEGORIES.find((c) => c.id === vocabView.catId);
+      const locCatTitle =
+        cat && activeLang !== 'en' && showHints
+          ? CATEGORY_TITLES_LOCALIZED[activeLang]?.[cat.id] ?? cat.title
+          : cat?.title;
       subHeader = {
-        title: cat ? `${cat.num} ${cat.title}` : 'Topic',
+        title: cat ? `${cat.num} ${locCatTitle}` : 'Topic',
         onBack: () => setVocabView(null),
       };
     }
@@ -586,38 +601,51 @@ export default function App() {
   if (onboardingStep !== null) {
     return (
       <SafeAreaProvider>
-        <StatusBar style="dark" />
-        <OnboardingScreen
-          initialStep={onboardingStep}
-          initialProfile={social.profile}
-          onCompleteGuest={completeGuestOnboarding}
-          onCompleteEmailAuth={completeEmailOnboarding}
-          onCancel={hasOnboarded ? () => setOnboardingStep(null) : undefined}
-        />
+        <I18nProvider
+          sourceLang={activeLang}
+          showNativeHints={showHints}
+          showTranslit={social.profile.showTranslit ?? true}
+          onChangePrefs={(patch) => saveProfile({ ...social.profile, ...patch })}
+        >
+          <StatusBar style="dark" />
+          <OnboardingScreen
+            initialStep={onboardingStep}
+            initialProfile={social.profile}
+            onCompleteGuest={completeGuestOnboarding}
+            onCompleteEmailAuth={completeEmailOnboarding}
+            onCancel={hasOnboarded ? () => setOnboardingStep(null) : undefined}
+          />
+        </I18nProvider>
       </SafeAreaProvider>
     );
   }
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-        <StatusBar style="dark" />
+      <I18nProvider
+        sourceLang={activeLang}
+        showNativeHints={showHints}
+        showTranslit={social.profile.showTranslit ?? true}
+        onChangePrefs={(patch) => saveProfile({ ...social.profile, ...patch })}
+      >
+        <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+          <StatusBar style="dark" />
 
-        {/* Single Unified App Header */}
-        <View style={styles.header}>
-          {subHeader ? (
-            <View style={styles.subHeaderLeft}>
-              <Pressable
-                style={styles.backBtn}
-                onPress={() => {
-                  tapHaptic('light');
-                  subHeader?.onBack();
-                }}
-                hitSlop={8}
-              >
-                <IconArrowLeft size={17} color={COLORS.ink} />
-                <Text style={styles.backBtnText}>Back</Text>
-              </Pressable>
+          {/* Single Unified App Header */}
+          <View style={styles.header}>
+            {subHeader ? (
+              <View style={styles.subHeaderLeft}>
+                <Pressable
+                  style={styles.backBtn}
+                  onPress={() => {
+                    tapHaptic('light');
+                    subHeader?.onBack();
+                  }}
+                  hitSlop={8}
+                >
+                  <IconArrowLeft size={17} color={COLORS.ink} />
+                  <Text style={styles.backBtnText}>{uiTxt.back}</Text>
+                </Pressable>
               {subHeader.avatarId ? (
                 <View style={styles.headerAvatarWrap}>
                   <AvatarSvg id={subHeader.avatarId} size={30} />
@@ -788,7 +816,7 @@ export default function App() {
 
         {/* Native Bottom Tab Bar */}
         <View style={styles.tabBar}>
-          {TABS.map((t) => {
+          {TAB_KEYS.map((t) => {
             const active = tab === t.id;
             const color = active ? COLORS.ink : COLORS.inkTertiary;
             const badge = t.id === 'chat' ? unreadCount : t.id === 'friends' ? reqCount : 0;
@@ -828,14 +856,15 @@ export default function App() {
                     </View>
                   )}
                 </View>
-                <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>
-                  {t.label}
+                <Text style={[styles.tabLabel, active && styles.tabLabelActive]} numberOfLines={1}>
+                  {uiTxt[t.labelKey]}
                 </Text>
               </Pressable>
             );
           })}
         </View>
       </SafeAreaView>
+      </I18nProvider>
     </SafeAreaProvider>
   );
 }

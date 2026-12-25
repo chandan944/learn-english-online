@@ -20,6 +20,7 @@ import {
   IconVolume,
 } from '../components/Icons';
 import { speakText, tapHaptic } from '../core/adapters';
+import { useI18n } from '../i18n/I18nContext';
 import { Unit20SceneBanner } from '../components/TownVisuals';
 import { Unit36SceneBanner } from '../components/Chapter6Visuals';
 import { Unit48SceneBanner } from '../components/Chapter7Visuals';
@@ -69,6 +70,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
   onLaunchUnitGame,
   onPracticeInChat,
 }) => {
+  const { t } = useI18n();
   const [filter, setFilter] = useState<ChapterId | 'all'>('all');
   const [selected, setSelected] = useState<CurriculumUnit | null>(null);
   const [query, setQuery] = useState('');
@@ -114,7 +116,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
               <Image source={HERO_ART} style={styles.heroArt} resizeMode="cover" />
               <View style={styles.hero}>
                 <View style={styles.rowBetween}>
-                  <Text style={[styles.eyebrow, { color: currentTheme.fg }]}>NEXT LESSON</Text>
+                  <Text style={[styles.eyebrow, { color: currentTheme.fg }]}>{t('nextLesson')}</Text>
                   <Pressable
                     style={styles.speakMini}
                     onPress={() => {
@@ -123,7 +125,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                     }}
                   >
                     <IconVolume size={15} color={currentTheme.fg} />
-                    <Text style={[styles.speakMiniTxt, { color: currentTheme.fg }]}>Listen</Text>
+                    <Text style={[styles.speakMiniTxt, { color: currentTheme.fg }]}>{t('listen')}</Text>
                   </Pressable>
                 </View>
                 <Text style={styles.heroTitle}>{currentUnit.title}</Text>
@@ -147,7 +149,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                   }}
                 >
                   <IconPlay size={13} color={COLORS.inkInverse} />
-                  <Text style={ui.btnPrimaryText}>Start Lesson {currentUnit.code}</Text>
+                  <Text style={ui.btnPrimaryText}>{t('startLesson')} {currentUnit.code}</Text>
                 </Pressable>
               </View>
             </View>
@@ -167,11 +169,11 @@ export const PathScreen: React.FC<PathScreenProps> = ({
               <View style={styles.simBannerBody}>
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={[styles.eyebrow, { color: COLORS.foundations }]}>
-                    INTERACTIVE SIMULATION · AT THE COUNTER
+                    {t('interactiveSimBadge')}
                   </Text>
-                  <Text style={styles.unitTitle}>At Sunny Cafe</Text>
+                  <Text style={styles.unitTitle}>{t('interactiveSimTitle')}</Text>
                   <Text style={styles.unitSub} numberOfLines={1}>
-                    Pour drinks, pick pastries & pay by card or cash
+                    {t('interactiveSimSub')}
                   </Text>
                 </View>
                 <IconChevronRight size={17} color={COLORS.foundations} />

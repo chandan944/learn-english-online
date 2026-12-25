@@ -1,4 +1,5 @@
 import type { AvatarId } from '../components/AvatarSvg';
+import type { SourceLanguage } from '../i18n/types';
 
 export interface MyProfile {
   displayName: string;
@@ -9,6 +10,9 @@ export interface MyProfile {
   xp?: number;
   streakDays?: number;
   lastStudyDate?: string;
+  sourceLang?: SourceLanguage;
+  showNativeHints?: boolean;
+  showTranslit?: boolean;
 }
 
 export interface PeerProfile {

@@ -12,6 +12,8 @@ import { ALL_AVATARS, AvatarSvg, type AvatarId } from '../components/AvatarSvg';
 import { AchievementBadgeSvg, StreakFlameSvg, type BadgeId } from '../components/BadgeSvg';
 import { IconCheck, IconClose, IconCloud, IconMessage, IconPlus, IconRefresh, IconSearch, IconVolume } from '../components/Icons';
 import { cyclePreferredVoice, getSelectedVoiceLabel, refreshEnglishVoices, speakText, tapHaptic } from '../core/adapters';
+import { useI18n } from '../i18n/I18nContext';
+import { LANGUAGE_TRACKS, type SourceLanguage } from '../i18n/types';
 import type { CloudSession, MyProfile, PeerProfile } from '../data/social';
 import { COLORS, RADIUS } from '../theme/tokens';
 import { ui } from '../theme/ui';
@@ -53,6 +55,15 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
   onSignOut,
   onSearchCloud,
 }) => {
+  const {
+    sourceLang,
+    showNativeHints,
+    showTranslit,
+    setSourceLang,
+    setShowNativeHints,
+    setShowTranslit,
+    t,
+  } = useI18n();
   const [query, setQuery] = useState('');
   const [voiceLabel, setVoiceLabel] = useState(() => getSelectedVoiceLabel());
 
@@ -190,7 +201,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
             <View style={styles.offlineBadge}>
               <IconVolume size={13} color={COLORS.foundations} />
               <Text style={styles.offlineText} numberOfLines={1}>
-                Voice: {voiceLabel}
+                {t('voiceLabelPrefix')}: {voiceLabel}
               </Text>
             </View>
             <Pressable
@@ -203,7 +214,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                 });
               }}
             >
-              <Text style={[ui.btnSecondaryText, { fontSize: 11.5 }]}>Switch Voice</Text>
+              <Text style={[ui.btnSecondaryText, { fontSize: 11.5 }]}>{t('switchVoice')}</Text>
             </Pressable>
           </View>
           {cloudError && <Text style={styles.errTxt}>{cloudError}</Text>}
@@ -226,6 +237,76 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
               </View>
             ))}
           </View>
+        </View>
+
+        {/* Language Track & Bilingual Aids Card */}
+        <View style={[ui.card, { gap: 10 }]}>
+          <View style={{ gap: 2 }}>
+            <Text style={styles.sectionLabel}>{t('friendsTrackHeading')}</Text>
+            <Text style={ui.screenSub}>{t('friendsTrackSub')}</Text>
+          </View>
+          <View style={styles.langPillRow}>
+            {(['en', 'hi', 'de'] as SourceLanguage[]).map((code) => {
+              const meta = LANGUAGE_TRACKS[code];
+              const active = sourceLang === code;
+              return (
+                <Pressable
+                  key={code}
+                  onPress={() => {
+                    setSourceLang(code);
+                    speakText(meta.sampleNative, { lang: meta.bcp47 });
+                  }}
+                  style={[
+                    styles.langTrackBtn,
+                    active && { borderColor: meta.accent, backgroundColor: meta.soft },
+                  ]}
+                >
+                  <Text style={[styles.langTrackBadge, active && { color: meta.accent }]}>
+                    {meta.badge}
+                  </Text>
+                  <Text style={styles.langTrackName} numberOfLines={1}>
+                    {code === 'en' ? 'English' : code === 'hi' ? 'हिन्दी' : 'Deutsch'}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          {sourceLang !== 'en' ? (
+            <View style={{ gap: 7, marginTop: 2 }}>
+              <Pressable
+                onPress={() => setShowNativeHints(!showNativeHints)}
+                style={styles.toggleRow}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.toggleTitle}>{t('nativeHintsLabel')}</Text>
+                  <Text style={styles.peerSub}>{t('nativeHintsDesc')}</Text>
+                </View>
+                <View style={[styles.togglePill, showNativeHints && styles.togglePillOn]}>
+                  <Text style={[styles.togglePillTxt, showNativeHints && { color: '#FFFFFF' }]}>
+                    {showNativeHints ? 'ON' : 'OFF'}
+                  </Text>
+                </View>
+              </Pressable>
+
+              {sourceLang === 'hi' ? (
+                <Pressable
+                  onPress={() => setShowTranslit(!showTranslit)}
+                  style={styles.toggleRow}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.toggleTitle}>{t('hindiTranslitLabel')}</Text>
+                    <Text style={styles.peerSub}>{t('hindiTranslitDesc')}</Text>
+                  </View>
+                  <View style={[styles.togglePill, showTranslit && styles.togglePillOn]}>
+                    <Text style={[styles.togglePillTxt, showTranslit && { color: '#FFFFFF' }]}>
+                      {showTranslit ? 'ON' : 'OFF'}
+                    </Text>
+                  </View>
+                </Pressable>
+              ) : null}
+            </View>
+          ) : null}
         </View>
 
         {/* Earned SVG Badges */}
@@ -514,6 +595,39 @@ const styles = StyleSheet.create({
   avatarOptActive: { borderColor: COLORS.ink },
   badgeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   badgeItem: { width: '31%', alignItems: 'center', gap: 4, paddingVertical: 6 },
+  langPillRow: { flexDirection: 'row', gap: 8 },
+  langTrackBtn: {
+    flex: 1,
+    paddingVertical: 9,
+    paddingHorizontal: 8,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.canvas,
+    borderWidth: 1.5,
+    borderColor: COLORS.borderDefault,
+    alignItems: 'center',
+    gap: 2,
+  },
+  langTrackBadge: { fontSize: 10.5, fontWeight: '800', color: COLORS.inkTertiary },
+  langTrackName: { fontSize: 13, fontWeight: '800', color: COLORS.ink },
+  toggleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 10,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.canvas,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+  },
+  toggleTitle: { fontSize: 13, fontWeight: '700', color: COLORS.ink },
+  togglePill: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.muted,
+  },
+  togglePillOn: { backgroundColor: COLORS.foundations },
+  togglePillTxt: { fontSize: 11, fontWeight: '800', color: COLORS.inkSecondary },
   badgeLbl: { fontSize: 10.5, fontWeight: '700', color: COLORS.ink },
   lbRow: { flexDirection: 'row', alignItems: 'center', gap: 9, padding: 9, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   lbMe: { backgroundColor: COLORS.foundationsSoft, borderColor: COLORS.foundationsBorder },

@@ -12,6 +12,8 @@ import Svg, {
 } from 'react-native-svg';
 import { IconCheck, IconMessage, IconRefresh, IconVolume } from '../../components/Icons';
 import { playNoteTone, playSuccessChime, speakText, tapHaptic } from '../../core/adapters';
+import { useI18n } from '../../i18n/I18nContext';
+import { CAFE_LOCALES } from '../../i18n/simulations/cafe.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -533,6 +535,10 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
   onFinish,
   onPracticeInChat,
 }) => {
+  const { sourceLang, showNativeHints, t } = useI18n();
+  const loc = sourceLang !== 'en' && showNativeHints ? CAFE_LOCALES[sourceLang] : null;
+  const activeStepLabels = loc ? loc.stepLabels : STEP_LABELS;
+
   const [step, setStep] = useState(0);
   const [order, setOrder] = useState<OrderState>(INITIAL_ORDER);
   const [slowVoice, setSlowVoice] = useState(false);
@@ -730,6 +736,19 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
   };
 
   const completed = step >= 5;
+  const nativeStepGuide = loc
+    ? step === 0
+      ? loc.initialPromptNative
+      : step === 1
+      ? loc.baristaGuides.afterGreet
+      : step === 2
+      ? loc.baristaGuides.afterDrink
+      : step === 3
+      ? loc.baristaGuides.afterSize
+      : step === 4
+      ? loc.baristaGuides.afterSnack
+      : loc.baristaGuides.done
+    : null;
   const shareSummary = `At Sunny Cafe interactive sim, I poured a ${formatDrinkLabel(order)}${
     order.snack !== 'none' ? ` with a ${order.snack}` : ''
   }!`;
@@ -743,7 +762,11 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
       {/* Top Progress Stepper + Voice Speed */}
       <View style={styles.rowBetween}>
         <Text style={ui.kicker}>
-          {completed ? 'ORDER COMPLETE' : `INTERACTIVE CAFE · ${STEP_LABELS[step].toUpperCase()}`}
+          {completed
+            ? loc
+              ? loc.stepLabels[5].toUpperCase()
+              : 'ORDER COMPLETE'
+            : `${t('interactiveSimTitle').toUpperCase()} · ${activeStepLabels[step].toUpperCase()}`}
         </Text>
         <View style={styles.topPills}>
           <Pressable
@@ -765,14 +788,14 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
             }}
           >
             <IconVolume size={14} color={COLORS.town} />
-            <Text style={styles.hearTxt}>Hear</Text>
+            <Text style={styles.hearTxt}>{t('hear')}</Text>
           </Pressable>
         </View>
       </View>
 
       {/* 6-Stage Mini Timeline Pills */}
       <View style={styles.stepperRow}>
-        {STEP_LABELS.map((label, idx) => {
+        {activeStepLabels.map((label, idx) => {
           const active = idx === step;
           const done = idx < step;
           return (
@@ -823,12 +846,15 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
       <View style={styles.dialogueGrid}>
         <View style={styles.baristaCard}>
           <View style={styles.rowBetween}>
-            <Text style={styles.baristaName}>MAYA · BARISTA</Text>
+            <Text style={styles.baristaName}>{loc ? loc.roleTitle : 'MAYA · BARISTA'}</Text>
             <Pressable onPress={() => speakText(lastBaristaLine, { rate: voiceRate })} hitSlop={8}>
               <IconVolume size={15} color={COLORS.foundations} />
             </Pressable>
           </View>
           <Text style={styles.baristaLine}>{lastBaristaLine}</Text>
+          {nativeStepGuide ? (
+            <Text style={styles.nativeGuideTxt}>{nativeStepGuide}</Text>
+          ) : null}
         </View>
 
         <Pressable
@@ -839,7 +865,7 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
           style={styles.youCard}
         >
           <View style={styles.rowBetween}>
-            <Text style={styles.youName}>YOU SPEAK</Text>
+            <Text style={styles.youName}>{loc ? loc.youSpeakLabel : 'YOU SPEAK'}</Text>
             <IconVolume size={14} color={COLORS.town} />
           </View>
           <Text style={styles.youLine}>"{youSaidLine}"</Text>
@@ -849,20 +875,26 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
       {/* Interactive Station Deck Matched to Current Step */}
       {step === 0 ? (
         <View style={styles.deckCard}>
-          <Text style={styles.choosePrompt}>ACTION: RING THE COUNTER BELL OR PICK A GREETING</Text>
+          <Text style={styles.choosePrompt}>
+            {loc ? loc.actionPrompts.step0 : 'ACTION: RING THE COUNTER BELL OR PICK A GREETING'}
+          </Text>
           <View style={styles.tileRow}>
             <Pressable
               onPress={() => handleGreet('Hi Maya! Good morning!')}
               style={({ pressed }) => [styles.actionTile, pressed && styles.tilePressed]}
             >
-              <Text style={styles.tileTitle}>Ring Bell & Say Hi</Text>
+              <Text style={styles.tileTitle}>
+                {loc ? loc.greetCards[0].title : 'Ring Bell & Say Hi'}
+              </Text>
               <Text style={styles.tileSub}>"Hi Maya! Good morning!"</Text>
             </Pressable>
             <Pressable
               onPress={() => handleGreet('Hello! I am ready to order, please.')}
               style={({ pressed }) => [styles.actionTile, pressed && styles.tilePressed]}
             >
-              <Text style={styles.tileTitle}>Ready to Order</Text>
+              <Text style={styles.tileTitle}>
+                {loc ? loc.greetCards[1].title : 'Ready to Order'}
+              </Text>
               <Text style={styles.tileSub}>"Hello! Ready to order, please."</Text>
             </Pressable>
           </View>
@@ -871,7 +903,9 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
 
       {step === 1 ? (
         <View style={styles.deckCard}>
-          <Text style={styles.choosePrompt}>ACTION: TAP A STATION ABOVE OR BELOW TO POUR ($3-$5)</Text>
+          <Text style={styles.choosePrompt}>
+            {loc ? loc.actionPrompts.step1 : 'ACTION: TAP A STATION ABOVE OR BELOW TO POUR ($3-$5)'}
+          </Text>
           <View style={styles.tileRow}>
             {(
               [
@@ -887,6 +921,7 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
               >
                 <MiniDrinkSvg kind={d.kind} size={36} />
                 <Text style={styles.visualBtnLabel}>{d.label}</Text>
+                {loc ? <Text style={styles.nativeMiniTxt}>{loc.drinks[d.kind].native}</Text> : null}
               </Pressable>
             ))}
           </View>
@@ -895,7 +930,9 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
 
       {step === 2 ? (
         <View style={styles.deckCard}>
-          <Text style={styles.choosePrompt}>ACTION: TAP CUP TO TEST SIZE, THEN CONFIRM</Text>
+          <Text style={styles.choosePrompt}>
+            {loc ? loc.actionPrompts.step2 : 'ACTION: TAP CUP TO TEST SIZE, THEN CONFIRM'}
+          </Text>
           <View style={styles.tileRow}>
             {(
               [
@@ -933,7 +970,9 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
 
       {step === 3 ? (
         <View style={styles.deckCard}>
-          <Text style={styles.choosePrompt}>ACTION: PICK A PASTRY FROM THE BAKERY CASE (+$2)</Text>
+          <Text style={styles.choosePrompt}>
+            {loc ? loc.actionPrompts.step3 : 'ACTION: PICK A PASTRY FROM THE BAKERY CASE (+$2)'}
+          </Text>
           <View style={styles.tileRow}>
             {(
               [
@@ -950,6 +989,7 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
               >
                 <MiniSnackSvg kind={s.kind} size={32} />
                 <Text style={styles.visualBtnLabel}>{s.label}</Text>
+                {loc ? <Text style={styles.nativeMiniTxt}>{loc.snacks[s.kind].native}</Text> : null}
               </Pressable>
             ))}
           </View>
@@ -958,7 +998,9 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
 
       {step === 4 ? (
         <View style={styles.deckCard}>
-          <Text style={styles.choosePrompt}>1. FOR HERE OR TO GO · 2. PAY ${total}</Text>
+          <Text style={styles.choosePrompt}>
+            {loc ? loc.actionPrompts.step4 : `1. FOR HERE OR TO GO · 2. PAY $${total}`}
+          </Text>
           <View style={styles.tileRow}>
             <Pressable
               onPress={() => handlePickDine('here')}
@@ -967,7 +1009,7 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
                 order.dine === 'here' && { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
               ]}
             >
-              <Text style={styles.dineTxt}>For Here (Table)</Text>
+              <Text style={styles.dineTxt}>{loc ? loc.dine.here : 'For Here (Table)'}</Text>
             </Pressable>
             <Pressable
               onPress={() => handlePickDine('togo')}
@@ -976,7 +1018,7 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
                 order.dine === 'togo' && { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
               ]}
             >
-              <Text style={styles.dineTxt}>To Go (Bag)</Text>
+              <Text style={styles.dineTxt}>{loc ? loc.dine.togo : 'To Go (Bag)'}</Text>
             </Pressable>
           </View>
 
@@ -985,7 +1027,9 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
               onPress={handlePayByCard}
               style={[ui.btnPrimary, { flex: 1, backgroundColor: '#0F766E' }]}
             >
-              <Text style={ui.btnPrimaryText}>Tap Card (${total})</Text>
+              <Text style={ui.btnPrimaryText}>
+                {loc ? `${loc.pay.tapCard} ($${total})` : `Tap Card ($${total})`}
+              </Text>
             </Pressable>
             <Pressable
               onPress={() => {
@@ -994,15 +1038,22 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
               }}
               style={[ui.btnSecondary, { flex: 1 }]}
             >
-              <Text style={ui.btnSecondaryText}>Pay with Cash</Text>
+              <Text style={ui.btnSecondaryText}>{loc ? loc.pay.payCash : 'Pay with Cash'}</Text>
             </Pressable>
           </View>
 
           {cashMode ? (
             <View style={styles.cashBox}>
               <Text style={styles.cashHeader}>
-                Total: ${total} · Handed Cash: ${cashAdded}
-                {cashAdded >= total ? ` · Change: $${cashAdded - total}` : ` · Need $${total - cashAdded} more`}
+                {loc
+                  ? `${loc.pay.totalLabel}: $${total} · ${loc.pay.handedLabel}: $${cashAdded} · ${
+                      cashAdded >= total
+                        ? `${loc.pay.changeLabel}: $${cashAdded - total}`
+                        : `${loc.pay.needMoreLabel}: $${total - cashAdded}`
+                    }`
+                  : `Total: $${total} · Handed Cash: $${cashAdded}${
+                      cashAdded >= total ? ` · Change: $${cashAdded - total}` : ` · Need $${total - cashAdded} more`
+                    }`}
               </Text>
               <View style={styles.tileRow}>
                 {[1, 2, 5, 10].map((bill) => (
@@ -1019,7 +1070,9 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
                     onPress={() => setCashAdded(0)}
                     style={[styles.billChip, { backgroundColor: COLORS.subtle, borderColor: COLORS.borderDefault }]}
                   >
-                    <Text style={[styles.billTxt, { color: COLORS.inkSecondary }]}>Clear</Text>
+                    <Text style={[styles.billTxt, { color: COLORS.inkSecondary }]}>
+                      {loc ? loc.pay.clear : 'Clear'}
+                    </Text>
                   </Pressable>
                 ) : null}
               </View>
@@ -1032,7 +1085,13 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
                 ]}
               >
                 <Text style={ui.btnPrimaryText}>
-                  {cashAdded >= total ? `Hand $${cashAdded} Cash` : `Add at least $${total}`}
+                  {cashAdded >= total
+                    ? loc
+                      ? `${loc.pay.handCashBtn} ($${cashAdded})`
+                      : `Hand $${cashAdded} Cash`
+                    : loc
+                    ? `${loc.pay.addMoreBtn} ($${total})`
+                    : `Add at least $${total}`}
                 </Text>
               </Pressable>
             </View>
@@ -1045,12 +1104,16 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
           <View style={ui.feedbackOk}>
             <IconCheck size={16} color={COLORS.foundations} />
             <Text style={ui.feedbackTextOk}>
-              Simulation Complete! You ordered and paid cleanly (+50 XP earned).
+              {loc
+                ? loc.completeBanner
+                : 'Simulation Complete! You ordered and paid cleanly (+50 XP earned).'}
             </Text>
           </View>
 
           <View style={[ui.card, { gap: 8 }]}>
-            <Text style={ui.kicker}>FULL CONVERSATION REPLAY (TAP ANY LINE TO HEAR)</Text>
+            <Text style={ui.kicker}>
+              {loc ? loc.replayHeading : 'FULL CONVERSATION REPLAY (TAP ANY LINE TO HEAR)'}
+            </Text>
             {history.map((line) => (
               <Pressable
                 key={line.id}
@@ -1074,7 +1137,9 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
           <View style={styles.actionRow}>
             <Pressable style={[ui.btnSecondary, { flex: 1 }]} onPress={resetSim}>
               <IconRefresh size={15} color={COLORS.ink} />
-              <Text style={ui.btnSecondaryText}>New Simulation</Text>
+              <Text style={ui.btnSecondaryText}>
+                {loc ? loc.newSimBtn : 'New Simulation'}
+              </Text>
             </Pressable>
             {onPracticeInChat ? (
               <Pressable
@@ -1085,7 +1150,9 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
                 }}
               >
                 <IconMessage size={15} color="#FFFFFF" />
-                <Text style={ui.btnPrimaryText}>Share in Chat</Text>
+                <Text style={ui.btnPrimaryText}>
+                  {loc ? loc.shareChatBtn : 'Share in Chat'}
+                </Text>
               </Pressable>
             ) : null}
           </View>
@@ -1141,6 +1208,7 @@ const styles = StyleSheet.create({
   },
   baristaName: { fontSize: 10, fontWeight: '800', color: COLORS.foundations, letterSpacing: 0.6 },
   baristaLine: { fontSize: 15, fontWeight: '700', color: COLORS.ink, lineHeight: 21 },
+  nativeGuideTxt: { fontSize: 12.5, fontWeight: '600', color: COLORS.foundations, lineHeight: 19, marginTop: 2 },
   youCard: {
     padding: 11,
     borderRadius: RADIUS.lg,
@@ -1186,6 +1254,7 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   visualBtnLabel: { fontSize: 11.5, fontWeight: '800', color: COLORS.ink, textAlign: 'center' },
+  nativeMiniTxt: { fontSize: 10.5, fontWeight: '600', color: COLORS.inkSecondary, textAlign: 'center', lineHeight: 15 },
   dinePill: {
     flex: 1,
     paddingVertical: 10,

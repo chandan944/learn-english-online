@@ -11,6 +11,9 @@ import Svg, {
   Rect,
 } from 'react-native-svg';
 import { VocabWordSvg } from './VocabWordSvg';
+import { useI18n } from '../../i18n/I18nContext';
+import type { SourceLanguage } from '../../i18n/types';
+import { STAGE_META_LOCALIZED } from '../../i18n/vocabs/registry.localized';
 import type { VocabCatId, VocabCategorySpec } from '../../data/vocabs/types';
 import { COLORS, RADIUS } from '../../theme/tokens';
 
@@ -38,8 +41,12 @@ export const VOCAB_STAGE_META: Record<number, StageMeta> = {
   12: { short: 'Cosmos', title: 'Space, Joy & Actions', subtitle: 'Planets, festivals & daily verbs', accent: '#4338CA', bg: '#EBEFFD', border: '#C1C9F7' },
 };
 
-export function getStageMeta(wave: number): StageMeta {
-  return VOCAB_STAGE_META[wave] ?? VOCAB_STAGE_META[1];
+export function getStageMeta(wave: number, lang: SourceLanguage = 'en'): StageMeta {
+  const base = VOCAB_STAGE_META[wave] ?? VOCAB_STAGE_META[1];
+  if (lang === 'en') return base;
+  const ov = STAGE_META_LOCALIZED[lang]?.[wave];
+  if (!ov) return base;
+  return { ...base, ...ov };
 }
 
 // ============================================================
@@ -576,7 +583,8 @@ export const VocabStageBanner: React.FC<{
   totalInStage: number;
   catDots?: { id: string; done: boolean; started: boolean }[];
 }> = memo(({ wave, learnedInStage, totalInStage, catDots }) => {
-  const meta = getStageMeta(wave);
+  const { sourceLang, t } = useI18n();
+  const meta = getStageMeta(wave, sourceLang);
   return (
     <View
       style={[
@@ -588,7 +596,7 @@ export const VocabStageBanner: React.FC<{
       <View style={styles.stageTextCol}>
         <View style={styles.stageTopRow}>
           <View style={[styles.stagePill, { backgroundColor: meta.accent }]}>
-            <Text style={styles.stagePillText}>STAGE {wave}</Text>
+            <Text style={styles.stagePillText}>{t('vocabStagePrefix')} {wave}</Text>
           </View>
           <View style={styles.stageCountPill}>
             <Text style={[styles.stageCountText, { color: meta.accent }]}>
@@ -634,10 +642,11 @@ export const VocabHeroVisualBanner: React.FC<{
   previewItems: { word: string; svg: string }[];
   onPressWord?: (word: string) => void;
 }> = memo(({ topic, previewItems, onPressWord }) => {
+  const { sourceLang, t } = useI18n();
   const mainItem = previewItems[0];
   const sideA = previewItems[1];
   const sideB = previewItems[2];
-  const meta = getStageMeta(topic.wave);
+  const meta = getStageMeta(topic.wave, sourceLang);
 
   return (
     <View style={[styles.heroBanner, { backgroundColor: topic.soft, borderColor: `${topic.color}38` }]}>
@@ -672,7 +681,7 @@ export const VocabHeroVisualBanner: React.FC<{
       </View>
       <View style={styles.heroMetaPill}>
         <Text style={[styles.heroMetaPillText, { color: topic.color }]}>
-          Stage {topic.wave}: {meta.title} · Tap picture to hear
+          {t('vocabStagePrefix')} {topic.wave}: {meta.title} · {t('vocabTapToHear')}
         </Text>
       </View>
     </View>

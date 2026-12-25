@@ -25,6 +25,8 @@ import {
 } from '../components/vocabs/VocabPathVisuals';
 import { VocabWordSvg } from '../components/vocabs/VocabWordSvg';
 import { speakText, tapHaptic } from '../core/adapters';
+import { useI18n } from '../i18n/I18nContext';
+import { CATEGORY_TITLES_LOCALIZED } from '../i18n/vocabs/registry.localized';
 import { ALL_VOCAB_WORDS } from '../data/vocabs/allWords';
 import { VOCAB_CATEGORIES } from '../data/vocabs/registry';
 import type {
@@ -117,6 +119,12 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
   onChangeView,
   onPracticeInChat,
 }) => {
+  const { sourceLang, showNativeHints, t } = useI18n();
+  const catLabel = (cat: VocabCategorySpec): string =>
+    sourceLang !== 'en' && showNativeHints
+      ? CATEGORY_TITLES_LOCALIZED[sourceLang]?.[cat.id] ?? cat.title
+      : cat.title;
+
   const [query, setQuery] = useState('');
   const [stageFilter, setStageFilter] = useState<number | null>(null);
   const [spotlightId, setSpotlightId] = useState<string>(ALL_VOCAB_WORDS[0].id);
@@ -248,7 +256,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
           <View style={styles.rowBetween}>
             <View style={[styles.topicTagPill, { backgroundColor: quizCat.soft }]}>
               <Text style={[styles.topicTagText, { color: quizCat.color }]}>
-                {quizCat.num} · {quizCat.title}
+                {quizCat.num} · {catLabel(quizCat)}
               </Text>
             </View>
             <View style={ui.badge}>
@@ -259,7 +267,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
             </View>
           </View>
 
-          <Text style={styles.quizPromptTitle}>What is this picture?</Text>
+          <Text style={styles.quizPromptTitle}>{t('vocabQuizPrompt')}</Text>
 
           <View
             style={[
@@ -281,7 +289,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
             style={styles.quizAudioBtn}
           >
             <IconVolume size={15} color={COLORS.town} />
-            <Text style={styles.quizAudioText}>Hear Clue</Text>
+            <Text style={styles.quizAudioText}>{t('vocabQuizHearClue')}</Text>
           </Pressable>
 
           <View style={styles.choicesGrid}>
@@ -326,7 +334,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
                   : `Answer: "${quizItem.word}"`}
               </Text>
               <Pressable onPress={handleNextQuestion} style={[ui.btnPrimary, { width: '100%' }]}>
-                <Text style={ui.btnPrimaryText}>Next Picture</Text>
+                <Text style={ui.btnPrimaryText}>{t('vocabQuizNext')}</Text>
               </Pressable>
             </View>
           ) : null}
@@ -373,15 +381,15 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
           <View style={styles.rowBetween}>
             <View style={[styles.topicTagPill, { backgroundColor: activeCategory.soft }]}>
               <Text style={[styles.topicTagText, { color: activeCategory.color }]}>
-                WORD {spotIndex + 1} OF {topicWords.length}
+                {t('vocabWordCounter')} {spotIndex + 1} {t('vocabOf')} {topicWords.length}
               </Text>
             </View>
             <View style={styles.stepPagerRow}>
               <Pressable onPress={() => stepSpotlight(-1)} style={styles.stepPagerBtn}>
-                <Text style={styles.stepPagerTxt}>Prev</Text>
+                <Text style={styles.stepPagerTxt}>{t('prev')}</Text>
               </Pressable>
               <Pressable onPress={() => stepSpotlight(1)} style={styles.stepPagerBtn}>
-                <Text style={styles.stepPagerTxt}>Next</Text>
+                <Text style={styles.stepPagerTxt}>{t('next')}</Text>
               </Pressable>
             </View>
           </View>
@@ -425,7 +433,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
               style={[ui.btnPrimary, styles.actionBtn]}
             >
               <IconVolume size={16} color="#FFFFFF" />
-              <Text style={ui.btnPrimaryText}>Hear</Text>
+              <Text style={ui.btnPrimaryText}>{t('hear')}</Text>
             </Pressable>
 
             <Pressable
@@ -445,7 +453,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
                   isSpotlightLearned && styles.learnedBtnTextActive,
                 ]}
               >
-                {isSpotlightLearned ? 'Learned' : 'Got it'}
+                {isSpotlightLearned ? t('learned') : t('gotIt')}
               </Text>
             </Pressable>
 
@@ -457,7 +465,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
                 }}
                 style={styles.chatPracticeBtn}
               >
-                <Text style={styles.chatPracticeText}>Chat</Text>
+                <Text style={styles.chatPracticeText}>{t('chatBtn')}</Text>
               </Pressable>
             ) : null}
           </View>
@@ -478,7 +486,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
               onPress={() => openTopic(nextCat.id)}
             >
               <Text style={ui.btnPrimaryText}>
-                Next Step {nextCat.num}: {nextCat.title}
+                {t('vocabNextStepPrefix')} {nextCat.num}: {catLabel(nextCat)}
               </Text>
               <IconChevronRight size={16} color="#FFFFFF" />
             </Pressable>
@@ -568,14 +576,14 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
           }}
         />
         <View style={styles.rowBetween}>
-          <Text style={ui.kicker}>NEXT STEP · TOPIC {nextTopic.num}</Text>
+          <Text style={ui.kicker}>{t('vocabNextTopicPrefix')} {nextTopic.num}</Text>
           <View style={styles.masteryBadge}>
             <Text style={styles.progressCountText}>
-              {learnedTotal} / {ALL_VOCAB_WORDS.length} words ({overallPct}%)
+              {learnedTotal} / {ALL_VOCAB_WORDS.length} ({overallPct}%)
             </Text>
           </View>
         </View>
-        <Text style={styles.heroTitle}>{nextTopic.title}</Text>
+        <Text style={styles.heroTitle}>{catLabel(nextTopic)}</Text>
         <View style={styles.track}>
           <View
             style={[
@@ -593,7 +601,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
             onPress={() => openTopic(nextTopic.id)}
           >
             <IconPlay size={13} color={COLORS.inkInverse} />
-            <Text style={ui.btnPrimaryText}>Learn Topic {nextTopic.num}</Text>
+            <Text style={ui.btnPrimaryText}>{t('vocabLearnTopic')} {nextTopic.num}</Text>
           </Pressable>
           <Pressable
             style={ui.btnSecondary}
@@ -602,7 +610,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
               onChangeView({ mode: 'quiz' });
             }}
           >
-            <Text style={ui.btnSecondaryText}>Quiz</Text>
+            <Text style={ui.btnSecondaryText}>{t('vocabQuizBtn')}</Text>
           </Pressable>
         </View>
       </View>
@@ -612,13 +620,13 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
         <TextInput
           value={query}
           onChangeText={setQuery}
-          placeholder="Search any of 1,800 words..."
+          placeholder={t('vocabSearchPlaceholder')}
           placeholderTextColor={COLORS.inkMuted}
           style={styles.searchInput}
         />
         {isSearching ? (
           <Pressable onPress={() => setQuery('')} style={styles.clearBtn}>
-            <Text style={styles.clearBtnText}>Clear</Text>
+            <Text style={styles.clearBtnText}>{t('clear')}</Text>
           </Pressable>
         ) : null}
       </View>
@@ -639,11 +647,11 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
             style={[ui.chip, stageFilter === null && ui.chipActive]}
           >
             <Text style={[ui.chipText, stageFilter === null && ui.chipTextActive]}>
-              All 12 Stages
+              {t('vocabAllStages')}
             </Text>
           </Pressable>
           {WAVE_GROUPS.map((g) => {
-            const meta = getStageMeta(g.wave);
+            const meta = getStageMeta(g.wave, sourceLang);
             const active = stageFilter === g.wave;
             return (
               <Pressable
@@ -824,7 +832,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
                       <View style={styles.stepContent}>
                         <View style={styles.rowBetween}>
                           <Text style={styles.stepTitle} numberOfLines={1}>
-                            {cat.title}
+                            {catLabel(cat)}
                           </Text>
                           <View style={[styles.stepCountBadge, { backgroundColor: cat.soft }]}>
                             <Text style={[styles.stepCount, { color: cat.color }]}>

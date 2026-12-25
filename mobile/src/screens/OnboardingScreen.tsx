@@ -27,6 +27,8 @@ import {
 } from '../components/OnboardingVisuals';
 import { speakText, tapHaptic } from '../core/adapters';
 import { DEFAULT_GOOGLE_CLIENT_ID } from '../core/cloudSync';
+import { useI18n } from '../i18n/I18nContext';
+import { LANGUAGE_TRACKS, type SourceLanguage } from '../i18n/types';
 import type { MyProfile } from '../data/social';
 import { COLORS, RADIUS } from '../theme/tokens';
 import { ui } from '../theme/ui';
@@ -62,6 +64,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
   onCompleteEmailAuth,
   onCancel,
 }) => {
+  const { sourceLang, setSourceLang, t } = useI18n();
   const [step, setStep] = useState(initialStep);
   const [bookIdx, setBookIdx] = useState(0);
   const [goal, setGoal] = useState<1 | 3 | 5>(
@@ -91,6 +94,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
       handle: initialProfile.handle && initialProfile.handle !== '@learner' ? initialProfile.handle : `@${rawHandle}`,
       avatarId: draftAvatar,
       dailyGoal: goal,
+      sourceLang,
       bio: 'Learning English step by step.',
     };
   };
@@ -172,7 +176,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                 setStep(9);
               }}
             >
-              <Text style={styles.skipTxt}>Sign In</Text>
+              <Text style={styles.skipTxt}>{t('signIn')}</Text>
             </Pressable>
           ) : (
             <View style={{ width: 52 }} />
@@ -188,19 +192,52 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
           {step === 0 && (
             <View style={styles.slide}>
               <HeroJourneySvg />
-              <Text style={ui.screenTitle}>Learn English easily.</Text>
-              <Text style={ui.screenSub}>
-                Pictures, voice, short games, and friends. No confusing menus.
-              </Text>
+              <Text style={ui.screenTitle}>{t('onboardTitle0')}</Text>
+              <Text style={ui.screenSub}>{t('onboardSub0')}</Text>
+
+              <View style={styles.langDeck}>
+                <Text style={ui.kicker}>{t('chooseTrackHeading')}</Text>
+                <View style={styles.langList}>
+                  {(['en', 'hi', 'de'] as SourceLanguage[]).map((code) => {
+                    const meta = LANGUAGE_TRACKS[code];
+                    const active = sourceLang === code;
+                    return (
+                      <Pressable
+                        key={code}
+                        onPress={() => {
+                          setSourceLang(code);
+                          speakText(meta.sampleNative, { lang: meta.bcp47 });
+                        }}
+                        style={[
+                          styles.langCard,
+                          active && { borderColor: meta.accent, backgroundColor: meta.soft },
+                        ]}
+                      >
+                        <View style={[styles.langBadge, { backgroundColor: active ? meta.accent : COLORS.subtle }]}>
+                          <Text style={[styles.langBadgeTxt, active && { color: '#FFFFFF' }]}>
+                            {meta.badge}
+                          </Text>
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <Text style={styles.langTitle}>{meta.nativeTitle}</Text>
+                          <Text style={styles.miniSub} numberOfLines={2}>{meta.subtitle}</Text>
+                        </View>
+                        {active ? <IconCheck size={17} color={meta.accent} /> : null}
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+
               <Pressable
                 style={styles.listenRow}
                 onPress={() => {
                   tapHaptic('light');
-                  speakText('Learn English easily. Pictures, voice, and friends.');
+                  speakText(LANGUAGE_TRACKS[sourceLang].sampleTarget, { lang: 'en-US' });
                 }}
               >
                 <IconVolume size={16} color={COLORS.foundations} />
-                <Text style={styles.listenTxt}>Listen</Text>
+                <Text style={styles.listenTxt}>{t('listen')}</Text>
               </Pressable>
             </View>
           )}
@@ -233,7 +270,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
           {step === 2 && (
             <View style={styles.slide}>
               <DailyGoalRingSvg goal={goal} />
-              <Text style={ui.screenTitle}>Pick a daily goal.</Text>
+              <Text style={ui.screenTitle}>{t('onboardTitleGoal')}</Text>
               <View style={{ gap: 8 }}>
                 {(
                   [
@@ -497,7 +534,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                   }}
                 >
                   <Text style={ui.btnPrimaryText}>
-                    {busy ? 'Please wait...' : authTab === 'signin' ? 'Sign In' : 'Create Account'}
+                    {busy ? t('pleaseWait') : authTab === 'signin' ? t('signIn') : t('createAccount')}
                   </Text>
                 </Pressable>
               </View>
@@ -509,7 +546,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                   void handleGuestStart('cloud-guest');
                 }}
               >
-                <Text style={ui.btnSecondaryText}>Start as Guest</Text>
+                <Text style={ui.btnSecondaryText}>{t('startGuest')}</Text>
               </Pressable>
 
               <Pressable
@@ -519,7 +556,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                   void handleGuestStart('offline');
                 }}
               >
-                <Text style={styles.guestCloudTxt}>Use Offline Only</Text>
+                <Text style={styles.guestCloudTxt}>{t('useOffline')}</Text>
               </Pressable>
             </View>
           )}
@@ -528,7 +565,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
         {step < 9 && (
           <View style={styles.footer}>
             <Pressable style={ui.btnPrimary} onPress={next}>
-              <Text style={ui.btnPrimaryText}>Next</Text>
+              <Text style={ui.btnPrimaryText}>{t('next')}</Text>
               <IconChevronRight size={17} color={COLORS.inkInverse} />
             </Pressable>
           </View>
@@ -565,6 +602,25 @@ const styles = StyleSheet.create({
   skipTxt: { fontSize: 12, fontWeight: '700', color: COLORS.ink },
   scroll: { padding: 18, paddingBottom: 28 },
   slide: { gap: 13 },
+  langDeck: { gap: 8, marginTop: 2 },
+  langList: { gap: 8 },
+  langCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 11,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.elevated,
+    borderWidth: 1.5,
+    borderColor: COLORS.borderDefault,
+  },
+  langBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+    borderRadius: RADIUS.sm,
+  },
+  langBadgeTxt: { fontSize: 10.5, fontWeight: '800', color: COLORS.inkSecondary },
+  langTitle: { fontSize: 14, fontWeight: '800', color: COLORS.ink },
   listenRow: {
     alignSelf: 'flex-start',
     flexDirection: 'row',

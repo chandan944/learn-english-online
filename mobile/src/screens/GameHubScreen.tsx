@@ -162,6 +162,7 @@ import {
   type ToyBannerKind,
 } from './games/KidsPlayGames';
 import { CafeBannerSvg, CafeSimulation } from './games/CafeSimulation';
+import { useI18n } from '../i18n/I18nContext';
 
 const ARCADE_GAMES: Array<{
   code: string;
@@ -352,6 +353,7 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
   onMarkComplete,
   onPracticeInChat,
 }) => {
+  const { t } = useI18n();
   const [doneCode, setDoneCode] = useState<string | null>(null);
   const [chFilter, setChFilter] = useState<'ALL' | 'INTERACTIVE' | 'BEGINNER' | 'L3 B1' | 'L4 C1'>('INTERACTIVE');
   const doneSet = new Set(completedCodes);
@@ -452,7 +454,7 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
               <View style={{ gap: 13 }}>
                 {/* Featured Interactive Simulation Section (First Scenario) */}
                 <View style={{ gap: 8 }}>
-                  <Text style={ui.kicker}>INTERACTIVE SIMULATION (1)</Text>
+                  <Text style={ui.kicker}>{t('gameSimHeader')}</Text>
                   <Pressable
                     onPress={() => {
                       tapHaptic('light');
@@ -468,11 +470,11 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
                     <View style={styles.simCardBody}>
                       <View style={{ flex: 1, gap: 2 }}>
                         <Text style={styles.meta}>
-                          HANDS-ON SIMULATION{doneSet.has('SIM-CAFE') ? ' · DONE' : ''}
+                          {t('interactiveSimBadge')}{doneSet.has('SIM-CAFE') ? ' · DONE' : ''}
                         </Text>
-                        <Text style={styles.title}>At Sunny Cafe</Text>
+                        <Text style={styles.title}>{t('interactiveSimTitle')}</Text>
                         <Text style={styles.sub} numberOfLines={2}>
-                          Ring the bell, pour drinks, resize cups, pick bakery treats & pay by card or cash.
+                          {t('interactiveSimSub')}
                         </Text>
                       </View>
                       <IconChevronRight size={18} color={COLORS.foundations} />

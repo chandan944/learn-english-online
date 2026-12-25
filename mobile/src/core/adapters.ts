@@ -8,6 +8,7 @@ const PREFERRED_VOICE_KEY = 'leo.tts.voice.v1';
 let cachedVoiceId: string | undefined;
 let cachedVoiceLabel = 'Natural HD';
 let cachedEnglishVoices: Speech.Voice[] = [];
+const cachedLocaleVoices: Record<string, string | undefined> = {};
 let manualVoiceIdx = -1;
 let isSpeakingNow = false;
 let utteranceSeq = 0;
@@ -100,7 +101,25 @@ export async function refreshEnglishVoices(): Promise<Speech.Voice[]> {
       const chosen = savedIdx >= 0 ? ranked[savedIdx] : ranked[0];
       cachedVoiceId = chosen.identifier;
       cachedVoiceLabel = formatVoiceLabel(chosen);
+      cachedLocaleVoices.en = chosen.identifier;
       if (savedIdx >= 0) manualVoiceIdx = savedIdx;
+    }
+
+    for (const prefix of ['hi', 'de'] as const) {
+      const candidates = voices
+        .filter((v) => (v.language || '').toLowerCase().startsWith(prefix))
+        .sort((a, b) => {
+          const idA = `${a.name || ''} ${a.identifier || ''}`.toLowerCase();
+          const idB = `${b.name || ''} ${b.identifier || ''}`.toLowerCase();
+          const localScore = (v: Speech.Voice, id: string) =>
+            (Platform.OS !== 'web' && isNetworkVoiceId(id) ? -400 : 0) +
+            (v.quality === Speech.VoiceQuality.Enhanced ? 150 : 0) +
+            (/\blocal\b|-local|natural/.test(id) ? 100 : 0);
+          return localScore(b, idB) - localScore(a, idA);
+        });
+      if (candidates.length > 0) {
+        cachedLocaleVoices[prefix] = candidates[0].identifier;
+      }
     }
     return ranked;
   } catch {
@@ -162,7 +181,7 @@ function humanizeSpokenText(raw: string): string {
 function dispatchUtterance(
   seq: number,
   clean: string,
-  options?: { rate?: number; pitch?: number },
+  options?: { lang?: 'en-US' | 'en-GB' | 'hi-IN' | 'de-DE'; rate?: number; pitch?: number },
 ): void {
   if (seq !== utteranceSeq) return;
   if (safetyResetTimer) {
@@ -187,10 +206,15 @@ function dispatchUtterance(
     }
   };
 
+  const targetLang = options?.lang ?? 'en-US';
+  const langPrefix = targetLang.slice(0, 2).toLowerCase();
+  const pickedVoice =
+    langPrefix === 'en' ? cachedVoiceId : cachedLocaleVoices[langPrefix];
+
   try {
     Speech.speak(clean, {
-      language: 'en-US',
-      voice: cachedVoiceId,
+      language: targetLang,
+      voice: pickedVoice,
       // Native neural pitch (1.0) & conversational rate (0.98) prevent metallic DSP artifacts
       rate: options?.rate ?? 0.98,
       pitch: options?.pitch ?? 1.0,
@@ -208,7 +232,12 @@ function dispatchUtterance(
 
 export const speakText = (
   text: string,
-  options?: { rate?: number; pitch?: number; interrupt?: boolean },
+  options?: {
+    lang?: 'en-US' | 'en-GB' | 'hi-IN' | 'de-DE';
+    rate?: number;
+    pitch?: number;
+    interrupt?: boolean;
+  },
 ): void => {
   const clean = humanizeSpokenText(text);
   if (!clean) return;
