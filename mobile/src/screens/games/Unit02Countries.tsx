@@ -11,6 +11,7 @@ import {
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { FlagSvg, type CountryCode } from '../../components/Visuals';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh01Locale } from '../../i18n/curriculum/ch01.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -51,6 +52,7 @@ export const Unit02Countries: React.FC<{ banner?: ImageSourcePropType; onFinish:
   banner,
   onFinish,
 }) => {
+  const { u02: loc } = useCh01Locale();
   const [stage, setStage] = useState(0);
   const [region, setRegion] = useState<Region>('All');
   const [sel, setSel] = useState<CountryCode>('in');
@@ -66,6 +68,7 @@ export const Unit02Countries: React.FC<{ banner?: ImageSourcePropType; onFinish:
   const byCode = (code: CountryCode) => COUNTRIES.find((c) => c.code === code) ?? COUNTRIES[0];
   const active = byCode(sel);
   const q = QUIZ[qIdx];
+  const activeMeta = loc.countries[active.code];
 
   return (
     <View style={styles.wrap}>
@@ -73,15 +76,15 @@ export const Unit02Countries: React.FC<{ banner?: ImageSourcePropType; onFinish:
         <View style={styles.bannerFrame}>
           <Image source={banner} style={styles.bannerImg} resizeMode="cover" />
           <View style={styles.bannerScrim}>
-            <Text style={styles.bannerKicker}>UNIT 02 · WORLD ATLAS</Text>
-            <Text style={styles.bannerTitle}>Countries & Nationalities</Text>
+            <Text style={styles.bannerKicker}>{loc.bannerKicker}</Text>
+            <Text style={styles.bannerTitle}>{loc.bannerTitle}</Text>
           </View>
         </View>
       )}
 
       <View style={[ui.card, { gap: 12 }]}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-          {['2.1 Atlas', '2.2 Patterns', '2.3 Flip Deck', '2.4 Quiz (6)'].map((lbl, idx) => (
+          {loc.tabs.map((lbl, idx) => (
             <Pressable key={lbl} style={[ui.chip, stage === idx && ui.chipActive]} onPress={() => setStage(idx)}>
               <Text style={[ui.chipText, stage === idx && ui.chipTextActive]}>{lbl}</Text>
             </Pressable>
@@ -93,9 +96,14 @@ export const Unit02Countries: React.FC<{ banner?: ImageSourcePropType; onFinish:
             <View style={styles.hero}>
               <FlagSvg code={active.code} width={88} height={58} />
               <View style={{ flex: 1, gap: 2 }}>
-                <Text style={styles.eyebrow}>{active.region} · {active.pattern}</Text>
+                <Text style={styles.eyebrow}>
+                  {loc.regions[active.region]} · {active.pattern === 'Irregular' ? loc.irregularPattern : active.pattern}
+                </Text>
                 <Text style={styles.heroTitle}>{active.country} / {active.nationality}</Text>
-                <Text style={ui.screenSub}>{active.landmark}</Text>
+                {activeMeta.countryNative && (
+                  <Text style={styles.nativeSub}>{activeMeta.countryNative} / {activeMeta.natNative}</Text>
+                )}
+                <Text style={ui.screenSub}>{activeMeta.landmark}</Text>
               </View>
               <Pressable onPress={() => speakText(`I am from ${active.country}. I am ${active.nationality}.`)}>
                 <IconVolume size={18} color={COLORS.hobbies} />
@@ -105,43 +113,46 @@ export const Unit02Countries: React.FC<{ banner?: ImageSourcePropType; onFinish:
             <View style={styles.regionRow}>
               {(['All', 'Asia', 'Europe', 'Americas'] as Region[]).map((r) => (
                 <Pressable key={r} style={[ui.chip, region === r && ui.chipActive]} onPress={() => setRegion(r)}>
-                  <Text style={[ui.chipText, region === r && ui.chipTextActive]}>{r}</Text>
+                  <Text style={[ui.chipText, region === r && ui.chipTextActive]}>{loc.regions[r]}</Text>
                 </Pressable>
               ))}
             </View>
 
             <View style={styles.grid3}>
-              {visible.map((c) => (
-                <Pressable
-                  key={c.code}
-                  style={[styles.flagTile, sel === c.code && styles.flagActive]}
-                  onPress={() => {
-                    setSel(c.code);
-                    tapHaptic('light');
-                    speakText(`${c.country}. ${c.nationality}.`);
-                  }}
-                >
-                  <FlagSvg code={c.code} width={54} height={36} />
-                  <Text style={styles.flagName}>{c.country}</Text>
-                  <Text style={styles.flagSub}>{c.nationality}</Text>
-                </Pressable>
-              ))}
+              {visible.map((c) => {
+                const cMeta = loc.countries[c.code];
+                return (
+                  <Pressable
+                    key={c.code}
+                    style={[styles.flagTile, sel === c.code && styles.flagActive]}
+                    onPress={() => {
+                      setSel(c.code);
+                      tapHaptic('light');
+                      speakText(`${c.country}. ${c.nationality}.`);
+                    }}
+                  >
+                    <FlagSvg code={c.code} width={54} height={36} />
+                    <Text style={styles.flagName}>{c.country}</Text>
+                    <Text style={styles.flagSub}>{cMeta.countryNative ?? c.nationality}</Text>
+                  </Pressable>
+                );
+              })}
             </View>
 
             <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-              <Text style={ui.btnPrimaryText}>Next: Ending Patterns</Text>
+              <Text style={ui.btnPrimaryText}>{loc.nextPatterns}</Text>
             </Pressable>
           </View>
         )}
 
         {stage === 1 && (
           <View style={{ gap: 10 }}>
-            <Text style={styles.heroTitle}>How nationalities are formed</Text>
+            <Text style={styles.heroTitle}>{loc.s1Title}</Text>
             {(['-ian/-an', '-ese', '-ish', 'Irregular'] as const).map((pat) => {
               const items = COUNTRIES.filter((c) => c.pattern === pat);
               return (
                 <View key={pat} style={styles.patCard}>
-                  <Text style={styles.eyebrow}>{pat}</Text>
+                  <Text style={styles.eyebrow}>{pat === 'Irregular' ? loc.irregularPattern : pat}</Text>
                   <View style={styles.patRow}>
                     {items.map((c) => (
                       <Pressable key={c.code} style={styles.patChip} onPress={() => speakText(`${c.country}, ${c.nationality}`)}>
@@ -154,17 +165,18 @@ export const Unit02Countries: React.FC<{ banner?: ImageSourcePropType; onFinish:
               );
             })}
             <Pressable style={ui.btnPrimary} onPress={() => setStage(2)}>
-              <Text style={ui.btnPrimaryText}>Next: Flip Deck</Text>
+              <Text style={ui.btnPrimaryText}>{loc.nextFlip}</Text>
             </Pressable>
           </View>
         )}
 
         {stage === 2 && (
           <View style={{ gap: 12 }}>
-            <Text style={styles.heroTitle}>Tap each card to flip</Text>
+            <Text style={styles.heroTitle}>{loc.s2Title}</Text>
             <View style={styles.grid2}>
               {COUNTRIES.map((c) => {
                 const f = Boolean(flipped[c.code]);
+                const cMeta = loc.countries[c.code];
                 return (
                   <Pressable
                     key={c.code}
@@ -177,13 +189,15 @@ export const Unit02Countries: React.FC<{ banner?: ImageSourcePropType; onFinish:
                   >
                     <FlagSvg code={c.code} width={44} height={30} />
                     <Text style={styles.flipLabel}>{f ? c.nationality : c.country}</Text>
-                    <Text style={styles.flagSub}>{f ? 'NATIONALITY' : 'COUNTRY'}</Text>
+                    <Text style={styles.flagSub}>
+                      {f ? (cMeta.natNative ? `${loc.nationalityTag} · ${cMeta.natNative}` : loc.nationalityTag) : (cMeta.countryNative ? `${loc.countryTag} · ${cMeta.countryNative}` : loc.countryTag)}
+                    </Text>
                   </Pressable>
                 );
               })}
             </View>
             <Pressable style={ui.btnPrimary} onPress={() => setStage(3)}>
-              <Text style={ui.btnPrimaryText}>Next: 6-Round Flag Quiz</Text>
+              <Text style={ui.btnPrimaryText}>{loc.nextQuiz}</Text>
             </Pressable>
           </View>
         )}
@@ -192,13 +206,13 @@ export const Unit02Countries: React.FC<{ banner?: ImageSourcePropType; onFinish:
           <View style={{ gap: 12 }}>
             <View style={styles.regionRow}>
               <Text style={styles.heroTitle}>
-                {q.ask === 'country' ? 'Which country?' : 'Which nationality?'}
+                {q.ask === 'country' ? loc.whichCountry : loc.whichNationality}
               </Text>
-              <Text style={styles.eyebrow}>{qIdx + 1}/{QUIZ.length} · Score {score}</Text>
+              <Text style={styles.eyebrow}>{qIdx + 1}/{QUIZ.length} · {loc.scoreWord} {score}</Text>
             </View>
             <View style={styles.quizBox}>
               <FlagSvg code={q.target} width={156} height={104} />
-              <Text style={ui.screenSub}>Clue: {byCode(q.target).landmark}</Text>
+              <Text style={ui.screenSub}>{loc.cluePrefix} {loc.countries[q.target].landmark}</Text>
             </View>
             <View style={styles.grid2}>
               {q.opts.map((code) => {
@@ -248,7 +262,7 @@ export const Unit02Countries: React.FC<{ banner?: ImageSourcePropType; onFinish:
               }}
             >
               <Text style={ui.btnPrimaryText}>
-                {qIdx < QUIZ.length - 1 ? 'Next Flag' : `Complete Unit 02 (${score}/${QUIZ.length})`}
+                {qIdx < QUIZ.length - 1 ? loc.nextFlag : `${loc.completePrefix} (${score}/${QUIZ.length})`}
               </Text>
             </Pressable>
           </View>
@@ -275,7 +289,8 @@ const styles = StyleSheet.create({
   flagActive: { borderColor: COLORS.hobbies, backgroundColor: COLORS.hobbiesSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
   flagName: { fontSize: 11.5, fontWeight: '700', color: COLORS.ink },
-  flagSub: { fontSize: 9.5, color: COLORS.inkTertiary },
+  flagSub: { fontSize: 9.5, color: COLORS.inkTertiary, textAlign: 'center' },
+  nativeSub: { fontSize: 12.5, lineHeight: 19, fontWeight: '600', color: COLORS.hobbies },
   patCard: { padding: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle, gap: 8 },
   patRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   patChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 9, paddingVertical: 6, borderRadius: RADIUS.sm, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderSubtle },

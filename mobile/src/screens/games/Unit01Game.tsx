@@ -12,6 +12,7 @@ import Svg, { Path, Text as SvgText } from 'react-native-svg';
 import { AvatarSvg, type AvatarId } from '../../components/AvatarSvg';
 import { IconCheck, IconPlay, IconVolume } from '../../components/Icons';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh01Locale } from '../../i18n/curriculum/ch01.localized';
 import { useUnitLabels } from '../../i18n/curriculum/resolveLevel1';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
@@ -79,6 +80,7 @@ interface Unit01GameProps {
 
 export const Unit01Game: React.FC<Unit01GameProps> = ({ banner, onFinish }) => {
   const labels = useUnitLabels();
+  const { u01: loc } = useCh01Locale();
   const [step, setStep] = useState(0);
   const [comparePick, setComparePick] = useState<string | null>(null);
   const [spelled, setSpelled] = useState('MAYA');
@@ -116,15 +118,15 @@ export const Unit01Game: React.FC<Unit01GameProps> = ({ banner, onFinish }) => {
         <View style={styles.bannerFrame}>
           <Image source={banner} style={styles.bannerImg} resizeMode="cover" />
           <View style={styles.bannerScrim}>
-            <Text style={styles.bannerKicker}>UNIT 01 · CHAPTER 01</Text>
-            <Text style={styles.bannerTitle}>Introducing yourself</Text>
+            <Text style={styles.bannerKicker}>{loc.bannerKicker}</Text>
+            <Text style={styles.bannerTitle}>{loc.bannerTitle}</Text>
           </View>
         </View>
       )}
 
       <View style={ui.card}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pills}>
-          {['1.1 Key & A-Z', '1.2 Morph', '1.3 Jigsaw', '1.4 Listen', '1.5 Flow', '1.6 Dialogue'].map((lbl, idx) => (
+          {loc.tabs.map((lbl, idx) => (
             <Pressable
               key={lbl}
               style={[ui.chip, step === idx && ui.chipActive]}
@@ -140,10 +142,10 @@ export const Unit01Game: React.FC<Unit01GameProps> = ({ banner, onFinish }) => {
 
         {step === 0 && (
           <View style={styles.body}>
-            <Text style={styles.title}>Saying & spelling your name</Text>
+            <Text style={styles.title}>{loc.s0Title}</Text>
             {[
-              { id: 'f', tag: 'FORMAL OR INFORMAL', line: 'Hello! I am Maya.', tip: 'Works in meetings, classrooms, and first intros.', av: 'maya' as AvatarId },
-              { id: 'c', tag: 'CASUAL CONVERSATION', line: 'Hi! My name is Devon.', tip: 'Warm, relaxed greeting with friends and peers.', av: 'devon' as AvatarId },
+              { id: 'f', tag: loc.formalTag, line: 'Hello! I am Maya.', tip: loc.formalTip, av: 'maya' as AvatarId },
+              { id: 'c', tag: loc.casualTag, line: 'Hi! My name is Devon.', tip: loc.casualTip, av: 'devon' as AvatarId },
             ].map((c) => (
               <Pressable key={c.id} style={styles.compareCard} onPress={() => { tapHaptic('light'); speakText(c.line); }}>
                 <AvatarSvg id={c.av} size={50} />
@@ -158,10 +160,10 @@ export const Unit01Game: React.FC<Unit01GameProps> = ({ banner, onFinish }) => {
 
             <View style={styles.sectionBox}>
               <View style={styles.rowBetween}>
-                <Text style={styles.subHead}>Spell your name aloud (A–Z)</Text>
+                <Text style={styles.subHead}>{loc.spellSub}</Text>
                 <Pressable style={ui.chip} onPress={() => speakText(spelled.split('').join(', '))}>
                   <IconVolume size={12} color={COLORS.foundations} />
-                  <Text style={ui.chipText}>{spelled || 'Tap letters'}</Text>
+                  <Text style={ui.chipText}>{spelled || loc.tapLetters}</Text>
                 </Pressable>
               </View>
               <View style={styles.alphaGrid}>
@@ -184,7 +186,7 @@ export const Unit01Game: React.FC<Unit01GameProps> = ({ banner, onFinish }) => {
               </Pressable>
             </View>
 
-            <Text style={styles.q}>Quick check: Which greeting feels more casual?</Text>
+            <Text style={styles.q}>{loc.quickCheck}</Text>
             <View style={styles.twoCol}>
               {[{ id: 'f', l: 'Hello! I am...' }, { id: 'c', l: 'Hi! My name is...' }].map((o) => (
                 <Pressable
@@ -198,15 +200,15 @@ export const Unit01Game: React.FC<Unit01GameProps> = ({ banner, onFinish }) => {
             </View>
 
             <Pressable style={[ui.btnPrimary, comparePick !== 'c' && { opacity: 0.45 }]} disabled={comparePick !== 'c'} onPress={() => setStep(1)}>
-              <Text style={ui.btnPrimaryText}>Next: Contraction Morph</Text>
+              <Text style={ui.btnPrimaryText}>{loc.nextMorph}</Text>
             </Pressable>
           </View>
         )}
 
         {step === 1 && (
           <View style={styles.body}>
-            <Text style={styles.title}>Natural spoken contractions</Text>
-            <Text style={ui.screenSub}>Tap each card to fold or expand it and hear the difference.</Text>
+            <Text style={styles.title}>{loc.s1Title}</Text>
+            <Text style={ui.screenSub}>{loc.s1Sub}</Text>
             {MORPH_PAIRS.map((p) => {
               const isFolded = Boolean(folded[p.id]);
               return (
@@ -220,18 +222,18 @@ export const Unit01Game: React.FC<Unit01GameProps> = ({ banner, onFinish }) => {
                     speakText(next ? p.short : p.full);
                   }}
                 >
-                  <View>
+                  <View style={{ flex: 1 }}>
                     <Text style={styles.morphText}>{isFolded ? p.short : p.full}</Text>
-                    <Text style={styles.tip}>{p.rule}</Text>
+                    <Text style={styles.tip}>{loc.morphRules[p.id as keyof typeof loc.morphRules] ?? p.rule}</Text>
                   </View>
                   <View style={ui.badge}>
-                    <Text style={ui.badgeText}>{isFolded ? 'Expand' : 'Fold'}</Text>
+                    <Text style={ui.badgeText}>{isFolded ? loc.expand : loc.fold}</Text>
                   </View>
                 </Pressable>
               );
             })}
 
-            <Text style={styles.subHead}>Rewrite challenge (4/4)</Text>
+            <Text style={styles.subHead}>{loc.rewriteTitle}</Text>
             {REWRITE_QUIZ.map((rq, idx) => (
               <View key={rq.prompt} style={{ gap: 6 }}>
                 <Text style={styles.q}>{idx + 1}. {rq.prompt}</Text>
@@ -261,7 +263,7 @@ export const Unit01Game: React.FC<Unit01GameProps> = ({ banner, onFinish }) => {
             ))}
 
             <Pressable style={[ui.btnPrimary, !allRewriteOk && { opacity: 0.45 }]} disabled={!allRewriteOk} onPress={() => setStep(2)}>
-              <Text style={ui.btnPrimaryText}>Next: Jigsaw Block Builder</Text>
+              <Text style={ui.btnPrimaryText}>{loc.nextJigsaw}</Text>
             </Pressable>
           </View>
         )}
@@ -269,19 +271,19 @@ export const Unit01Game: React.FC<Unit01GameProps> = ({ banner, onFinish }) => {
         {step === 2 && (
           <View style={styles.body}>
             <View style={styles.rowBetween}>
-              <Text style={styles.title}>Jigsaw Grammar Blocks</Text>
+              <Text style={styles.title}>{loc.s2Title}</Text>
               <Text style={styles.tag}>{snapIdx + 1}/{SNAP_GOALS.length}</Text>
             </View>
-            <Text style={ui.screenSub}>{goal.prompt}</Text>
+            <Text style={ui.screenSub}>{loc.snapGoals[snapIdx] ?? goal.prompt}</Text>
 
             <View style={styles.jigsawRow}>
-              <JigsawBlock label={subject} role="SUBJECT" color={COLORS.foundations} soft={COLORS.foundationsSoft} hasRightTab />
-              <JigsawBlock label={verb} role="TO BE" color={COLORS.questions} soft={COLORS.questionsSoft} hasLeftNotch hasRightTab />
-              <JigsawBlock label={name} role="NAME" color={COLORS.town} soft={COLORS.townSoft} hasLeftNotch />
+              <JigsawBlock label={subject} role={loc.roleSubject} color={COLORS.foundations} soft={COLORS.foundationsSoft} hasRightTab />
+              <JigsawBlock label={verb} role={loc.roleVerb} color={COLORS.questions} soft={COLORS.questionsSoft} hasLeftNotch hasRightTab />
+              <JigsawBlock label={name} role={loc.roleName} color={COLORS.town} soft={COLORS.townSoft} hasLeftNotch />
             </View>
 
             <View style={styles.sectionBox}>
-              <Text style={styles.tag}>SUBJECT</Text>
+              <Text style={styles.tag}>{loc.roleSubject}</Text>
               <View style={{ flexDirection: 'row', gap: 6 }}>
                 {['My name', 'I', 'She'].map((s) => (
                   <Pressable key={s} style={[styles.choice, { flex: 1 }, subject === s && styles.choiceOk]} onPress={() => { setSubject(s); setSnapState('idle'); }}>
@@ -289,7 +291,7 @@ export const Unit01Game: React.FC<Unit01GameProps> = ({ banner, onFinish }) => {
                   </Pressable>
                 ))}
               </View>
-              <Text style={styles.tag}>VERB</Text>
+              <Text style={styles.tag}>{loc.roleVerb}</Text>
               <View style={{ flexDirection: 'row', gap: 6 }}>
                 {['is', 'am', 'are'].map((v) => (
                   <Pressable key={v} style={[styles.choice, { flex: 1 }, verb === v && styles.choiceOk]} onPress={() => { setVerb(v); setSnapState('idle'); }}>
@@ -297,7 +299,7 @@ export const Unit01Game: React.FC<Unit01GameProps> = ({ banner, onFinish }) => {
                   </Pressable>
                 ))}
               </View>
-              <Text style={styles.tag}>NAME</Text>
+              <Text style={styles.tag}>{loc.roleName}</Text>
               <View style={{ flexDirection: 'row', gap: 6 }}>
                 {['Tara.', 'Lucas.', 'Maya.'].map((n) => (
                   <Pressable key={n} style={[styles.choice, { flex: 1 }, name === n && styles.choiceOk]} onPress={() => { setName(n); setSnapState('idle'); }}>
@@ -310,12 +312,12 @@ export const Unit01Game: React.FC<Unit01GameProps> = ({ banner, onFinish }) => {
             {snapState === 'ok' && (
               <View style={ui.feedbackOk}>
                 <IconCheck size={14} color={COLORS.foundations} />
-                <Text style={ui.feedbackTextOk}>Perfect snap: “{subject} {verb} {name}”</Text>
+                <Text style={ui.feedbackTextOk}>{loc.perfectSnap} “{subject} {verb} {name}”</Text>
               </View>
             )}
             {snapState === 'bad' && (
               <View style={ui.feedbackWarn}>
-                <Text style={ui.feedbackTextWarn}>Check the goal: “{goal.s} {goal.v} {goal.n}”</Text>
+                <Text style={ui.feedbackTextWarn}>{loc.checkGoalPrefix} “{goal.s} {goal.v} {goal.n}”</Text>
               </View>
             )}
 
@@ -338,7 +340,7 @@ export const Unit01Game: React.FC<Unit01GameProps> = ({ banner, onFinish }) => {
               }}
             >
               <Text style={ui.btnPrimaryText}>
-                {snapState === 'ok' ? (snapIdx < SNAP_GOALS.length - 1 ? labels.nextStep : `${labels.next}: Listen & Order`) : labels.checkAnswer}
+                {snapState === 'ok' ? (snapIdx < SNAP_GOALS.length - 1 ? labels.nextStep : loc.nextListen) : labels.checkAnswer}
               </Text>
             </Pressable>
           </View>
@@ -346,8 +348,8 @@ export const Unit01Game: React.FC<Unit01GameProps> = ({ banner, onFinish }) => {
 
         {step === 3 && (
           <View style={styles.body}>
-            <Text style={styles.title}>Listen & order portraits</Text>
-            <Text style={ui.screenSub}>Tap play to hear all four speakers, then tap each portrait in speaking order.</Text>
+            <Text style={styles.title}>{loc.s3Title}</Text>
+            <Text style={ui.screenSub}>{loc.s3Sub}</Text>
             <Pressable
               style={ui.btnSecondary}
               onPress={() => {
@@ -361,10 +363,10 @@ export const Unit01Game: React.FC<Unit01GameProps> = ({ banner, onFinish }) => {
               }}
             >
               <IconPlay size={13} color={COLORS.ink} />
-              <Text style={ui.btnSecondaryText}>Play all 4 voices</Text>
+              <Text style={ui.btnSecondaryText}>{loc.playAll4}</Text>
             </Pressable>
             <View style={styles.portraitGrid}>
-              {PORTRAITS.map((p) => {
+              {PORTRAITS.map((p, pIdx) => {
                 const idx = pickedOrder.indexOf(p.id);
                 return (
                   <Pressable
@@ -385,7 +387,7 @@ export const Unit01Game: React.FC<Unit01GameProps> = ({ banner, onFinish }) => {
                     )}
                     <AvatarSvg id={p.id} size={56} />
                     <Text style={styles.choiceText}>{p.name}</Text>
-                    <Text style={styles.tip}>{orderState === 'ok' ? p.line : p.role}</Text>
+                    <Text style={styles.tip}>{orderState === 'ok' ? p.line : (loc.portraitRoles[pIdx] ?? p.role)}</Text>
                   </Pressable>
                 );
               })}
@@ -393,7 +395,7 @@ export const Unit01Game: React.FC<Unit01GameProps> = ({ banner, onFinish }) => {
             {orderState === 'ok' && (
               <View style={ui.feedbackOk}>
                 <IconCheck size={14} color={COLORS.foundations} />
-                <Text style={ui.feedbackTextOk}>Exact order! All four transcripts unlocked above.</Text>
+                <Text style={ui.feedbackTextOk}>{loc.exactOrder}</Text>
               </View>
             )}
             <Pressable
@@ -406,14 +408,14 @@ export const Unit01Game: React.FC<Unit01GameProps> = ({ banner, onFinish }) => {
                 tapHaptic(ok ? 'success' : 'light');
               }}
             >
-              <Text style={ui.btnPrimaryText}>{orderState === 'ok' ? `${labels.next}: Flowchart` : labels.checkAnswer}</Text>
+              <Text style={ui.btnPrimaryText}>{orderState === 'ok' ? loc.nextFlow : labels.checkAnswer}</Text>
             </Pressable>
           </View>
         )}
 
         {step === 4 && (
           <View style={styles.body}>
-            <Text style={styles.title}>Branching Sentence Flowchart</Text>
+            <Text style={styles.title}>{loc.s4Title}</Text>
             <Pressable style={styles.flowOut} onPress={() => speakText(sentence)}>
               <Text style={styles.flowSentence}>{sentence}</Text>
               <IconVolume size={17} color={COLORS.foundations} />
@@ -443,7 +445,7 @@ export const Unit01Game: React.FC<Unit01GameProps> = ({ banner, onFinish }) => {
               ))}
             </View>
             <View style={styles.sectionBox}>
-              <Text style={styles.tag}>DISCOVERED {discovered.length}/12 COMBINATIONS</Text>
+              <Text style={styles.tag}>{loc.discoveredPrefix} {discovered.length}/12 {loc.discoveredSuffix}</Text>
               <View style={styles.discWrap}>
                 {discovered.map((d) => (
                   <View key={d} style={ui.badge}><Text style={ui.badgeText}>{d}</Text></View>
@@ -451,14 +453,14 @@ export const Unit01Game: React.FC<Unit01GameProps> = ({ banner, onFinish }) => {
               </View>
             </View>
             <Pressable style={[ui.btnPrimary, discovered.length < 4 && { opacity: 0.45 }]} disabled={discovered.length < 4} onPress={() => setStep(5)}>
-              <Text style={ui.btnPrimaryText}>Next: Live Mini-Dialogue</Text>
+              <Text style={ui.btnPrimaryText}>{loc.nextDialogue}</Text>
             </Pressable>
           </View>
         )}
 
         {step === 5 && (
           <View style={styles.body}>
-            <Text style={styles.title}>Speak your first conversation</Text>
+            <Text style={styles.title}>{loc.s5Title}</Text>
             <View style={styles.compareCard}>
               <AvatarSvg id="maya" size={48} />
               <View style={{ flex: 1 }}>
@@ -489,7 +491,7 @@ export const Unit01Game: React.FC<Unit01GameProps> = ({ banner, onFinish }) => {
             {roleStep > 0 && (
               <View style={ui.feedbackOk}>
                 <IconCheck size={14} color={COLORS.foundations} />
-                <Text style={ui.feedbackTextOk}>Maya: “Nice to meet you too! Let's try Unit 02 next.”</Text>
+                <Text style={ui.feedbackTextOk}>{loc.mayaReply}</Text>
               </View>
             )}
             <Pressable style={[ui.btnPrimary, roleStep === 0 && { opacity: 0.45 }]} disabled={roleStep === 0} onPress={onFinish}>

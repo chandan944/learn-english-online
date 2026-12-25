@@ -11,6 +11,7 @@ import {
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { DistanceSvg, PetSvg, type PetId } from '../../components/Visuals';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh01Locale } from '../../i18n/curriculum/ch01.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -36,6 +37,7 @@ export const Unit05Possessives: React.FC<{ banner?: ImageSourcePropType; onFinis
   banner,
   onFinish,
 }) => {
+  const { u05: loc } = useCh01Locale();
   const [stage, setStage] = useState(0);
   const [idx, setIdx] = useState(0);
   const [dist, setDist] = useState<'this' | 'that'>('this');
@@ -52,15 +54,15 @@ export const Unit05Possessives: React.FC<{ banner?: ImageSourcePropType; onFinis
         <View style={styles.bannerFrame}>
           <Image source={banner} style={styles.bannerImg} resizeMode="cover" />
           <View style={styles.bannerScrim}>
-            <Text style={styles.bannerKicker}>UNIT 05 · THINGS YOU HAVE</Text>
-            <Text style={styles.bannerTitle}>Possessives, This & That</Text>
+            <Text style={styles.bannerKicker}>{loc.bannerKicker}</Text>
+            <Text style={styles.bannerTitle}>{loc.bannerTitle}</Text>
           </View>
         </View>
       )}
 
       <View style={[ui.card, { gap: 12 }]}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-          {['5.1 All 7 Owners', '5.2 Near vs Far', '5.3 Gap-Fill (5)'].map((lbl, i) => (
+          {loc.tabs.map((lbl, i) => (
             <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
               <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
             </Pressable>
@@ -74,7 +76,7 @@ export const Unit05Possessives: React.FC<{ banner?: ImageSourcePropType; onFinis
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={styles.eyebrow}>{card.sub} {'->'} {card.pos}</Text>
                 <Text style={styles.title}>This is {card.pos} {card.noun}.</Text>
-                <Text style={ui.screenSub}>{card.rule}</Text>
+                <Text style={ui.screenSub}>{loc.ownerRules[card.sub as keyof typeof loc.ownerRules] ?? card.rule}</Text>
               </View>
               <Pressable onPress={() => speakText(`This is ${card.pos} ${card.noun}.`)}>
                 <IconVolume size={17} color={COLORS.town} />
@@ -97,7 +99,7 @@ export const Unit05Possessives: React.FC<{ banner?: ImageSourcePropType; onFinis
               ))}
             </View>
             <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-              <Text style={ui.btnPrimaryText}>Next: This vs That</Text>
+              <Text style={ui.btnPrimaryText}>{loc.nextDist}</Text>
             </Pressable>
           </View>
         )}
@@ -106,8 +108,8 @@ export const Unit05Possessives: React.FC<{ banner?: ImageSourcePropType; onFinis
           <View style={{ gap: 12 }}>
             <DistanceSvg mode={dist} />
             <View style={[styles.hero, { justifyContent: 'space-between' }]}>
-              <View>
-                <Text style={styles.eyebrow}>{dist === 'this' ? 'CLOSE TO YOU' : 'ACROSS THE ROOM'}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.eyebrow}>{dist === 'this' ? loc.closeToYou : loc.acrossRoom}</Text>
                 <Text style={styles.title}>
                   {dist === 'this' ? 'This is my notebook.' : 'That is my backpack.'}
                 </Text>
@@ -118,14 +120,14 @@ export const Unit05Possessives: React.FC<{ banner?: ImageSourcePropType; onFinis
             </View>
             <View style={styles.row}>
               <Pressable style={[styles.btnOpt, dist === 'this' && styles.active]} onPress={() => { setDist('this'); tapHaptic('light'); speakText('This is my notebook.'); }}>
-                <Text style={styles.posLbl}>This (near)</Text>
+                <Text style={styles.posLbl}>{loc.thisNear}</Text>
               </Pressable>
               <Pressable style={[styles.btnOpt, dist === 'that' && styles.active]} onPress={() => { setDist('that'); tapHaptic('light'); speakText('That is my backpack.'); }}>
-                <Text style={styles.posLbl}>That (far)</Text>
+                <Text style={styles.posLbl}>{loc.thatFar}</Text>
               </Pressable>
             </View>
             <Pressable style={ui.btnPrimary} onPress={() => setStage(2)}>
-              <Text style={ui.btnPrimaryText}>Next: 5-Question Gap-Fill</Text>
+              <Text style={ui.btnPrimaryText}>{loc.nextGaps}</Text>
             </Pressable>
           </View>
         )}
@@ -133,10 +135,10 @@ export const Unit05Possessives: React.FC<{ banner?: ImageSourcePropType; onFinis
         {stage === 2 && (
           <View style={{ gap: 12 }}>
             <View style={styles.rowBetween}>
-              <Text style={styles.eyebrow}>QUESTION {gIdx + 1}/{GAPS.length}</Text>
-              <Text style={styles.eyebrow}>SCORE {score}</Text>
+              <Text style={styles.eyebrow}>{loc.questionWord} {gIdx + 1}/{GAPS.length}</Text>
+              <Text style={styles.eyebrow}>{loc.scoreWord} {score}</Text>
             </View>
-            <Text style={styles.title}>Choose the possessive for ({gap.owner}):</Text>
+            <Text style={styles.title}>{loc.choosePoss} ({gap.owner}):</Text>
             <View style={styles.hero}>
               <PetSvg id={gIdx === 4 ? 'cat' : gIdx === 2 ? 'parrot' : 'dog'} size={64} />
               <Text style={styles.title}>This is {picked ?? '___'} {gap.noun}.</Text>
@@ -186,7 +188,7 @@ export const Unit05Possessives: React.FC<{ banner?: ImageSourcePropType; onFinis
               }}
             >
               <Text style={ui.btnPrimaryText}>
-                {gIdx < GAPS.length - 1 ? 'Next Question' : `Complete Unit 05 (${score}/${GAPS.length})`}
+                {gIdx < GAPS.length - 1 ? loc.nextQ : `${loc.completePrefix} (${score}/${GAPS.length})`}
               </Text>
             </Pressable>
           </View>

@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { IconVolume } from '../../components/Icons';
 import { ObjectSvg } from '../../components/ObjectSvg';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh01Locale } from '../../i18n/curriculum/ch01.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -18,6 +19,7 @@ const DETERMINER_PAIRS = [
 ];
 
 export const Unit08TheseThose: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const { u08: loc } = useCh01Locale();
   const [stage, setStage] = useState(0);
   const [dist, setDist] = useState<'near' | 'far'>('near');
   const [count, setCount] = useState<'one' | 'many'>('many');
@@ -34,7 +36,7 @@ export const Unit08TheseThose: React.FC<{ onFinish: () => void }> = ({ onFinish 
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['8.1 Matrix', '8.2 Plurals', '8.3 Mine/Yours', '8.4 Flowchart'].map((lbl, i) => (
+        {loc.tabs.map((lbl, i) => (
           <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
@@ -43,7 +45,7 @@ export const Unit08TheseThose: React.FC<{ onFinish: () => void }> = ({ onFinish 
 
       {stage === 0 && (
         <View style={{ gap: 12 }}>
-          <Text style={styles.title}>This / That / These / Those</Text>
+          <Text style={styles.title}>{loc.s0Title}</Text>
           <View style={styles.matrixStage}>
             <View style={{ flexDirection: 'row', gap: 6 }}>
               <ObjectSvg id="watch" size={58} />
@@ -52,59 +54,62 @@ export const Unit08TheseThose: React.FC<{ onFinish: () => void }> = ({ onFinish 
             <Text style={styles.bigLine}>{matrixLine}</Text>
             <Pressable style={ui.chip} onPress={() => speakText(matrixLine)}>
               <IconVolume size={13} color={COLORS.hobbies} />
-              <Text style={ui.chipText}>Speak</Text>
+              <Text style={ui.chipText}>{loc.speakBtn}</Text>
             </Pressable>
           </View>
           <View style={styles.row}>
             <Pressable style={[styles.btn, dist === 'near' && styles.active]} onPress={() => setDist('near')}>
-              <Text style={styles.btnText}>Near</Text>
+              <Text style={styles.btnText}>{loc.nearBtn}</Text>
             </Pressable>
             <Pressable style={[styles.btn, dist === 'far' && styles.active]} onPress={() => setDist('far')}>
-              <Text style={styles.btnText}>Far</Text>
+              <Text style={styles.btnText}>{loc.farBtn}</Text>
             </Pressable>
           </View>
           <View style={styles.row}>
             <Pressable style={[styles.btn, count === 'one' && styles.active]} onPress={() => setCount('one')}>
-              <Text style={styles.btnText}>1 item (is)</Text>
+              <Text style={styles.btnText}>{loc.oneItem}</Text>
             </Pressable>
             <Pressable style={[styles.btn, count === 'many' && styles.active]} onPress={() => setCount('many')}>
-              <Text style={styles.btnText}>2+ items (are)</Text>
+              <Text style={styles.btnText}>{loc.manyItems}</Text>
             </Pressable>
           </View>
           <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: Plural Spelling Rules</Text>
+            <Text style={ui.btnPrimaryText}>{loc.nextPlurals}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 1 && (
         <View style={{ gap: 10 }}>
-          <Text style={styles.title}>Plural Spelling Rules</Text>
-          {PLURALS.map((p) => (
-            <Pressable
-              key={p.rule}
-              style={styles.pluralCard}
-              onPress={() => {
-                tapHaptic('light');
-                speakText(`${p.from}. ${p.to}.`);
-              }}
-            >
-              <View>
-                <Text style={styles.eyebrow}>{p.rule} · {p.note}</Text>
-                <Text style={styles.bigLine}>{p.from} {'->'} {p.to}</Text>
-              </View>
-              <IconVolume size={16} color={COLORS.hobbies} />
-            </Pressable>
-          ))}
+          <Text style={styles.title}>{loc.s1Title}</Text>
+          {PLURALS.map((p, idx) => {
+            const pLoc = loc.pluralRules[idx] ?? p;
+            return (
+              <Pressable
+                key={p.rule}
+                style={styles.pluralCard}
+                onPress={() => {
+                  tapHaptic('light');
+                  speakText(`${p.from}. ${p.to}.`);
+                }}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.eyebrow}>{pLoc.rule} · {pLoc.note}</Text>
+                  <Text style={styles.bigLine}>{p.from} {'->'} {p.to}</Text>
+                </View>
+                <IconVolume size={16} color={COLORS.hobbies} />
+              </Pressable>
+            );
+          })}
           <Pressable style={ui.btnPrimary} onPress={() => setStage(2)}>
-            <Text style={ui.btnPrimaryText}>Next: Determiners vs Pronouns</Text>
+            <Text style={ui.btnPrimaryText}>{loc.nextDet}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 2 && (
         <View style={{ gap: 10 }}>
-          <Text style={styles.title}>“These are my books.” = “These books are mine.”</Text>
+          <Text style={styles.title}>{loc.s2Title}</Text>
           <View style={styles.grid2}>
             {DETERMINER_PAIRS.map(([a, b]) => (
               <Pressable key={a} style={styles.pairCard} onPress={() => speakText(`${a}. ${b}.`)}>
@@ -113,7 +118,7 @@ export const Unit08TheseThose: React.FC<{ onFinish: () => void }> = ({ onFinish 
             ))}
           </View>
           <Pressable style={ui.btnPrimary} onPress={() => setStage(3)}>
-            <Text style={ui.btnPrimaryText}>Next: Sentence Flowchart</Text>
+            <Text style={ui.btnPrimaryText}>{loc.nextFlow}</Text>
           </Pressable>
         </View>
       )}
@@ -146,7 +151,7 @@ export const Unit08TheseThose: React.FC<{ onFinish: () => void }> = ({ onFinish 
             ))}
           </View>
           <Pressable style={ui.btnPrimary} onPress={onFinish}>
-            <Text style={ui.btnPrimaryText}>Complete Unit 08 (All of Ch. 1!)</Text>
+            <Text style={ui.btnPrimaryText}>{loc.completeBtn}</Text>
           </Pressable>
         </View>
       )}

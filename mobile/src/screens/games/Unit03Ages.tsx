@@ -11,6 +11,8 @@ import {
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { AgeCakeSvg, FlagSvg, type CountryCode } from '../../components/Visuals';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh01Locale } from '../../i18n/curriculum/ch01.localized';
+import { useUnitLabels } from '../../i18n/curriculum/resolveLevel1';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -52,6 +54,8 @@ export const Unit03Ages: React.FC<{ banner?: ImageSourcePropType; onFinish: () =
   banner,
   onFinish,
 }) => {
+  const { u03: loc } = useCh01Locale();
+  const labels = useUnitLabels();
   const [stage, setStage] = useState(0);
   const [age, setAge] = useState(25);
   const [subject, setSubject] = useState<'I' | 'She' | 'They'>('I');
@@ -73,15 +77,15 @@ export const Unit03Ages: React.FC<{ banner?: ImageSourcePropType; onFinish: () =
         <View style={styles.bannerFrame}>
           <Image source={banner} style={styles.bannerImg} resizeMode="cover" />
           <View style={styles.bannerScrim}>
-            <Text style={styles.bannerKicker}>UNIT 03 · AGES & ORIGINS</Text>
-            <Text style={styles.bannerTitle}>Talking about yourself</Text>
+            <Text style={styles.bannerKicker}>{loc.bannerKicker}</Text>
+            <Text style={styles.bannerTitle}>{loc.bannerTitle}</Text>
           </View>
         </View>
       )}
 
       <View style={[ui.card, { gap: 12 }]}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-          {['3.1 Age Cake', '3.2 Numbers 1-100', '3.3 Stress (7)', '3.4 Origins'].map((lbl, idx) => (
+          {loc.tabs.map((lbl, idx) => (
             <Pressable key={lbl} style={[ui.chip, stage === idx && ui.chipActive]} onPress={() => setStage(idx)}>
               <Text style={[ui.chipText, stage === idx && ui.chipTextActive]}>{lbl}</Text>
             </Pressable>
@@ -95,7 +99,7 @@ export const Unit03Ages: React.FC<{ banner?: ImageSourcePropType; onFinish: () =
               <Text style={styles.bigLine}>{ageLine}</Text>
               <Pressable style={ui.chip} onPress={() => speakText(ageLine)}>
                 <IconVolume size={13} color={COLORS.questions} />
-                <Text style={ui.chipText}>Hear sentence</Text>
+                <Text style={ui.chipText}>{loc.hearSentence}</Text>
               </Pressable>
             </View>
 
@@ -104,7 +108,7 @@ export const Unit03Ages: React.FC<{ banner?: ImageSourcePropType; onFinish: () =
                 <Text style={styles.stepText}>- 1</Text>
               </Pressable>
               <View style={[styles.stepBtn, { flex: 1.6, backgroundColor: COLORS.canvas }]}>
-                <Text style={styles.heading}>{age} years old</Text>
+                <Text style={styles.heading}>{age} {loc.yearsOldSuffix}</Text>
               </View>
               <Pressable style={styles.stepBtn} onPress={() => { setAge((a) => Math.min(100, a + 1)); tapHaptic('light'); }}>
                 <Text style={styles.stepText}>+ 1</Text>
@@ -120,7 +124,7 @@ export const Unit03Ages: React.FC<{ banner?: ImageSourcePropType; onFinish: () =
             </View>
 
             <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-              <Text style={ui.btnPrimaryText}>Next: Numbers 1–100 Chart</Text>
+              <Text style={ui.btnPrimaryText}>{loc.nextNumbers}</Text>
             </Pressable>
           </View>
         )}
@@ -131,7 +135,7 @@ export const Unit03Ages: React.FC<{ banner?: ImageSourcePropType; onFinish: () =
               <Text style={styles.bigNum}>{activeNum[0]}</Text>
               <View style={{ flex: 1 }}>
                 <Text style={styles.heading}>{activeNum[1]}</Text>
-                <Text style={ui.screenSub}>Tap any number tile to hear it spoken clearly.</Text>
+                <Text style={ui.screenSub}>{loc.s1Sub}</Text>
               </View>
               <IconVolume size={17} color={COLORS.questions} />
             </View>
@@ -152,14 +156,14 @@ export const Unit03Ages: React.FC<{ banner?: ImageSourcePropType; onFinish: () =
               ))}
             </View>
             <Pressable style={ui.btnPrimary} onPress={() => setStage(2)}>
-              <Text style={ui.btnPrimaryText}>Next: 13 vs 30 Stress Lab</Text>
+              <Text style={ui.btnPrimaryText}>{loc.nextStress}</Text>
             </Pressable>
           </View>
         )}
 
         {stage === 2 && (
           <View style={{ gap: 10 }}>
-            <Text style={styles.heading}>All 7 Teen vs Ty Stress Pairs</Text>
+            <Text style={styles.heading}>{loc.s2Title}</Text>
             {STRESS.map((p) => (
               <View key={p.a} style={styles.row}>
                 {[
@@ -182,10 +186,12 @@ export const Unit03Ages: React.FC<{ banner?: ImageSourcePropType; onFinish: () =
 
             <View style={styles.quizCard}>
               <View style={styles.rowBetween}>
-                <Text style={styles.pillText}>Ear quiz ({qIdx + 1}/{AGE_QUIZ.length}): How old is {aq.name}?</Text>
+                <Text style={[styles.pillText, { flex: 1 }]}>
+                  {loc.earQuizPrefix} ({qIdx + 1}/{AGE_QUIZ.length}): {loc.howOldAsk} {aq.name}?
+                </Text>
                 <Pressable style={ui.chip} onPress={() => speakText(`${aq.name} is ${aq.target} years old.`)}>
                   <IconVolume size={12} color={COLORS.questions} />
-                  <Text style={ui.chipText}>Play</Text>
+                  <Text style={ui.chipText}>{loc.playBtn}</Text>
                 </Pressable>
               </View>
               <View style={styles.row}>
@@ -217,14 +223,14 @@ export const Unit03Ages: React.FC<{ banner?: ImageSourcePropType; onFinish: () =
                 >
                   <IconCheck size={14} color={COLORS.foundations} />
                   <Text style={ui.feedbackTextOk}>
-                    Correct ({aq.target})! {qIdx < AGE_QUIZ.length - 1 ? 'Tap for next ear check.' : 'All done!'}
+                    {loc.correctWord} ({aq.target})! {qIdx < AGE_QUIZ.length - 1 ? loc.tapNextEar : loc.allDone}
                   </Text>
                 </Pressable>
               )}
             </View>
 
             <Pressable style={ui.btnPrimary} onPress={() => setStage(3)}>
-              <Text style={ui.btnPrimaryText}>Next: Where Are You From?</Text>
+              <Text style={ui.btnPrimaryText}>{loc.nextOrigins}</Text>
             </Pressable>
           </View>
         )}
@@ -237,16 +243,16 @@ export const Unit03Ages: React.FC<{ banner?: ImageSourcePropType; onFinish: () =
                 <Text style={styles.heading}>{originLine}</Text>
                 <Pressable style={[ui.chip, { alignSelf: 'flex-start', marginTop: 6 }]} onPress={() => speakText(originLine)}>
                   <IconVolume size={13} color={COLORS.foundations} />
-                  <Text style={ui.chipText}>Speak</Text>
+                  <Text style={ui.chipText}>{loc.speakBtn}</Text>
                 </Pressable>
               </View>
             </View>
             <View style={styles.row}>
               <Pressable style={[styles.pillBtn, mode === 'from' && styles.pillOk]} onPress={() => setMode('from')}>
-                <Text style={styles.pillText}>from + Country</Text>
+                <Text style={styles.pillText}>{loc.fromCountry}</Text>
               </Pressable>
               <Pressable style={[styles.pillBtn, mode === 'nat' && styles.pillOk]} onPress={() => setMode('nat')}>
-                <Text style={styles.pillText}>Nationality</Text>
+                <Text style={styles.pillText}>{loc.nationalityLbl}</Text>
               </Pressable>
             </View>
             <View style={styles.grid3}>
@@ -261,11 +267,14 @@ export const Unit03Ages: React.FC<{ banner?: ImageSourcePropType; onFinish: () =
                 >
                   <FlagSvg code={o.code} width={48} height={32} />
                   <Text style={styles.numWord}>{o.country}</Text>
+                  {labels.sourceLang !== 'en' && (
+                    <Text style={styles.numWord}>{loc.countryLabels[o.code as keyof typeof loc.countryLabels]}</Text>
+                  )}
                 </Pressable>
               ))}
             </View>
             <Pressable style={ui.btnPrimary} onPress={onFinish}>
-              <Text style={ui.btnPrimaryText}>Complete Unit 03</Text>
+              <Text style={ui.btnPrimaryText}>{labels.finishUnit} 03</Text>
             </Pressable>
           </View>
         )}

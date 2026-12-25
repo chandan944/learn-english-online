@@ -12,6 +12,7 @@ import Svg, { Path } from 'react-native-svg';
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { PetSvg, type PetId } from '../../components/Visuals';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh01Locale } from '../../i18n/curriculum/ch01.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -63,6 +64,7 @@ export const Unit04FamilyPets: React.FC<{ banner?: ImageSourcePropType; onFinish
   banner,
   onFinish,
 }) => {
+  const { u04: loc } = useCh01Locale();
   const [stage, setStage] = useState(0);
   const [active, setActive] = useState<FamItem>(FAMILY[0]);
   const [pet, setPet] = useState(PETS[0]);
@@ -71,6 +73,8 @@ export const Unit04FamilyPets: React.FC<{ banner?: ImageSourcePropType; onFinish
   const [score, setScore] = useState(0);
 
   const q = PET_QUIZ[qIdx];
+  const activeFam = loc.family[active.id as keyof typeof loc.family];
+  const activePet = loc.pets[pet.id as keyof typeof loc.pets];
 
   return (
     <View style={styles.wrap}>
@@ -78,15 +82,15 @@ export const Unit04FamilyPets: React.FC<{ banner?: ImageSourcePropType; onFinish
         <View style={styles.bannerFrame}>
           <Image source={banner} style={styles.bannerImg} resizeMode="cover" />
           <View style={styles.bannerScrim}>
-            <Text style={styles.bannerKicker}>UNIT 04 · FAMILY & PETS</Text>
-            <Text style={styles.bannerTitle}>People & Animals</Text>
+            <Text style={styles.bannerKicker}>{loc.bannerKicker}</Text>
+            <Text style={styles.bannerTitle}>{loc.bannerTitle}</Text>
           </View>
         </View>
       )}
 
       <View style={[ui.card, { gap: 12 }]}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-          {['4.1 Tree (14)', '4.2 Pet Deck (8)', '4.3 Clue Quiz (4)'].map((lbl, idx) => (
+          {loc.tabs.map((lbl, idx) => (
             <Pressable key={lbl} style={[ui.chip, stage === idx && ui.chipActive]} onPress={() => setStage(idx)}>
               <Text style={[ui.chipText, stage === idx && ui.chipTextActive]}>{lbl}</Text>
             </Pressable>
@@ -128,8 +132,8 @@ export const Unit04FamilyPets: React.FC<{ banner?: ImageSourcePropType; onFinish
             </View>
 
             <View style={ui.feedbackOk}>
-              <Text style={ui.feedbackTextOk}>
-                {active.role}: {active.note}
+              <Text style={[ui.feedbackTextOk, { flex: 1, lineHeight: 20 }]}>
+                {active.role}{activeFam?.native ? ` (${activeFam.native})` : ''}: {activeFam?.note ?? active.note}
               </Text>
               <Pressable onPress={() => speakText(active.role)}>
                 <IconVolume size={16} color={COLORS.foundations} />
@@ -137,7 +141,7 @@ export const Unit04FamilyPets: React.FC<{ banner?: ImageSourcePropType; onFinish
             </View>
 
             <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-              <Text style={ui.btnPrimaryText}>Next: Pet Visual Gallery</Text>
+              <Text style={ui.btnPrimaryText}>{loc.nextPets}</Text>
             </Pressable>
           </View>
         )}
@@ -147,32 +151,38 @@ export const Unit04FamilyPets: React.FC<{ banner?: ImageSourcePropType; onFinish
             <View style={styles.hero}>
               <PetSvg id={pet.id} size={76} />
               <View style={{ flex: 1, gap: 2 }}>
-                <Text style={styles.eyebrow}>{pet.kind}</Text>
-                <Text style={styles.title}>{pet.label}</Text>
-                <Text style={ui.screenSub}>{pet.fact}</Text>
+                <Text style={styles.eyebrow}>{activePet?.kind ?? pet.kind}</Text>
+                <Text style={styles.title}>
+                  {pet.label}{activePet?.native ? ` · ${activePet.native}` : ''}
+                </Text>
+                <Text style={ui.screenSub}>{activePet?.fact ?? pet.fact}</Text>
               </View>
               <Pressable onPress={() => speakText(pet.label)}>
                 <IconVolume size={17} color={COLORS.routines} />
               </Pressable>
             </View>
             <View style={styles.grid4}>
-              {PETS.map((p) => (
-                <Pressable
-                  key={p.id}
-                  style={[styles.petTile, pet.id === p.id && styles.active]}
-                  onPress={() => {
-                    setPet(p);
-                    tapHaptic('light');
-                    speakText(`${p.label}. ${p.fact}`);
-                  }}
-                >
-                  <PetSvg id={p.id} size={50} />
-                  <Text style={styles.tText}>{p.label}</Text>
-                </Pressable>
-              ))}
+              {PETS.map((p) => {
+                const pLoc = loc.pets[p.id as keyof typeof loc.pets];
+                return (
+                  <Pressable
+                    key={p.id}
+                    style={[styles.petTile, pet.id === p.id && styles.active]}
+                    onPress={() => {
+                      setPet(p);
+                      tapHaptic('light');
+                      speakText(`${p.label}. ${p.fact}`);
+                    }}
+                  >
+                    <PetSvg id={p.id} size={50} />
+                    <Text style={styles.tText}>{p.label}</Text>
+                    {pLoc?.native && <Text style={[styles.tText, { fontSize: 9, color: COLORS.inkSecondary }]} numberOfLines={1}>{pLoc.native}</Text>}
+                  </Pressable>
+                );
+              })}
             </View>
             <Pressable style={ui.btnPrimary} onPress={() => setStage(2)}>
-              <Text style={ui.btnPrimaryText}>Next: Clue Match Quiz</Text>
+              <Text style={ui.btnPrimaryText}>{loc.nextQuiz}</Text>
             </Pressable>
           </View>
         )}
@@ -180,14 +190,15 @@ export const Unit04FamilyPets: React.FC<{ banner?: ImageSourcePropType; onFinish
         {stage === 2 && (
           <View style={{ gap: 12 }}>
             <View style={styles.rowBetween}>
-              <Text style={styles.eyebrow}>CLUE {qIdx + 1}/{PET_QUIZ.length}</Text>
-              <Text style={styles.eyebrow}>SCORE {score}</Text>
+              <Text style={styles.eyebrow}>{loc.clueWord} {qIdx + 1}/{PET_QUIZ.length}</Text>
+              <Text style={styles.eyebrow}>{loc.scoreWord} {score}</Text>
             </View>
-            <Text style={styles.title}>“{q.clue}”</Text>
+            <Text style={styles.title}>“{loc.petQuizClues[qIdx] ?? q.clue}”</Text>
             <View style={styles.grid2}>
               {q.opts.map((id) => {
                 const ok = picked === id && id === q.target;
                 const bad = picked === id && id !== q.target;
+                const pLoc = loc.pets[id as keyof typeof loc.pets];
                 return (
                   <Pressable
                     key={id}
@@ -205,7 +216,10 @@ export const Unit04FamilyPets: React.FC<{ banner?: ImageSourcePropType; onFinish
                     }}
                   >
                     <PetSvg id={id} size={74} />
-                    <Text style={styles.tText}>{PETS.find((p) => p.id === id)?.label}</Text>
+                    <Text style={styles.tText}>
+                      {PETS.find((p) => p.id === id)?.label}
+                      {pLoc?.native ? ` (${pLoc.native})` : ''}
+                    </Text>
                   </Pressable>
                 );
               })}
@@ -214,7 +228,7 @@ export const Unit04FamilyPets: React.FC<{ banner?: ImageSourcePropType; onFinish
               <View style={picked === q.target ? ui.feedbackOk : ui.feedbackWarn}>
                 <IconCheck size={14} color={picked === q.target ? COLORS.foundations : COLORS.questions} />
                 <Text style={picked === q.target ? ui.feedbackTextOk : ui.feedbackTextWarn}>
-                  Answer: {PETS.find((p) => p.id === q.target)?.label}
+                  {loc.answerPrefix} {PETS.find((p) => p.id === q.target)?.label}
                 </Text>
               </View>
             )}
@@ -231,7 +245,7 @@ export const Unit04FamilyPets: React.FC<{ banner?: ImageSourcePropType; onFinish
               }}
             >
               <Text style={ui.btnPrimaryText}>
-                {qIdx < PET_QUIZ.length - 1 ? 'Next Clue' : `Complete Unit 04 (${score}/${PET_QUIZ.length})`}
+                {qIdx < PET_QUIZ.length - 1 ? loc.nextClue : `${loc.completePrefix} (${score}/${PET_QUIZ.length})`}
               </Text>
             </Pressable>
           </View>
