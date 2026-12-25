@@ -10,7 +10,10 @@ export type KidsLessonId =
   | 'weather_nature'
   | 'vehicles'
   | 'sight_words'
-  | 'stories';
+  | 'stories'
+  | 'emotions'
+  | 'days_seasons'
+  | 'jobs_helpers';
 
 export type KidsGameId =
   | 'odd_one_out'
@@ -168,7 +171,10 @@ export const KIDS_STEPS: KidsStepSpec[] = [
   { id: 'weather_nature', num: '09', title: 'Weather & Nature', shortDesc: '12 sky, seasons and garden cards', color: '#0EA5E9', soft: '#E0F2FE', gameId: 'magic_garden' },
   { id: 'vehicles', num: '10', title: 'Rides & Space', shortDesc: '10 fast cars, trains, boats & rockets', color: '#DC2626', soft: '#FEE2E2', gameId: 'rocket_launch' },
   { id: 'sight_words', num: '11', title: 'First Sight Words', shortDesc: '16 high-frequency words & easy actions', color: '#9333EA', soft: '#F3E8FF', gameId: 'spell_word' },
-  { id: 'stories', num: '12', title: 'Picture Stories', shortDesc: '10 read-along short visual storybooks', color: '#4F46E5', soft: '#EEF2FF', gameId: 'balloon_pop' },
+  { id: 'stories', num: '12', title: 'Picture Stories', shortDesc: '12 read-along short visual storybooks', color: '#4F46E5', soft: '#EEF2FF', gameId: 'balloon_pop' },
+  { id: 'emotions', num: '13', title: 'Feelings & Kindness', shortDesc: '10 friendly feelings & magic polite words', color: '#DB2777', soft: '#FCE7F3', gameId: 'peekaboo' },
+  { id: 'days_seasons', num: '14', title: 'Days & Seasons', shortDesc: 'All 7 weekdays and 4 seasonal scenes', color: '#0284C7', soft: '#E0F2FE', gameId: 'weather_pick' },
+  { id: 'jobs_helpers', num: '15', title: 'Community Helpers', shortDesc: '8 everyday heroes helping everyone', color: '#16A34A', soft: '#DCFCE7', gameId: 'odd_one_out' },
 ];
 
 export const KIDS_GAMES: KidsGameSpec[] = [
@@ -464,6 +470,12 @@ export const KIDS_ANIMALS: KidsAnimalEntry[] = [
   { id: 'turtle', name: 'Turtle', sound: 'Snap slowly!', fact: 'Carries its cozy round shell everywhere.', color: '#15803D', bg: '#DCFCE7' },
   { id: 'butterfly', name: 'Butterfly', sound: 'Flutter!', fact: 'Flies quietly on bright rainbow wings.', color: '#DB2777', bg: '#FCE7F3' },
   { id: 'octopus', name: 'Octopus', sound: 'Squish! Swim!', fact: 'Smart pink sea friend with eight curling arms.', color: '#E11D48', bg: '#FFE4E6' },
+  { id: 'cat', name: 'Cat', sound: 'Meow! Purr!', fact: 'Soft whiskers help kitty walk quietly at night.', color: '#7C3AED', bg: '#EDE9FE' },
+  { id: 'bear', name: 'Bear', sound: 'Growl! Hug!', fact: 'Strong brown forest bear who loves sweet honey.', color: '#92400E', bg: '#FEF3C7' },
+  { id: 'horse', name: 'Horse', sound: 'Neigh! Gallop!', fact: 'Runs fast across sunny green meadows.', color: '#B45309', bg: '#FFEDD5' },
+  { id: 'sheep', name: 'Sheep', sound: 'Baa! Baa!', fact: 'Wears a warm fluffy white coat of wool.', color: '#475569', bg: '#F1F5F9' },
+  { id: 'fox', name: 'Fox', sound: 'Yip! Tip-toe!', fact: 'Clever orange forest friend with bushy tail.', color: '#EA580C', bg: '#FFEDD5' },
+  { id: 'dolphin', name: 'Dolphin', sound: 'Click! Splash!', fact: 'Leaps joyfully above bright blue ocean waves.', color: '#0284C7', bg: '#E0F2FE' },
 ];
 
 export const KIDS_FOOD: KidsFoodEntry[] = [
@@ -483,6 +495,10 @@ export const KIDS_FOOD: KidsFoodEntry[] = [
   { id: 'donut', name: 'Donut', taste: 'Sprinkle Treat', sentence: 'Pink frosted ring topped with tiny stars.', color: '#EC4899', bg: '#FCE7F3' },
   { id: 'egg', name: 'Egg', taste: 'Morning Energy', sentence: 'Sunny yellow yolk in a warm pan.', color: '#CA8A04', bg: '#FEF9C3' },
   { id: 'carrot', name: 'Carrot', taste: 'Orange Crunch', sentence: 'Crunchy carrots keep eyes sharp.', color: '#EA580C', bg: '#FFEDD5' },
+  { id: 'bread', name: 'Bread', taste: 'Warm & Soft', sentence: 'Fresh baked loaf for breakfast toast.', color: '#B45309', bg: '#FEF3C7' },
+  { id: 'cheese', name: 'Cheese', taste: 'Savory Yellow', sentence: 'Tasty yellow wedge made from fresh milk.', color: '#CA8A04', bg: '#FEF9C3' },
+  { id: 'broccoli', name: 'Broccoli', taste: 'Green Veggie', sentence: 'Little green trees give strong body power!', color: '#16A34A', bg: '#DCFCE7' },
+  { id: 'corn', name: 'Sweet Corn', taste: 'Golden Crunch', sentence: 'Bright yellow kernels wrapped in green leaves.', color: '#D97706', bg: '#FEF9C3' },
 ];
 
 export const KIDS_OPPOSITES: KidsOppositeEntry[] = [
@@ -571,6 +587,14 @@ export const KIDS_SPELL_PUZZLES: KidsSpellPuzzle[] = [
   { word: 'OWL', prefix: '', suffix: 'WL', missing: 'O', options: ['A', 'E', 'O', 'U'], abcLetter: 'O' },
   { word: 'STAR', prefix: 'ST', suffix: 'R', missing: 'A', options: ['A', 'E', 'I', 'O'], abcLetter: 'S' },
   { word: 'MOON', prefix: 'M', suffix: 'ON', missing: 'O', options: ['A', 'I', 'O', 'U'], abcLetter: 'M' },
+  { word: 'FOX', prefix: 'F', suffix: 'X', missing: 'O', options: ['A', 'E', 'O', 'U'], abcLetter: 'B' },
+  { word: 'BEAR', prefix: 'B', suffix: 'AR', missing: 'E', options: ['A', 'E', 'I', 'O'], abcLetter: 'B' },
+  { word: 'FROG', prefix: 'FR', suffix: 'G', missing: 'O', options: ['A', 'O', 'U', 'I'], abcLetter: 'F' },
+  { word: 'DUCK', prefix: 'D', suffix: 'CK', missing: 'U', options: ['A', 'E', 'I', 'U'], abcLetter: 'D' },
+  { word: 'CAKE', prefix: 'C', suffix: 'KE', missing: 'A', options: ['A', 'I', 'O', 'U'], abcLetter: 'C' },
+  { word: 'MILK', prefix: 'M', suffix: 'LK', missing: 'I', options: ['A', 'E', 'I', 'O'], abcLetter: 'J' },
+  { word: 'KITE', prefix: 'K', suffix: 'TE', missing: 'I', options: ['A', 'E', 'I', 'U'], abcLetter: 'K' },
+  { word: 'NEST', prefix: 'N', suffix: 'ST', missing: 'E', options: ['A', 'E', 'I', 'O'], abcLetter: 'N' },
 ];
 
 export const KIDS_WEATHER_SCENARIOS: KidsWeatherScenario[] = [
@@ -807,4 +831,72 @@ export const KIDS_STORIES: KidsStoryEntry[] = [
     options: ['Cows', 'Owls', 'Whales'],
     answer: 'Cows',
   },
+  {
+    id: 'story11',
+    title: 'Barnaby Bear’s Honey Cake',
+    themeColor: '#D97706',
+    themeSoft: '#FEF3C7',
+    lines: [
+      'Today is Barnaby bear’s happy birthday!',
+      'He bakes a soft cake with sweet golden honey.',
+      'One tall yellow candle glows warmly on top.',
+      'All his woodland friends sing and clap hands!',
+    ],
+    question: 'What sweet treat does Barnaby put in the cake?',
+    options: ['Honey', 'Pepper', 'Ice'],
+    answer: 'Honey',
+  },
+  {
+    id: 'story12',
+    title: 'Captain Dolphin’s Race',
+    themeColor: '#0284C7',
+    themeSoft: '#E0F2FE',
+    lines: [
+      'Bright morning waves sparkle on the wide blue sea.',
+      'Captain dolphin leaps high over a silver crest.',
+      'Click, splash! Three friendly turtles cheer loudly.',
+      'Everyone celebrates safely on the sunny beach!',
+    ],
+    question: 'Who leaps high over the blue wave?',
+    options: ['Dolphin', 'Elephant', 'Lion'],
+    answer: 'Dolphin',
+  },
+];
+
+export const KIDS_EMOTIONS: KidsThemedCard[] = [
+  { id: 'happy', name: 'Happy', tag: 'Feeling', sentence: 'I feel happy when playing with friends!', color: '#CA8A04', bg: '#FEF9C3' },
+  { id: 'excited', name: 'Excited', tag: 'Feeling', sentence: 'I am so excited for story time!', color: '#EA580C', bg: '#FFEDD5' },
+  { id: 'surprised', name: 'Surprised', tag: 'Feeling', sentence: 'What a big birthday surprise!', color: '#D97706', bg: '#FEF3C7' },
+  { id: 'shy', name: 'Shy', tag: 'Feeling', sentence: 'Sometimes meeting someone new feels a bit shy.', color: '#DB2777', bg: '#FCE7F3' },
+  { id: 'sleepy', name: 'Sleepy', tag: 'Feeling', sentence: 'Yawn! Bedtime story makes me sleepy.', color: '#4F46E5', bg: '#EEF2FF' },
+  { id: 'brave', name: 'Brave', tag: 'Strength', sentence: 'Trying new English words makes you brave!', color: '#16A34A', bg: '#DCFCE7' },
+  { id: 'please', name: 'Please', tag: 'Magic Word', sentence: 'Say please politely whenever you ask.', color: '#0F766E', bg: '#CCFBF1' },
+  { id: 'thank_you', name: 'Thank You', tag: 'Magic Word', sentence: 'Thank you warms a helper’s heart.', color: '#E11D48', bg: '#FFE4E6' },
+  { id: 'sorry', name: 'I Am Sorry', tag: 'Kindness', sentence: 'Say sorry gently if a mistake happens.', color: '#0284C7', bg: '#E0F2FE' },
+  { id: 'share', name: 'Share', tag: 'Kindness', sentence: 'Sharing toys makes playtime double the fun!', color: '#7C3AED', bg: '#EDE9FE' },
+];
+
+export const KIDS_DAYS_SEASONS: KidsThemedCard[] = [
+  { id: 'spring', name: 'Spring', tag: 'Season', sentence: 'Pink flowers bloom and butterflies wake up.', color: '#16A34A', bg: '#DCFCE7' },
+  { id: 'summer', name: 'Summer', tag: 'Season', sentence: 'Warm sunshine invites swimming and ice cream.', color: '#CA8A04', bg: '#FEF9C3' },
+  { id: 'autumn', name: 'Autumn', tag: 'Season', sentence: 'Orange leaves drift down in crisp breeze.', color: '#EA580C', bg: '#FFEDD5' },
+  { id: 'winter', name: 'Winter', tag: 'Season', sentence: 'Snowmen smile inside scarves when snow falls.', color: '#0284C7', bg: '#E0F2FE' },
+  { id: 'monday', name: 'Monday', tag: 'Day 1', sentence: 'Fresh Monday starts our learning week!', color: '#2563EB', bg: '#EFF6FF' },
+  { id: 'tuesday', name: 'Tuesday', tag: 'Day 2', sentence: 'Tuesday is great for reading picture words.', color: '#7C3AED', bg: '#EDE9FE' },
+  { id: 'wednesday', name: 'Wednesday', tag: 'Day 3', sentence: 'Midweek Wednesday brings new science fun!', color: '#0F766E', bg: '#CCFBF1' },
+  { id: 'thursday', name: 'Thursday', tag: 'Day 4', sentence: 'Thursday is perfect for music and games.', color: '#D97706', bg: '#FEF3C7' },
+  { id: 'friday', name: 'Friday', tag: 'Day 5', sentence: 'Happy Friday celebrates our school week!', color: '#DB2777', bg: '#FCE7F3' },
+  { id: 'saturday', name: 'Saturday', tag: 'Weekend', sentence: 'Sunny Saturday is time for family park trips.', color: '#16A34A', bg: '#DCFCE7' },
+  { id: 'sunday', name: 'Sunday', tag: 'Weekend', sentence: 'Peaceful Sunday helps us rest and read stories.', color: '#EA580C', bg: '#FFEDD5' },
+];
+
+export const KIDS_HELPERS: KidsThemedCard[] = [
+  { id: 'doctor', name: 'Doctor', tag: 'Health Helper', sentence: 'Kind doctors help keep our bodies strong.', color: '#E11D48', bg: '#FFE4E6' },
+  { id: 'firefighter', name: 'Firefighter', tag: 'Safety Hero', sentence: 'Brave firefighters rush to put out fires.', color: '#DC2626', bg: '#FEE2E2' },
+  { id: 'teacher', name: 'Teacher', tag: 'School Helper', sentence: 'Teachers help children read, count, and grow.', color: '#16A34A', bg: '#DCFCE7' },
+  { id: 'pilot', name: 'Pilot', tag: 'Sky Traveler', sentence: 'Airplane pilots fly families safely across clouds.', color: '#0284C7', bg: '#E0F2FE' },
+  { id: 'chef', name: 'Chef', tag: 'Food Maker', sentence: 'Chefs cook yummy warm meals for everyone.', color: '#64748B', bg: '#F1F5F9' },
+  { id: 'astronaut', name: 'Astronaut', tag: 'Space Explorer', sentence: 'Astronauts explore stars and the glowing moon!', color: '#4F46E5', bg: '#EEF2FF' },
+  { id: 'farmer', name: 'Farmer', tag: 'Food Grower', sentence: 'Farmers grow crisp vegetables and sweet fruits.', color: '#CA8A04', bg: '#FEF9C3' },
+  { id: 'artist', name: 'Artist', tag: 'Creator', sentence: 'Artists paint colorful pictures for the world!', color: '#9333EA', bg: '#F3E8FF' },
 ];

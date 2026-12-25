@@ -31,8 +31,11 @@ import {
   KIDS_ANIMALS,
   KIDS_BODY_CLOTHES,
   KIDS_COLORS_SHAPES,
+  KIDS_DAYS_SEASONS,
+  KIDS_EMOTIONS,
   KIDS_FOOD,
   KIDS_GAMES,
+  KIDS_HELPERS,
   KIDS_NUMBERS,
   KIDS_OPPOSITES,
   KIDS_PHONICS,
@@ -1177,6 +1180,75 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
           </View>
         )}
 
+        {step.id === 'emotions' && (
+          <View style={styles.grid2Col}>
+            {KIDS_EMOTIONS.map((item) => (
+              <Pressable
+                key={item.id}
+                style={[styles.csTile, { borderColor: item.color, backgroundColor: item.bg }]}
+                onPress={() => {
+                  tapHaptic('light');
+                  speakText(`${item.name}. ${item.sentence}`);
+                }}
+              >
+                <KidsThemedVisualSvg kind="feeling" itemId={item.id} size={58} />
+                <Text style={styles.cardTitle}>{item.name}</Text>
+                <Text style={styles.csSub}>{item.tag}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+
+        {step.id === 'days_seasons' && (
+          <View style={{ gap: 10 }}>
+            {KIDS_DAYS_SEASONS.map((item) => (
+              <Pressable
+                key={item.id}
+                style={[ui.card, styles.animalCard, { backgroundColor: item.bg, borderColor: item.color }]}
+                onPress={() => {
+                  tapHaptic('light');
+                  speakText(`${item.name}. ${item.sentence}`);
+                }}
+              >
+                <KidsThemedVisualSvg kind="season" itemId={item.id} size={58} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <View style={styles.rowBetween}>
+                    <Text style={styles.cardTitle}>{item.name}</Text>
+                    <Text style={[styles.soundQuote, { color: item.color }]}>{item.tag}</Text>
+                  </View>
+                  <Text style={styles.subText}>{item.sentence}</Text>
+                </View>
+                <IconVolume size={18} color={item.color} />
+              </Pressable>
+            ))}
+          </View>
+        )}
+
+        {step.id === 'jobs_helpers' && (
+          <View style={{ gap: 10 }}>
+            {KIDS_HELPERS.map((item) => (
+              <Pressable
+                key={item.id}
+                style={[ui.card, styles.animalCard, { backgroundColor: item.bg, borderColor: item.color }]}
+                onPress={() => {
+                  tapHaptic('light');
+                  speakText(`${item.name}. ${item.sentence}`);
+                }}
+              >
+                <KidsThemedVisualSvg kind="helper" itemId={item.id} size={62} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <View style={styles.rowBetween}>
+                    <Text style={styles.cardTitle}>{item.name}</Text>
+                    <Text style={[styles.soundQuote, { color: item.color }]}>{item.tag}</Text>
+                  </View>
+                  <Text style={styles.subText}>{item.sentence}</Text>
+                </View>
+                <IconVolume size={18} color={item.color} />
+              </Pressable>
+            ))}
+          </View>
+        )}
+
         <View style={styles.lessonFooter}>
           <Pressable
             style={[ui.btnSecondary, { flex: 1 }]}
@@ -1285,7 +1357,7 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
             />
           </View>
 
-          <Text style={styles.sectionLabel}>12-STEP KIDS LEARNING PATH</Text>
+          <Text style={styles.sectionLabel}>15-STEP KIDS LEARNING PATH</Text>
         </View>
       }
       renderItem={({ item: step, index: idx }) => {
