@@ -87,6 +87,19 @@ export const KidsStepBannerSvg: React.FC<{
             <Path d="M45 20 A12 12 0 1 0 53 39 A9 9 0 0 1 45 20 Z" fill="#4F46E5" />
           </G>
         );
+      case 'body_clothes':
+        return <KidsThemedVisualSvg kind="body" itemId="shirt" size={64} />;
+      case 'weather_nature':
+        return <KidsThemedVisualSvg kind="weather" itemId="rainbow" size={64} />;
+      case 'vehicles':
+        return <KidsThemedVisualSvg kind="vehicle" itemId="rocket" size={64} />;
+      case 'sight_words':
+        return (
+          <G>
+            <Rect x="10" y="16" width="44" height="32" rx="8" fill="#9333EA" stroke="#581C87" strokeWidth="2" />
+            <SvgText x="32" y="36" fontSize="13" fontWeight="bold" fill="#FFFFFF" textAnchor="middle">SEE</SvgText>
+          </G>
+        );
       case 'stories':
         return (
           <G>
@@ -144,15 +157,7 @@ export const KidsAbcPictureSvg: React.FC<{
       case 'F':
         return <KidsAnimalSvg animalId="frog" size={64} />;
       case 'G':
-        return (
-          <G>
-            <Polygon points="26,53 29,22 37,22 40,53" fill="#FDE047" stroke="#A16207" strokeWidth="2" />
-            <Ellipse cx="34" cy="18" rx="9" ry="6" fill="#FACC15" stroke="#A16207" strokeWidth="2" />
-            <Circle cx="32" cy="32" r="2.8" fill="#B45309" />
-            <Circle cx="35" cy="42" r="2.8" fill="#B45309" />
-            <Circle cx="36" cy="17" r="1.8" fill="#0F172A" />
-          </G>
-        );
+        return <KidsAnimalSvg animalId="giraffe" size={64} />;
       case 'H':
         return (
           <G>
@@ -212,15 +217,7 @@ export const KidsAbcPictureSvg: React.FC<{
           </G>
         );
       case 'R':
-        return (
-          <G>
-            <Path d="M32 10 C42 20 42 36 38 44 H26 C22 36 22 20 32 10 Z" fill="#F8FAFC" stroke="#DC2626" strokeWidth="2" />
-            <Circle cx="32" cy="27" r="5" fill="#38BDF8" stroke="#0369A1" strokeWidth="1.6" />
-            <Polygon points="25,38 16,47 26,44" fill="#EF4444" />
-            <Polygon points="39,38 48,47 38,44" fill="#EF4444" />
-            <Polygon points="28,44 36,44 32,56" fill="#F59E0B" />
-          </G>
-        );
+        return <KidsThemedVisualSvg kind="vehicle" itemId="rocket" size={64} />;
       case 'S':
         return (
           <G>
@@ -235,16 +232,7 @@ export const KidsAbcPictureSvg: React.FC<{
           </G>
         );
       case 'T':
-        return (
-          <G>
-            <Rect x="14" y="20" width="32" height="22" rx="4" fill="#0284C7" stroke="#0C4A6E" strokeWidth="2" />
-            <Rect x="20" y="12" width="8" height="8" fill="#0F172A" />
-            <Rect x="20" y="25" width="20" height="9" rx="2" fill="#BAE6FD" />
-            <Circle cx="21" cy="45" r="5" fill="#1E293B" />
-            <Circle cx="39" cy="45" r="5" fill="#1E293B" />
-            <Polygon points="46,35 54,42 46,42" fill="#EF4444" />
-          </G>
-        );
+        return <KidsThemedVisualSvg kind="vehicle" itemId="train" size={64} />;
       case 'U':
         return (
           <G>
@@ -306,6 +294,40 @@ export const KidsCountingVisualSvg: React.FC<{
   width?: number;
   height?: number;
 }> = ({ count, color = '#0284C7', width = 180, height = 74 }) => {
+  // Show tens blocks cleanly for >= 30, or individual dot counters for 1..20
+  if (count >= 30) {
+    const tens = Math.min(10, Math.round(count / 10));
+    const blocks = Array.from({ length: tens }, (_, i) => i);
+    return (
+      <Svg width={width} height={height} viewBox="0 0 180 74">
+        {blocks.map((idx) => (
+          <G key={idx}>
+            <Rect
+              x={8 + idx * 16.5}
+              y={14}
+              width={12}
+              height={46}
+              rx={3}
+              fill={color}
+              stroke="#FFFFFF"
+              strokeWidth={1.5}
+            />
+            <SvgText
+              x={14 + idx * 16.5}
+              y={41}
+              fontSize="7"
+              fontWeight="bold"
+              fill="#FFFFFF"
+              textAnchor="middle"
+            >
+              10
+            </SvgText>
+          </G>
+        ))}
+      </Svg>
+    );
+  }
+
   const safeCount = Math.max(1, Math.min(20, count));
   const cols = 5;
   const rows = Math.ceil(safeCount / cols);
@@ -405,8 +427,22 @@ export const KidsColorShapeSvg: React.FC<{
             <Path d="M26 36 Q32 40 38 36" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
           </G>
         );
+      case 'crescent':
+        return (
+          <G>
+            <Path d="M39 12 A20 20 0 1 0 51 43 A15 15 0 0 1 39 12 Z" fill={hex} stroke="#1E293B" strokeWidth="2" strokeLinejoin="round" />
+          </G>
+        );
+      case 'hexagon':
+        return (
+          <G>
+            <Polygon points="21,13 43,13 54,32 43,51 21,51 10,32" fill={hex} stroke="#1E293B" strokeWidth="2" strokeLinejoin="round" />
+            <Circle cx="26" cy="29" r="2" fill="#FFFFFF" />
+            <Circle cx="38" cy="29" r="2" fill="#FFFFFF" />
+            <Path d="M27 36 Q32 40 37 36" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
+          </G>
+        );
       default:
-        // Color paint splash swatch
         return (
           <G>
             <Path d="M18 22 C24 11 43 12 49 24 C55 34 49 49 36 51 C21 53 11 42 14 31 C15 27 16 25 18 22 Z" fill={hex} stroke="#1E293B" strokeWidth="2" />
@@ -547,6 +583,73 @@ export const KidsAnimalSvg: React.FC<{
             <Circle cx="32" cy="41" r="2.3" fill="#EC4899" />
           </G>
         );
+      case 'tiger':
+        return (
+          <G>
+            <Circle cx="20" cy="20" r="5" fill="#F97316" />
+            <Circle cx="44" cy="20" r="5" fill="#F97316" />
+            <Circle cx="32" cy="34" r="15" fill="#FB923C" stroke="#9A3412" strokeWidth="2" />
+            <Line x1="19" y1="31" x2="25" y2="31" stroke="#0F172A" strokeWidth="2.5" />
+            <Line x1="39" y1="31" x2="45" y2="31" stroke="#0F172A" strokeWidth="2.5" />
+            <Line x1="32" y1="20" x2="32" y2="26" stroke="#0F172A" strokeWidth="2.5" />
+            <Circle cx="27" cy="33" r="1.8" fill="#0F172A" />
+            <Circle cx="37" cy="33" r="1.8" fill="#0F172A" />
+          </G>
+        );
+      case 'giraffe':
+        return (
+          <G>
+            <Polygon points="26,53 29,22 37,22 40,53" fill="#FDE047" stroke="#A16207" strokeWidth="2" />
+            <Ellipse cx="34" cy="18" rx="9" ry="6" fill="#FACC15" stroke="#A16207" strokeWidth="2" />
+            <Circle cx="32" cy="32" r="2.8" fill="#B45309" />
+            <Circle cx="35" cy="42" r="2.8" fill="#B45309" />
+            <Circle cx="36" cy="17" r="1.8" fill="#0F172A" />
+          </G>
+        );
+      case 'panda':
+        return (
+          <G>
+            <Circle cx="19" cy="20" r="6" fill="#0F172A" />
+            <Circle cx="45" cy="20" r="6" fill="#0F172A" />
+            <Circle cx="32" cy="34" r="16" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2" />
+            <Ellipse cx="25" cy="32" rx="4" ry="5" fill="#0F172A" />
+            <Ellipse cx="39" cy="32" rx="4" ry="5" fill="#0F172A" />
+            <Circle cx="25" cy="31" r="1.4" fill="#FFFFFF" />
+            <Circle cx="39" cy="31" r="1.4" fill="#FFFFFF" />
+            <Ellipse cx="32" cy="40" rx="3" ry="2" fill="#0F172A" />
+          </G>
+        );
+      case 'turtle':
+        return (
+          <G>
+            <Path d="M16 40 C16 21 46 21 46 40 Z" fill="#15803D" stroke="#14532D" strokeWidth="2" />
+            <Circle cx="50" cy="35" r="5" fill="#4ADE80" stroke="#15803D" strokeWidth="1.8" />
+            <Line x1="22" y1="40" x2="22" y2="49" stroke="#4ADE80" strokeWidth="4" strokeLinecap="round" />
+            <Line x1="40" y1="40" x2="40" y2="49" stroke="#4ADE80" strokeWidth="4" strokeLinecap="round" />
+          </G>
+        );
+      case 'butterfly':
+        return (
+          <G>
+            <Circle cx="20" cy="24" r="9" fill="#F472B6" stroke="#9D174D" strokeWidth="1.8" />
+            <Circle cx="44" cy="24" r="9" fill="#F472B6" stroke="#9D174D" strokeWidth="1.8" />
+            <Circle cx="22" cy="40" r="7" fill="#A855F7" stroke="#581C87" strokeWidth="1.8" />
+            <Circle cx="42" cy="40" r="7" fill="#A855F7" stroke="#581C87" strokeWidth="1.8" />
+            <Rect x="30" y="18" width="4" height="28" rx="2" fill="#1E293B" />
+          </G>
+        );
+      case 'octopus':
+        return (
+          <G>
+            <Circle cx="32" cy="24" r="12" fill="#EC4899" stroke="#9D174D" strokeWidth="2" />
+            <Path d="M22 33 Q14 42 18 50" fill="none" stroke="#EC4899" strokeWidth="4" strokeLinecap="round" />
+            <Path d="M29 35 Q26 44 28 52" fill="none" stroke="#EC4899" strokeWidth="4" strokeLinecap="round" />
+            <Path d="M35 35 Q38 44 36 52" fill="none" stroke="#EC4899" strokeWidth="4" strokeLinecap="round" />
+            <Path d="M42 33 Q50 42 46 50" fill="none" stroke="#EC4899" strokeWidth="4" strokeLinecap="round" />
+            <Circle cx="28" cy="24" r="2" fill="#FFFFFF" />
+            <Circle cx="36" cy="24" r="2" fill="#FFFFFF" />
+          </G>
+        );
       case 'puppy':
       default:
         return (
@@ -656,6 +759,60 @@ export const KidsFoodSvg: React.FC<{ foodId: string; size?: number }> = ({
             <Polyline points="36,23 36,12 45,10" fill="none" stroke="#16A34A" strokeWidth="3" strokeLinecap="round" />
           </G>
         );
+      case 'grapes':
+        return (
+          <G>
+            <Line x1="32" y1="12" x2="32" y2="20" stroke="#15803D" strokeWidth="3" strokeLinecap="round" />
+            <Circle cx="26" cy="25" r="6" fill="#9333EA" stroke="#581C87" strokeWidth="1.5" />
+            <Circle cx="38" cy="25" r="6" fill="#9333EA" stroke="#581C87" strokeWidth="1.5" />
+            <Circle cx="21" cy="34" r="6" fill="#A855F7" stroke="#581C87" strokeWidth="1.5" />
+            <Circle cx="32" cy="35" r="6" fill="#A855F7" stroke="#581C87" strokeWidth="1.5" />
+            <Circle cx="43" cy="34" r="6" fill="#A855F7" stroke="#581C87" strokeWidth="1.5" />
+            <Circle cx="32" cy="45" r="6" fill="#7C3AED" stroke="#581C87" strokeWidth="1.5" />
+          </G>
+        );
+      case 'mango':
+        return (
+          <G>
+            <Ellipse cx="32" cy="34" rx="16" ry="19" fill="#FACC15" stroke="#CA8A04" strokeWidth="2" />
+            <Ellipse cx="39" cy="14" rx="6" ry="3" fill="#22C55E" />
+          </G>
+        );
+      case 'burger':
+        return (
+          <G>
+            <Path d="M13 30 C13 17 51 17 51 30 Z" fill="#F59E0B" stroke="#92400E" strokeWidth="2" />
+            <Rect x="13" y="31" width="38" height="6" rx="2" fill="#22C55E" />
+            <Rect x="14" y="37" width="36" height="6" rx="2" fill="#78350F" />
+            <Rect x="13" y="43" width="38" height="8" rx="4" fill="#F59E0B" stroke="#92400E" strokeWidth="2" />
+          </G>
+        );
+      case 'donut':
+        return (
+          <G>
+            <Circle cx="32" cy="32" r="19" fill="#F472B6" stroke="#9D174D" strokeWidth="2" />
+            <Circle cx="32" cy="32" r="7" fill="#FFFFFF" stroke="#9D174D" strokeWidth="2" />
+            <Circle cx="23" cy="21" r="2" fill="#FDE047" />
+            <Circle cx="42" cy="23" r="2" fill="#38BDF8" />
+            <Circle cx="22" cy="40" r="2" fill="#38BDF8" />
+            <Circle cx="41" cy="42" r="2" fill="#FDE047" />
+          </G>
+        );
+      case 'egg':
+        return (
+          <G>
+            <Ellipse cx="32" cy="34" rx="15" ry="19" fill="#FEF9C3" stroke="#CA8A04" strokeWidth="2" />
+            <Circle cx="32" cy="37" r="7" fill="#FACC15" />
+          </G>
+        );
+      case 'carrot':
+        return (
+          <G>
+            <Line x1="32" y1="11" x2="26" y2="20" stroke="#16A34A" strokeWidth="3.5" strokeLinecap="round" />
+            <Line x1="32" y1="11" x2="38" y2="20" stroke="#16A34A" strokeWidth="3.5" strokeLinecap="round" />
+            <Polygon points="21,21 43,21 32,54" fill="#EA580C" stroke="#9A3412" strokeWidth="2" strokeLinejoin="round" />
+          </G>
+        );
       case 'cupcake':
       default:
         return (
@@ -741,6 +898,56 @@ export const KidsOppositeVisualSvg: React.FC<{
             {side !== 'left' && <Rect x={side === 'right' ? 18 : 36} y="24" width="20" height="22" rx="4" fill="#334155" />}
           </G>
         );
+      case 'up_down':
+        return (
+          <G>
+            {side !== 'right' && (
+              <G>
+                <Line x1={side === 'left' ? 32 : 20} y1="48" x2={side === 'left' ? 32 : 20} y2="16" stroke="#0EA5E9" strokeWidth="4" strokeLinecap="round" />
+                <Polyline points={side === 'left' ? '22,26 32,15 42,26' : '13,24 20,16 27,24'} fill="none" stroke="#0EA5E9" strokeWidth="4" strokeLinecap="round" />
+              </G>
+            )}
+            {side !== 'left' && (
+              <G>
+                <Line x1={side === 'right' ? 32 : 44} y1="16" x2={side === 'right' ? 32 : 44} y2="48" stroke="#EA580C" strokeWidth="4" strokeLinecap="round" />
+                <Polyline points={side === 'right' ? '22,38 32,49 42,38' : '37,40 44,48 51,40'} fill="none" stroke="#EA580C" strokeWidth="4" strokeLinecap="round" />
+              </G>
+            )}
+          </G>
+        );
+      case 'clean_messy':
+        return (
+          <G>
+            {side !== 'right' && <Polygon points="32,13 37,26 50,27 40,36 43,49 32,42 21,49 24,36 14,27 27,26" fill="#22C55E" />}
+            {side !== 'left' && (
+              <G>
+                <Circle cx="24" cy="28" r="7" fill="#92400E" />
+                <Circle cx="38" cy="38" r="6" fill="#B45309" />
+              </G>
+            )}
+          </G>
+        );
+      case 'heavy_light':
+        return (
+          <G>
+            {side !== 'right' && <Rect x="16" y="24" width="32" height="24" rx="4" fill="#334155" stroke="#0F172A" strokeWidth="2" />}
+            {side !== 'left' && <Ellipse cx="32" cy="32" rx="14" ry="6" fill="#BAE6FD" stroke="#0284C7" strokeWidth="2" />}
+          </G>
+        );
+      case 'loud_quiet':
+        return (
+          <G>
+            {side !== 'right' && (
+              <G>
+                <Polygon points="14,26 24,26 36,16 36,48 24,38 14,38" fill="#DB2777" />
+                <Path d="M43 22 Q49 32 43 42" fill="none" stroke="#DB2777" strokeWidth="3.5" strokeLinecap="round" />
+              </G>
+            )}
+            {side !== 'left' && (
+              <Circle cx="32" cy="32" r="10" fill="#CBD5E1" stroke="#475569" strokeWidth="2" />
+            )}
+          </G>
+        );
       case 'full_empty':
       default:
         return (
@@ -755,6 +962,303 @@ export const KidsOppositeVisualSvg: React.FC<{
   return (
     <Svg width={size} height={size} viewBox="0 0 64 64">
       {renderPair()}
+    </Svg>
+  );
+};
+
+export const KidsThemedVisualSvg: React.FC<{
+  kind: 'body' | 'weather' | 'vehicle';
+  itemId: string;
+  size?: number;
+}> = ({ kind, itemId, size = 60 }) => {
+  const renderArt = () => {
+    if (kind === 'body') {
+      switch (itemId) {
+        case 'head':
+          return (
+            <G>
+              <Circle cx="32" cy="32" r="17" fill="#FDBA74" stroke="#9A3412" strokeWidth="2" />
+              <Circle cx="26" cy="29" r="2.2" fill="#0F172A" />
+              <Circle cx="38" cy="29" r="2.2" fill="#0F172A" />
+              <Path d="M26 37 Q32 42 38 37" fill="none" stroke="#9A3412" strokeWidth="2.2" strokeLinecap="round" />
+            </G>
+          );
+        case 'eyes':
+          return (
+            <G>
+              <Ellipse cx="21" cy="32" rx="9" ry="7" fill="#FFFFFF" stroke="#0369A1" strokeWidth="2" />
+              <Circle cx="21" cy="32" r="3.5" fill="#0284C7" />
+              <Ellipse cx="43" cy="32" rx="9" ry="7" fill="#FFFFFF" stroke="#0369A1" strokeWidth="2" />
+              <Circle cx="43" cy="32" r="3.5" fill="#0284C7" />
+            </G>
+          );
+        case 'smile':
+          return (
+            <G>
+              <Circle cx="32" cy="32" r="18" fill="#FDE047" stroke="#A16207" strokeWidth="2" />
+              <Path d="M22 33 Q32 44 42 33" fill="none" stroke="#DC2626" strokeWidth="3.5" strokeLinecap="round" />
+              <Circle cx="25" cy="26" r="2.2" fill="#78350F" />
+              <Circle cx="39" cy="26" r="2.2" fill="#78350F" />
+            </G>
+          );
+        case 'hands':
+          return (
+            <G>
+              <Rect x="21" y="25" width="22" height="24" rx="8" fill="#FDBA74" stroke="#9A3412" strokeWidth="2" />
+              <Line x1="25" y1="14" x2="25" y2="26" stroke="#9A3412" strokeWidth="3.5" strokeLinecap="round" />
+              <Line x1="32" y1="11" x2="32" y2="25" stroke="#9A3412" strokeWidth="3.5" strokeLinecap="round" />
+              <Line x1="39" y1="14" x2="39" y2="26" stroke="#9A3412" strokeWidth="3.5" strokeLinecap="round" />
+            </G>
+          );
+        case 'feet':
+          return (
+            <G>
+              <Ellipse cx="22" cy="36" rx="7" ry="12" fill="#FDBA74" stroke="#9A3412" strokeWidth="2" />
+              <Ellipse cx="42" cy="36" rx="7" ry="12" fill="#FDBA74" stroke="#9A3412" strokeWidth="2" />
+              <Circle cx="22" cy="20" r="3" fill="#FDBA74" />
+              <Circle cx="42" cy="20" r="3" fill="#FDBA74" />
+            </G>
+          );
+        case 'heart':
+          return <KidsColorShapeSvg entryId="heart" hex="#EF4444" size={64} />;
+        case 'shirt':
+          return (
+            <G>
+              <Polygon points="20,15 44,15 54,26 46,33 42,29 42,51 22,51 22,29 18,33 10,26" fill="#0EA5E9" stroke="#0369A1" strokeWidth="2" strokeLinejoin="round" />
+            </G>
+          );
+        case 'hat':
+          return (
+            <G>
+              <Ellipse cx="32" cy="41" rx="22" ry="6" fill="#FDE047" stroke="#A16207" strokeWidth="2" />
+              <Path d="M18 39 C18 20 46 20 46 39 Z" fill="#FACC15" stroke="#A16207" strokeWidth="2" />
+              <Rect x="18" y="32" width="28" height="5" fill="#EF4444" />
+            </G>
+          );
+        case 'jacket':
+          return (
+            <G>
+              <Polygon points="21,15 43,15 53,27 45,35 42,32 42,52 22,52 22,32 19,35 11,27" fill="#16A34A" stroke="#14532D" strokeWidth="2" strokeLinejoin="round" />
+              <Line x1="32" y1="15" x2="32" y2="52" stroke="#FEF08A" strokeWidth="2.5" />
+            </G>
+          );
+        case 'shoes':
+          return (
+            <G>
+              <Path d="M13 39 C13 30 27 28 33 35 L50 38 C53 39 54 45 49 46 H13 Z" fill="#EF4444" stroke="#991B1B" strokeWidth="2" />
+              <Rect x="13" y="45" width="38" height="5" rx="2" fill="#FFFFFF" stroke="#991B1B" strokeWidth="1.5" />
+            </G>
+          );
+        case 'socks':
+          return (
+            <G>
+              <Path d="M22 14 H36 V38 L46 43 C49 45 48 51 43 51 H24 C21 51 22 46 22 43 Z" fill="#EC4899" stroke="#831843" strokeWidth="2" strokeLinejoin="round" />
+              <Line x1="22" y1="22" x2="36" y2="22" stroke="#FFFFFF" strokeWidth="3" />
+            </G>
+          );
+        case 'backpack':
+        default:
+          return (
+            <G>
+              <Path d="M25 17 V13 A7 7 0 0 1 39 13 V17" fill="none" stroke="#312E81" strokeWidth="3" />
+              <Rect x="16" y="17" width="32" height="36" rx="7" fill="#4F46E5" stroke="#312E81" strokeWidth="2" />
+              <Rect x="22" y="32" width="20" height="14" rx="4" fill="#818CF8" stroke="#312E81" strokeWidth="1.6" />
+            </G>
+          );
+      }
+    }
+
+    if (kind === 'weather') {
+      switch (itemId) {
+        case 'sunny':
+          return <KidsAbcPictureSvg letter="S" size={64} />;
+        case 'rainy':
+          return (
+            <G>
+              <Path d="M18 33 H46 A8 8 0 0 0 45 19 A11 11 0 0 0 23 18 A7 7 0 0 0 18 33 Z" fill="#94A3B8" stroke="#475569" strokeWidth="2" />
+              <Line x1="23" y1="39" x2="20" y2="49" stroke="#0284C7" strokeWidth="3" strokeLinecap="round" />
+              <Line x1="32" y1="39" x2="29" y2="49" stroke="#0284C7" strokeWidth="3" strokeLinecap="round" />
+              <Line x1="41" y1="39" x2="38" y2="49" stroke="#0284C7" strokeWidth="3" strokeLinecap="round" />
+            </G>
+          );
+        case 'snowy':
+          return (
+            <G>
+              <Line x1="32" y1="12" x2="32" y2="52" stroke="#38BDF8" strokeWidth="3.5" strokeLinecap="round" />
+              <Line x1="14" y1="22" x2="50" y2="42" stroke="#38BDF8" strokeWidth="3.5" strokeLinecap="round" />
+              <Line x1="14" y1="42" x2="50" y2="22" stroke="#38BDF8" strokeWidth="3.5" strokeLinecap="round" />
+            </G>
+          );
+        case 'windy':
+          return (
+            <G>
+              <Path d="M12 24 H40 A6 6 0 1 0 36 14" fill="none" stroke="#0F766E" strokeWidth="3.5" strokeLinecap="round" />
+              <Path d="M10 35 H48 A6 6 0 1 1 44 45" fill="none" stroke="#14B8A6" strokeWidth="3.5" strokeLinecap="round" />
+            </G>
+          );
+        case 'rainbow':
+          return (
+            <G>
+              <Path d="M11 46 A21 21 0 0 1 53 46" fill="none" stroke="#EF4444" strokeWidth="4.5" strokeLinecap="round" />
+              <Path d="M17 46 A15 15 0 0 1 47 46" fill="none" stroke="#FACC15" strokeWidth="4.5" strokeLinecap="round" />
+              <Path d="M23 46 A9 9 0 0 1 41 46" fill="none" stroke="#3B82F6" strokeWidth="4.5" strokeLinecap="round" />
+            </G>
+          );
+        case 'cloud':
+          return (
+            <G>
+              <Path d="M17 42 H47 A9 9 0 0 0 46 25 A12 12 0 0 0 22 23 A8 8 0 0 0 17 42 Z" fill="#FFFFFF" stroke="#64748B" strokeWidth="2.2" />
+            </G>
+          );
+        case 'tree':
+          return (
+            <G>
+              <Rect x="28" y="34" width="8" height="18" rx="2" fill="#92400E" />
+              <Circle cx="32" cy="22" r="14" fill="#16A34A" stroke="#14532D" strokeWidth="2" />
+            </G>
+          );
+        case 'flower':
+          return (
+            <G>
+              <Line x1="32" y1="31" x2="32" y2="53" stroke="#15803D" strokeWidth="3" strokeLinecap="round" />
+              <Circle cx="32" cy="17" r="6" fill="#EC4899" />
+              <Circle cx="42" cy="24" r="6" fill="#EC4899" />
+              <Circle cx="22" cy="24" r="6" fill="#EC4899" />
+              <Circle cx="26" cy="34" r="6" fill="#EC4899" />
+              <Circle cx="38" cy="34" r="6" fill="#EC4899" />
+              <Circle cx="32" cy="26" r="5" fill="#FACC15" />
+            </G>
+          );
+        case 'moon':
+          return <KidsAbcPictureSvg letter="M" size={64} />;
+        case 'mountain':
+          return (
+            <G>
+              <Polygon points="9,50 32,14 55,50" fill="#475569" stroke="#1E293B" strokeWidth="2" strokeLinejoin="round" />
+              <Polygon points="24,27 32,14 40,27 35,24 32,27 29,24" fill="#FFFFFF" />
+            </G>
+          );
+        case 'river':
+          return (
+            <G>
+              <Rect x="10" y="16" width="44" height="32" rx="6" fill="#38BDF8" />
+              <Path d="M12 28 Q22 22 32 28 T52 28" fill="none" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
+              <Path d="M12 38 Q22 32 32 38 T52 38" fill="none" stroke="#BAE6FD" strokeWidth="3" strokeLinecap="round" />
+            </G>
+          );
+        case 'leaf':
+        default:
+          return (
+            <G>
+              <Path d="M16 44 C16 20 40 14 48 16 C46 38 30 48 16 44 Z" fill="#22C55E" stroke="#14532D" strokeWidth="2" />
+              <Line x1="14" y1="48" x2="37" y2="26" stroke="#14532D" strokeWidth="2.5" strokeLinecap="round" />
+            </G>
+          );
+      }
+    }
+
+    // kind === 'vehicle'
+    switch (itemId) {
+      case 'car':
+        return (
+          <G>
+            <Path d="M12 36 L17 24 H45 L51 36 V44 H12 Z" fill="#EF4444" stroke="#991B1B" strokeWidth="2" strokeLinejoin="round" />
+            <Rect x="21" y="27" width="18" height="7" rx="1.5" fill="#DBEAFE" />
+            <Circle cx="20" cy="44" r="5" fill="#1E293B" />
+            <Circle cx="43" cy="44" r="5" fill="#1E293B" />
+          </G>
+        );
+      case 'bus':
+        return (
+          <G>
+            <Rect x="11" y="19" width="42" height="24" rx="4" fill="#FACC15" stroke="#A16207" strokeWidth="2" />
+            <Rect x="15" y="23" width="10" height="8" rx="1.5" fill="#BAE6FD" />
+            <Rect x="28" y="23" width="10" height="8" rx="1.5" fill="#BAE6FD" />
+            <Rect x="41" y="23" width="8" height="8" rx="1.5" fill="#BAE6FD" />
+            <Circle cx="20" cy="44" r="5" fill="#1E293B" />
+            <Circle cx="44" cy="44" r="5" fill="#1E293B" />
+          </G>
+        );
+      case 'train':
+        return (
+          <G>
+            <Rect x="14" y="20" width="32" height="22" rx="4" fill="#0284C7" stroke="#0C4A6E" strokeWidth="2" />
+            <Rect x="20" y="12" width="8" height="8" fill="#0F172A" />
+            <Rect x="20" y="25" width="20" height="9" rx="2" fill="#BAE6FD" />
+            <Circle cx="21" cy="45" r="5" fill="#1E293B" />
+            <Circle cx="39" cy="45" r="5" fill="#1E293B" />
+            <Polygon points="46,35 54,42 46,42" fill="#EF4444" />
+          </G>
+        );
+      case 'firetruck':
+        return (
+          <G>
+            <Rect x="11" y="21" width="42" height="22" rx="4" fill="#E11D48" stroke="#881337" strokeWidth="2" />
+            <Line x1="16" y1="16" x2="40" y2="16" stroke="#CBD5E1" strokeWidth="4" strokeLinecap="round" />
+            <Rect x="39" y="24" width="10" height="8" rx="1.5" fill="#BAE6FD" />
+            <Circle cx="20" cy="44" r="5" fill="#1E293B" />
+            <Circle cx="44" cy="44" r="5" fill="#1E293B" />
+          </G>
+        );
+      case 'airplane':
+        return (
+          <G>
+            <Path d="M10 34 L54 27 L34 38 Z" fill="#38BDF8" stroke="#0369A1" strokeWidth="2" strokeLinejoin="round" />
+            <Polygon points="27,31 20,16 32,29" fill="#0284C7" />
+          </G>
+        );
+      case 'rocket':
+        return (
+          <G>
+            <Path d="M32 10 C42 20 42 36 38 44 H26 C22 36 22 20 32 10 Z" fill="#F8FAFC" stroke="#DC2626" strokeWidth="2" />
+            <Circle cx="32" cy="27" r="5" fill="#38BDF8" stroke="#0369A1" strokeWidth="1.6" />
+            <Polygon points="25,38 16,47 26,44" fill="#EF4444" />
+            <Polygon points="39,38 48,47 38,44" fill="#EF4444" />
+            <Polygon points="28,44 36,44 32,56" fill="#F59E0B" />
+          </G>
+        );
+      case 'boat':
+        return (
+          <G>
+            <Polygon points="32,12 46,35 32,35" fill="#FFFFFF" stroke="#0F766E" strokeWidth="2" strokeLinejoin="round" />
+            <Line x1="32" y1="12" x2="32" y2="39" stroke="#78350F" strokeWidth="2.5" />
+            <Polygon points="14,39 50,39 44,50 20,50" fill="#0F766E" />
+          </G>
+        );
+      case 'bike':
+        return (
+          <G>
+            <Circle cx="18" cy="41" r="8" fill="none" stroke="#16A34A" strokeWidth="3.5" />
+            <Circle cx="46" cy="41" r="8" fill="none" stroke="#16A34A" strokeWidth="3.5" />
+            <Polyline points="18,41 30,27 42,27 46,41 30,41 18,41" fill="none" stroke="#15803D" strokeWidth="2.8" strokeLinejoin="round" />
+          </G>
+        );
+      case 'helicopter':
+        return (
+          <G>
+            <Line x1="16" y1="19" x2="48" y2="19" stroke="#334155" strokeWidth="3.5" strokeLinecap="round" />
+            <Line x1="32" y1="19" x2="32" y2="25" stroke="#334155" strokeWidth="2.5" />
+            <Ellipse cx="32" cy="34" rx="14" ry="10" fill="#7C3AED" stroke="#4C1D95" strokeWidth="2" />
+            <Circle cx="36" cy="32" r="4.5" fill="#DDD6FE" />
+            <Line x1="22" y1="48" x2="44" y2="48" stroke="#334155" strokeWidth="3" strokeLinecap="round" />
+          </G>
+        );
+      case 'tractor':
+      default:
+        return (
+          <G>
+            <Rect x="21" y="21" width="16" height="14" rx="2" fill="#16A34A" stroke="#14532D" strokeWidth="2" />
+            <Rect x="36" y="28" width="14" height="12" rx="2" fill="#22C55E" stroke="#14532D" strokeWidth="2" />
+            <Circle cx="24" cy="43" r="9" fill="#1E293B" stroke="#FACC15" strokeWidth="2" />
+            <Circle cx="46" cy="45" r="5" fill="#1E293B" stroke="#FACC15" strokeWidth="1.5" />
+          </G>
+        );
+    }
+  };
+
+  return (
+    <Svg width={size} height={size} viewBox="0 0 64 64">
+      {renderArt()}
     </Svg>
   );
 };
@@ -813,7 +1317,6 @@ export const KidsStoryBannerSvg: React.FC<{ storyId: string }> = ({ storyId }) =
         </Svg>
       );
     case 'story6':
-    default:
       return (
         <Svg width="100%" height={120} viewBox="0 0 320 120">
           <Rect width="320" height="120" rx="14" fill="#FFEDD5" />
@@ -822,6 +1325,55 @@ export const KidsStoryBannerSvg: React.FC<{ storyId: string }> = ({ storyId }) =
           <Circle cx="220" cy="68" r="18" fill="#FACC15" stroke="#CA8A04" strokeWidth="2" />
           <Circle cx="220" cy="68" r="8" fill="#78350F" />
           <Ellipse cx="160" cy="40" rx="16" ry="11" fill="#FACC15" stroke="#78350F" strokeWidth="2" />
+        </Svg>
+      );
+    case 'story7':
+      return (
+        <Svg width="100%" height={120} viewBox="0 0 320 120">
+          <Rect width="320" height="120" rx="14" fill="#DCFCE7" />
+          <Rect x="242" y="18" width="12" height="88" rx="4" fill="#16A34A" />
+          <Rect x="264" y="24" width="12" height="82" rx="4" fill="#22C55E" />
+          <Circle cx="130" cy="64" r="24" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.5" />
+          <Circle cx="112" cy="45" r="8" fill="#0F172A" />
+          <Circle cx="148" cy="45" r="8" fill="#0F172A" />
+          <Circle cx="122" cy="62" r="5" fill="#0F172A" />
+          <Circle cx="138" cy="62" r="5" fill="#0F172A" />
+        </Svg>
+      );
+    case 'story8':
+      return (
+        <Svg width="100%" height={120} viewBox="0 0 320 120">
+          <Rect width="320" height="120" rx="14" fill="#FEF9C3" />
+          <Rect y="86" width="320" height="34" fill="#64748B" />
+          <Rect x="95" y="42" width="130" height="44" rx="8" fill="#FACC15" stroke="#A16207" strokeWidth="2" />
+          <Rect x="108" y="49" width="24" height="16" rx="2" fill="#BAE6FD" />
+          <Rect x="142" y="49" width="24" height="16" rx="2" fill="#BAE6FD" />
+          <Rect x="176" y="49" width="24" height="16" rx="2" fill="#BAE6FD" />
+          <Circle cx="125" cy="88" r="10" fill="#1E293B" />
+          <Circle cx="195" cy="88" r="10" fill="#1E293B" />
+        </Svg>
+      );
+    case 'story9':
+      return (
+        <Svg width="100%" height={120} viewBox="0 0 320 120">
+          <Rect width="320" height="120" rx="14" fill="#E0F2FE" />
+          <Path d="M80 96 A80 68 0 0 1 240 96" fill="none" stroke="#EF4444" strokeWidth="8" strokeLinecap="round" />
+          <Path d="M92 96 A68 56 0 0 1 228 96" fill="none" stroke="#FACC15" strokeWidth="8" strokeLinecap="round" />
+          <Path d="M104 96 A56 44 0 0 1 216 96" fill="none" stroke="#22C55E" strokeWidth="8" strokeLinecap="round" />
+          <Circle cx="60" cy="30" r="14" fill="#FACC15" />
+        </Svg>
+      );
+    case 'story10':
+    default:
+      return (
+        <Svg width="100%" height={120} viewBox="0 0 320 120">
+          <Rect width="320" height="120" rx="14" fill="#FEE2E2" />
+          <Rect y="86" width="320" height="34" fill="#92400E" />
+          <Rect x="106" y="44" width="90" height="40" rx="6" fill="#DC2626" stroke="#7F1D1D" strokeWidth="2" />
+          <Rect x="120" y="28" width="16" height="16" fill="#1E293B" />
+          <Circle cx="128" cy="86" r="10" fill="#1E293B" />
+          <Circle cx="174" cy="86" r="10" fill="#1E293B" />
+          <Polygon points="196,68 214,84 196,84" fill="#FACC15" />
         </Svg>
       );
   }

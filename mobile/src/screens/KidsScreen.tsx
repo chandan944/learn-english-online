@@ -21,20 +21,27 @@ import {
   KidsOppositeVisualSvg,
   KidsStepBannerSvg,
   KidsStoryBannerSvg,
+  KidsThemedVisualSvg,
   KidsTrophyStarSvg,
 } from '../components/kids/KidsVisuals';
 import { speakText, tapHaptic } from '../core/adapters';
 import {
   KIDS_ABC,
   KIDS_ANIMALS,
+  KIDS_BODY_CLOTHES,
   KIDS_COLORS_SHAPES,
   KIDS_FOOD,
   KIDS_GAMES,
   KIDS_NUMBERS,
   KIDS_OPPOSITES,
   KIDS_PHONICS,
+  KIDS_SIGHT_WORDS,
+  KIDS_SPELL_PUZZLES,
   KIDS_STEPS,
   KIDS_STORIES,
+  KIDS_VEHICLES,
+  KIDS_WEATHER_NATURE,
+  KIDS_WEATHER_SCENARIOS,
   type KidsGameId,
   type KidsLessonId,
 } from '../data/kids';
@@ -73,11 +80,10 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
 }) => {
   const doneSet = useMemo(() => new Set(completedCodes), [completedCodes]);
 
-  // Interactive Lesson selection states
   const [abcSelectedIdx, setAbcSelectedIdx] = useState(0);
   const [storyAnswers, setStoryAnswers] = useState<Record<string, string>>({});
 
-  // Game round state
+  // Mini-game states (8 rounds each)
   const [round, setRound] = useState(0);
   const [pickedKey, setPickedKey] = useState<string | null>(null);
   const [gameScore, setGameScore] = useState(0);
@@ -109,10 +115,10 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
   };
 
   // ============================================================
-  // GAME MODE (1-to-5 Visual Interactive Mini-Games)
+  // GAME MODE (8 Visual Mini-Games x 8 Rounds Each)
   // ============================================================
   if (view?.mode === 'game') {
-    const TOTAL_ROUNDS = 5;
+    const TOTAL_ROUNDS = 8;
 
     if (finishedGame) {
       return (
@@ -123,7 +129,7 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
             <Text style={styles.rewardTitle}>
               You scored {gameScore} / {TOTAL_ROUNDS}!
             </Text>
-            <Text style={ui.screenSub}>Great job learning English with pictures!</Text>
+            <Text style={ui.screenSub}>Awesome visual English practice!</Text>
             <Pressable
               style={[ui.btnPrimary, { width: '100%' }]}
               onPress={() => openGame(view.gameId)}
@@ -141,7 +147,6 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
       );
     }
 
-    // Build deterministic 4 options for current game round
     const handlePick = (key: string, correctKey: string, speakLabel: string) => {
       if (pickedKey !== null) return;
       const ok = key === correctKey;
@@ -156,7 +161,7 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
     const nextRound = () => {
       tapHaptic('light');
       if (round + 1 >= TOTAL_ROUNDS) {
-        onEarnXp?.(30);
+        onEarnXp?.(40);
         setFinishedGame(true);
       } else {
         setRound((r) => r + 1);
@@ -164,7 +169,6 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
       }
     };
 
-    // Per-game round builder
     const gameId = view.gameId;
     let promptTitle = '';
     let promptSpeak = '';
@@ -173,12 +177,12 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
     let heroVisual: React.ReactNode = null;
 
     if (gameId === 'pop_letter') {
-      const target = KIDS_ABC[(round * 5 + 1) % KIDS_ABC.length];
+      const target = KIDS_ABC[(round * 3 + 2) % KIDS_ABC.length];
       const pool = [
         target,
-        KIDS_ABC[(round * 5 + 6) % KIDS_ABC.length],
-        KIDS_ABC[(round * 5 + 11) % KIDS_ABC.length],
-        KIDS_ABC[(round * 5 + 18) % KIDS_ABC.length],
+        KIDS_ABC[(round * 3 + 7) % KIDS_ABC.length],
+        KIDS_ABC[(round * 3 + 13) % KIDS_ABC.length],
+        KIDS_ABC[(round * 3 + 20) % KIDS_ABC.length],
       ].sort((a, b) => a.letter.localeCompare(b.letter));
       promptTitle = `Tap letter ${target.letter} (${target.word})`;
       promptSpeak = `${target.letter} is for ${target.word}`;
@@ -193,8 +197,24 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
         label: `${p.letter} · ${p.word}`,
         visual: <KidsAbcPictureSvg letter={p.letter} size={56} />,
       }));
+    } else if (gameId === 'spell_word') {
+      const puzzle = KIDS_SPELL_PUZZLES[round % KIDS_SPELL_PUZZLES.length];
+      promptTitle = `Spell the word: ${puzzle.prefix}_${puzzle.suffix}`;
+      promptSpeak = `Spell ${puzzle.word}`;
+      correctKey = puzzle.missing;
+      heroVisual = (
+        <View style={styles.oppHeroWrap}>
+          <KidsAbcPictureSvg letter={puzzle.abcLetter} size={64} />
+          <Text style={styles.oppHeroWord}>{`${puzzle.prefix} _ ${puzzle.suffix}`}</Text>
+        </View>
+      );
+      choices = puzzle.options.map((ltr) => ({
+        key: ltr,
+        label: `Letter ${ltr}`,
+        visual: <Text style={[styles.choiceBigNum, { color: '#9333EA' }]}>{ltr}</Text>,
+      }));
     } else if (gameId === 'count_stars') {
-      const counts = [3, 5, 2, 7, 4];
+      const counts = [3, 5, 2, 7, 4, 8, 6, 9];
       const targetNum = counts[round % counts.length];
       const numEntry = KIDS_NUMBERS[targetNum - 1];
       const poolNums = [
@@ -220,9 +240,9 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
       const target = KIDS_COLORS_SHAPES[(round * 3 + 2) % KIDS_COLORS_SHAPES.length];
       const pool = [
         target,
-        KIDS_COLORS_SHAPES[(round * 3 + 5) % KIDS_COLORS_SHAPES.length],
-        KIDS_COLORS_SHAPES[(round * 3 + 9) % KIDS_COLORS_SHAPES.length],
-        KIDS_COLORS_SHAPES[(round * 3 + 12) % KIDS_COLORS_SHAPES.length],
+        KIDS_COLORS_SHAPES[(round * 3 + 6) % KIDS_COLORS_SHAPES.length],
+        KIDS_COLORS_SHAPES[(round * 3 + 11) % KIDS_COLORS_SHAPES.length],
+        KIDS_COLORS_SHAPES[(round * 3 + 16) % KIDS_COLORS_SHAPES.length],
       ].sort((a, b) => a.name.localeCompare(b.name));
       promptTitle = `Find the ${target.name}!`;
       promptSpeak = `Tap the ${target.name}`;
@@ -236,9 +256,9 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
       const target = KIDS_ANIMALS[(round * 2 + 1) % KIDS_ANIMALS.length];
       const pool = [
         target,
-        KIDS_ANIMALS[(round * 2 + 4) % KIDS_ANIMALS.length],
-        KIDS_ANIMALS[(round * 2 + 7) % KIDS_ANIMALS.length],
-        KIDS_ANIMALS[(round * 2 + 10) % KIDS_ANIMALS.length],
+        KIDS_ANIMALS[(round * 2 + 5) % KIDS_ANIMALS.length],
+        KIDS_ANIMALS[(round * 2 + 9) % KIDS_ANIMALS.length],
+        KIDS_ANIMALS[(round * 2 + 13) % KIDS_ANIMALS.length],
       ].sort((a, b) => a.name.localeCompare(b.name));
       promptTitle = `Who says "${target.sound}"?`;
       promptSpeak = `Who says ${target.sound}?`;
@@ -248,12 +268,37 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
         label: p.name,
         visual: <KidsAnimalSvg animalId={p.id} size={58} />,
       }));
+    } else if (gameId === 'vehicle_ride') {
+      const target = KIDS_VEHICLES[round % KIDS_VEHICLES.length];
+      const pool = [
+        target,
+        KIDS_VEHICLES[(round + 2) % KIDS_VEHICLES.length],
+        KIDS_VEHICLES[(round + 5) % KIDS_VEHICLES.length],
+        KIDS_VEHICLES[(round + 7) % KIDS_VEHICLES.length],
+      ].sort((a, b) => a.name.localeCompare(b.name));
+      promptTitle = `Which ride goes "${target.tag}"?`;
+      promptSpeak = `Which ride says ${target.tag}?`;
+      correctKey = target.id;
+      choices = pool.map((p) => ({
+        key: p.id,
+        label: p.name,
+        visual: <KidsThemedVisualSvg kind="vehicle" itemId={p.id} size={58} />,
+      }));
+    } else if (gameId === 'weather_pick') {
+      const scenario = KIDS_WEATHER_SCENARIOS[round % KIDS_WEATHER_SCENARIOS.length];
+      promptTitle = scenario.prompt;
+      promptSpeak = scenario.prompt;
+      correctKey = scenario.correctId;
+      choices = scenario.choices.map((c) => ({
+        key: c.id,
+        label: c.label,
+        visual: <KidsThemedVisualSvg kind={c.kind} itemId={c.id} size={56} />,
+      }));
     } else {
-      // opposite_match
       const target = KIDS_OPPOSITES[round % KIDS_OPPOSITES.length];
-      const wrong1 = KIDS_OPPOSITES[(round + 2) % KIDS_OPPOSITES.length];
-      const wrong2 = KIDS_OPPOSITES[(round + 4) % KIDS_OPPOSITES.length];
-      const wrong3 = KIDS_OPPOSITES[(round + 6) % KIDS_OPPOSITES.length];
+      const wrong1 = KIDS_OPPOSITES[(round + 3) % KIDS_OPPOSITES.length];
+      const wrong2 = KIDS_OPPOSITES[(round + 6) % KIDS_OPPOSITES.length];
+      const wrong3 = KIDS_OPPOSITES[(round + 9) % KIDS_OPPOSITES.length];
       promptTitle = `Opposite of "${target.leftWord}" is...`;
       promptSpeak = `What is the opposite of ${target.leftWord}?`;
       correctKey = target.id;
@@ -335,7 +380,7 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
   }
 
   // ============================================================
-  // LESSON MATERIAL VIEWS (01..08)
+  // LESSON MATERIAL VIEWS (01..12)
   // ============================================================
   if (view?.mode === 'lesson') {
     const step = KIDS_STEPS.find((s) => s.id === view.lessonId) ?? KIDS_STEPS[0];
@@ -348,7 +393,6 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
       >
-        {/* Step 01: ABC Magic Alphabet */}
         {step.id === 'abc' && (
           <View style={{ gap: 12 }}>
             <View style={[ui.card, { borderColor: currentAbc.color, backgroundColor: currentAbc.bg, gap: 10 }]}>
@@ -360,7 +404,12 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
                 </View>
                 <KidsAbcPictureSvg letter={currentAbc.letter} size={74} />
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={styles.abcWord}>{currentAbc.word}</Text>
+                  <View style={styles.rowBetween}>
+                    <Text style={styles.abcWord}>{currentAbc.word}</Text>
+                    {currentAbc.isVowel ? (
+                      <View style={ui.badge}><Text style={ui.badgeText}>VOWEL</Text></View>
+                    ) : null}
+                  </View>
                   <Text style={styles.subText}>{currentAbc.soundCue}</Text>
                 </View>
               </View>
@@ -403,7 +452,6 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
           </View>
         )}
 
-        {/* Step 02: Phonics & Word Families */}
         {step.id === 'phonics' && (
           <View style={{ gap: 11 }}>
             {KIDS_PHONICS.map((grp) => (
@@ -424,19 +472,21 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
                   </Pressable>
                 </View>
 
-                <View style={styles.rowThree}>
+                <View style={styles.grid2Col}>
                   {grp.words.map((w) => (
                     <Pressable
                       key={w.word}
-                      style={styles.phonicsWordBox}
+                      style={styles.phonicsWordBoxHalf}
                       onPress={() => {
                         tapHaptic('light');
-                        speakText(`${w.clue}`);
+                        speakText(w.clue);
                       }}
                     >
                       <KidsAbcPictureSvg letter={w.iconKey} size={40} />
-                      <Text style={styles.phonicsWordTxt}>{w.word}</Text>
-                      <Text style={styles.phonicsClueTxt}>{w.clue}</Text>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.phonicsWordTxt}>{w.word}</Text>
+                        <Text style={styles.phonicsClueTxt}>{w.clue}</Text>
+                      </View>
                     </Pressable>
                   ))}
                 </View>
@@ -445,7 +495,6 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
           </View>
         )}
 
-        {/* Step 03: Numbers 1 to 20 */}
         {step.id === 'numbers' && (
           <View style={{ gap: 10 }}>
             {KIDS_NUMBERS.map((num) => (
@@ -458,7 +507,9 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
                 }}
               >
                 <View style={[styles.numBigCircle, { backgroundColor: num.color }]}>
-                  <Text style={styles.numBigDigit}>{num.value}</Text>
+                  <Text style={[styles.numBigDigit, num.value >= 100 && { fontSize: 16 }]}>
+                    {num.value}
+                  </Text>
                 </View>
                 <View style={{ flex: 1, gap: 4 }}>
                   <View style={styles.rowBetween}>
@@ -472,7 +523,6 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
           </View>
         )}
 
-        {/* Step 04: Colors & Shapes */}
         {step.id === 'colors_shapes' && (
           <View style={styles.grid2Col}>
             {KIDS_COLORS_SHAPES.map((cs) => (
@@ -492,7 +542,6 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
           </View>
         )}
 
-        {/* Step 05: Cute Animal Friends */}
         {step.id === 'animals' && (
           <View style={{ gap: 10 }}>
             {KIDS_ANIMALS.map((a) => (
@@ -516,7 +565,6 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
           </View>
         )}
 
-        {/* Step 06: Yummy Food */}
         {step.id === 'food' && (
           <View style={styles.grid2Col}>
             {KIDS_FOOD.map((f) => (
@@ -536,7 +584,6 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
           </View>
         )}
 
-        {/* Step 07: Opposites */}
         {step.id === 'opposites' && (
           <View style={{ gap: 10 }}>
             {KIDS_OPPOSITES.map((op) => (
@@ -566,7 +613,92 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
           </View>
         )}
 
-        {/* Step 08: Picture Stories */}
+        {step.id === 'body_clothes' && (
+          <View style={styles.grid2Col}>
+            {KIDS_BODY_CLOTHES.map((item) => (
+              <Pressable
+                key={item.id}
+                style={[styles.csTile, { borderColor: item.color, backgroundColor: item.bg }]}
+                onPress={() => {
+                  tapHaptic('light');
+                  speakText(`${item.name}. ${item.sentence}`);
+                }}
+              >
+                <KidsThemedVisualSvg kind="body" itemId={item.id} size={58} />
+                <Text style={styles.cardTitle}>{item.name}</Text>
+                <Text style={styles.csSub}>{item.tag}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+
+        {step.id === 'weather_nature' && (
+          <View style={styles.grid2Col}>
+            {KIDS_WEATHER_NATURE.map((item) => (
+              <Pressable
+                key={item.id}
+                style={[styles.csTile, { borderColor: item.color, backgroundColor: item.bg }]}
+                onPress={() => {
+                  tapHaptic('light');
+                  speakText(`${item.name}. ${item.sentence}`);
+                }}
+              >
+                <KidsThemedVisualSvg kind="weather" itemId={item.id} size={58} />
+                <Text style={styles.cardTitle}>{item.name}</Text>
+                <Text style={styles.csSub}>{item.tag}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+
+        {step.id === 'vehicles' && (
+          <View style={{ gap: 10 }}>
+            {KIDS_VEHICLES.map((v) => (
+              <Pressable
+                key={v.id}
+                style={[ui.card, styles.animalCard, { backgroundColor: v.bg, borderColor: v.color }]}
+                onPress={() => {
+                  tapHaptic('light');
+                  speakText(`${v.name} says ${v.tag}. ${v.sentence}`);
+                }}
+              >
+                <KidsThemedVisualSvg kind="vehicle" itemId={v.id} size={64} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={styles.cardTitle}>{v.name}</Text>
+                  <Text style={[styles.soundQuote, { color: v.color }]}>{v.tag}</Text>
+                  <Text style={styles.subText}>{v.sentence}</Text>
+                </View>
+                <IconVolume size={18} color={v.color} />
+              </Pressable>
+            ))}
+          </View>
+        )}
+
+        {step.id === 'sight_words' && (
+          <View style={{ gap: 10 }}>
+            {KIDS_SIGHT_WORDS.map((sw) => (
+              <Pressable
+                key={sw.word}
+                style={[ui.card, styles.animalCard, { backgroundColor: sw.bg, borderColor: sw.color }]}
+                onPress={() => {
+                  tapHaptic('light');
+                  speakText(`${sw.word}. ${sw.sentence}`);
+                }}
+              >
+                <KidsThemedVisualSvg kind="body" itemId={sw.iconId} size={56} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <View style={styles.rowBetween}>
+                    <Text style={[styles.abcWord, { color: sw.color }]}>{sw.word}</Text>
+                    <Text style={styles.csSub}>{sw.category}</Text>
+                  </View>
+                  <Text style={styles.subText}>{sw.sentence}</Text>
+                </View>
+                <IconVolume size={18} color={sw.color} />
+              </Pressable>
+            ))}
+          </View>
+        )}
+
         {step.id === 'stories' && (
           <View style={{ gap: 14 }}>
             {KIDS_STORIES.map((st) => {
@@ -623,14 +755,13 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
           </View>
         )}
 
-        {/* Step Bottom Actions: Play Game & Complete */}
         <View style={styles.lessonFooter}>
           <Pressable
             style={[ui.btnSecondary, { flex: 1 }]}
             onPress={() => openGame(step.gameId)}
           >
             <IconPlay size={13} color={COLORS.ink} />
-            <Text style={ui.btnSecondaryText}>Play Matching Game</Text>
+            <Text style={ui.btnSecondaryText}>Play Step Game</Text>
           </Pressable>
           <Pressable
             style={[ui.btnPrimary, { flex: 1 }]}
@@ -647,7 +778,7 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
   }
 
   // ============================================================
-  // MAIN KIDS TAB: LEARNING PATH + FUN VISUAL GAMES
+  // MAIN KIDS TAB: 12-STEP LEARNING PATH + 8 VISUAL GAMES
   // ============================================================
   const completedStepsCount = KIDS_STEPS.filter((s) => doneSet.has(`K-${s.id}`)).length;
   const nextStep = KIDS_STEPS.find((s) => !doneSet.has(`K-${s.id}`)) ?? KIDS_STEPS[0];
@@ -659,11 +790,10 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
       contentContainerStyle={styles.scroll}
       showsVerticalScrollIndicator={false}
     >
-      {/* Top Progress Card */}
       <View style={[ui.card, { borderColor: nextStep.color, backgroundColor: nextStep.soft, gap: 10 }]}>
         <View style={styles.rowBetween}>
           <Text style={[ui.kicker, { color: nextStep.color }]}>
-            KIDS STEP {nextStep.num}
+            KIDS STEP {nextStep.num} OF {KIDS_STEPS.length}
           </Text>
           <Text style={[styles.countLabel, { color: nextStep.color }]}>
             {completedStepsCount} / {KIDS_STEPS.length} stars
@@ -693,9 +823,8 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
         </Pressable>
       </View>
 
-      {/* Play & Learn Mini-Games */}
       <View style={{ gap: 8 }}>
-        <Text style={styles.sectionLabel}>PLAY & LEARN GAMES</Text>
+        <Text style={styles.sectionLabel}>PLAY & LEARN GAMES ({KIDS_GAMES.length})</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
           {KIDS_GAMES.map((g) => (
             <Pressable
@@ -711,9 +840,8 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
         </ScrollView>
       </View>
 
-      {/* 8-Step Kids Learning Path */}
       <View style={{ gap: 8 }}>
-        <Text style={styles.sectionLabel}>KIDS LEARNING PATH</Text>
+        <Text style={styles.sectionLabel}>12-STEP KIDS LEARNING PATH</Text>
         <View style={styles.pathRail}>
           {KIDS_STEPS.map((step, idx) => {
             const isDone = doneSet.has(`K-${step.id}`);
@@ -859,18 +987,19 @@ const styles = StyleSheet.create({
     borderColor: COLORS.town,
   },
   hearPillTxt: { fontSize: 12.5, fontWeight: '700', color: COLORS.town },
-  phonicsWordBox: {
-    flex: 1,
+  phonicsWordBoxHalf: {
+    width: '48.2%',
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: COLORS.canvas,
     borderRadius: RADIUS.md,
     borderWidth: 1,
     borderColor: COLORS.borderSubtle,
     padding: 8,
-    alignItems: 'center',
-    gap: 3,
+    gap: 8,
   },
   phonicsWordTxt: { fontSize: 14, fontWeight: '800', color: COLORS.ink },
-  phonicsClueTxt: { fontSize: 10.5, color: COLORS.inkSecondary, textAlign: 'center' },
+  phonicsClueTxt: { fontSize: 10.5, color: COLORS.inkSecondary },
   numCard: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   numBigCircle: { width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center' },
   numBigDigit: { fontSize: 21, fontWeight: '800', color: '#FFFFFF' },

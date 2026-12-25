@@ -36,9 +36,15 @@ const CATS: CatFilter[] = [
 
 const ODD_ONE_OUT = [
   { icon: 'vb:peach' as const, prompt: 'Pick the word that does NOT belong (Fruit vs Meat):', opts: ['walnut', 'pork', 'cashew nut'], ans: 'pork' },
-  { icon: 'vb:lemon' as const, prompt: 'Odd one out:', opts: ['pineapple', 'peach', 'yolk'], ans: 'yolk' },
+  { icon: 'vb:lemon' as const, prompt: 'Odd one out (Fruit vs Egg part):', opts: ['pineapple', 'peach', 'yolk'], ans: 'yolk' },
   { icon: 'vb:eggplant' as const, prompt: 'Match UK word for "eggplant":', opts: ['courgette', 'aubergine', 'crisps'], ans: 'aubergine' },
   { icon: 'vb:chips' as const, prompt: 'Match UK word for bagged "chips":', opts: ['crisps', 'spanner', 'plaster'], ans: 'crisps' },
+  { icon: 'vb:vacuum' as const, prompt: 'Match UK everyday word for "vacuum":', opts: ['hoover', 'trolley', 'boot'], ans: 'hoover' },
+  { icon: 'vb:bandage' as const, prompt: 'Match UK clinic word for "bandage":', opts: ['plaster', 'chemist', 'jumper'], ans: 'plaster' },
+  { icon: 'vb:corn' as const, prompt: 'Match US word for "sweetcorn":', opts: ['corn', 'aubergine', 'courgette'], ans: 'corn' },
+  { icon: 'home:couch' as const, prompt: 'Match UK word for "couch":', opts: ['sofa', 'wardrobe', 'duvet'], ans: 'sofa' },
+  { icon: 'cloth:sneakers' as const, prompt: 'Match UK word for "sneakers":', opts: ['trainers', 'slippers', 'wellies'], ans: 'trainers' },
+  { icon: 'food:cookie' as const, prompt: 'Match UK snack word for "cookie":', opts: ['biscuit', 'pastry', 'muffin'], ans: 'biscuit' },
 ];
 
 export const VocabAtlasStudio: React.FC = () => {
