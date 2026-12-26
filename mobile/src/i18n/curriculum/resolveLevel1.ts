@@ -8,6 +8,7 @@ import type {
 } from '../types';
 import { DE_CHAPTERS, DE_UNITS } from './level1.de';
 import { HI_CHAPTERS, HI_UNITS } from './level1.hi';
+import { getL34HubOverlay } from './level34.base';
 
 export function getLocalizedChapter(
   chapter: Chapter,
@@ -35,6 +36,9 @@ export function getLocalizedUnitOverlay(
   showNativeHints = true,
 ): LocalizedUnitText | null {
   if (lang === 'en' || !showNativeHints) return null;
+  if (code.startsWith('L3-') || code.startsWith('L4-')) {
+    return getL34HubOverlay(code, lang);
+  }
   const map = lang === 'hi' ? HI_UNITS : DE_UNITS;
   return map[code] ?? null;
 }

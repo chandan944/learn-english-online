@@ -3,12 +3,15 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { IconCheck, IconVolume } from '../../../components/Icons';
 import { IllustratedWordSvg, type WordIconRef } from '../../../components/IllustratedWord';
 import { speakText, tapHaptic } from '../../../core/adapters';
+import { useI18n } from '../../../i18n/I18nContext';
+import { useLevel34BaseLocale } from '../../../i18n/curriculum/level34.base';
 import { COLORS, RADIUS } from '../../../theme/tokens';
 import { ui } from '../../../theme/ui';
 
 export interface L34Question {
   icon: WordIconRef;
   prompt: string;
+  clue?: string;
   speakSample: string;
   opts: string[];
   ans: string;
@@ -42,6 +45,8 @@ export const Level34GameShell: React.FC<Level34GameShellProps> = ({
   finishLabel,
   onFinish,
 }) => {
+  const { shell } = useLevel34BaseLocale();
+  const { sourceLang, showNativeHints } = useI18n();
   const [ans, setAns] = useState<Record<number, string>>({});
   const [built, setBuilt] = useState<string[]>([]);
 
@@ -77,17 +82,17 @@ export const Level34GameShell: React.FC<Level34GameShellProps> = ({
       {snap && (
         <View style={styles.snapCard}>
           <View style={styles.headRow}>
-            <Text style={styles.eyebrow}>STEP 1 · BUILD SENTENCE</Text>
+            <Text style={styles.eyebrow}>{shell.step1Header}</Text>
             {built.length > 0 && (
               <Pressable onPress={() => setBuilt([])}>
-                <Text style={styles.resetTxt}>Reset</Text>
+                <Text style={styles.resetTxt}>{shell.resetBtn}</Text>
               </Pressable>
             )}
           </View>
           <Text style={styles.bold}>{snap.label}</Text>
           <View style={styles.slotBox}>
             <Text style={styles.slotTxt}>
-              {built.length > 0 ? built.join(' ') : 'Tap blocks below in order...'}
+              {built.length > 0 ? built.join(' ') : shell.slotHint}
             </Text>
           </View>
           <View style={styles.tokenWrap}>
@@ -118,16 +123,16 @@ export const Level34GameShell: React.FC<Level34GameShellProps> = ({
           {snapSolved && (
             <View style={ui.feedbackOk}>
               <IconCheck size={13} color={COLORS.foundations} />
-              <Text style={ui.feedbackTextOk}>Nice job! Correct order.</Text>
+              <Text style={ui.feedbackTextOk}>{shell.orderCorrect}</Text>
             </View>
           )}
         </View>
       )}
 
       <View style={styles.qHeader}>
-        <Text style={styles.eyebrow}>STEP 2 · QUICK QUIZ</Text>
+        <Text style={styles.eyebrow}>{shell.step2Header}</Text>
         <Text style={styles.countTxt}>
-          {doneCount}/{questions.length} solved
+          {shell.solvedCountFmt(doneCount, questions.length)}
         </Text>
       </View>
 
@@ -141,6 +146,9 @@ export const Level34GameShell: React.FC<Level34GameShellProps> = ({
                 <IconVolume size={14} color={COLORS.hobbies} />
               </Pressable>
             </View>
+            {sourceLang !== 'en' && showNativeHints && q.clue ? (
+              <Text style={styles.clueTxt}>{q.clue}</Text>
+            ) : null}
             <View style={styles.optRow}>
               {q.opts.map((opt) => {
                 const isSel = ans[i] === opt;
@@ -165,7 +173,7 @@ export const Level34GameShell: React.FC<Level34GameShellProps> = ({
       {allComplete && (
         <View style={ui.feedbackOk}>
           <IconCheck size={14} color={COLORS.foundations} />
-          <Text style={ui.feedbackTextOk}>All finished! Tap below to claim +50 points.</Text>
+          <Text style={ui.feedbackTextOk}>{shell.allFinishedMsg}</Text>
         </View>
       )}
 
@@ -185,6 +193,7 @@ const styles = StyleSheet.create({
   eyebrow: { fontSize: 10, fontWeight: '800', color: COLORS.hobbies, letterSpacing: 0.6 },
   title: { fontSize: 17.5, fontWeight: '700', color: COLORS.ink },
   bold: { fontSize: 13, fontWeight: '700', color: COLORS.ink },
+  clueTxt: { fontSize: 12, fontWeight: '600', color: COLORS.town, lineHeight: 17 },
   countTxt: { fontSize: 11.5, fontWeight: '700', color: COLORS.inkTertiary },
   speakBtn: {
     width: 36,

@@ -12,17 +12,19 @@ import {
   TenseClashSvg,
 } from '../../../components/Level34GameVisuals';
 import { speakText, tapHaptic } from '../../../core/adapters';
+import { useLevel34GameLocale } from '../../../i18n/curriculum/level34.games';
 import { COLORS, RADIUS } from '../../../theme/tokens';
 import { Level34GameShell } from './Level34GameShell';
 
 /** B1 Game 1: Making Conversation & Question Tags (Units 1 & 46). */
 export const L3Game01Conversation: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useLevel34GameLocale('L3-01');
   const [condTier, setCondTier] = useState<0 | 1 | 2 | 3>(1);
 
   return (
     <Level34GameShell
-      badge="LEVEL 3 B1 · UNITS 01 & 46"
-      title="Question Tags & Polite Requests"
+      badge={loc.badge}
+      title={loc.title}
       heroSpeak="You visited Kyoto last autumn, didn't you?"
       playground={
         <View style={{ gap: 8 }}>
@@ -38,7 +40,7 @@ export const L3Game01Conversation: React.FC<{ onFinish: () => void }> = ({ onFin
                 }}
               >
                 <Text style={[styles.pillTxt, condTier === t && styles.pillTxtActive]}>
-                  {t === 0 ? 'Zero Fact' : t === 1 ? 'First Future' : t === 2 ? 'Second Imagine' : 'Third Regret'}
+                  {loc.pills[t]}
                 </Text>
               </Pressable>
             ))}
@@ -46,17 +48,17 @@ export const L3Game01Conversation: React.FC<{ onFinish: () => void }> = ({ onFin
         </View>
       }
       snap={{
-        label: 'Snap a natural question tag onto a compliment:',
+        label: loc.snapLabel,
         tokens: ["wasn't it?", 'The talk', 'was inspiring,'],
         correctOrder: ['The talk', 'was inspiring,', "wasn't it?"],
       }}
       questions={[
-        { icon: 'town:cafe', prompt: 'Positive verb -> negative tag: "She speaks French, ___ she?"', speakSample: "She speaks French, doesn't she?", opts: ["doesn't", "isn't"], ans: "doesn't" },
-        { icon: 'town:airport', prompt: 'Negative verb -> positive tag: "We aren\'t late, ___ we?"', speakSample: "We aren't late, are we?", opts: ['are', 'do'], ans: 'are' },
-        { icon: 'food:coffee', prompt: 'Polite request (Unit 44): "Would you mind ___ the window?"', speakSample: 'Would you mind opening the window?', opts: ['opening', 'to open'], ans: 'opening' },
-        { icon: 'obj:passport', prompt: 'Real future (Unit 50): "If the train arrives on time, we ___ catch lunch."', speakSample: 'If the train arrives on time, we will catch lunch.', opts: ['will', 'would'], ans: 'will' },
+        { icon: 'town:cafe', prompt: 'Positive verb -> negative tag: "She speaks French, ___ she?"', clue: loc.qClues[0], speakSample: "She speaks French, doesn't she?", opts: ["doesn't", "isn't"], ans: "doesn't" },
+        { icon: 'town:airport', prompt: 'Negative verb -> positive tag: "We aren\'t late, ___ we?"', clue: loc.qClues[1], speakSample: "We aren't late, are we?", opts: ['are', 'do'], ans: 'are' },
+        { icon: 'food:coffee', prompt: 'Polite request (Unit 44): "Would you mind ___ the window?"', clue: loc.qClues[2], speakSample: 'Would you mind opening the window?', opts: ['opening', 'to open'], ans: 'opening' },
+        { icon: 'obj:passport', prompt: 'Real future (Unit 50): "If the train arrives on time, we ___ catch lunch."', clue: loc.qClues[3], speakSample: 'If the train arrives on time, we will catch lunch.', opts: ['will', 'would'], ans: 'will' },
       ]}
-      finishLabel="Complete B1 Game 1 (+50 XP)"
+      finishLabel={loc.finishLabel}
       onFinish={onFinish}
     />
   );
@@ -64,13 +66,14 @@ export const L3Game01Conversation: React.FC<{ onFinish: () => void }> = ({ onFin
 
 /** B1 Game 2: Narrative Tenses & Past Perfect (Units 62 & 64). */
 export const L3Game02TensesStory: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useLevel34GameLocale('L3-02');
   const [clash, setClash] = useState<'interrupted' | 'earlier'>('interrupted');
   const [focus, setFocus] = useState<'perfect' | 'continuous' | 'simple'>('perfect');
 
   return (
     <Level34GameShell
-      badge="LEVEL 3 B1 · UNITS 62 & 64"
-      title="Interrupted Stories & Past Perfect"
+      badge={loc.badge}
+      title={loc.title}
       heroSpeak="She had already locked the door before the taxi arrived."
       playground={
         <View style={{ gap: 8 }}>
@@ -78,8 +81,8 @@ export const L3Game02TensesStory: React.FC<{ onFinish: () => void }> = ({ onFini
           <View style={styles.pillRow}>
             {(
               [
-                ['interrupted', 'Interrupted Story'],
-                ['earlier', 'Earlier Event (had + V3)'],
+                ['interrupted', loc.pills[0]],
+                ['earlier', loc.pills[1]],
               ] as const
             ).map(([k, lbl]) => (
               <Pressable
@@ -101,14 +104,14 @@ export const L3Game02TensesStory: React.FC<{ onFinish: () => void }> = ({ onFini
           </View>
           <PastPerfectTimelineSvg focus={focus} />
           <View style={styles.pillRow}>
-            {(['perfect', 'continuous', 'simple'] as const).map((f) => (
+            {(['perfect', 'continuous', 'simple'] as const).map((f, fIdx) => (
               <Pressable
                 key={f}
                 style={[styles.pill, focus === f && styles.pillActive]}
                 onPress={() => setFocus(f)}
               >
                 <Text style={[styles.pillTxt, focus === f && styles.pillTxtActive]}>
-                  {f === 'perfect' ? 'had + V3' : f === 'continuous' ? 'was + -ing' : 'Main V2'}
+                  {loc.pills[2 + fIdx]}
                 </Text>
               </Pressable>
             ))}
@@ -116,17 +119,17 @@ export const L3Game02TensesStory: React.FC<{ onFinish: () => void }> = ({ onFini
         </View>
       }
       snap={{
-        label: 'Order the two past events chronologically:',
+        label: loc.snapLabel,
         tokens: ['already', 'before I arrived.', 'He had', 'left'],
         correctOrder: ['He had', 'already', 'left', 'before I arrived.'],
       }}
       questions={[
-        { icon: 'atlas:rain', prompt: 'Background action: "While Ava ___ dinner, the doorbell rang."', speakSample: 'While Ava was cooking dinner, the doorbell rang.', opts: ['was cooking', 'cooked'], ans: 'was cooking' },
-        { icon: 'obj:watch', prompt: 'Earlier event: "When we reached the station, the train ___ departed."', speakSample: 'When we reached the station, the train had departed.', opts: ['had', 'has'], ans: 'had' },
-        { icon: 'hobby:read', prompt: 'Finished duration before past point: "I had lived there ___ five years."', speakSample: 'I had lived there for five years.', opts: ['for', 'since'], ans: 'for' },
-        { icon: 'hobby:hike', prompt: 'Habit now gone (Unit 20): "We ___ go camping every August."', speakSample: 'We used to go camping every August.', opts: ['used to', 'use to'], ans: 'used to' },
+        { icon: 'atlas:rain', prompt: 'Background action: "While Ava ___ dinner, the doorbell rang."', clue: loc.qClues[0], speakSample: 'While Ava was cooking dinner, the doorbell rang.', opts: ['was cooking', 'cooked'], ans: 'was cooking' },
+        { icon: 'obj:watch', prompt: 'Earlier event: "When we reached the station, the train ___ departed."', clue: loc.qClues[1], speakSample: 'When we reached the station, the train had departed.', opts: ['had', 'has'], ans: 'had' },
+        { icon: 'hobby:read', prompt: 'Finished duration before past point: "I had lived there ___ five years."', clue: loc.qClues[2], speakSample: 'I had lived there for five years.', opts: ['for', 'since'], ans: 'for' },
+        { icon: 'hobby:hike', prompt: 'Habit now gone (Unit 20): "We ___ go camping every August."', clue: loc.qClues[3], speakSample: 'We used to go camping every August.', opts: ['used to', 'use to'], ans: 'used to' },
       ]}
-      finishLabel="Complete B1 Game 2 (+50 XP)"
+      finishLabel={loc.finishLabel}
       onFinish={onFinish}
     />
   );
@@ -134,48 +137,49 @@ export const L3Game02TensesStory: React.FC<{ onFinish: () => void }> = ({ onFini
 
 /** B1 Game 3: Separable Phrasals & Passive Voice (Units 16 & 49). */
 export const L3Game03PhrasalsVoice: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useLevel34GameLocale('L3-03');
   const [split, setSplit] = useState(true);
   const [passive, setPassive] = useState(true);
 
   return (
     <Level34GameShell
-      badge="LEVEL 3 B1 · UNITS 16 & 49"
-      title="Separable Phrasals & Passive Focus"
+      badge={loc.badge}
+      title={loc.title}
       heroSpeak="Turn it off before sleeping. These chairs were built in Kyoto."
       playground={
         <View style={{ gap: 8 }}>
           <SeparableSlotSvg split={split} />
           <View style={styles.pillRow}>
             <Pressable style={[styles.pill, split && styles.pillActive]} onPress={() => setSplit(true)}>
-              <Text style={[styles.pillTxt, split && styles.pillTxtActive]}>Split: Turn it off</Text>
+              <Text style={[styles.pillTxt, split && styles.pillTxtActive]}>{loc.pills[0]}</Text>
             </Pressable>
             <Pressable style={[styles.pill, !split && styles.pillActive]} onPress={() => setSplit(false)}>
-              <Text style={[styles.pillTxt, !split && styles.pillTxtActive]}>Noun: Turn off the lamp</Text>
+              <Text style={[styles.pillTxt, !split && styles.pillTxtActive]}>{loc.pills[1]}</Text>
             </Pressable>
           </View>
           <PassiveShiftSvg passive={passive} />
           <View style={styles.pillRow}>
             <Pressable style={[styles.pill, !passive && styles.pillActive]} onPress={() => setPassive(false)}>
-              <Text style={[styles.pillTxt, !passive && styles.pillTxtActive]}>Active Clause</Text>
+              <Text style={[styles.pillTxt, !passive && styles.pillTxtActive]}>{loc.pills[2]}</Text>
             </Pressable>
             <Pressable style={[styles.pill, passive && styles.pillActive]} onPress={() => setPassive(true)}>
-              <Text style={[styles.pillTxt, passive && styles.pillTxtActive]}>Passive Clause</Text>
+              <Text style={[styles.pillTxt, passive && styles.pillTxtActive]}>{loc.pills[3]}</Text>
             </Pressable>
           </View>
         </View>
       }
       snap={{
-        label: 'Place pronoun "them" cleanly inside the separable phrasal verb:',
+        label: loc.snapLabel,
         tokens: ['Please', 'put', 'away.', 'them'],
         correctOrder: ['Please', 'put', 'them', 'away.'],
       }}
       questions={[
-        { icon: 'cloth:coat', prompt: 'Pronoun rule: "It was cold, so she put ___ on."', speakSample: 'It was cold, so she put it on.', opts: ['it', 'on it'], ans: 'it' },
-        { icon: 'mat:wood', prompt: 'Passive focus: "This wooden desk ___ crafted by hand."', speakSample: 'This wooden desk was crafted by hand.', opts: ['was', 'were'], ans: 'was' },
-        { icon: 'vb:printer', prompt: 'Postpone (Unit 45): "We had to ___ the meeting until Friday."', speakSample: 'We had to put off the meeting until Friday.', opts: ['put off', 'look into'], ans: 'put off' },
-        { icon: 'home:house', prompt: 'Present passive: "Organic fruit ___ sold here daily."', speakSample: 'Organic fruit is sold here daily.', opts: ['is', 'are'], ans: 'is' },
+        { icon: 'cloth:coat', prompt: 'Pronoun rule: "It was cold, so she put ___ on."', clue: loc.qClues[0], speakSample: 'It was cold, so she put it on.', opts: ['it', 'on it'], ans: 'it' },
+        { icon: 'mat:wood', prompt: 'Passive focus: "This wooden desk ___ crafted by hand."', clue: loc.qClues[1], speakSample: 'This wooden desk was crafted by hand.', opts: ['was', 'were'], ans: 'was' },
+        { icon: 'vb:printer', prompt: 'Postpone (Unit 45): "We had to ___ the meeting until Friday."', clue: loc.qClues[2], speakSample: 'We had to put off the meeting until Friday.', opts: ['put off', 'look into'], ans: 'put off' },
+        { icon: 'home:house', prompt: 'Present passive: "Organic fruit ___ sold here daily."', clue: loc.qClues[3], speakSample: 'Organic fruit is sold here daily.', opts: ['is', 'are'], ans: 'is' },
       ]}
-      finishLabel="Complete B1 Game 3 (+50 XP)"
+      finishLabel={loc.finishLabel}
       onFinish={onFinish}
     />
   );
@@ -183,12 +187,13 @@ export const L3Game03PhrasalsVoice: React.FC<{ onFinish: () => void }> = ({ onFi
 
 /** B1 Game 4: Modal Deduction & Certainty (Units 40, 42 & 43). */
 export const L3Game04DeductionModals: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useLevel34GameLocale('L3-04');
   const [clue, setClue] = useState<'lights' | 'empty' | 'dark'>('lights');
 
   return (
     <Level34GameShell
-      badge="LEVEL 3 B1 · UNITS 40 & 43"
-      title="Detective Modal Deductions"
+      badge={loc.badge}
+      title={loc.title}
       heroSpeak="Her office lights are on, so she must be working late."
       playground={
         <View style={{ gap: 8 }}>
@@ -196,9 +201,9 @@ export const L3Game04DeductionModals: React.FC<{ onFinish: () => void }> = ({ on
           <View style={styles.pillRow}>
             {(
               [
-                ['lights', '99% Must Be'],
-                ['dark', '50% Might Be'],
-                ['empty', "0% Can't Be"],
+                ['lights', loc.pills[0]],
+                ['dark', loc.pills[1]],
+                ['empty', loc.pills[2]],
               ] as const
             ).map(([k, lbl]) => (
               <Pressable
@@ -216,17 +221,17 @@ export const L3Game04DeductionModals: React.FC<{ onFinish: () => void }> = ({ on
         </View>
       }
       snap={{
-        label: 'Deduce with 0% possibility using the visual clue:',
+        label: loc.snapLabel,
         tokens: ["That", 'be Tom;', 'he is abroad.', "can't"],
         correctOrder: ['That', "can't", 'be Tom;', 'he is abroad.'],
       }}
       questions={[
-        { icon: 'atlas:lightbulb', prompt: 'Strong certainty: "He has slept 2 hours—he ___ be exhausted."', speakSample: 'He must be exhausted.', opts: ['must', "can't"], ans: 'must' },
-        { icon: 'atlas:cloud', prompt: 'Possibility (Unit 40): "Take a coat; it ___ snow later."', speakSample: 'Take a coat; it might snow later.', opts: ['might', 'must'], ans: 'might' },
-        { icon: 'obj:watch', prompt: 'Impossibility: "The museum closed at five, so they ___ be inside."', speakSample: 'The museum closed at five, so they cannot be inside.', opts: ["can't", "mustn't"], ans: "can't" },
-        { icon: 'vb:pill', prompt: 'Strong external rule (Unit 42): "Passengers ___ carry passports."', speakSample: 'Passengers must carry passports.', opts: ['have to', 'might'], ans: 'have to' },
+        { icon: 'atlas:lightbulb', prompt: 'Strong certainty: "He has slept 2 hours—he ___ be exhausted."', clue: loc.qClues[0], speakSample: 'He must be exhausted.', opts: ['must', "can't"], ans: 'must' },
+        { icon: 'atlas:cloud', prompt: 'Possibility (Unit 40): "Take a coat; it ___ snow later."', clue: loc.qClues[1], speakSample: 'Take a coat; it might snow later.', opts: ['might', 'must'], ans: 'might' },
+        { icon: 'obj:watch', prompt: 'Impossibility: "The museum closed at five, so they ___ be inside."', clue: loc.qClues[2], speakSample: 'The museum closed at five, so they cannot be inside.', opts: ["can't", "mustn't"], ans: "can't" },
+        { icon: 'vb:pill', prompt: 'Strong external rule (Unit 42): "Passengers ___ carry passports."', clue: loc.qClues[3], speakSample: 'Passengers must carry passports.', opts: ['have to', 'might'], ans: 'have to' },
       ]}
-      finishLabel="Complete B1 Game 4 (+50 XP)"
+      finishLabel={loc.finishLabel}
       onFinish={onFinish}
     />
   );
@@ -234,38 +239,39 @@ export const L3Game04DeductionModals: React.FC<{ onFinish: () => void }> = ({ on
 
 /** B1 Game 5: Reported Speech & Wishes (Units 69, 73 & 76). */
 export const L3Game05ReportedWishes: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useLevel34GameLocale('L3-05');
   const [reported, setReported] = useState(true);
 
   return (
     <Level34GameShell
-      badge="LEVEL 3 B1 · UNITS 69 & 76"
-      title="Reported Speech & Past Wishes"
+      badge={loc.badge}
+      title={loc.title}
       heroSpeak="Maya told me she was traveling to Lisbon the next day."
       playground={
         <View style={{ gap: 8 }}>
           <ReportedMirrorSvg reported={reported} />
           <View style={styles.pillRow}>
             <Pressable style={[styles.pill, !reported && styles.pillActive]} onPress={() => setReported(false)}>
-              <Text style={[styles.pillTxt, !reported && styles.pillTxtActive]}>Direct Quote</Text>
+              <Text style={[styles.pillTxt, !reported && styles.pillTxtActive]}>{loc.pills[0]}</Text>
             </Pressable>
             <Pressable style={[styles.pill, reported && styles.pillActive]} onPress={() => setReported(true)}>
-              <Text style={[styles.pillTxt, reported && styles.pillTxtActive]}>Reported Backshift</Text>
+              <Text style={[styles.pillTxt, reported && styles.pillTxtActive]}>{loc.pills[1]}</Text>
             </Pressable>
           </View>
         </View>
       }
       snap={{
-        label: 'Transform "will join" into reported speech:',
+        label: loc.snapLabel,
         tokens: ['she', 'me', 'Arun told', 'would call soon.'],
         correctOrder: ['Arun told', 'me', 'she', 'would call soon.'],
       }}
       questions={[
-        { icon: 'subj:english', prompt: 'Listener present: "She ___ me the exam was straightforward."', speakSample: 'She told me the exam was straightforward.', opts: ['told', 'said'], ans: 'told' },
-        { icon: 'town:train', prompt: 'Reported question: "He asked me ___ I lived nearby."', speakSample: 'He asked me if I lived nearby.', opts: ['if', 'did'], ans: 'if' },
-        { icon: 'atlas:compass', prompt: 'Wish about now (Unit 76): "I wish I ___ closer to the beach."', speakSample: 'I wish I lived closer to the beach.', opts: ['lived', 'live'], ans: 'lived' },
-        { icon: 'food:cake', prompt: 'Backshift modal: \'"I can swim"\' -> She said she ___ swim.', speakSample: 'She said she could swim.', opts: ['could', 'can'], ans: 'could' },
+        { icon: 'subj:english', prompt: 'Listener present: "She ___ me the exam was straightforward."', clue: loc.qClues[0], speakSample: 'She told me the exam was straightforward.', opts: ['told', 'said'], ans: 'told' },
+        { icon: 'town:train', prompt: 'Reported question: "He asked me ___ I lived nearby."', clue: loc.qClues[1], speakSample: 'He asked me if I lived nearby.', opts: ['if', 'did'], ans: 'if' },
+        { icon: 'atlas:compass', prompt: 'Wish about now (Unit 76): "I wish I ___ closer to the beach."', clue: loc.qClues[2], speakSample: 'I wish I lived closer to the beach.', opts: ['lived', 'live'], ans: 'lived' },
+        { icon: 'food:cake', prompt: 'Backshift modal: \'"I can swim"\' -> She said she ___ swim.', clue: loc.qClues[3], speakSample: 'She said she could swim.', opts: ['could', 'can'], ans: 'could' },
       ]}
-      finishLabel="Graduate Level 3 Game Lab (+50 XP)"
+      finishLabel={loc.finishLabel}
       onFinish={onFinish}
     />
   );

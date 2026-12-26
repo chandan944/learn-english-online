@@ -3,6 +3,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { IllustratedWordSvg, type WordIconRef } from '../../components/IllustratedWord';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useI18n } from '../../i18n/I18nContext';
+import { useLevel34BaseLocale, type L34GameCode } from '../../i18n/curriculum/level34.base';
 import {
   ConditionalMeterSvg,
   InversionFlipSvg,
@@ -86,6 +88,8 @@ export const AdvancedStudio: React.FC<{
   onSelectSub?: (next: { code: string; title: string } | null) => void;
   onMarkComplete?: (code: string) => void;
 }> = ({ level, completedCodes = [], activeSubCode, onSelectSub, onMarkComplete }) => {
+  const adv = useLevel34BaseLocale();
+  const { sourceLang, showNativeHints } = useI18n();
   const [ans, setAns] = useState<Record<number, string>>({});
   const [tab, setTab] = useState<'games' | 'lab' | 'syllabus'>('games');
   const [localGame, setLocalGame] = useState<string | null>(null);
@@ -132,6 +136,8 @@ export const AdvancedStudio: React.FC<{
         ];
 
   const solved = labs.filter((m, i) => ans[i] === m.ans).length;
+  const labTranslations = level === '3' ? adv.l3Labs : adv.l4Labs;
+  const unitTranslations = level === '3' ? adv.l3Units : adv.l4Units;
 
   if (activeGame) {
     return (
@@ -155,17 +161,17 @@ export const AdvancedStudio: React.FC<{
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
         <Pressable style={[ui.chip, tab === 'games' && ui.chipActive]} onPress={() => setTab('games')}>
           <Text style={[ui.chipText, tab === 'games' && ui.chipTextActive]}>
-            Games ({gameList.filter((g) => doneSet.has(g.code)).length}/{gameList.length})
+            {adv.tabs.gamesFmt(gameList.filter((g) => doneSet.has(g.code)).length, gameList.length)}
           </Text>
         </Pressable>
         <Pressable style={[ui.chip, tab === 'lab' && ui.chipActive]} onPress={() => setTab('lab')}>
           <Text style={[ui.chipText, tab === 'lab' && ui.chipTextActive]}>
-            Diagrams ({solved}/{labs.length})
+            {adv.tabs.diagramsFmt(solved, labs.length)}
           </Text>
         </Pressable>
         <Pressable style={[ui.chip, tab === 'syllabus' && ui.chipActive]} onPress={() => setTab('syllabus')}>
           <Text style={[ui.chipText, tab === 'syllabus' && ui.chipTextActive]}>
-            Units ({syllabus.length})
+            {adv.tabs.unitsFmt(syllabus.length)}
           </Text>
         </Pressable>
       </ScrollView>
@@ -174,25 +180,28 @@ export const AdvancedStudio: React.FC<{
         <View style={{ gap: 10 }}>
           {gameList.map((g) => {
             const isDone = doneSet.has(g.code);
+            const gLoc = adv.gameCards[g.code as L34GameCode];
+            const gTitle = gLoc ? gLoc.title : g.title;
+            const gFocus = gLoc ? gLoc.focus : g.focus;
             return (
               <Pressable
                 key={g.code}
                 style={[ui.card, styles.row, isDone && styles.ok]}
                 onPress={() => {
                   tapHaptic('light');
-                  chooseGame(g.code, g.title);
+                  chooseGame(g.code, gTitle);
                 }}
               >
                 <IllustratedWordSvg icon={g.icon} size={50} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={styles.eyebrow}>
-                    {isDone ? 'DONE' : 'GAME'}
+                    {isDone ? adv.doneEyebrow : adv.gameEyebrow}
                   </Text>
-                  <Text style={styles.title}>{g.title}</Text>
-                  <Text style={ui.screenSub}>{g.focus}</Text>
+                  <Text style={styles.title}>{gTitle}</Text>
+                  <Text style={ui.screenSub}>{gFocus}</Text>
                 </View>
                 <View style={[advStyles.playPill, isDone && advStyles.playPillDone]}>
-                  <Text style={advStyles.playTxt}>{isDone ? 'Replay' : 'Play'}</Text>
+                  <Text style={advStyles.playTxt}>{isDone ? adv.replayBtn : adv.playBtn}</Text>
                 </View>
               </Pressable>
             );
@@ -202,13 +211,13 @@ export const AdvancedStudio: React.FC<{
 
       {tab === 'lab' && (
         <View style={[ui.card, { gap: 12 }]}>
-          <Text style={advStyles.eyebrow}>INTERACTIVE DIAGRAMS</Text>
+          <Text style={advStyles.eyebrow}>{adv.interactiveDiagramsKicker}</Text>
 
           {level === '3' ? (
             <>
               <View style={{ gap: 8 }}>
                 <View style={advStyles.rowBetween}>
-                  <Text style={advStyles.blockTitle}>Past Tenses Timeline</Text>
+                  <Text style={advStyles.blockTitle}>{adv.pastTimelineTitle}</Text>
                   <Pressable
                     style={advStyles.listenBtn}
                     onPress={() => {
@@ -229,9 +238,9 @@ export const AdvancedStudio: React.FC<{
                 <View style={advStyles.pillRow}>
                   {(
                     [
-                      ['perfect', 'Earlier: had + V3'],
-                      ['continuous', 'Ongoing: was + -ing'],
-                      ['simple', 'Event: V2'],
+                      ['perfect', adv.timelinePills.perfect],
+                      ['continuous', adv.timelinePills.continuous],
+                      ['simple', adv.timelinePills.simple],
                     ] as const
                   ).map(([key, label]) => (
                     <Pressable
@@ -254,7 +263,7 @@ export const AdvancedStudio: React.FC<{
 
               <View style={{ gap: 8 }}>
                 <View style={advStyles.rowBetween}>
-                  <Text style={advStyles.blockTitle}>Active vs Passive Object Fronting</Text>
+                  <Text style={advStyles.blockTitle}>{adv.passiveTitle}</Text>
                   <Pressable
                     style={advStyles.listenBtn}
                     onPress={() => {
@@ -275,7 +284,7 @@ export const AdvancedStudio: React.FC<{
                     style={[advStyles.pill, !isPassive && advStyles.pillActive]}
                   >
                     <Text style={[advStyles.pillTxt, !isPassive && advStyles.pillTxtActive]}>
-                      Active Focus
+                      {adv.activeFocusPill}
                     </Text>
                   </Pressable>
                   <Pressable
@@ -286,7 +295,7 @@ export const AdvancedStudio: React.FC<{
                     style={[advStyles.pill, isPassive && advStyles.pillActive]}
                   >
                     <Text style={[advStyles.pillTxt, isPassive && advStyles.pillTxtActive]}>
-                      Passive Focus
+                      {adv.passiveFocusPill}
                     </Text>
                   </Pressable>
                 </View>
@@ -295,7 +304,7 @@ export const AdvancedStudio: React.FC<{
           ) : (
             <View style={{ gap: 8 }}>
               <View style={advStyles.rowBetween}>
-                <Text style={advStyles.blockTitle}>C1 Negative Adverb Inversion</Text>
+                <Text style={advStyles.blockTitle}>{adv.inversionTitle}</Text>
                 <Pressable
                   style={advStyles.listenBtn}
                   onPress={() => {
@@ -316,7 +325,7 @@ export const AdvancedStudio: React.FC<{
                   style={[advStyles.pill, !isInverted && advStyles.pillActive]}
                 >
                   <Text style={[advStyles.pillTxt, !isInverted && advStyles.pillTxtActive]}>
-                    Standard Order
+                    {adv.standardOrderPill}
                   </Text>
                 </Pressable>
                 <Pressable
@@ -327,7 +336,7 @@ export const AdvancedStudio: React.FC<{
                   style={[advStyles.pill, isInverted && advStyles.pillActive]}
                 >
                   <Text style={[advStyles.pillTxt, isInverted && advStyles.pillTxtActive]}>
-                    C1 Inversion
+                    {adv.c1InversionPill}
                   </Text>
                 </Pressable>
               </View>
@@ -338,7 +347,7 @@ export const AdvancedStudio: React.FC<{
 
           <View style={{ gap: 8 }}>
             <View style={advStyles.rowBetween}>
-              <Text style={advStyles.blockTitle}>Conditional Probability Meter</Text>
+              <Text style={advStyles.blockTitle}>{adv.condMeterTitle}</Text>
               <Pressable
                 style={advStyles.listenBtn}
                 onPress={() => {
@@ -361,10 +370,10 @@ export const AdvancedStudio: React.FC<{
             <View style={advStyles.pillRow}>
               {(
                 [
-                  [0, '0 Fact'],
-                  [1, '1 Likely'],
-                  [2, '2 Imagine'],
-                  [3, '3 Regret'],
+                  [0, adv.condPills[0]],
+                  [1, adv.condPills[1]],
+                  [2, adv.condPills[2]],
+                  [3, adv.condPills[3]],
                 ] as const
               ).map(([tier, label]) => (
                 <Pressable
@@ -385,60 +394,69 @@ export const AdvancedStudio: React.FC<{
         </View>
       )}
       {tab === 'lab' &&
-        labs.map((m, i) => (
-          <View key={m.title} style={[ui.card, { gap: 9 }]}>
-            <View style={styles.row}>
-              <IllustratedWordSvg icon={m.icon} size={48} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.eyebrow}>LEVEL {level} VISUAL LAB</Text>
-                <Text style={styles.title}>{m.title}</Text>
-                <Text style={ui.screenSub}>{m.focus}</Text>
+        labs.map((m, i) => {
+          const mLoc = labTranslations[i];
+          return (
+            <View key={m.title} style={[ui.card, { gap: 9 }]}>
+              <View style={styles.row}>
+                <IllustratedWordSvg icon={m.icon} size={48} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.eyebrow}>{adv.labEyebrowFmt(level)}</Text>
+                  <Text style={styles.title}>{mLoc ? mLoc.title : m.title}</Text>
+                  <Text style={ui.screenSub}>{mLoc ? mLoc.focus : m.focus}</Text>
+                </View>
               </View>
-            </View>
-            <Text style={styles.bold}>{m.q}</Text>
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              {m.opts.map((o) => (
-                <Pressable
-                  key={o}
-                  style={[styles.btn, ans[i] === o && (o === m.ans ? styles.ok : styles.bad)]}
-                  onPress={() => {
-                    setAns((p) => ({ ...p, [i]: o }));
-                    tapHaptic(o === m.ans ? 'success' : 'light');
-                  }}
-                >
-                  <Text style={styles.bold}>{o}</Text>
-                </Pressable>
-              ))}
-            </View>
-            {ans[i] === m.ans && (
-              <View style={ui.feedbackOk}>
-                <IconCheck size={13} color={COLORS.foundations} />
-                <Text style={ui.feedbackTextOk}>Solved! Tap any unit in Syllabus to hear structures.</Text>
+              <Text style={styles.bold}>{m.q}</Text>
+              {sourceLang !== 'en' && showNativeHints && mLoc ? (
+                <Text style={advStyles.clueTxt}>{mLoc.clue}</Text>
+              ) : null}
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                {m.opts.map((o) => (
+                  <Pressable
+                    key={o}
+                    style={[styles.btn, ans[i] === o && (o === m.ans ? styles.ok : styles.bad)]}
+                    onPress={() => {
+                      setAns((p) => ({ ...p, [i]: o }));
+                      tapHaptic(o === m.ans ? 'success' : 'light');
+                    }}
+                  >
+                    <Text style={styles.bold}>{o}</Text>
+                  </Pressable>
+                ))}
               </View>
-            )}
-          </View>
-        ))}
+              {ans[i] === m.ans && (
+                <View style={ui.feedbackOk}>
+                  <IconCheck size={13} color={COLORS.foundations} />
+                  <Text style={ui.feedbackTextOk}>{adv.solvedBanner}</Text>
+                </View>
+              )}
+            </View>
+          );
+        })}
 
       {tab === 'syllabus' && (
         <View style={[ui.card, { gap: 8 }]}>
           <Text style={styles.title}>
-            {level === '3' ? 'Level 3 Intermediate (B1) Modules' : 'Level 4 Advanced (C1) Modules'}
+            {level === '3' ? adv.syllabusHeadingL3 : adv.syllabusHeadingL4}
           </Text>
-          {syllabus.map((u) => (
-            <Pressable
-              key={u.code}
-              style={styles.uRow}
-              onPress={() => { tapHaptic('light'); speakText(`${u.title}. ${u.focus}`); }}
-            >
-              <IllustratedWordSvg icon={u.icon} size={42} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.eyebrow}>{u.code}</Text>
-                <Text style={styles.bold}>{u.title}</Text>
-                <Text style={ui.screenSub}>{u.focus}</Text>
-              </View>
-              <IconVolume size={15} color={COLORS.hobbies} />
-            </Pressable>
-          ))}
+          {syllabus.map((u) => {
+            const uLoc = unitTranslations[u.code];
+            return (
+              <Pressable
+                key={u.code}
+                style={styles.uRow}
+                onPress={() => { tapHaptic('light'); speakText(`${u.title}. ${u.focus}`); }}
+              >
+                <IllustratedWordSvg icon={u.icon} size={42} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.eyebrow}>{u.code}</Text>
+                  <Text style={styles.bold}>{uLoc ? uLoc.title : u.title}</Text>
+                  <Text style={ui.screenSub}>{uLoc ? uLoc.focus : u.focus}</Text>
+                </View>
+                <IconVolume size={15} color={COLORS.hobbies} />
+              </Pressable>
+            );
+          })}
         </View>
       )}
     </View>
@@ -458,6 +476,7 @@ const styles = StyleSheet.create({
 
 const advStyles = StyleSheet.create({
   eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.hobbies, letterSpacing: 0.6 },
+  clueTxt: { fontSize: 12, fontWeight: '600', color: COLORS.town, lineHeight: 17 },
   blockTitle: { fontSize: 14, fontWeight: '700', color: COLORS.ink },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   listenBtn: {
