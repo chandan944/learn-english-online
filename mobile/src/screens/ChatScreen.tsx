@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import { AvatarSvg } from '../components/AvatarSvg';
+import { AmbientMintGlow } from '../components/BotanicalVisuals';
 import {
   IconCheck,
   IconChevronRight,
@@ -175,8 +176,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         showAvatar: isLastInPeerRun,
       });
     }
-      return rows;
-    }, [peer, messages, soc]);
+    return rows;
+  }, [peer, messages, soc]);
 
   const handleSendText = (textToSend?: string) => {
     if (!peer) return;
@@ -189,19 +190,23 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     }
   };
 
-  const peerDisplayName = peer ? (peer.id === DEMO_PEER_ID ? soc.demoPeerName : peer.displayName) : '';
+  const peerDisplayName = peer
+    ? peer.id === DEMO_PEER_ID
+      ? soc.demoPeerName
+      : peer.displayName
+    : '';
 
   // ============================================================
-  // 1-ON-1 CONVERSATION ROOM
+  // 1-ON-1 CONVERSATION ROOM (Botanical Emerald Theme)
   // ============================================================
   if (peer) {
     return (
       <KeyboardAvoidingView
         style={styles.roomWrap}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={90}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 92 : 76}
       >
-        {/* Pinned Shared Lesson / Roleplay Phrase */}
+        <AmbientMintGlow height={150} />
         {activePrompt ? (
           <View style={styles.promptBanner}>
             <View style={{ flex: 1, gap: 2 }}>
@@ -234,15 +239,12 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           </View>
         ) : null}
 
-        {/* Chat Message Feed */}
         <View style={styles.chatCanvas}>
           {timelineRows.length === 0 ? (
             <View style={styles.emptyThreadCard}>
               <AvatarSvg id={peer.avatarId} size={58} />
               <Text style={styles.emptyTitle}>{soc.emptyThreadTitleFmt(peerDisplayName)}</Text>
-              <Text style={styles.emptySub}>
-                {soc.emptyThreadSub}
-              </Text>
+              <Text style={styles.emptySub}>{soc.emptyThreadSub}</Text>
             </View>
           ) : (
             <FlatList
@@ -255,7 +257,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
               initialNumToRender={18}
               maxToRenderPerBatch={12}
               windowSize={7}
-              onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
+              onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
               onLayout={() => listRef.current?.scrollToEnd({ animated: false })}
               ListFooterComponent={
                 isPeerTyping ? (
@@ -293,11 +295,11 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                         <View style={styles.meMeta}>
                           <Text style={styles.meTime}>{formatClock(msg.createdAt)}</Text>
                           {st === 'pending' ? (
-                            <IconClock size={11} color="rgba(255,255,255,0.72)" strokeWidth={2.2} />
+                            <IconClock size={11} color="rgba(255,255,255,0.75)" strokeWidth={2.2} />
                           ) : st === 'sent' ? (
-                            <IconCheck size={12} color="rgba(255,255,255,0.8)" strokeWidth={2.3} />
+                            <IconCheck size={12} color="rgba(255,255,255,0.85)" strokeWidth={2.4} />
                           ) : (
-                            <IconDoubleCheck size={13} color="#FFFFFF" strokeWidth={2.3} />
+                            <IconDoubleCheck size={13} color="#FFFFFF" strokeWidth={2.4} />
                           )}
                         </View>
                       </View>
@@ -328,7 +330,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                             style={styles.coachTipBtn}
                             hitSlop={6}
                           >
-                            <IconVolume size={11} color={COLORS.town} />
+                            <IconVolume size={11} color={COLORS.emeraldBtnEdge} />
                             <Text style={styles.coachTipBtnText}>{soc.hearTipBtn}</Text>
                           </Pressable>
                         </View>
@@ -343,7 +345,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                           style={styles.hearChip}
                           hitSlop={6}
                         >
-                          <IconVolume size={12} color={COLORS.foundations} />
+                          <IconVolume size={12} color={COLORS.emeraldBtnEdge} />
                           <Text style={styles.hearChipText}>{soc.listenBtn}</Text>
                         </Pressable>
                       </View>
@@ -355,7 +357,6 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           )}
         </View>
 
-        {/* Bottom Dock: Quick Starters + Composer */}
         <View style={styles.composerDock}>
           <ScrollView
             horizontal
@@ -385,9 +386,6 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
               onChangeText={setDraft}
               multiline
               maxLength={600}
-              returnKeyType="send"
-              blurOnSubmit={false}
-              onSubmitEditing={() => handleSendText()}
             />
             <Pressable
               style={[styles.sendBtn, !draft.trim() && styles.sendBtnDisabled]}
@@ -403,229 +401,271 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   }
 
   // ============================================================
-  // MESSENGER INBOX (Friend List + Search + Quick Strip)
+  // BOTANICAL MESSENGER INBOX
   // ============================================================
   return (
-    <FlatList
-      style={styles.screen}
-      data={visibleFriends}
-      keyExtractor={(p) => p.id}
-      contentContainerStyle={styles.inboxContent}
-      showsVerticalScrollIndicator={false}
-      initialNumToRender={12}
-      maxToRenderPerBatch={10}
-      windowSize={6}
-      ListHeaderComponent={
-        <View style={{ gap: 12, marginBottom: visibleFriends.length > 0 ? 10 : 0 }}>
-          {/* Search + Sync Row */}
-          <View style={styles.searchRow}>
-            <View style={styles.searchBox}>
-              <IconSearch size={16} color={COLORS.inkTertiary} />
-              <TextInput
-                style={styles.searchInput}
-                placeholder={soc.searchPlaceholder}
-                placeholderTextColor={COLORS.inkMuted}
-                value={search}
-                onChangeText={setSearch}
-              />
-              {search.length > 0 ? (
-                <Pressable onPress={() => setSearch('')} hitSlop={8}>
-                  <IconClose size={15} color={COLORS.inkTertiary} />
+    <View style={styles.screen}>
+      <AmbientMintGlow height={175} />
+      <FlatList
+        style={{ flex: 1 }}
+        data={visibleFriends}
+        keyExtractor={(p) => p.id}
+        contentContainerStyle={styles.inboxContent}
+        showsVerticalScrollIndicator={false}
+        initialNumToRender={12}
+        maxToRenderPerBatch={10}
+        windowSize={6}
+        ListHeaderComponent={
+          <View style={{ gap: 12, marginBottom: visibleFriends.length > 0 ? 10 : 0 }}>
+            <View style={styles.searchRow}>
+              <View style={styles.searchBox}>
+                <IconSearch size={16} color={COLORS.inkTertiary} />
+                <TextInput
+                  style={styles.searchInput}
+                  placeholder={soc.searchPlaceholder}
+                  placeholderTextColor={COLORS.inkMuted}
+                  value={search}
+                  onChangeText={setSearch}
+                />
+                {search.length > 0 ? (
+                  <Pressable onPress={() => setSearch('')} hitSlop={8}>
+                    <IconClose size={15} color={COLORS.inkTertiary} />
+                  </Pressable>
+                ) : null}
+              </View>
+              <Pressable
+                style={styles.friendsQuickBtn}
+                onPress={() => {
+                  tapHaptic('light');
+                  onOpenFriends();
+                }}
+              >
+                <IconUsers size={16} color={COLORS.ink} />
+              </Pressable>
+              {cloudActive && onSyncNow ? (
+                <Pressable
+                  style={styles.syncCircle}
+                  onPress={() => {
+                    tapHaptic('light');
+                    onSyncNow();
+                  }}
+                >
+                  <IconRefresh size={16} color={COLORS.emeraldBtnEdge} />
                 </Pressable>
               ) : null}
             </View>
-            {cloudActive && onSyncNow ? (
+
+            {activePrompt ? (
+              <View style={styles.promptBanner}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.promptKicker}>{soc.pickFriendToSend}</Text>
+                  <Text style={styles.promptText}>"{activePrompt}"</Text>
+                </View>
+                <Pressable onPress={onClearPrompt} hitSlop={8}>
+                  <IconClose size={16} color={COLORS.inkTertiary} />
+                </Pressable>
+              </View>
+            ) : null}
+
+            {friends.length >= 3 && !search.trim() ? (
+              <View style={{ gap: 7 }}>
+                <Text style={styles.sectionLabel}>{soc.onlineReadyHeader}</Text>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={{ gap: 14, paddingRight: 6 }}
+                >
+                  {friends.map((p) => {
+                    const isDemo = p.id === DEMO_PEER_ID;
+                    const labelName = isDemo
+                      ? soc.demoPeerName.split(' ')[0]
+                      : p.displayName.split(' ')[0];
+                    return (
+                      <Pressable
+                        key={`quick-${p.id}`}
+                        style={styles.quickAvatarBtn}
+                        onPress={() => {
+                          tapHaptic('light');
+                          onSelectPeer(p.id);
+                        }}
+                      >
+                        <View>
+                          <AvatarSvg id={p.avatarId} size={50} />
+                          <View
+                            style={[
+                              styles.onlineDotLarge,
+                              !isDemo && !p.isCloud && { backgroundColor: '#94A3B8' },
+                            ]}
+                          />
+                        </View>
+                        <Text style={styles.quickName} numberOfLines={1}>
+                          {labelName}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </ScrollView>
+              </View>
+            ) : null}
+
+            <Text style={styles.sectionLabel}>{soc.messagesHeaderFmt(visibleFriends.length)}</Text>
+          </View>
+        }
+        ListEmptyComponent={
+          <View style={[ui.card, styles.emptyCard]}>
+            <IconUsers size={28} color={COLORS.emeraldBtn} />
+            <Text style={styles.emptyTitle}>
+              {search.trim() ? soc.noMatchingChats : soc.noFriendChatsYet}
+            </Text>
+            <Text style={styles.emptySub}>
+              {search.trim() ? soc.tryAnotherFriend : soc.browseFriendsHint}
+            </Text>
+            {!search.trim() ? (
               <Pressable
-                style={styles.syncCircle}
+                style={[ui.btnPrimary, { width: '100%', marginTop: 6 }]}
                 onPress={() => {
                   tapHaptic('light');
-                  onSyncNow();
+                  onOpenFriends();
                 }}
               >
-                <IconRefresh size={16} color={COLORS.foundations} />
+                <Text style={ui.btnPrimaryText}>{soc.findFriendsBtn}</Text>
               </Pressable>
             ) : null}
           </View>
-
-          {activePrompt ? (
-            <View style={styles.promptBanner}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.promptKicker}>{soc.pickFriendToSend}</Text>
-                <Text style={styles.promptText}>"{activePrompt}"</Text>
-              </View>
-              <Pressable onPress={onClearPrompt} hitSlop={8}>
-                <IconClose size={16} color={COLORS.inkTertiary} />
-              </Pressable>
-            </View>
-          ) : null}
-
-          {/* Horizontal Quick Active Strip */}
-          {friends.length > 0 && !search.trim() ? (
-            <View style={{ gap: 7 }}>
-              <Text style={styles.sectionLabel}>{soc.onlineReadyHeader}</Text>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{ gap: 14, paddingRight: 6 }}
-              >
-                {friends.map((p) => {
-                  const isDemo = p.id === DEMO_PEER_ID;
-                  const labelName = isDemo ? soc.demoPeerName.split(' ')[0] : p.displayName.split(' ')[0];
-                  return (
-                    <Pressable
-                      key={`quick-${p.id}`}
-                      style={styles.quickAvatarBtn}
-                      onPress={() => {
-                        tapHaptic('light');
-                        onSelectPeer(p.id);
-                      }}
-                    >
-                      <View>
-                        <AvatarSvg id={p.avatarId} size={50} />
-                        <View
-                          style={[
-                            styles.onlineDotLarge,
-                            !isDemo && !p.isCloud && { backgroundColor: '#94A3B8' },
-                          ]}
-                        />
-                      </View>
-                      <Text style={styles.quickName} numberOfLines={1}>
-                        {labelName}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </ScrollView>
-            </View>
-          ) : null}
-
-          <Text style={styles.sectionLabel}>{soc.messagesHeaderFmt(visibleFriends.length)}</Text>
-        </View>
-      }
-      ItemSeparatorComponent={() => <View style={styles.threadDivider} />}
-      ListEmptyComponent={
-        <View style={[ui.card, styles.emptyCard]}>
-          <IconUsers size={28} color={COLORS.foundations} />
-          <Text style={styles.emptyTitle}>
-            {search.trim() ? soc.noMatchingChats : soc.noFriendChatsYet}
-          </Text>
-          <Text style={styles.emptySub}>
-            {search.trim()
-              ? soc.tryAnotherFriend
-              : soc.browseFriendsHint}
-          </Text>
-          {!search.trim() ? (
+        }
+        ListFooterComponent={
+          friends.length > 0 ? (
             <Pressable
-              style={[ui.btnPrimary, { width: '100%', marginTop: 6 }]}
+              style={styles.findMoreRow}
               onPress={() => {
                 tapHaptic('light');
                 onOpenFriends();
               }}
             >
-              <Text style={ui.btnPrimaryText}>{soc.findFriendsBtn}</Text>
+              <View style={styles.findMoreIcon}>
+                <IconUsers size={16} color={COLORS.emeraldBtnEdge} />
+              </View>
+              <Text style={styles.findMoreText}>{soc.addMoreFriendsText}</Text>
+              <IconChevronRight size={16} color={COLORS.inkMuted} />
             </Pressable>
-          ) : null}
-        </View>
-      }
-      ListFooterComponent={
-        friends.length > 0 ? (
-          <Pressable
-            style={styles.findMoreRow}
-            onPress={() => {
-              tapHaptic('light');
-              onOpenFriends();
-            }}
-          >
-            <IconUsers size={16} color={COLORS.foundations} />
-            <Text style={styles.findMoreText}>{soc.addMoreFriendsText}</Text>
-            <IconChevronRight size={16} color={COLORS.inkMuted} />
-          </Pressable>
-        ) : undefined
-      }
-      renderItem={({ item: p }) => {
-        const last = lastMsgByPeer.get(p.id);
-        const count = unread[p.id] || 0;
-        const isDemo = p.id === DEMO_PEER_ID;
-        const threadTitle = isDemo ? soc.demoPeerName : p.displayName;
-        return (
-          <Pressable
-            style={({ pressed }) => [styles.threadRow, pressed && { backgroundColor: COLORS.subtle }]}
-            onPress={() => {
-              tapHaptic('light');
-              onSelectPeer(p.id);
-            }}
-          >
-            <View>
-              <AvatarSvg id={p.avatarId} size={50} />
-              <View
-                style={[
-                  styles.onlineDotLarge,
-                  !isDemo && !p.isCloud && { backgroundColor: '#94A3B8' },
-                ]}
-              />
-            </View>
-            <View style={{ flex: 1, gap: 3 }}>
-              <View style={styles.threadTopRow}>
-                <View style={styles.nameBadgeRow}>
-                  <Text style={styles.threadName} numberOfLines={1}>
-                    {threadTitle}
+          ) : undefined
+        }
+        renderItem={({ item: p }) => {
+          const last = lastMsgByPeer.get(p.id);
+          const count = unread[p.id] || 0;
+          const isDemo = p.id === DEMO_PEER_ID;
+          const threadTitle = isDemo ? soc.demoPeerName : p.displayName;
+          return (
+            <Pressable
+              style={({ pressed }) => [
+                styles.threadCard,
+                pressed && { backgroundColor: COLORS.subtle },
+              ]}
+              onPress={() => {
+                tapHaptic('light');
+                onSelectPeer(p.id);
+              }}
+            >
+              <View>
+                <AvatarSvg id={p.avatarId} size={50} />
+                <View
+                  style={[
+                    styles.onlineDotLarge,
+                    !isDemo && !p.isCloud && { backgroundColor: '#94A3B8' },
+                  ]}
+                />
+              </View>
+              <View style={{ flex: 1, gap: 3 }}>
+                <View style={styles.threadTopRow}>
+                  <View style={styles.nameBadgeRow}>
+                    <Text style={styles.threadName} numberOfLines={1}>
+                      {threadTitle}
+                    </Text>
+                    {isDemo ? (
+                      <View style={styles.demoTag}>
+                        <Text style={styles.demoTagText}>{soc.practiceTag}</Text>
+                      </View>
+                    ) : null}
+                  </View>
+                  {last ? (
+                    <Text
+                      style={[
+                        styles.stampText,
+                        count > 0 && { color: COLORS.emeraldBtnEdge, fontWeight: '700' },
+                      ]}
+                    >
+                      {formatInboxStamp(last.createdAt, soc)}
+                    </Text>
+                  ) : null}
+                </View>
+                <View style={styles.threadBottomRow}>
+                  <Text
+                    style={[
+                      styles.threadPreview,
+                      count > 0 && { color: COLORS.ink, fontWeight: '600' },
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {last
+                      ? `${last.sender === 'me' ? soc.youPrefix : ''}${last.body}`
+                      : soc.tapSayHelloFmt(p.handle)}
                   </Text>
-                  {isDemo ? (
-                    <View style={styles.demoTag}>
-                      <Text style={styles.demoTagText}>{soc.practiceTag}</Text>
+                  {count > 0 ? (
+                    <View style={styles.unreadPill}>
+                      <Text style={styles.unreadPillText}>{count}</Text>
                     </View>
                   ) : null}
                 </View>
-                {last ? (
-                  <Text style={[styles.stampText, count > 0 && { color: COLORS.foundations, fontWeight: '700' }]}>
-                    {formatInboxStamp(last.createdAt, soc)}
-                  </Text>
-                ) : null}
               </View>
-              <View style={styles.threadBottomRow}>
-                <Text
-                  style={[styles.threadPreview, count > 0 && { color: COLORS.ink, fontWeight: '600' }]}
-                  numberOfLines={1}
-                >
-                  {last
-                    ? `${last.sender === 'me' ? soc.youPrefix : ''}${last.body}`
-                    : soc.tapSayHelloFmt(p.handle)}
-                </Text>
-                {count > 0 ? (
-                  <View style={styles.unreadPill}>
-                    <Text style={styles.unreadPillText}>{count}</Text>
-                  </View>
-                ) : null}
-              </View>
-            </View>
-          </Pressable>
-        );
-      }}
-    />
+            </Pressable>
+          );
+        }}
+      />
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.canvas },
-  inboxContent: { padding: 16, paddingBottom: 30 },
+  inboxContent: { padding: 16, paddingBottom: 24, gap: 9 },
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   searchBox: {
     flex: 1,
-    height: 42,
+    height: 44,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.elevated,
     borderWidth: 1,
-    borderColor: COLORS.borderDefault,
-    paddingHorizontal: 13,
+    borderColor: COLORS.borderSubtle,
+    paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    shadowColor: '#0F291E',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
   },
   searchInput: { flex: 1, fontSize: 14, color: COLORS.ink },
+  friendsQuickBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: COLORS.elevated,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#0F291E',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 5,
+    elevation: 2,
+  },
   syncCircle: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: COLORS.foundationsSoft,
     borderWidth: 1,
     borderColor: COLORS.foundationsBorder,
@@ -634,12 +674,13 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     fontSize: 11,
+    lineHeight: 16,
     fontWeight: '800',
     letterSpacing: 0.8,
     color: COLORS.inkTertiary,
   },
   quickAvatarBtn: { width: 58, alignItems: 'center', gap: 5 },
-  quickName: { fontSize: 12, fontWeight: '600', color: COLORS.ink },
+  quickName: { fontSize: 12, lineHeight: 17, fontWeight: '600', color: COLORS.ink },
   onlineDotLarge: {
     position: 'absolute',
     bottom: 0,
@@ -649,48 +690,50 @@ const styles = StyleSheet.create({
     borderRadius: 6.5,
     backgroundColor: '#16A34A',
     borderWidth: 2,
-    borderColor: COLORS.canvas,
+    borderColor: COLORS.elevated,
   },
-  threadRow: {
+  threadCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingVertical: 11,
-    paddingHorizontal: 6,
-    borderRadius: RADIUS.md,
-  },
-  threadDivider: {
-    height: 1,
-    backgroundColor: COLORS.borderSubtle,
-    marginLeft: 68,
+    padding: 13,
+    borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.elevated,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+    shadowColor: '#0F291E',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
   },
   threadTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
   nameBadgeRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 },
-  threadName: { fontSize: 15.5, fontWeight: '700', color: COLORS.ink, flexShrink: 1 },
+  threadName: { fontSize: 15.5, lineHeight: 22, fontWeight: '700', color: COLORS.ink, flexShrink: 1 },
   demoTag: {
-    paddingHorizontal: 7,
-    paddingVertical: 1.5,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.foundationsSoft,
     borderWidth: 1,
     borderColor: COLORS.foundationsBorder,
   },
-  demoTagText: { fontSize: 10, fontWeight: '700', color: COLORS.foundations },
+  demoTagText: { fontSize: 10, fontWeight: '700', color: COLORS.emeraldBtnEdge },
   stampText: { fontSize: 11.5, color: COLORS.inkMuted },
   threadBottomRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  threadPreview: { flex: 1, fontSize: 13, color: COLORS.inkSecondary },
+  threadPreview: { flex: 1, fontSize: 13, lineHeight: 19, color: COLORS.inkSecondary },
   unreadPill: {
     minWidth: 20,
     height: 20,
     borderRadius: 10,
     paddingHorizontal: 6,
-    backgroundColor: COLORS.foundations,
+    backgroundColor: COLORS.emeraldBtn,
     alignItems: 'center',
     justifyContent: 'center',
   },
   unreadPillText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
   findMoreRow: {
-    marginTop: 14,
+    marginTop: 6,
     padding: 13,
     borderRadius: RADIUS.lg,
     backgroundColor: COLORS.elevated,
@@ -700,11 +743,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
-  findMoreText: { flex: 1, fontSize: 13.5, fontWeight: '600', color: COLORS.ink },
+  findMoreIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: COLORS.foundationsSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  findMoreText: { flex: 1, fontSize: 13.5, lineHeight: 19, fontWeight: '600', color: COLORS.ink },
   emptyCard: { alignItems: 'center', gap: 8, paddingVertical: 26, marginTop: 8 },
 
-  // Conversation Room Styles
-  roomWrap: { flex: 1, backgroundColor: '#F1EDE4' },
+  // Conversation Room Styles (Botanical Emerald Theme)
+  roomWrap: { flex: 1, backgroundColor: COLORS.canvas },
   chatCanvas: { flex: 1 },
   emptyThreadCard: {
     margin: 20,
@@ -717,7 +768,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  emptyTitle: { fontSize: 16, fontWeight: '700', color: COLORS.ink, textAlign: 'center' },
+  emptyTitle: { fontSize: 16, lineHeight: 22, fontWeight: '700', color: COLORS.ink, textAlign: 'center' },
   emptySub: { fontSize: 13, color: COLORS.inkSecondary, textAlign: 'center', lineHeight: 19 },
   promptBanner: {
     flexDirection: 'row',
@@ -728,31 +779,39 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.foundationsSoft,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.foundationsBorder,
+    borderRadius: RADIUS.md,
   },
-  promptKicker: { fontSize: 9.5, fontWeight: '800', color: COLORS.foundations, letterSpacing: 0.6 },
+  promptKicker: { fontSize: 9.5, fontWeight: '800', color: COLORS.emeraldBtnEdge, letterSpacing: 0.6 },
   promptText: { fontSize: 12.5, fontWeight: '600', color: COLORS.ink },
-  bubblesList: { paddingHorizontal: 12, paddingVertical: 14, gap: 6 },
+  bubblesList: { paddingHorizontal: 14, paddingVertical: 14, gap: 6 },
   dayPillWrap: { alignItems: 'center', marginVertical: 6 },
   dayPill: {
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: RADIUS.pill,
-    backgroundColor: 'rgba(23,23,20,0.08)',
+    backgroundColor: COLORS.elevated,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
   },
   dayPillText: { fontSize: 11, fontWeight: '700', color: COLORS.inkSecondary },
   outgoingWrap: { alignItems: 'flex-end', paddingLeft: 48, marginVertical: 2 },
   bubbleMe: {
-    backgroundColor: COLORS.foundations,
+    backgroundColor: COLORS.emeraldBtn,
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 18,
     borderBottomRightRadius: 5,
     maxWidth: '100%',
     gap: 4,
+    shadowColor: '#0F291E',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 5,
+    elevation: 2,
   },
   bubbleMeText: { fontSize: 15, color: '#FFFFFF', lineHeight: 21 },
   meMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
-  meTime: { fontSize: 10.5, color: 'rgba(255,255,255,0.78)' },
+  meTime: { fontSize: 10.5, color: 'rgba(255,255,255,0.82)' },
   incomingGroup: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -771,42 +830,47 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 5,
     maxWidth: '100%',
     gap: 5,
+    shadowColor: '#0F291E',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 5,
+    elevation: 1,
   },
   bubblePeerText: { fontSize: 15, color: COLORS.ink, lineHeight: 21 },
   coachTipBox: {
     marginTop: 2,
-    paddingHorizontal: 9,
-    paddingVertical: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.townSoft,
+    backgroundColor: COLORS.goldSoft,
     borderWidth: 1,
-    borderColor: '#BAE6FD',
+    borderColor: COLORS.goldBorder,
     gap: 4,
   },
-  coachTipText: { fontSize: 12.5, lineHeight: 18, color: COLORS.ink, fontWeight: '500' },
+  coachTipText: { fontSize: 12.5, lineHeight: 19, color: COLORS.ink, fontWeight: '500' },
   coachTipBtn: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
     borderRadius: RADIUS.pill,
     backgroundColor: '#FFFFFF',
   },
-  coachTipBtnText: { fontSize: 10.5, fontWeight: '700', color: COLORS.town },
+  coachTipBtnText: { fontSize: 10.5, fontWeight: '700', color: COLORS.emeraldBtnEdge },
   peerFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   peerTime: { fontSize: 10.5, color: COLORS.inkMuted },
   hearChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.foundationsSoft,
   },
-  hearChipText: { fontSize: 10.5, fontWeight: '700', color: COLORS.foundations },
+  hearChipText: { fontSize: 10.5, fontWeight: '700', color: COLORS.emeraldBtnEdge },
   typingBubble: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -819,55 +883,57 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderBottomLeftRadius: 5,
   },
-  typingDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: COLORS.foundations },
+  typingDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: COLORS.emeraldBtn },
   typingLabel: { fontSize: 12, fontWeight: '600', color: COLORS.inkSecondary, marginLeft: 3 },
   composerDock: {
-    backgroundColor: COLORS.canvas,
+    backgroundColor: COLORS.elevated,
     borderTopWidth: 1,
     borderTopColor: COLORS.borderSubtle,
     paddingTop: 8,
-    paddingBottom: 8,
+    paddingBottom: 10,
     paddingHorizontal: 12,
     gap: 8,
   },
   helperRow: { gap: 6, paddingRight: 6 },
   starterChip: {
-    paddingHorizontal: 11,
+    paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.elevated,
+    backgroundColor: COLORS.canvas,
     borderWidth: 1,
     borderColor: COLORS.borderDefault,
   },
-  starterChipText: { fontSize: 12, fontWeight: '600', color: COLORS.inkSecondary },
+  starterChipText: { fontSize: 12, lineHeight: 17, fontWeight: '600', color: COLORS.inkSecondary },
   composerBar: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     gap: 8,
-    backgroundColor: COLORS.elevated,
+    backgroundColor: COLORS.canvas,
     borderWidth: 1,
     borderColor: COLORS.borderDefault,
-    borderRadius: 24,
+    borderRadius: 26,
     paddingLeft: 14,
     paddingRight: 5,
     paddingVertical: 5,
   },
   composerInput: {
     flex: 1,
-    minHeight: 34,
+    minHeight: 36,
     maxHeight: 92,
     fontSize: 15,
     color: COLORS.ink,
-    paddingTop: Platform.OS === 'ios' ? 7 : 4,
-    paddingBottom: Platform.OS === 'ios' ? 7 : 4,
+    paddingTop: Platform.OS === 'ios' ? 7 : 5,
+    paddingBottom: Platform.OS === 'ios' ? 7 : 5,
   },
   sendBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: COLORS.foundations,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: COLORS.emeraldBtn,
+    borderBottomWidth: 2,
+    borderBottomColor: COLORS.emeraldBtnEdge,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  sendBtnDisabled: { backgroundColor: COLORS.borderDefault },
+  sendBtnDisabled: { backgroundColor: COLORS.borderDefault, borderBottomWidth: 0 },
 });

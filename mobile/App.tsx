@@ -831,16 +831,7 @@ export default function App() {
               </Pressable>
             ) : (
               <View style={styles.brand}>
-                <Pressable
-                  style={styles.backCircleBtn}
-                  onPress={() => {
-                    tapHaptic('light');
-                    setTab('home');
-                  }}
-                  hitSlop={8}
-                >
-                  <IconArrowLeft size={17} color={COLORS.ink} />
-                </Pressable>
+                <BrandMark size={26} />
                 <Text style={styles.headerTitle} numberOfLines={1}>
                   {currentTitle}
                 </Text>
@@ -929,21 +920,11 @@ export default function App() {
                 setGameTarget(code);
                 setTab('games');
               }}
-              onOpenSimulation={() => {
-                setGameTarget('SIM-CAFE');
-                setTab('games');
-              }}
-              onOpenGames={() => {
-                setGameTarget(null);
-                setTab('games');
-              }}
-              onOpenBooks={() => {
-                setBookSub(null);
-                setOpenBookId(null);
-                setTab('books');
-              }}
               onOpenFriends={() => setTab('friends')}
-              onOpenVocabs={() => setTab('vocabs')}
+              onOpenVocabTopic={(catId) => {
+                setVocabView({ mode: 'topic', catId });
+                setTab('vocabs');
+              }}
               onOpenPath={() => setTab('path')}
             />
           )}
@@ -1279,29 +1260,29 @@ const styles = StyleSheet.create({
   statHeaderSep: { width: 1, height: 14, backgroundColor: COLORS.borderSubtle, marginHorizontal: 2 },
   body: { flex: 1 },
   floatingNavTray: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     paddingTop: 4,
-    paddingBottom: 8,
-    backgroundColor: 'transparent',
+    paddingBottom: 10,
+    backgroundColor: COLORS.canvas,
   },
   floatingNavPill: {
-    height: 62,
+    height: 64,
     flexDirection: 'row',
     backgroundColor: COLORS.elevated,
-    borderRadius: 30,
+    borderRadius: 32,
     borderWidth: 1,
     borderColor: COLORS.borderSubtle,
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
     shadowColor: '#0F291E',
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.09,
+    shadowOpacity: 0.1,
     shadowRadius: 14,
-    elevation: 6,
+    elevation: 7,
   },
   tabBtn: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 2 },
-  tabIconWrap: { width: 38, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  tabIconWrap: { width: 42, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   tabIconActive: { backgroundColor: COLORS.foundationsSoft },
-  tabLabel: { fontSize: 10, fontWeight: '600', color: COLORS.inkTertiary },
+  tabLabel: { fontSize: 10.5, lineHeight: 14, fontWeight: '600', color: COLORS.inkTertiary },
   tabLabelActive: { fontWeight: '800', color: COLORS.emeraldBtn },
   badge: { position: 'absolute', top: -1, right: 2, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 4, backgroundColor: COLORS.emeraldBtn, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: COLORS.elevated },
   badgeText: { color: '#FFFFFF', fontSize: 9, fontWeight: '700' },

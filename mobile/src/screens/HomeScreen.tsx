@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import {
   AmbientMintGlow,
@@ -7,21 +7,24 @@ import {
   PipPeekSvg,
 } from '../components/BotanicalVisuals';
 import {
-  IconBook,
   IconChevronRight,
   IconFlame,
   IconMedal,
-  IconMessage,
-  IconPuzzle,
-  IconRoute,
+  IconRefresh,
   IconTarget,
-  IconUsers,
+  IconVolume,
 } from '../components/Icons';
+import { VocabWordSvg } from '../components/vocabs/VocabWordSvg';
 import { tapHaptic } from '../core/adapters';
 import { LEVEL_1_CHAPTERS, LEVEL_1_UNITS } from '../data/level1';
 import type { MyProfile } from '../data/social';
+import { ALL_VOCAB_WORDS } from '../data/vocabs/allWords';
+import { VOCAB_CATEGORIES } from '../data/vocabs/registry';
+import type { VocabCatId } from '../data/vocabs/types';
 import { getLocalizedChapter, getLocalizedUnit } from '../i18n/curriculum/resolveLevel1';
 import { useI18n } from '../i18n/I18nContext';
+import { CATEGORY_TITLES_LOCALIZED } from '../i18n/vocabs/registry.localized';
+import { formatGlossTitle, getVocabGloss } from '../i18n/vocabs/resolveVocab';
 import { COLORS, RADIUS } from '../theme/tokens';
 import { ui } from '../theme/ui';
 
@@ -29,11 +32,8 @@ interface HomeScreenProps {
   profile: MyProfile;
   completedCodes: string[];
   onContinueLesson: (unitCode: string) => void;
-  onOpenSimulation: () => void;
-  onOpenGames: () => void;
-  onOpenBooks: () => void;
   onOpenFriends: () => void;
-  onOpenVocabs: () => void;
+  onOpenVocabTopic: (catId: VocabCatId) => void;
   onOpenPath: () => void;
 }
 
@@ -41,14 +41,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   profile,
   completedCodes,
   onContinueLesson,
-  onOpenSimulation,
-  onOpenGames,
-  onOpenBooks,
   onOpenFriends,
-  onOpenVocabs,
+  onOpenVocabTopic,
   onOpenPath,
 }) => {
-  const { t, sourceLang, showNativeHints } = useI18n();
+  const { t, sourceLang, showNativeHints, showTranslit, speakTarget } = useI18n();
+  const [wordOffset, setWordOffset] = useState(0);
 
   const doneSet = new Set(completedCodes);
   const currentUnit =
@@ -78,53 +76,24 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       ? t('homeLeagueSilver')
       : t('homeLeagueBronze');
 
-  const quickCards = [
-    {
-      id: 'cafe',
-      title: t('homeQuickCafeTitle'),
-      sub: t('homeQuickCafeSub'),
-      bg: '#DCFCE7',
-      fg: '#15803D',
-      onPress: onOpenSimulation,
-      renderIcon: () => <IconMessage size={21} color="#15803D" />,
-    },
-    {
-      id: 'games',
-      title: t('homeQuickGamesTitle'),
-      sub: t('homeQuickGamesSub'),
-      bg: '#EDE9FE',
-      fg: '#6D28D9',
-      onPress: onOpenGames,
-      renderIcon: () => <IconPuzzle size={21} color="#6D28D9" />,
-    },
-    {
-      id: 'books',
-      title: t('homeQuickBooksTitle'),
-      sub: t('homeQuickBooksSub'),
-      bg: '#DBEAFE',
-      fg: '#1D4ED8',
-      onPress: onOpenBooks,
-      renderIcon: () => <IconBook size={21} color="#1D4ED8" />,
-    },
-    {
-      id: 'vocabs',
-      title: t('tabVocabs'),
-      sub: '1,800',
-      bg: '#FEF3C7',
-      fg: '#B45309',
-      onPress: onOpenVocabs,
-      renderIcon: () => <IconRoute size={21} color="#B45309" />,
-    },
-    {
-      id: 'friends',
-      title: t('homeQuickFriendsTitle'),
-      sub: t('homeQuickFriendsSub'),
-      bg: '#FCE7F3',
-      fg: '#BE185D',
-      onPress: onOpenFriends,
-      renderIcon: () => <IconUsers size={21} color="#BE185D" />,
-    },
-  ];
+  const wordOfDay = useMemo(() => {
+    const dayIndex = Math.floor(Date.now() / 86_400_000);
+    const pickIdx = (dayIndex * 137 + wordOffset * 29) % ALL_VOCAB_WORDS.length;
+    const entry = ALL_VOCAB_WORDS[pickIdx] ?? ALL_VOCAB_WORDS[0];
+    const cat = VOCAB_CATEGORIES.find((c) => c.id === entry.catId) ?? VOCAB_CATEGORIES[0];
+    const catLabel =
+      sourceLang !== 'en' && showNativeHints
+        ? CATEGORY_TITLES_LOCALIZED[sourceLang]?.[cat.id] ?? cat.title
+        : cat.title;
+    const gloss = getVocabGloss(entry.id, sourceLang);
+    const nativeTitle =
+      sourceLang !== 'en' && showNativeHints
+        ? formatGlossTitle(gloss, sourceLang, showTranslit)
+        : null;
+    const hintLine =
+      sourceLang !== 'en' && showNativeHints && gloss?.hint ? gloss.hint : entry.hint;
+    return { entry, cat, catLabel, nativeTitle, hintLine };
+  }, [wordOffset, sourceLang, showNativeHints, showTranslit]);
 
   return (
     <View style={styles.root}>
@@ -208,7 +177,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 {t('pathUnitWord')} {currentUnit.code} · {unitLoc.nativeTitle ?? currentUnit.title}
               </Text>
 
-              {/* Emerald Progress Track with Inline % Pill */}
               <View style={styles.darkProgWrap}>
                 <View style={styles.darkProgTrack}>
                   <View style={[styles.darkProgFill, { width: `${chPct}%` }]}>
@@ -271,49 +239,77 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <GoalChestSvg size={46} />
         </Pressable>
 
-        {/* Quick Practice Carousel */}
+        {/* Word of the Day Card */}
         <View style={styles.sectionHead}>
-          <Text style={styles.sectionTitle}>{t('homeQuickPractice')}</Text>
+          <Text style={styles.sectionTitle}>{t('homeWordOfDayTitle')}</Text>
           <Pressable
+            style={styles.nextWordBtn}
             onPress={() => {
               tapHaptic('light');
-              onOpenGames();
+              setWordOffset((prev) => prev + 1);
             }}
             hitSlop={8}
           >
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-              <Text style={styles.sectionLink}>{t('homeSeeAll')}</Text>
-              <IconChevronRight size={14} color={COLORS.emeraldBtn} />
-            </View>
+            <IconRefresh size={12} color={COLORS.emeraldBtn} />
+            <Text style={styles.sectionLink}>{t('homeNextWordBtn')}</Text>
           </Pressable>
         </View>
 
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.quickRow}
-        >
-          {quickCards.map((c) => (
+        <View style={[ui.card, styles.wotdCard]}>
+          <View style={styles.wotdTopRow}>
+            <View style={styles.wotdCatPill}>
+              <Text style={styles.wotdCatTxt} numberOfLines={1}>
+                {wordOfDay.cat.num} {wordOfDay.catLabel}
+              </Text>
+            </View>
             <Pressable
-              key={c.id}
-              style={styles.quickCard}
+              style={styles.wotdTopicLink}
               onPress={() => {
                 tapHaptic('light');
-                c.onPress();
+                onOpenVocabTopic(wordOfDay.cat.id);
+              }}
+              hitSlop={6}
+            >
+              <Text style={styles.wotdTopicLinkTxt}>{t('homeWordOfDayBtn')}</Text>
+              <IconChevronRight size={14} color={COLORS.emeraldBtn} />
+            </Pressable>
+          </View>
+
+          <View style={styles.wotdBodyRow}>
+            <Pressable
+              style={styles.wotdArtBox}
+              onPress={() => {
+                tapHaptic('light');
+                speakTarget(wordOfDay.entry.word);
               }}
             >
-              <View style={[styles.quickIconBox, { backgroundColor: c.bg }]}>
-                {c.renderIcon()}
-              </View>
-              <Text style={styles.quickTitle} numberOfLines={1}>
-                {c.title}
-              </Text>
-              <Text style={styles.quickSub} numberOfLines={1}>
-                {c.sub}
-              </Text>
+              <VocabWordSvg svgKey={wordOfDay.entry.svg} size={62} />
             </Pressable>
-          ))}
-        </ScrollView>
+
+            <View style={{ flex: 1, gap: 3 }}>
+              <Text style={styles.wotdWord}>{wordOfDay.entry.word}</Text>
+              {wordOfDay.nativeTitle ? (
+                <Text style={styles.wotdNative} numberOfLines={1}>
+                  {wordOfDay.nativeTitle}
+                </Text>
+              ) : null}
+              <Text style={styles.wotdHint} numberOfLines={2}>
+                {wordOfDay.hintLine}
+              </Text>
+            </View>
+
+            <Pressable
+              style={styles.wotdSpeakBtn}
+              onPress={() => {
+                tapHaptic('light');
+                speakTarget(wordOfDay.entry.word);
+              }}
+              hitSlop={6}
+            >
+              <IconVolume size={18} color="#FFFFFF" />
+            </Pressable>
+          </View>
+        </View>
       </ScrollView>
     </View>
   );
@@ -321,7 +317,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: COLORS.canvas },
-  scroll: { padding: 16, paddingBottom: 102, gap: 14 },
+  scroll: { padding: 16, paddingBottom: 24, gap: 14 },
   greetingRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -344,10 +340,7 @@ const styles = StyleSheet.create({
     color: COLORS.inkSecondary,
     fontWeight: '500',
   },
-  statGrid: {
-    flexDirection: 'row',
-    gap: 9,
-  },
+  statGrid: { flexDirection: 'row', gap: 9 },
   statCard: {
     flex: 1,
     backgroundColor: COLORS.elevated,
@@ -365,7 +358,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   statLbl: { fontSize: 12, lineHeight: 17, fontWeight: '600', color: COLORS.inkSecondary, marginTop: 2 },
-  statBig: { fontSize: 20, lineHeight: 26, fontWeight: '800', color: COLORS.ink },
+  statBig: { fontSize: 20, lineHeight: 28, fontWeight: '800', color: COLORS.ink },
   statSub: { fontSize: 10.5, lineHeight: 15, color: COLORS.inkTertiary, fontWeight: '600' },
 
   darkHeroCard: {
@@ -381,29 +374,10 @@ const styles = StyleSheet.create({
     elevation: 4,
     overflow: 'hidden',
   },
-  darkHeroContent: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 8,
-  },
-  darkOverline: {
-    fontSize: 11.5,
-    lineHeight: 16,
-    fontWeight: '600',
-    color: '#A7D7BE',
-  },
-  darkTitle: {
-    fontSize: 19,
-    lineHeight: 25,
-    fontWeight: '800',
-    color: '#FFFFFF',
-    letterSpacing: -0.2,
-  },
-  darkSub: {
-    fontSize: 12.5,
-    lineHeight: 18,
-    color: '#CFE8DA',
-  },
+  darkHeroContent: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
+  darkOverline: { fontSize: 11.5, lineHeight: 16, fontWeight: '600', color: '#A7D7BE' },
+  darkTitle: { fontSize: 19, lineHeight: 25, fontWeight: '800', color: '#FFFFFF', letterSpacing: -0.2 },
+  darkSub: { fontSize: 12.5, lineHeight: 18, color: '#CFE8DA' },
   darkProgWrap: { marginVertical: 4 },
   darkProgTrack: {
     height: 11,
@@ -426,11 +400,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginRight: -6,
   },
-  darkPctTxt: {
-    fontSize: 9.5,
-    fontWeight: '800',
-    color: COLORS.forestDark,
-  },
+  darkPctTxt: { fontSize: 9.5, fontWeight: '800', color: COLORS.forestDark },
   darkContinueBtn: {
     alignSelf: 'flex-start',
     marginTop: 4,
@@ -441,16 +411,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 2.5,
     borderBottomColor: COLORS.emeraldBtnEdge,
   },
-  darkContinueTxt: {
-    fontSize: 13.5,
-    lineHeight: 19,
-    fontWeight: '800',
-    color: '#FFFFFF',
-  },
-  dialogueArtWrap: {
-    marginRight: -6,
-    marginBottom: -12,
-  },
+  darkContinueTxt: { fontSize: 13.5, lineHeight: 19, fontWeight: '800', color: '#FFFFFF' },
+  dialogueArtWrap: { marginRight: -6, marginBottom: -12 },
 
   sectionHead: {
     flexDirection: 'row',
@@ -459,18 +421,9 @@ const styles = StyleSheet.create({
     marginTop: 2,
     paddingHorizontal: 2,
   },
-  sectionTitle: {
-    fontSize: 16,
-    lineHeight: 22,
-    fontWeight: '800',
-    color: COLORS.ink,
-  },
-  sectionLink: {
-    fontSize: 13,
-    lineHeight: 18,
-    fontWeight: '700',
-    color: COLORS.emeraldBtn,
-  },
+  sectionTitle: { fontSize: 16, lineHeight: 22, fontWeight: '800', color: COLORS.ink },
+  sectionLink: { fontSize: 13, lineHeight: 18, fontWeight: '700', color: COLORS.emeraldBtn },
+  nextWordBtn: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   goalCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -486,55 +439,54 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  goalCardTitle: {
-    fontSize: 14.5,
-    lineHeight: 20,
-    fontWeight: '700',
-    color: COLORS.ink,
-  },
-  goalCardSub: {
-    fontSize: 12,
-    lineHeight: 17,
-    color: COLORS.inkTertiary,
-    fontWeight: '600',
-  },
-  quickRow: {
+  goalCardTitle: { fontSize: 14.5, lineHeight: 20, fontWeight: '700', color: COLORS.ink },
+  goalCardSub: { fontSize: 12, lineHeight: 17, color: COLORS.inkTertiary, fontWeight: '600' },
+
+  wotdCard: {
+    borderColor: COLORS.foundationsBorder,
+    padding: 14,
     gap: 10,
-    paddingRight: 8,
   },
-  quickCard: {
-    width: 112,
-    backgroundColor: COLORS.elevated,
-    borderRadius: RADIUS.lg,
+  wotdTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  wotdCatPill: {
+    backgroundColor: COLORS.foundationsSoft,
+    borderWidth: 1,
+    borderColor: COLORS.foundationsBorder,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    maxWidth: '64%',
+  },
+  wotdCatTxt: { fontSize: 11, lineHeight: 16, fontWeight: '700', color: COLORS.emeraldBtnEdge },
+  wotdTopicLink: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  wotdTopicLinkTxt: { fontSize: 12.5, lineHeight: 18, fontWeight: '700', color: COLORS.emeraldBtn },
+  wotdBodyRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  wotdArtBox: {
+    width: 74,
+    height: 74,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.canvas,
     borderWidth: 1,
     borderColor: COLORS.borderSubtle,
-    padding: 11,
-    gap: 6,
-    alignItems: 'center',
-    shadowColor: '#0F291E',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
-    elevation: 2,
-  },
-  quickIconBox: {
-    width: 46,
-    height: 46,
-    borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  quickTitle: {
-    fontSize: 12.5,
-    lineHeight: 17,
-    fontWeight: '700',
-    color: COLORS.ink,
-    textAlign: 'center',
-  },
-  quickSub: {
-    fontSize: 10.5,
-    lineHeight: 14,
-    color: COLORS.inkTertiary,
-    textAlign: 'center',
+  wotdWord: { fontSize: 19.5, lineHeight: 26, fontWeight: '800', color: COLORS.ink },
+  wotdNative: { fontSize: 14, lineHeight: 20, fontWeight: '700', color: COLORS.emeraldBtnEdge },
+  wotdHint: { fontSize: 12.5, lineHeight: 18, color: COLORS.inkSecondary },
+  wotdSpeakBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: COLORS.emeraldBtn,
+    borderBottomWidth: 2.5,
+    borderBottomColor: COLORS.emeraldBtnEdge,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
