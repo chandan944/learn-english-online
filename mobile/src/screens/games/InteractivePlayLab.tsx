@@ -14,6 +14,13 @@ import { VocabWordSvg } from '../../components/vocabs/VocabWordSvg';
 import { playGentleBoop, playNoteTone, playSuccessChime, speakText, tapHaptic } from '../../core/adapters';
 import { ALL_VOCAB_WORDS } from '../../data/vocabs/allWords';
 import type { ModularVocabEntry } from '../../data/vocabs/types';
+import { useI18n } from '../../i18n/I18nContext';
+import {
+  formatPlayLabWordHint,
+  useKidsPlayLabLocale,
+  type PlayLabSceneId,
+  type PlayLabTargetId,
+} from '../../i18n/curriculum/kids.playlab';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -106,6 +113,8 @@ const BALLOON_PALETTE = [
 ];
 
 export const InteractiveBalloonPop: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useKidsPlayLabLocale();
+  const { sourceLang, showNativeHints, showTranslit } = useI18n();
   const [round, setRound] = useState(0);
   const [poppedWrong, setPoppedWrong] = useState<string[]>([]);
   const [poppedCorrect, setPoppedCorrect] = useState(false);
@@ -148,19 +157,22 @@ export const InteractiveBalloonPop: React.FC<{ onFinish: () => void }> = ({ onFi
     }
   };
 
+  const targetHint = formatPlayLabWordHint(target.id, sourceLang, showNativeHints, showTranslit);
+
   return (
     <View style={[ui.card, { gap: 14 }]}>
       <View style={styles.rowBetween}>
-        <Text style={ui.kicker}>BALLOON POP {round + 1} / {TOTAL_ROUNDS}</Text>
+        <Text style={ui.kicker}>{loc.balloon.kickerFmt(round + 1, TOTAL_ROUNDS)}</Text>
         <View style={ui.badge}>
-          <Text style={ui.badgeText}>Score: {score}</Text>
+          <Text style={ui.badgeText}>{loc.balloon.scoreFmt(score)}</Text>
         </View>
       </View>
 
       <View style={styles.promptBanner}>
         <View style={{ flex: 1, gap: 2 }}>
-          <Text style={styles.promptSub}>TAP THE BALLOON FOR:</Text>
+          <Text style={styles.promptSub}>{loc.balloon.tapPrompt}</Text>
           <Text style={styles.promptWord}>{target.word}</Text>
+          {targetHint ? <Text style={styles.nativePromptSub}>{targetHint}</Text> : null}
         </View>
         <Pressable
           style={styles.hearBtn}
@@ -170,7 +182,7 @@ export const InteractiveBalloonPop: React.FC<{ onFinish: () => void }> = ({ onFi
           }}
         >
           <IconVolume size={16} color={COLORS.town} />
-          <Text style={styles.hearTxt}>Hear</Text>
+          <Text style={styles.hearTxt}>{loc.balloon.hearBtn}</Text>
         </Pressable>
       </View>
 
@@ -179,6 +191,7 @@ export const InteractiveBalloonPop: React.FC<{ onFinish: () => void }> = ({ onFi
           const pal = BALLOON_PALETTE[idx % BALLOON_PALETTE.length];
           const isGone = poppedWrong.includes(b.id);
           const isHit = poppedCorrect && b.id === target.id;
+          const bHint = formatPlayLabWordHint(b.id, sourceLang, showNativeHints, showTranslit, true);
 
           return (
             <View
@@ -208,6 +221,11 @@ export const InteractiveBalloonPop: React.FC<{ onFinish: () => void }> = ({ onFi
               <Text style={styles.balloonLabel} numberOfLines={1}>
                 {b.word}
               </Text>
+              {bHint ? (
+                <Text style={styles.balloonNative} numberOfLines={1}>
+                  {bHint}
+                </Text>
+              ) : null}
             </View>
           );
         })}
@@ -216,7 +234,7 @@ export const InteractiveBalloonPop: React.FC<{ onFinish: () => void }> = ({ onFi
       {poppedCorrect ? (
         <Pressable style={ui.btnPrimary} onPress={nextRound}>
           <Text style={ui.btnPrimaryText}>
-            {round + 1 >= TOTAL_ROUNDS ? 'Finish & Collect +50 XP' : 'Next Balloons'}
+            {round + 1 >= TOTAL_ROUNDS ? loc.balloon.finishBtn : loc.balloon.nextBtn}
           </Text>
         </Pressable>
       ) : null}
@@ -236,6 +254,8 @@ const CONNECT_ROUNDS = [
 const LINE_COLORS = ['#0F766E', '#6D28D9', '#C2410C', '#0284C7', '#16A34A'];
 
 export const InteractiveLineConnect: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useKidsPlayLabLocale();
+  const { sourceLang, showNativeHints, showTranslit } = useI18n();
   const [round, setRound] = useState(0);
   const [selectedLeft, setSelectedLeft] = useState<number | null>(null);
   const [connections, setConnections] = useState<Array<{ leftIdx: number; rightIdx: number }>>([]);
@@ -302,14 +322,14 @@ export const InteractiveLineConnect: React.FC<{ onFinish: () => void }> = ({ onF
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <View style={styles.rowBetween}>
-        <Text style={ui.kicker}>CONNECT BOARD {round + 1} / {CONNECT_ROUNDS.length}</Text>
+        <Text style={ui.kicker}>{loc.connect.kickerFmt(round + 1, CONNECT_ROUNDS.length)}</Text>
         <View style={ui.badge}>
-          <Text style={ui.badgeText}>{connections.length} / 5 linked</Text>
+          <Text style={ui.badgeText}>{loc.connect.linkedFmt(connections.length, 5)}</Text>
         </View>
       </View>
 
       <Text style={styles.helperTxt}>
-        Tap a picture on the left, then tap its matching word on the right to draw a line.
+        {loc.connect.helperTxt}
       </Text>
 
       <View style={styles.connectBoard}>
@@ -367,6 +387,7 @@ export const InteractiveLineConnect: React.FC<{ onFinish: () => void }> = ({ onF
         <View style={styles.connectCol}>
           {rightItems.map((entry, rIdx) => {
             const linked = connections.some((c) => c.rightIdx === rIdx);
+            const wordHint = formatPlayLabWordHint(entry.item.id, sourceLang, showNativeHints, showTranslit, true);
             return (
               <Pressable
                 key={entry.item.id}
@@ -377,9 +398,16 @@ export const InteractiveLineConnect: React.FC<{ onFinish: () => void }> = ({ onF
                   wrongFlash && selectedLeft === null && !linked && { borderColor: COLORS.abilitiesBorder },
                 ]}
               >
-                <Text style={styles.connectWordTxt} numberOfLines={1}>
-                  {entry.item.word}
-                </Text>
+                <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={styles.connectWordTxt} numberOfLines={1}>
+                    {entry.item.word}
+                  </Text>
+                  {wordHint ? (
+                    <Text style={styles.connectNativeTxt} numberOfLines={1}>
+                      {wordHint}
+                    </Text>
+                  ) : null}
+                </View>
               </Pressable>
             );
           })}
@@ -388,14 +416,14 @@ export const InteractiveLineConnect: React.FC<{ onFinish: () => void }> = ({ onF
 
       {wrongFlash ? (
         <View style={ui.feedbackWarn}>
-          <Text style={ui.feedbackTextWarn}>Not a match! Select a picture and try another word.</Text>
+          <Text style={ui.feedbackTextWarn}>{loc.connect.wrongMsg}</Text>
         </View>
       ) : null}
 
       {allDone ? (
         <Pressable style={ui.btnPrimary} onPress={nextRound}>
           <Text style={ui.btnPrimaryText}>
-            {round + 1 >= CONNECT_ROUNDS.length ? 'Finish & Collect +50 XP' : 'Next Connect Board'}
+            {round + 1 >= CONNECT_ROUNDS.length ? loc.connect.finishBtn : loc.connect.nextBtn}
           </Text>
         </Pressable>
       ) : null}
@@ -452,13 +480,30 @@ const HUNT_SCENES: HuntSceneSpec[] = [
 ];
 
 export const InteractivePictureHunt: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useKidsPlayLabLocale();
+  const { sourceLang, showNativeHints } = useI18n();
   const [sceneIdx, setSceneIdx] = useState(0);
   const [foundIds, setFoundIds] = useState<string[]>([]);
-  const [wrongMsg, setWrongMsg] = useState<string | null>(null);
+  const [wrongPick, setWrongPick] = useState<{
+    spokenId: string;
+    spokenName: string;
+    targetId: string;
+    targetLabel: string;
+  } | null>(null);
 
   const scene = HUNT_SCENES[sceneIdx];
   const remaining = scene.targets.filter((t) => !foundIds.includes(t.id));
   const currentTarget = remaining[0] ?? null;
+
+  const getHuntNative = (id: string): string | null => {
+    if (sourceLang === 'en' || !showNativeHints) return null;
+    return loc.hunt.targets[id as PlayLabTargetId] ?? null;
+  };
+
+  const formatHuntTerm = (id: string, englishLabel: string): string => {
+    const nat = getHuntNative(id);
+    return nat ? `${englishLabel} (${nat})` : englishLabel;
+  };
 
   const handleTapItem = (id: string, spokenName: string) => {
     if (!currentTarget || foundIds.includes(id)) return;
@@ -466,12 +511,17 @@ export const InteractivePictureHunt: React.FC<{ onFinish: () => void }> = ({ onF
       tapHaptic('success');
       playSuccessChime();
       speakText(`Found the ${spokenName}!`);
-      setWrongMsg(null);
+      setWrongPick(null);
       setFoundIds((prev) => [...prev, id]);
     } else {
       tapHaptic('light');
       playGentleBoop();
-      setWrongMsg(`That is the ${spokenName} — keep looking for the ${currentTarget.label}!`);
+      setWrongPick({
+        spokenId: id,
+        spokenName,
+        targetId: currentTarget.id,
+        targetLabel: currentTarget.label,
+      });
     }
   };
 
@@ -481,39 +531,43 @@ export const InteractivePictureHunt: React.FC<{ onFinish: () => void }> = ({ onF
     } else {
       setSceneIdx((i) => i + 1);
       setFoundIds([]);
-      setWrongMsg(null);
+      setWrongPick(null);
     }
   };
 
   const isHit = (id: string) => foundIds.includes(id);
 
+  const sceneTitle = loc.hunt.scenes[scene.id as PlayLabSceneId] ?? scene.title;
+  const targetNative = currentTarget ? getHuntNative(currentTarget.id) : null;
+
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <View style={styles.rowBetween}>
-        <Text style={ui.kicker}>{scene.title.toUpperCase()}</Text>
+        <Text style={ui.kicker}>{sceneTitle.toUpperCase()}</Text>
         <View style={ui.badge}>
-          <Text style={ui.badgeText}>{foundIds.length} / {scene.targets.length} found</Text>
+          <Text style={ui.badgeText}>{loc.hunt.foundFmt(foundIds.length, scene.targets.length)}</Text>
         </View>
       </View>
 
       {currentTarget ? (
         <View style={styles.promptBanner}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.promptSub}>TAP THIS OBJECT IN THE PICTURE:</Text>
+            <Text style={styles.promptSub}>{loc.hunt.tapObjectPrompt}</Text>
             <Text style={styles.promptWord}>{currentTarget.label}</Text>
+            {targetNative ? <Text style={styles.nativePromptSub}>{targetNative}</Text> : null}
           </View>
           <Pressable
             style={styles.hearBtn}
             onPress={() => speakText(`Find the ${currentTarget.label}`)}
           >
             <IconVolume size={15} color={COLORS.town} />
-            <Text style={styles.hearTxt}>Hear</Text>
+            <Text style={styles.hearTxt}>{loc.hunt.hearBtn}</Text>
           </Pressable>
         </View>
       ) : (
         <View style={ui.feedbackOk}>
           <IconCheck size={16} color={COLORS.foundations} />
-          <Text style={ui.feedbackTextOk}>Scene cleared! Every object found!</Text>
+          <Text style={ui.feedbackTextOk}>{loc.hunt.sceneCleared}</Text>
         </View>
       )}
 
@@ -657,16 +711,21 @@ export const InteractivePictureHunt: React.FC<{ onFinish: () => void }> = ({ onF
         )}
       </View>
 
-      {wrongMsg ? (
+      {wrongPick ? (
         <View style={ui.feedbackWarn}>
-          <Text style={ui.feedbackTextWarn}>{wrongMsg}</Text>
+          <Text style={ui.feedbackTextWarn}>
+            {loc.hunt.wrongFmt(
+              formatHuntTerm(wrongPick.spokenId, wrongPick.spokenName),
+              formatHuntTerm(wrongPick.targetId, wrongPick.targetLabel)
+            )}
+          </Text>
         </View>
       ) : null}
 
       {!currentTarget ? (
         <Pressable style={ui.btnPrimary} onPress={nextScene}>
           <Text style={ui.btnPrimaryText}>
-            {sceneIdx + 1 >= HUNT_SCENES.length ? 'Finish & Collect +50 XP' : 'Next Picture Scene'}
+            {sceneIdx + 1 >= HUNT_SCENES.length ? loc.hunt.finishBtn : loc.hunt.nextBtn}
           </Text>
         </Pressable>
       ) : null}
@@ -690,6 +749,8 @@ const SORT_DECK: Array<{ word: string; bin: BinType }> = [
 ];
 
 export const InteractiveSortBins: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useKidsPlayLabLocale();
+  const { sourceLang, showNativeHints, showTranslit } = useI18n();
   const [idx, setIdx] = useState(0);
   const [score, setScore] = useState(0);
   const [feedback, setFeedback] = useState<'ok' | 'bad' | null>(null);
@@ -734,36 +795,39 @@ export const InteractiveSortBins: React.FC<{ onFinish: () => void }> = ({ onFini
     }
   };
 
+  const sortHint = formatPlayLabWordHint(vocab.id, sourceLang, showNativeHints, showTranslit);
+
   return (
     <View style={[ui.card, { gap: 14, alignItems: 'center' }]}>
       <View style={[styles.rowBetween, { width: '100%' }]}>
-        <Text style={ui.kicker}>SORT {idx + 1} / {SORT_DECK.length}</Text>
+        <Text style={ui.kicker}>{loc.sort.kickerFmt(idx + 1, SORT_DECK.length)}</Text>
         <View style={ui.badge}>
-          <Text style={ui.badgeText}>Sorted: {score}</Text>
+          <Text style={ui.badgeText}>{loc.sort.sortedFmt(score)}</Text>
         </View>
       </View>
 
       <Animated.View style={[styles.sortCard, { transform: [{ scale: popAnim }] }]}>
         <VocabWordSvg svgKey={vocab.svg} size={86} />
         <Text style={styles.sortWord}>{vocab.word}</Text>
+        {sortHint ? <Text style={[styles.nativePromptSub, { textAlign: 'center' }]}>{sortHint}</Text> : null}
         <Pressable onPress={() => speakText(vocab.word)} style={styles.hearBtn}>
           <IconVolume size={14} color={COLORS.town} />
-          <Text style={styles.hearTxt}>Hear</Text>
+          <Text style={styles.hearTxt}>{loc.sort.hearBtn}</Text>
         </Pressable>
       </Animated.View>
 
       {feedback === 'bad' ? (
         <View style={[ui.feedbackWarn, { width: '100%' }]}>
-          <Text style={ui.feedbackTextWarn}>Try another basket for "{vocab.word}"!</Text>
+          <Text style={ui.feedbackTextWarn}>{loc.sort.tryAnotherFmt(vocab.word)}</Text>
         </View>
       ) : null}
 
       <View style={[styles.binRow, { width: '100%' }]}>
         {(
           [
-            { id: 'food', label: 'Food', bg: '#FFEDD5', bd: '#EA580C' },
-            { id: 'animal', label: 'Animals', bg: '#DCFCE7', bd: '#16A34A' },
-            { id: 'thing', label: 'Objects', bg: '#E0F2FE', bd: '#0284C7' },
+            { id: 'food', label: loc.sort.bins.food, bg: '#FFEDD5', bd: '#EA580C' },
+            { id: 'animal', label: loc.sort.bins.animal, bg: '#DCFCE7', bd: '#16A34A' },
+            { id: 'thing', label: loc.sort.bins.thing, bg: '#E0F2FE', bd: '#0284C7' },
           ] as const
         ).map((b) => (
           <Pressable
@@ -792,6 +856,8 @@ const CLOCK_GOALS = [
 ];
 
 export const InteractiveClockLab: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useKidsPlayLabLocale();
+  const { sourceLang, showNativeHints } = useI18n();
   const [goalIdx, setGoalIdx] = useState(0);
   const [hour, setHour] = useState(12);
   const [min, setMin] = useState(0);
@@ -828,17 +894,20 @@ export const InteractiveClockLab: React.FC<{ onFinish: () => void }> = ({ onFini
     }
   };
 
+  const clockHint = sourceLang !== 'en' && showNativeHints ? loc.clock.goalHints[goalIdx] : null;
+
   return (
     <View style={[ui.card, { gap: 13, alignItems: 'center' }]}>
       <View style={[styles.rowBetween, { width: '100%' }]}>
-        <Text style={ui.kicker}>TIME LAB {goalIdx + 1} / {CLOCK_GOALS.length}</Text>
+        <Text style={ui.kicker}>{loc.clock.kickerFmt(goalIdx + 1, CLOCK_GOALS.length)}</Text>
         <Pressable style={styles.hearBtn} onPress={() => speakText(`Set the clock to ${goal.label}`)}>
           <IconVolume size={14} color={COLORS.town} />
-          <Text style={styles.hearTxt}>Hear</Text>
+          <Text style={styles.hearTxt}>{loc.clock.hearBtn}</Text>
         </Pressable>
       </View>
 
-      <Text style={styles.promptWord}>{goal.label}</Text>
+      <Text style={[styles.promptWord, { textAlign: 'center' }]}>{goal.label}</Text>
+      {clockHint ? <Text style={[styles.nativePromptSub, { textAlign: 'center' }]}>{clockHint}</Text> : null}
 
       <Svg width={150} height={150} viewBox="0 0 150 150">
         <Circle cx="75" cy="75" r="66" fill="#FFFFFF" stroke="#0369A1" strokeWidth="4" />
@@ -874,16 +943,16 @@ export const InteractiveClockLab: React.FC<{ onFinish: () => void }> = ({ onFini
 
       <View style={styles.clockCtrlRow}>
         <Pressable style={styles.clockBtn} onPress={() => { setSolved(false); setHour((h) => (h === 1 ? 12 : h - 1)); }}>
-          <Text style={styles.clockBtnTxt}>-1 Hr</Text>
+          <Text style={styles.clockBtnTxt}>{loc.clock.minusHr}</Text>
         </Pressable>
         <Pressable style={styles.clockBtn} onPress={() => { setSolved(false); setHour((h) => (h === 12 ? 1 : h + 1)); }}>
-          <Text style={styles.clockBtnTxt}>+1 Hr</Text>
+          <Text style={styles.clockBtnTxt}>{loc.clock.plusHr}</Text>
         </Pressable>
         <Pressable style={styles.clockBtn} onPress={() => { setSolved(false); setMin((m) => (m === 0 ? 45 : m - 15)); }}>
-          <Text style={styles.clockBtnTxt}>-15 Min</Text>
+          <Text style={styles.clockBtnTxt}>{loc.clock.minusMin}</Text>
         </Pressable>
         <Pressable style={styles.clockBtn} onPress={() => { setSolved(false); setMin((m) => (m + 15) % 60); }}>
-          <Text style={styles.clockBtnTxt}>+15 Min</Text>
+          <Text style={styles.clockBtnTxt}>{loc.clock.plusMin}</Text>
         </Pressable>
       </View>
 
@@ -891,13 +960,13 @@ export const InteractiveClockLab: React.FC<{ onFinish: () => void }> = ({ onFini
         <Pressable style={[ui.btnPrimary, { width: '100%' }]} onPress={nextGoal}>
           <IconCheck size={16} color="#FFFFFF" />
           <Text style={ui.btnPrimaryText}>
-            {goalIdx + 1 >= CLOCK_GOALS.length ? 'Finish & Collect +50 XP' : 'Next Time Challenge'}
+            {goalIdx + 1 >= CLOCK_GOALS.length ? loc.clock.finishBtn : loc.clock.nextBtn}
           </Text>
         </Pressable>
       ) : (
         <Pressable style={[ui.btnPrimary, { width: '100%' }]} onPress={checkClock}>
           <IconPlay size={14} color="#FFFFFF" />
-          <Text style={ui.btnPrimaryText}>Lock Time</Text>
+          <Text style={ui.btnPrimaryText}>{loc.clock.lockTimeBtn}</Text>
         </Pressable>
       )}
     </View>
@@ -917,7 +986,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.borderSubtle,
   },
   promptSub: { fontSize: 10.5, fontWeight: '800', color: COLORS.inkTertiary, letterSpacing: 0.6 },
-  promptWord: { fontSize: 20, fontWeight: '800', color: COLORS.ink },
+  promptWord: { fontSize: 20, fontWeight: '800', color: COLORS.ink, flexShrink: 1 },
+  nativePromptSub: { fontSize: 13, fontWeight: '700', color: COLORS.town, flexShrink: 1 },
   hearBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -954,6 +1024,7 @@ const styles = StyleSheet.create({
   },
   balloonString: { width: 2.5, height: 12, borderRadius: 2 },
   balloonLabel: { fontSize: 11.5, fontWeight: '800', color: '#0F172A', textAlign: 'center' },
+  balloonNative: { fontSize: 10, fontWeight: '600', color: COLORS.inkSecondary, textAlign: 'center', marginTop: 1 },
   helperTxt: { fontSize: 13, color: COLORS.inkSecondary, lineHeight: 18 },
   connectBoard: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   connectCol: { width: 104, gap: 10 },
@@ -979,7 +1050,8 @@ const styles = StyleSheet.create({
   },
   connectNodeSelected: { borderColor: '#6D28D9', backgroundColor: '#F2EDFD', borderWidth: 2.5 },
   connectNodeLinked: { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
-  connectWordTxt: { fontSize: 13, fontWeight: '800', color: COLORS.ink },
+  connectWordTxt: { fontSize: 12, fontWeight: '800', color: COLORS.ink, lineHeight: 15 },
+  connectNativeTxt: { fontSize: 9.5, fontWeight: '600', color: COLORS.inkSecondary, lineHeight: 12 },
   huntCanvasWrap: {
     borderRadius: RADIUS.lg,
     overflow: 'hidden',
@@ -1000,13 +1072,15 @@ const styles = StyleSheet.create({
   binRow: { flexDirection: 'row', gap: 8 },
   binBtn: {
     flex: 1,
-    height: 58,
+    minHeight: 58,
+    paddingHorizontal: 4,
+    paddingVertical: 6,
     borderRadius: RADIUS.lg,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  binTxt: { fontSize: 14.5, fontWeight: '800' },
+  binTxt: { fontSize: 14, fontWeight: '800', textAlign: 'center' },
   digitalTime: { fontSize: 26, fontWeight: '800', color: '#0369A1', letterSpacing: 1 },
   clockCtrlRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
   clockBtn: {
