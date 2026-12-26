@@ -261,3 +261,226 @@ export function getDemoCoachingTip(
   }
   return null;
 }
+
+export interface FriendsLocale {
+  editBtn: string;
+  updatingStatus: string;
+  signedInStatus: string;
+  guestStatus: string;
+  signOutBtn: string;
+  signInBtn: string;
+  voiceSampleLine: string;
+  statDays: string;
+  statPoints: string;
+  statLessons: string;
+  statFriends: string;
+  toggleOn: string;
+  toggleOff: string;
+  badgesHeading: string;
+  badgeLabels: {
+    first_step: string;
+    chapter_ace: string;
+    social_circle: string;
+    chat_spark: string;
+    vocab_collector: string;
+    daily_habit: string;
+  };
+  topLearnersHeading: string;
+  youTagFmt: (name: string) => string;
+  requestsHeadingFmt: (count: number) => string;
+  friendsHeadingFmt: (count: number) => string;
+  noFriendsTitle: string;
+  noFriendsSub: string;
+  addFriendsHeadingFmt: (count: number) => string;
+  searchPlaceholder: string;
+  refreshBtn: string;
+  noCloudLearners: string;
+  signInToDiscover: string;
+  requestedBadge: string;
+  addBtn: string;
+  viewWelcomeGuideBtn: string;
+  editProfileTitle: string;
+  displayNamePlaceholder: string;
+  handlePlaceholder: string;
+  shortBioPlaceholder: string;
+  perDayFmt: (n: number) => string;
+  saveProfileBtn: string;
+  defaultLearnerFallback: string;
+  cloudSyncFailed: string;
+  unableSignIn: string;
+  msgSavedOffline: string;
+  topicFallback: string;
+  bookFallback: string;
+  appTitleFallback: string;
+}
+
+export const EN_FRIENDS: FriendsLocale = {
+  editBtn: 'Edit',
+  updatingStatus: 'Updating...',
+  signedInStatus: 'Signed In',
+  guestStatus: 'Guest',
+  signOutBtn: 'Sign Out',
+  signInBtn: 'Sign In',
+  voiceSampleLine: 'Hi! Let us learn English together!',
+  statDays: 'Days',
+  statPoints: 'Points',
+  statLessons: 'Lessons',
+  statFriends: 'Friends',
+  toggleOn: 'ON',
+  toggleOff: 'OFF',
+  badgesHeading: 'BADGES',
+  badgeLabels: {
+    first_step: 'First Unit',
+    chapter_ace: '8+ Units',
+    social_circle: 'Friends',
+    chat_spark: '150+ XP',
+    vocab_collector: '500+ XP',
+    daily_habit: '3d Streak',
+  },
+  topLearnersHeading: 'TOP LEARNERS',
+  youTagFmt: (name) => `${name} (You)`,
+  requestsHeadingFmt: (count) => `REQUESTS (${count})`,
+  friendsHeadingFmt: (count) => `FRIENDS (${count})`,
+  noFriendsTitle: 'No friends connected yet',
+  noFriendsSub: 'Add registered learners below or accept incoming requests to chat one-on-one.',
+  addFriendsHeadingFmt: (count) => `ADD FRIENDS (${count})`,
+  searchPlaceholder: 'Search learner name or @handle...',
+  refreshBtn: 'Refresh',
+  noCloudLearners: 'No other registered learners found yet. Share the app with a friend to connect!',
+  signInToDiscover: 'Tap Sign In above to discover learners and send friend requests.',
+  requestedBadge: 'Requested',
+  addBtn: 'Add',
+  viewWelcomeGuideBtn: 'View Welcome Guide',
+  editProfileTitle: 'Edit Profile',
+  displayNamePlaceholder: 'Display name',
+  handlePlaceholder: '@handle',
+  shortBioPlaceholder: 'Short bio',
+  perDayFmt: (n) => `${n}/day`,
+  saveProfileBtn: 'Save Profile',
+  defaultLearnerFallback: 'Learner',
+  cloudSyncFailed: 'Cloud sync failed.',
+  unableSignIn: 'Unable to sign in.',
+  msgSavedOffline: 'Message saved offline; tap refresh once connected.',
+  topicFallback: 'Topic',
+  bookFallback: 'Book',
+  appTitleFallback: 'Learn English online',
+};
+
+export const HI_FRIENDS: FriendsLocale = {
+  editBtn: 'संपादित करें',
+  updatingStatus: 'अपडेट हो रहा है...',
+  signedInStatus: 'साइन इन',
+  guestStatus: 'गेस्ट',
+  signOutBtn: 'साइन आउट',
+  signInBtn: 'साइन इन',
+  voiceSampleLine: 'Hi! Let us learn English together!',
+  statDays: 'दिन',
+  statPoints: 'अंक',
+  statLessons: 'पाठ',
+  statFriends: 'मित्र',
+  toggleOn: 'चालू',
+  toggleOff: 'बंद',
+  badgesHeading: 'बैज और उपलब्धियाँ',
+  badgeLabels: {
+    first_step: 'पहला पाठ',
+    chapter_ace: '8+ पाठ',
+    social_circle: 'मित्र मंडली',
+    chat_spark: '150+ XP',
+    vocab_collector: '500+ XP',
+    daily_habit: '3 दिन स्ट्रीक',
+  },
+  topLearnersHeading: 'शीर्ष शिक्षार्थी',
+  youTagFmt: (name) => `${name} (आप)`,
+  requestsHeadingFmt: (count) => `मित्र अनुरोध (${count})`,
+  friendsHeadingFmt: (count) => `मित्र (${count})`,
+  noFriendsTitle: 'अभी कोई मित्र नहीं जुड़ा है',
+  noFriendsSub: '1-ऑन-1 बातचीत के लिए नीचे पंजीकृत साथी जोड़ें या आए हुए अनुरोध स्वीकार करें।',
+  addFriendsHeadingFmt: (count) => `मित्र जोड़ें (${count})`,
+  searchPlaceholder: 'नाम या @हैंडल से खोजें...',
+  refreshBtn: 'रीफ़्रेश',
+  noCloudLearners: 'अभी कोई अन्य शिक्षार्थी नहीं मिला। किसी मित्र के साथ ऐप साझा करें!',
+  signInToDiscover: 'अन्य शिक्षार्थियों को खोजने और अनुरोध भेजने के लिए ऊपर साइन इन दबाएँ।',
+  requestedBadge: 'अनुरोध भेजा गया',
+  addBtn: 'जोड़ें',
+  viewWelcomeGuideBtn: 'स्वागत मार्गदर्शिका देखें',
+  editProfileTitle: 'प्रोफ़ाइल संपादित करें',
+  displayNamePlaceholder: 'दिखने वाला नाम',
+  handlePlaceholder: '@हैंडल',
+  shortBioPlaceholder: 'छोटा परिचय',
+  perDayFmt: (n) => `${n}/दिन`,
+  saveProfileBtn: 'प्रोफ़ाइल सहेजें',
+  defaultLearnerFallback: 'शिक्षार्थी',
+  cloudSyncFailed: 'क्लाउड सिंक विफल रहा।',
+  unableSignIn: 'साइन इन नहीं हो सका।',
+  msgSavedOffline: 'संदेश ऑफ़लाइन सहेजा गया; जुड़ने पर रीफ़्रेश दबाएँ।',
+  topicFallback: 'विषय',
+  bookFallback: 'किताब',
+  appTitleFallback: 'अंग्रेज़ी सीखें',
+};
+
+export const DE_FRIENDS: FriendsLocale = {
+  editBtn: 'Ändern',
+  updatingStatus: 'Aktualisiere...',
+  signedInStatus: 'Angemeldet',
+  guestStatus: 'Gast',
+  signOutBtn: 'Abmelden',
+  signInBtn: 'Anmelden',
+  voiceSampleLine: 'Hi! Let us learn English together!',
+  statDays: 'Tage',
+  statPoints: 'Punkte',
+  statLessons: 'Lektionen',
+  statFriends: 'Freunde',
+  toggleOn: 'AN',
+  toggleOff: 'AUS',
+  badgesHeading: 'ABZEICHEN',
+  badgeLabels: {
+    first_step: 'Erste Lektion',
+    chapter_ace: '8+ Lektionen',
+    social_circle: 'Freundeskreis',
+    chat_spark: '150+ XP',
+    vocab_collector: '500+ XP',
+    daily_habit: '3-Tage-Serie',
+  },
+  topLearnersHeading: 'BESTENLISTE',
+  youTagFmt: (name) => `${name} (Du)`,
+  requestsHeadingFmt: (count) => `ANFRAGEN (${count})`,
+  friendsHeadingFmt: (count) => `FREUNDE (${count})`,
+  noFriendsTitle: 'Noch keine Freunde verbunden',
+  noFriendsSub: 'Füge unten Lernende hinzu oder nimm Anfragen an, um im 1-zu-1-Chat zu üben.',
+  addFriendsHeadingFmt: (count) => `FREUNDE FINDEN (${count})`,
+  searchPlaceholder: 'Name oder @Handle suchen...',
+  refreshBtn: 'Aktualisieren',
+  noCloudLearners: 'Noch keine weiteren Lernenden gefunden. Teile die App gern mit Freunden!',
+  signInToDiscover: 'Tippe oben auf Anmelden, um andere Lernende zu finden.',
+  requestedBadge: 'Angefragt',
+  addBtn: 'Hinzufügen',
+  viewWelcomeGuideBtn: 'Einführung ansehen',
+  editProfileTitle: 'Profil bearbeiten',
+  displayNamePlaceholder: 'Anzeigename',
+  handlePlaceholder: '@handle',
+  shortBioPlaceholder: 'Kurze Beschreibung',
+  perDayFmt: (n) => `${n}/Tag`,
+  saveProfileBtn: 'Profil speichern',
+  defaultLearnerFallback: 'Lernender',
+  cloudSyncFailed: 'Cloud-Synchronisierung fehlgeschlagen.',
+  unableSignIn: 'Anmeldung nicht möglich.',
+  msgSavedOffline: 'Nachricht offline gespeichert; bei Verbindung aktualisieren.',
+  topicFallback: 'Thema',
+  bookFallback: 'Buch',
+  appTitleFallback: 'Englisch lernen',
+};
+
+const FRIENDS_BUNDLES: Record<SourceLanguage, FriendsLocale> = {
+  en: EN_FRIENDS,
+  hi: HI_FRIENDS,
+  de: DE_FRIENDS,
+};
+
+export function resolveFriendsLocale(lang: SourceLanguage): FriendsLocale {
+  return FRIENDS_BUNDLES[lang] ?? EN_FRIENDS;
+}
+
+export function useFriendsLocale(): FriendsLocale {
+  const { sourceLang } = useI18n();
+  return resolveFriendsLocale(sourceLang);
+}

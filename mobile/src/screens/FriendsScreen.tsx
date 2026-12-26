@@ -13,7 +13,7 @@ import { AchievementBadgeSvg, StreakFlameSvg, type BadgeId } from '../components
 import { IconCheck, IconClose, IconCloud, IconMessage, IconPlus, IconRefresh, IconSearch, IconVolume } from '../components/Icons';
 import { cyclePreferredVoice, getSelectedVoiceLabel, refreshEnglishVoices, speakText, tapHaptic } from '../core/adapters';
 import { useI18n } from '../i18n/I18nContext';
-import { useSocialChatLocale } from '../i18n/social.localized';
+import { useFriendsLocale, useSocialChatLocale } from '../i18n/social.localized';
 import { LANGUAGE_TRACKS, type SourceLanguage } from '../i18n/types';
 import { DEMO_PEER_ID, type CloudSession, type MyProfile, type PeerProfile } from '../data/social';
 import { COLORS, RADIUS } from '../theme/tokens';
@@ -66,6 +66,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
     t,
   } = useI18n();
   const soc = useSocialChatLocale();
+  const loc = useFriendsLocale();
   const [query, setQuery] = useState('');
   const [voiceLabel, setVoiceLabel] = useState(() => getSelectedVoiceLabel());
 
@@ -89,7 +90,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
   const leaderboard = useMemo(() => {
     const map = new Map<string, { id: string; name: string; avatarId: AvatarId; xp: number; isMe: boolean }>();
     const meKey = cloudSession?.uid ?? 'me';
-    map.set(meKey, { id: meKey, name: `${profile.displayName} (You)`, avatarId: profile.avatarId, xp: myXp, isMe: true });
+    map.set(meKey, { id: meKey, name: loc.youTagFmt(profile.displayName), avatarId: profile.avatarId, xp: myXp, isMe: true });
     for (const f of friends) {
       if (!map.has(f.id)) {
         map.set(f.id, { id: f.id, name: f.displayName, avatarId: f.avatarId, xp: f.xp ?? 200, isMe: false });
@@ -101,16 +102,16 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
       }
     }
     return [...map.values()].sort((a, b) => b.xp - a.xp).slice(0, 8);
-  }, [profile.displayName, profile.avatarId, myXp, friends, cloudLeaderRows, cloudSession?.uid]);
+  }, [profile.displayName, profile.avatarId, myXp, friends, cloudLeaderRows, cloudSession?.uid, loc]);
   const maxXp = Math.max(100, leaderboard[0]?.xp ?? 100);
 
   const badges: Array<{ id: BadgeId; label: string; ok: boolean }> = [
-    { id: 'first_step', label: 'First Unit', ok: completedCount >= 1 },
-    { id: 'chapter_ace', label: '8+ Units', ok: completedCount >= 8 },
-    { id: 'social_circle', label: 'Friends', ok: friends.length >= 2 },
-    { id: 'chat_spark', label: '150+ XP', ok: myXp >= 150 },
-    { id: 'vocab_collector', label: '500+ XP', ok: myXp >= 500 },
-    { id: 'daily_habit', label: '3d Streak', ok: myStreak >= 3 },
+    { id: 'first_step', label: loc.badgeLabels.first_step, ok: completedCount >= 1 },
+    { id: 'chapter_ace', label: loc.badgeLabels.chapter_ace, ok: completedCount >= 8 },
+    { id: 'social_circle', label: loc.badgeLabels.social_circle, ok: friends.length >= 2 },
+    { id: 'chat_spark', label: loc.badgeLabels.chat_spark, ok: myXp >= 150 },
+    { id: 'vocab_collector', label: loc.badgeLabels.vocab_collector, ok: myXp >= 500 },
+    { id: 'daily_habit', label: loc.badgeLabels.daily_habit, ok: myStreak >= 3 },
   ];
 
   const discover = useMemo(() => {
@@ -149,7 +150,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
               <Text style={styles.handle}>{profile.handle}</Text>
             </View>
             <Pressable style={[ui.btnSecondary, ui.btnSmall]} onPress={openEditor}>
-              <Text style={[ui.btnSecondaryText, { fontSize: 12.5 }]}>Edit</Text>
+              <Text style={[ui.btnSecondaryText, { fontSize: 12.5 }]}>{loc.editBtn}</Text>
             </Pressable>
           </View>
           <Text style={ui.screenSub}>{profile.bio}</Text>
@@ -159,9 +160,9 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
               <Text style={styles.offlineText}>
                 {cloudSession
                   ? cloudStatus === 'syncing'
-                    ? 'Updating...'
-                    : cloudSession.email || 'Signed In'
-                  : 'Guest'}
+                    ? loc.updatingStatus
+                    : cloudSession.email || loc.signedInStatus
+                  : loc.guestStatus}
               </Text>
             </View>
             <View style={{ flexDirection: 'row', gap: 6 }}>
@@ -183,7 +184,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                       onSignOut();
                     }}
                   >
-                    <Text style={[ui.btnSecondaryText, { fontSize: 11.5 }]}>Sign Out</Text>
+                    <Text style={[ui.btnSecondaryText, { fontSize: 11.5 }]}>{loc.signOutBtn}</Text>
                   </Pressable>
                 </>
               ) : (
@@ -194,7 +195,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                     onOpenAuthGate();
                   }}
                 >
-                  <Text style={[ui.btnPrimaryText, { fontSize: 11.5 }]}>Sign In</Text>
+                  <Text style={[ui.btnPrimaryText, { fontSize: 11.5 }]}>{loc.signInBtn}</Text>
                 </Pressable>
               )}
             </View>
@@ -212,7 +213,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                 tapHaptic('light');
                 cyclePreferredVoice().then((label) => {
                   setVoiceLabel(label);
-                  speakText('Hi! Let us learn English together!');
+                  speakText(loc.voiceSampleLine);
                 });
               }}
             >
@@ -226,12 +227,12 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                 <StreakFlameSvg active={myStreak >= 1} size={17} />
                 <Text style={styles.statVal}>{myStreak}d</Text>
               </View>
-              <Text style={styles.statKey}>Days</Text>
+              <Text style={styles.statKey}>{loc.statDays}</Text>
             </View>
             {[
-              [String(myXp), 'Points'],
-              [String(completedCount), 'Lessons'],
-              [String(friends.length), 'Friends'],
+              [String(myXp), loc.statPoints],
+              [String(completedCount), loc.statLessons],
+              [String(friends.length), loc.statFriends],
             ].map(([v, k]) => (
               <View key={k} style={styles.statBox}>
                 <Text style={styles.statVal}>{v}</Text>
@@ -286,7 +287,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                 </View>
                 <View style={[styles.togglePill, showNativeHints && styles.togglePillOn]}>
                   <Text style={[styles.togglePillTxt, showNativeHints && { color: '#FFFFFF' }]}>
-                    {showNativeHints ? 'ON' : 'OFF'}
+                    {showNativeHints ? loc.toggleOn : loc.toggleOff}
                   </Text>
                 </View>
               </Pressable>
@@ -302,7 +303,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                   </View>
                   <View style={[styles.togglePill, showTranslit && styles.togglePillOn]}>
                     <Text style={[styles.togglePillTxt, showTranslit && { color: '#FFFFFF' }]}>
-                      {showTranslit ? 'ON' : 'OFF'}
+                      {showTranslit ? loc.toggleOn : loc.toggleOff}
                     </Text>
                   </View>
                 </Pressable>
@@ -313,12 +314,12 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
 
         {/* Earned SVG Badges */}
         <View style={[ui.card, { gap: 10 }]}>
-          <Text style={styles.sectionLabel}>BADGES</Text>
+          <Text style={styles.sectionLabel}>{loc.badgesHeading}</Text>
           <View style={styles.badgeGrid}>
             {badges.map((b) => (
               <View key={b.id} style={styles.badgeItem}>
                 <AchievementBadgeSvg id={b.id} unlocked={b.ok} size={46} />
-                <Text style={[styles.badgeLbl, !b.ok && { opacity: 0.5 }]} numberOfLines={1}>
+                <Text style={[styles.badgeLbl, !b.ok && { opacity: 0.5 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
                   {b.label}
                 </Text>
               </View>
@@ -328,7 +329,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
 
         {/* Study Circle Leaderboard */}
         <View style={[ui.card, { gap: 9 }]}>
-          <Text style={styles.sectionLabel}>TOP LEARNERS</Text>
+          <Text style={styles.sectionLabel}>{loc.topLearnersHeading}</Text>
           {leaderboard.map((row, idx) => (
             <View key={row.id} style={[styles.lbRow, row.isMe && styles.lbMe]}>
               <Text style={styles.lbRank}>#{idx + 1}</Text>
@@ -356,7 +357,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
 
         {incoming.length > 0 && (
           <View style={{ gap: 8 }}>
-            <Text style={styles.sectionLabel}>REQUESTS ({incoming.length})</Text>
+            <Text style={styles.sectionLabel}>{loc.requestsHeadingFmt(incoming.length)}</Text>
             {incoming.map((p) => (
               <View key={p.id} style={styles.peerRow}>
                 <AvatarSvg id={p.avatarId} size={42} />
@@ -390,13 +391,11 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
         )}
 
         <View style={{ gap: 8 }}>
-          <Text style={styles.sectionLabel}>FRIENDS ({friends.length})</Text>
+          <Text style={styles.sectionLabel}>{loc.friendsHeadingFmt(friends.length)}</Text>
           {friends.length === 0 ? (
             <View style={styles.emptyCard}>
-              <Text style={styles.peerName}>No friends connected yet</Text>
-              <Text style={styles.peerSub}>
-                Add registered learners below or accept incoming requests to chat one-on-one.
-              </Text>
+              <Text style={styles.peerName}>{loc.noFriendsTitle}</Text>
+              <Text style={styles.peerSub}>{loc.noFriendsSub}</Text>
             </View>
           ) : (
             friends.map((p) => (
@@ -427,12 +426,12 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
         </View>
 
         <View style={{ gap: 8 }}>
-          <Text style={styles.sectionLabel}>ADD FRIENDS ({discover.length})</Text>
+          <Text style={styles.sectionLabel}>{loc.addFriendsHeadingFmt(discover.length)}</Text>
           <View style={styles.searchWrap}>
             <IconSearch size={15} color={COLORS.inkTertiary} />
             <TextInput
               style={{ flex: 1, fontSize: 14, color: COLORS.ink }}
-              placeholder="Search learner name or @handle..."
+              placeholder={loc.searchPlaceholder}
               placeholderTextColor={COLORS.inkMuted}
               value={query}
               onChangeText={(txt) => {
@@ -448,16 +447,14 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                   onSearchCloud(query);
                 }}
               >
-                <Text style={[ui.btnSecondaryText, { fontSize: 11.5 }]}>Refresh</Text>
+                <Text style={[ui.btnSecondaryText, { fontSize: 11.5 }]}>{loc.refreshBtn}</Text>
               </Pressable>
             ) : null}
           </View>
           {discover.length === 0 ? (
             <View style={styles.emptyCard}>
               <Text style={styles.peerSub}>
-                {cloudSession?.edgeUrl
-                  ? 'No other registered learners found yet. Share the app with a friend to connect!'
-                  : 'Tap Sign In above to discover learners and send friend requests.'}
+                {cloudSession?.edgeUrl ? loc.noCloudLearners : loc.signInToDiscover}
               </Text>
             </View>
           ) : (
@@ -472,7 +469,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                 </View>
                 {p.relation === 'outgoing' ? (
                   <View style={ui.badge}>
-                    <Text style={ui.badgeText}>Requested</Text>
+                    <Text style={ui.badgeText}>{loc.requestedBadge}</Text>
                   </View>
                 ) : (
                   <Pressable
@@ -483,7 +480,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                     }}
                   >
                     <IconPlus size={12} color={COLORS.inkInverse} />
-                    <Text style={[ui.btnPrimaryText, { fontSize: 12 }]}>Add</Text>
+                    <Text style={[ui.btnPrimaryText, { fontSize: 12 }]}>{loc.addBtn}</Text>
                   </Pressable>
                 )}
               </View>
@@ -498,7 +495,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
             onReplayTour();
           }}
         >
-          <Text style={[ui.btnSecondaryText, { fontSize: 12 }]}>View Welcome Guide</Text>
+          <Text style={[ui.btnSecondaryText, { fontSize: 12 }]}>{loc.viewWelcomeGuideBtn}</Text>
         </Pressable>
       </ScrollView>
 
@@ -508,7 +505,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
           <View style={styles.sheet}>
             <View style={styles.sheetHandle} />
             <View style={styles.sheetHead}>
-              <Text style={styles.name}>Edit Profile</Text>
+              <Text style={styles.name}>{loc.editProfileTitle}</Text>
               <Pressable onPress={() => setEditOpen(false)} hitSlop={10}>
                 <IconClose size={20} color={COLORS.ink} />
               </Pressable>
@@ -524,9 +521,9 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                 </Pressable>
               ))}
             </View>
-            <TextInput style={ui.input} value={draftName} onChangeText={setDraftName} placeholder="Display name" />
-            <TextInput style={ui.input} value={draftHandle} onChangeText={setDraftHandle} placeholder="@handle" />
-            <TextInput style={ui.input} value={draftBio} onChangeText={setDraftBio} placeholder="Short bio" />
+            <TextInput style={ui.input} value={draftName} onChangeText={setDraftName} placeholder={loc.displayNamePlaceholder} />
+            <TextInput style={ui.input} value={draftHandle} onChangeText={setDraftHandle} placeholder={loc.handlePlaceholder} />
+            <TextInput style={ui.input} value={draftBio} onChangeText={setDraftBio} placeholder={loc.shortBioPlaceholder} />
             <View style={{ flexDirection: 'row', gap: 8 }}>
               {[1, 3, 5].map((g) => (
                 <Pressable
@@ -539,7 +536,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                   onPress={() => setDraftGoal(g)}
                 >
                   <Text style={g === draftGoal ? ui.btnPrimaryText : ui.btnSecondaryText}>
-                    {g}/day
+                    {loc.perDayFmt(g)}
                   </Text>
                 </Pressable>
               ))}
@@ -550,7 +547,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                 tapHaptic('success');
                 onSaveProfile({
                   ...profile,
-                  displayName: draftName.trim() || 'Learner',
+                  displayName: draftName.trim() || loc.defaultLearnerFallback,
                   handle: draftHandle.trim().startsWith('@')
                     ? draftHandle.trim().toLowerCase()
                     : `@${draftHandle.trim().toLowerCase()}`,
@@ -561,7 +558,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                 setEditOpen(false);
               }}
             >
-              <Text style={ui.btnPrimaryText}>Save Profile</Text>
+              <Text style={ui.btnPrimaryText}>{loc.saveProfileBtn}</Text>
             </Pressable>
           </View>
         </View>
@@ -587,7 +584,7 @@ const styles = StyleSheet.create({
   peerRow: { flexDirection: 'row', alignItems: 'center', gap: 11, padding: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderSubtle },
   peerName: { fontSize: 14.5, fontWeight: '600', color: COLORS.ink },
   unitPill: { fontSize: 11, fontWeight: '700', color: COLORS.foundations },
-  peerSub: { fontSize: 12, color: COLORS.inkSecondary },
+  peerSub: { fontSize: 12, lineHeight: 18, color: COLORS.inkSecondary },
   emptyCard: { padding: 14, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderSubtle, gap: 4 },
   peerBtns: { flexDirection: 'row', gap: 6 },
   searchWrap: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 42, paddingHorizontal: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderDefault },

@@ -749,12 +749,14 @@ const styles = StyleSheet.create({
   },
   stageTitle: {
     fontSize: 15.5,
+    lineHeight: 22,
     fontWeight: '800',
     color: COLORS.ink,
     letterSpacing: -0.2,
   },
   stageSubtitle: {
     fontSize: 11.5,
+    lineHeight: 17,
     fontWeight: '600',
     color: COLORS.inkSecondary,
   },

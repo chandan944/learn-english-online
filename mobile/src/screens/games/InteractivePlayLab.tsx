@@ -1039,7 +1039,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   connectNodeRight: {
-    height: 48,
+    minHeight: 48,
     borderRadius: RADIUS.md,
     backgroundColor: COLORS.canvas,
     borderWidth: 1.8,
@@ -1047,11 +1047,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 6,
+    paddingVertical: 4,
   },
   connectNodeSelected: { borderColor: '#6D28D9', backgroundColor: '#F2EDFD', borderWidth: 2.5 },
   connectNodeLinked: { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
-  connectWordTxt: { fontSize: 12, fontWeight: '800', color: COLORS.ink, lineHeight: 15 },
-  connectNativeTxt: { fontSize: 9.5, fontWeight: '600', color: COLORS.inkSecondary, lineHeight: 12 },
+  connectWordTxt: { fontSize: 12, fontWeight: '800', color: COLORS.ink, lineHeight: 17 },
+  connectNativeTxt: { fontSize: 9.5, fontWeight: '600', color: COLORS.inkSecondary, lineHeight: 14 },
   huntCanvasWrap: {
     borderRadius: RADIUS.lg,
     overflow: 'hidden',

@@ -10,7 +10,7 @@ export const ui = StyleSheet.create({
     padding: 15,
   },
   btnPrimary: {
-    height: 46,
+    minHeight: 46,
     borderRadius: RADIUS.md,
     backgroundColor: COLORS.ink,
     flexDirection: 'row',
@@ -18,14 +18,16 @@ export const ui = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     paddingHorizontal: 16,
+    paddingVertical: 8,
   },
   btnPrimaryText: {
     color: COLORS.inkInverse,
     fontSize: 14,
+    lineHeight: 20,
     fontWeight: '600',
   },
   btnSecondary: {
-    height: 46,
+    minHeight: 46,
     borderRadius: RADIUS.md,
     backgroundColor: COLORS.elevated,
     borderWidth: 1,
@@ -35,15 +37,18 @@ export const ui = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     paddingHorizontal: 14,
+    paddingVertical: 8,
   },
   btnSecondaryText: {
     color: COLORS.ink,
     fontSize: 14,
+    lineHeight: 20,
     fontWeight: '600',
   },
   btnSmall: {
-    height: 34,
+    minHeight: 34,
     paddingHorizontal: 12,
+    paddingVertical: 5,
     borderRadius: RADIUS.sm,
   },
   kicker: {
@@ -55,6 +60,7 @@ export const ui = StyleSheet.create({
   },
   screenTitle: {
     fontSize: 28,
+    lineHeight: 36,
     fontWeight: '700',
     letterSpacing: -0.6,
     color: COLORS.ink,
@@ -65,8 +71,9 @@ export const ui = StyleSheet.create({
     color: COLORS.inkSecondary,
   },
   chip: {
-    height: 32,
+    minHeight: 32,
     paddingHorizontal: 12,
+    paddingVertical: 5,
     borderRadius: RADIUS.pill,
     borderWidth: 1,
     borderColor: COLORS.borderSubtle,
@@ -81,6 +88,7 @@ export const ui = StyleSheet.create({
   },
   chipText: {
     fontSize: 12,
+    lineHeight: 17,
     fontWeight: '600',
     color: COLORS.inkSecondary,
   },

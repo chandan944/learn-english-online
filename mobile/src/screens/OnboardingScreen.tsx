@@ -28,6 +28,7 @@ import {
 import { speakText, tapHaptic } from '../core/adapters';
 import { DEFAULT_GOOGLE_CLIENT_ID } from '../core/cloudSync';
 import { useI18n } from '../i18n/I18nContext';
+import { useOnboardingLocale } from '../i18n/onboarding.localized';
 import { LANGUAGE_TRACKS, type SourceLanguage } from '../i18n/types';
 import type { MyProfile } from '../data/social';
 import { COLORS, RADIUS } from '../theme/tokens';
@@ -46,17 +47,6 @@ interface OnboardingScreenProps {
   onCancel?: () => void;
 }
 
-const BOOK_PREVIEWS = [
-  { code: 'Book 1', desc: 'First words, hello & family.' },
-  { code: 'Book 2', desc: 'Shopping, travel & daily life.' },
-  { code: 'Book 3', desc: 'Stories, work & longer talks.' },
-  { code: 'Book 4', desc: 'Fluent speaking & writing.' },
-  { code: 'Words', desc: 'Topics with clear pictures.' },
-  { code: 'Pictures', desc: 'Tap any picture to hear.' },
-  { code: 'Phrases', desc: 'Real lines for cafes & trips.' },
-  { code: 'Grammar', desc: 'Easy color word blocks.' },
-];
-
 export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
   initialStep = 0,
   initialProfile,
@@ -64,7 +54,8 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
   onCompleteEmailAuth,
   onCancel,
 }) => {
-  const { sourceLang, setSourceLang, t } = useI18n();
+  const { sourceLang, setSourceLang, trackMeta, t } = useI18n();
+  const loc = useOnboardingLocale();
   const [step, setStep] = useState(initialStep);
   const [bookIdx, setBookIdx] = useState(0);
   const [goal, setGoal] = useState<1 | 3 | 5>(
@@ -86,7 +77,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
   const [busy, setBusy] = useState(false);
 
   const buildProfile = (): MyProfile => {
-    const cleanName = draftName.trim() || 'Learner';
+    const cleanName = draftName.trim() || loc.defaultLearnerName;
     const rawHandle = cleanName.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 14) || 'learner';
     return {
       ...initialProfile,
@@ -95,7 +86,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
       avatarId: draftAvatar,
       dailyGoal: goal,
       sourceLang,
-      bio: 'Learning English step by step.',
+      bio: loc.defaultBio,
     };
   };
 
@@ -116,15 +107,15 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
   const handleGooglePress = () => {
     tapHaptic('light');
     if (!DEFAULT_GOOGLE_CLIENT_ID) {
-      setAuthErr('Google Sign-In is not set up yet. Use Email or Guest below.');
+      setAuthErr(loc.googleNotReadyErr);
       return;
     }
-    setAuthErr('Opening Google Sign-In...');
+    setAuthErr(loc.googleOpeningStatus);
   };
 
   const handleEmailSubmit = async () => {
     if (!email.trim() || password.length < 6) {
-      setAuthErr('Enter an email and password (6+ characters).');
+      setAuthErr(loc.emailPassValidationErr);
       return;
     }
     setAuthErr(null);
@@ -245,16 +236,16 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
           {step === 1 && (
             <View style={styles.slide}>
               <EightBooksAtlasSvg activeIndex={bookIdx} />
-              <Text style={ui.screenTitle}>8 simple books inside.</Text>
+              <Text style={ui.screenTitle}>{loc.booksTitle}</Text>
               <View style={styles.chipWrap}>
-                {BOOK_PREVIEWS.map((b, idx) => (
+                {loc.bookPreviews.map((b, idx) => (
                   <Pressable
                     key={b.code}
                     style={[ui.chip, bookIdx === idx && ui.chipActive]}
                     onPress={() => {
                       tapHaptic('light');
                       setBookIdx(idx);
-                      speakText(`${b.code}. ${b.desc}`);
+                      speakText(`${b.code}. ${b.desc}`, { lang: trackMeta.bcp47 });
                     }}
                   >
                     <Text style={[ui.chipText, bookIdx === idx && ui.chipTextActive]}>{b.code}</Text>
@@ -262,7 +253,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                 ))}
               </View>
               <View style={styles.infoBox}>
-                <Text style={styles.infoTxt}>{BOOK_PREVIEWS[bookIdx].desc}</Text>
+                <Text style={styles.infoTxt}>{loc.bookPreviews[bookIdx]?.desc}</Text>
               </View>
             </View>
           )}
@@ -272,20 +263,14 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
               <DailyGoalRingSvg goal={goal} />
               <Text style={ui.screenTitle}>{t('onboardTitleGoal')}</Text>
               <View style={{ gap: 8 }}>
-                {(
-                  [
-                    [1, '5 minutes a day', '1 short lesson'],
-                    [3, '15 minutes a day', '3 short lessons'],
-                    [5, '25 minutes a day', '5 lessons'],
-                  ] as const
-                ).map(([gVal, title, sub]) => (
+                {loc.goals.map(({ goal: gVal, title, sub }) => (
                   <Pressable
                     key={gVal}
                     style={[styles.choiceCard, goal === gVal && styles.choiceCardActive]}
                     onPress={() => {
                       tapHaptic('light');
                       setGoal(gVal);
-                      speakText(title);
+                      speakText(title, { lang: trackMeta.bcp47 });
                     }}
                   >
                     <View style={{ flex: 1 }}>
@@ -302,23 +287,16 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
           {step === 3 && (
             <View style={styles.slide}>
               <TrackCompassSvg level={track} />
-              <Text style={ui.screenTitle}>How much English do you know?</Text>
+              <Text style={ui.screenTitle}>{loc.levelTitle}</Text>
               <View style={styles.grid2}>
-                {(
-                  [
-                    ['A1', 'Brand New', 'Hello, numbers & basics'],
-                    ['A2', 'A Little', 'Travel, food & past'],
-                    ['B1', 'Can Talk', 'Stories & everyday chat'],
-                    ['C1', 'Fluent', 'Work & deep topics'],
-                  ] as const
-                ).map(([lvl, label, desc]) => (
+                {loc.levelOptions.map(({ lvl, label, desc }) => (
                   <Pressable
                     key={lvl}
                     style={[styles.trackTile, track === lvl && styles.choiceCardActive]}
                     onPress={() => {
                       tapHaptic('light');
                       setTrack(lvl);
-                      speakText(`${label}. ${desc}`);
+                      speakText(`${label}. ${desc}`, { lang: trackMeta.bcp47 });
                     }}
                   >
                     <Text style={styles.choiceTitle}>{label}</Text>
@@ -332,7 +310,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
           {step === 4 && (
             <View style={styles.slide}>
               <PictureQuizArtSvg solved={picSolved} />
-              <Text style={ui.screenTitle}>Tap the matching word.</Text>
+              <Text style={ui.screenTitle}>{loc.picTitle}</Text>
               <View style={{ gap: 8 }}>
                 {(['Passport', 'Compass', 'Umbrella'] as const).map((opt) => {
                   const chosen = picSolved !== null && opt === 'Compass';
@@ -362,7 +340,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
           {step === 5 && (
             <View style={styles.slide}>
               <SnapGrammarTrackSvg choice={gramChoice} />
-              <Text style={ui.screenTitle}>Tap the missing word.</Text>
+              <Text style={ui.screenTitle}>{loc.gramTitle}</Text>
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 {(['am', 'is', 'are'] as const).map((word) => {
                   const isCur = gramChoice === word;
@@ -390,22 +368,20 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
           {step === 6 && (
             <View style={styles.slide}>
               <BuddyDialogueSvg topic={chatTopic} />
-              <Text style={ui.screenTitle}>Chat with friends.</Text>
-              <Text style={ui.screenSub}>
-                Add real learners and practice simple messages together.
-              </Text>
+              <Text style={ui.screenTitle}>{loc.chatTitle}</Text>
+              <Text style={ui.screenSub}>{loc.chatSub}</Text>
               <View style={styles.chipWrap}>
-                {(['Cafe', 'Travel', 'Work', 'Daily'] as const).map((t) => (
+                {loc.chatTopics.map(({ key, label }) => (
                   <Pressable
-                    key={t}
-                    style={[ui.chip, chatTopic === t && ui.chipActive]}
+                    key={key}
+                    style={[ui.chip, chatTopic === key && ui.chipActive]}
                     onPress={() => {
                       tapHaptic('light');
-                      setChatTopic(t);
-                      speakText(t);
+                      setChatTopic(key);
+                      speakText(key);
                     }}
                   >
-                    <Text style={[ui.chipText, chatTopic === t && ui.chipTextActive]}>{t}</Text>
+                    <Text style={[ui.chipText, chatTopic === key && ui.chipTextActive]}>{label}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -415,7 +391,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
           {step === 7 && (
             <View style={styles.slide}>
               <IdentityStageSvg name={draftName} />
-              <Text style={ui.screenTitle}>Pick a photo and name.</Text>
+              <Text style={ui.screenTitle}>{loc.identityTitle}</Text>
               <View style={styles.avatarRow}>
                 {ALL_AVATARS.map((id) => (
                   <Pressable
@@ -432,7 +408,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
               </View>
               <TextInput
                 style={ui.input}
-                placeholder="Your name"
+                placeholder={loc.namePlaceholder}
                 placeholderTextColor={COLORS.inkMuted}
                 value={draftName}
                 onChangeText={setDraftName}
@@ -443,13 +419,9 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
           {step === 8 && (
             <View style={styles.slide}>
               <PrivacyVaultSvg />
-              <Text style={ui.screenTitle}>Free & private.</Text>
+              <Text style={ui.screenTitle}>{loc.privacyTitle}</Text>
               <View style={{ gap: 8 }}>
-                {[
-                  ['No ads', 'Clean screens without distractions.'],
-                  ['Hear every word', 'Tap speaker icons to listen anytime.'],
-                  ['Works everywhere', 'Fast even on slow internet.'],
-                ].map(([h, b]) => (
+                {loc.privacyPoints.map(([h, b]) => (
                   <View key={h} style={styles.infoBox}>
                     <Text style={styles.choiceTitle}>{h}</Text>
                     <Text style={ui.screenSub}>{b}</Text>
@@ -462,7 +434,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
           {step === 9 && (
             <View style={styles.slide}>
               <AuthGatewaySvg avatarId={draftAvatar} />
-              <Text style={ui.screenTitle}>Start now.</Text>
+              <Text style={ui.screenTitle}>{loc.startNowTitle}</Text>
 
               <Pressable
                 style={[ui.btnSecondary, { gap: 10 }]}
@@ -470,12 +442,12 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                 onPress={handleGooglePress}
               >
                 <GoogleLogoSvg size={18} />
-                <Text style={ui.btnSecondaryText}>Continue with Google</Text>
+                <Text style={ui.btnSecondaryText}>{loc.continueGoogle}</Text>
               </Pressable>
 
               <View style={styles.orRow}>
                 <View style={styles.orLine} />
-                <Text style={styles.orTxt}>OR EMAIL</Text>
+                <Text style={styles.orTxt}>{loc.orEmail}</Text>
                 <View style={styles.orLine} />
               </View>
 
@@ -483,8 +455,8 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                 <View style={{ flexDirection: 'row', gap: 8 }}>
                   {(
                     [
-                      ['signup', 'New Account'],
-                      ['signin', 'Sign In'],
+                      ['signup', loc.authTabSignup],
+                      ['signin', loc.authTabSignin],
                     ] as const
                   ).map(([tKey, tLbl]) => (
                     <Pressable
@@ -508,7 +480,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
 
                 <TextInput
                   style={ui.input}
-                  placeholder="Email"
+                  placeholder={loc.emailPlaceholder}
                   placeholderTextColor={COLORS.inkMuted}
                   autoCapitalize="none"
                   keyboardType="email-address"
@@ -517,7 +489,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                 />
                 <TextInput
                   style={ui.input}
-                  placeholder="Password (6+ characters)"
+                  placeholder={loc.passwordPlaceholder}
                   placeholderTextColor={COLORS.inkMuted}
                   secureTextEntry
                   value={password}
@@ -643,7 +615,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.borderSubtle,
     gap: 3,
   },
-  infoTxt: { fontSize: 14, fontWeight: '600', color: COLORS.ink, lineHeight: 20 },
+  infoTxt: { fontSize: 14, fontWeight: '600', color: COLORS.ink, lineHeight: 21 },
   choiceCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -658,7 +630,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.foundations,
     backgroundColor: COLORS.foundationsSoft,
   },
-  choiceTitle: { fontSize: 15, fontWeight: '700', color: COLORS.ink },
+  choiceTitle: { fontSize: 15, lineHeight: 22, fontWeight: '700', color: COLORS.ink },
   grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
   trackTile: {
     width: '48.5%',
@@ -669,7 +641,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.borderSubtle,
     gap: 4,
   },
-  miniSub: { fontSize: 12, color: COLORS.inkSecondary, lineHeight: 17 },
+  miniSub: { fontSize: 12, color: COLORS.inkSecondary, lineHeight: 18 },
   okCard: { borderColor: COLORS.home, backgroundColor: COLORS.homeSoft },
   badCard: { borderColor: COLORS.abilities, backgroundColor: COLORS.abilitiesSoft },
   snapBtn: {

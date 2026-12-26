@@ -109,7 +109,7 @@ export const Unit34Shops: React.FC<{ onFinish: () => void }> = ({ onFinish }) =>
               >
                 <Text style={[styles.bold, { fontSize: 11.5, textAlign: 'center' }]}>{lbl}</Text>
                 {loc.u34.fitNotes?.[m] ? (
-                  <Text style={{ fontSize: 9.5, color: COLORS.inkSecondary, textAlign: 'center', lineHeight: 13 }}>{loc.u34.fitNotes[m]}</Text>
+                  <Text style={{ fontSize: 9.5, color: COLORS.inkSecondary, textAlign: 'center', lineHeight: 14 }}>{loc.u34.fitNotes[m]}</Text>
                 ) : null}
               </Pressable>
             ))}

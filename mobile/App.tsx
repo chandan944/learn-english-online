@@ -52,7 +52,7 @@ import { PathScreen } from './src/screens/PathScreen';
 import { VocabsScreen, type VocabView } from './src/screens/VocabsScreen';
 import { getUiBundle, I18nProvider } from './src/i18n/I18nContext';
 import { resolveLibraryBaseLocale, type BookId } from './src/i18n/curriculum/library.base';
-import { resolveSocialChatLocale } from './src/i18n/social.localized';
+import { resolveFriendsLocale, resolveSocialChatLocale } from './src/i18n/social.localized';
 import { CATEGORY_TITLES_LOCALIZED } from './src/i18n/vocabs/registry.localized';
 import { COLORS, RADIUS } from './src/theme/tokens';
 
@@ -186,7 +186,8 @@ export default function App() {
       setCloudStatus('synced');
     } catch (e) {
       setCloudStatus('error');
-      setCloudError(e instanceof Error ? e.message : 'Cloud sync failed.');
+      const fallback = resolveFriendsLocale(social.profile.sourceLang ?? 'en').cloudSyncFailed;
+      setCloudError(e instanceof Error ? e.message : fallback);
     }
   };
 
@@ -399,7 +400,8 @@ export default function App() {
       setOnboardingStep(null);
       return null;
     } catch (e) {
-      return e instanceof Error ? e.message : 'Unable to sign in.';
+      const fallback = resolveFriendsLocale(profilePatch.sourceLang ?? 'en').unableSignIn;
+      return e instanceof Error ? e.message : fallback;
     }
   };
 
@@ -490,7 +492,7 @@ export default function App() {
           void saveCloudSession(res.session);
         })
         .catch(() => {
-          setCloudError('Message saved offline; tap refresh once connected.');
+          setCloudError(resolveFriendsLocale(social.profile.sourceLang ?? 'en').msgSavedOffline);
         });
     }
   };
@@ -508,9 +510,11 @@ export default function App() {
   const activeLang = social.profile.sourceLang ?? 'en';
   const showHints = social.profile.showNativeHints ?? true;
   const uiTxt = getUiBundle(activeLang);
+  const socialLoc = resolveSocialChatLocale(activeLang);
+  const friendsLoc = resolveFriendsLocale(activeLang);
 
   const activeTabMeta = TAB_KEYS.find((t) => t.id === tab);
-  const currentTitle = activeTabMeta ? uiTxt[activeTabMeta.titleKey] : 'Learn English online';
+  const currentTitle = activeTabMeta ? uiTxt[activeTabMeta.titleKey] : friendsLoc.appTitleFallback;
   const dailyDone = Math.min(social.profile.dailyGoal, completed.length);
 
   let subHeader: {
@@ -536,7 +540,7 @@ export default function App() {
           ? CATEGORY_TITLES_LOCALIZED[activeLang]?.[cat.id] ?? cat.title
           : cat?.title;
       subHeader = {
-        title: cat ? `${cat.num} ${locCatTitle}` : 'Topic',
+        title: cat ? `${cat.num} ${locCatTitle}` : friendsLoc.topicFallback,
         onBack: () => setVocabView(null),
       };
     }
@@ -548,7 +552,6 @@ export default function App() {
   } else if (tab === 'chat' && chatPeerId) {
     const peer = social.peers.find((p) => p.id === chatPeerId);
     const isDemo = peer?.id === DEMO_PEER_ID;
-    const socialLoc = resolveSocialChatLocale(activeLang);
     const peerTitle = isDemo ? socialLoc.demoPeerName : peer ? peer.displayName : socialLoc.chatFallbackTitle;
     subHeader = {
       title: peerTitle,
@@ -576,7 +579,7 @@ export default function App() {
       const libLoc = resolveLibraryBaseLocale(activeLang);
       const bookLoc = book ? libLoc.books[book.id as BookId] : null;
       subHeader = {
-        title: bookLoc ? bookLoc.title : book ? book.title : 'Book',
+        title: bookLoc ? bookLoc.title : book ? book.title : friendsLoc.bookFallback,
         onBack: () => setOpenBookId(null),
       };
     }
@@ -666,7 +669,7 @@ export default function App() {
                   <Text
                     style={[
                       styles.headerSub,
-                      subHeader.subtitle === 'Typing...' && { color: COLORS.foundations, fontWeight: '700' },
+                      subHeader.subtitle === socialLoc.typingStatus && { color: COLORS.foundations, fontWeight: '700' },
                     ]}
                     numberOfLines={1}
                   >
@@ -862,7 +865,12 @@ export default function App() {
                     </View>
                   )}
                 </View>
-                <Text style={[styles.tabLabel, active && styles.tabLabelActive]} numberOfLines={1}>
+                <Text
+                  style={[styles.tabLabel, active && styles.tabLabelActive]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.82}
+                >
                   {uiTxt[t.labelKey]}
                 </Text>
               </Pressable>
