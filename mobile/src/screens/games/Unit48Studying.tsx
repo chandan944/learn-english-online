@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SubjectSvg, type SubjectId } from '../../components/Chapter7Visuals';
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh07Locale } from '../../i18n/curriculum/ch07.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -29,6 +30,7 @@ const STUDY_QS = [
 ];
 
 export const Unit48Studying: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useCh07Locale();
   const [stage, setStage] = useState(0);
   const [active, setActive] = useState(SUBJECTS[0]);
   const [ans, setAns] = useState<Record<number, string>>({});
@@ -38,8 +40,8 @@ export const Unit48Studying: React.FC<{ onFinish: () => void }> = ({ onFinish })
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['48.1 Academic Subjects (12)', '48.2 Study Rules (4)'].map((lbl, i) => (
-          <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
+        {loc.u48.tabs.map((lbl, i) => (
+          <Pressable key={i} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
         ))}
@@ -49,10 +51,15 @@ export const Unit48Studying: React.FC<{ onFinish: () => void }> = ({ onFinish })
         <View style={{ gap: 11 }}>
           <View style={styles.hero}>
             <SubjectSvg id={active.id} size={68} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}>ACADEMIC SUBJECT</Text>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={styles.eyebrow}>{loc.u48.heroTag}</Text>
               <Text style={styles.big}>{active.name}</Text>
-              {active.uk && <Text style={ui.screenSub}>UK: {active.uk}</Text>}
+              {loc.u48.subjectsNative?.[active.id] ? (
+                <Text style={[ui.screenSub, { fontWeight: '600', color: COLORS.foundations, lineHeight: 19 }]}>
+                  {loc.u48.subjectsNative[active.id]}
+                </Text>
+              ) : null}
+              {active.uk && <Text style={ui.screenSub}>{loc.u48.ukPrefix} {active.uk}</Text>}
             </View>
             <Pressable onPress={() => speakText(`I study ${active.name} at college.`)}>
               <IconVolume size={18} color={COLORS.foundations} />
@@ -63,21 +70,26 @@ export const Unit48Studying: React.FC<{ onFinish: () => void }> = ({ onFinish })
               <Pressable key={s.id} style={[styles.tile, active.id === s.id && styles.ok]} onPress={() => { setActive(s); tapHaptic('light'); speakText(s.name); }}>
                 <SubjectSvg id={s.id} size={44} />
                 <Text style={styles.tileLbl} numberOfLines={1}>{s.name}</Text>
+                {loc.u48.subjectsNative?.[s.id] ? (
+                  <Text style={[styles.tileLbl, { fontSize: 9, fontWeight: '500', color: COLORS.inkSecondary, lineHeight: 13 }]} numberOfLines={2}>
+                    {loc.u48.subjectsNative[s.id]}
+                  </Text>
+                ) : null}
               </Pressable>
             ))}
           </View>
           <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: Final Level 1 Study Check</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u48.nextFinal}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 1 && (
         <View style={{ gap: 10 }}>
-          <Text style={styles.title}>Adverbs & Articles in Studying</Text>
+          <Text style={styles.title}>{loc.u48.s1Title}</Text>
           {STUDY_QS.map((q, i) => (
             <View key={q.s} style={{ gap: 5 }}>
-              <Text style={styles.bold}>{i + 1}. {q.s}</Text>
+              <Text style={styles.bold}>{i + 1}. {loc.u48.studyQPrompts[i] ?? q.s}</Text>
               {q.opts.map((opt) => (
                 <Pressable key={opt} style={[styles.opt, ans[i] === opt && (opt === q.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === q.ans ? 'success' : 'light'); }}>
                   <Text style={styles.bold}>{opt}</Text>
@@ -88,11 +100,11 @@ export const Unit48Studying: React.FC<{ onFinish: () => void }> = ({ onFinish })
           {allOk && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.foundations} />
-              <Text style={ui.feedbackTextOk}>Level 1 (All 48 Units) finished! Unlock Level 2 & Vocabulary Atlas.</Text>
+              <Text style={ui.feedbackTextOk}>{loc.u48.allOk}</Text>
             </View>
           )}
           <Pressable style={[ui.btnPrimary, !allOk && { opacity: 0.45 }]} disabled={!allOk} onPress={onFinish}>
-            <Text style={ui.btnPrimaryText}>Finish Unit 48 & Graduate Level 1</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u48.completeBtn}</Text>
           </Pressable>
         </View>
       )}
@@ -108,7 +120,7 @@ const styles = StyleSheet.create({
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.foundationsSoft, borderWidth: 1, borderColor: COLORS.foundationsBorder },
   grid4: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 2, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
-  tileLbl: { fontSize: 9.8, fontWeight: '600', color: COLORS.ink },
+  tileLbl: { fontSize: 9.8, fontWeight: '600', color: COLORS.ink, textAlign: 'center' },
   opt: { paddingVertical: 10, paddingHorizontal: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault },
   ok: { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },

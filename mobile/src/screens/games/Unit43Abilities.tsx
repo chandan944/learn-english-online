@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { AbilitySvg, type AbilityId } from '../../components/Chapter7Visuals';
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh07Locale } from '../../i18n/curriculum/ch07.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -33,6 +34,7 @@ const QUIZ: Array<{ target: AbilityId; label: string; opts: AbilityId[] }> = [
 ];
 
 export const Unit43Abilities: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useCh07Locale();
   const [stage, setStage] = useState(0);
   const [active, setActive] = useState(ABILITIES[0]);
   const [qIdx, setQIdx] = useState(0);
@@ -44,8 +46,8 @@ export const Unit43Abilities: React.FC<{ onFinish: () => void }> = ({ onFinish }
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['43.1 Action Verbs (16)', '43.2 Match Quiz (4)'].map((lbl, i) => (
-          <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
+        {loc.u43.tabs.map((lbl, i) => (
+          <Pressable key={i} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
         ))}
@@ -55,9 +57,14 @@ export const Unit43Abilities: React.FC<{ onFinish: () => void }> = ({ onFinish }
         <View style={{ gap: 11 }}>
           <View style={styles.hero}>
             <AbilitySvg id={active.id} size={68} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}>ABILITY ACTION</Text>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={styles.eyebrow}>{loc.u43.heroTag}</Text>
               <Text style={styles.big}>{active.verb}</Text>
+              {loc.u43.abilitiesNative?.[active.id] ? (
+                <Text style={[ui.screenSub, { fontWeight: '600', color: COLORS.abilities, lineHeight: 19 }]}>
+                  {loc.u43.abilitiesNative[active.id]}
+                </Text>
+              ) : null}
               <Text style={ui.screenSub}>I can {active.example}.</Text>
             </View>
             <Pressable onPress={() => speakText(`I can ${active.example}`)}>
@@ -68,12 +75,17 @@ export const Unit43Abilities: React.FC<{ onFinish: () => void }> = ({ onFinish }
             {ABILITIES.map((a) => (
               <Pressable key={a.id} style={[styles.tile, active.id === a.id && styles.ok]} onPress={() => { setActive(a); tapHaptic('light'); speakText(a.example); }}>
                 <AbilitySvg id={a.id} size={44} />
-                <Text style={styles.tileLbl}>{a.verb}</Text>
+                <Text style={styles.tileLbl} numberOfLines={1}>{a.verb}</Text>
+                {loc.u43.abilitiesNative?.[a.id] ? (
+                  <Text style={[styles.tileLbl, { fontSize: 9, fontWeight: '500', color: COLORS.inkSecondary, lineHeight: 13 }]} numberOfLines={2}>
+                    {loc.u43.abilitiesNative[a.id]}
+                  </Text>
+                ) : null}
               </Pressable>
             ))}
           </View>
           <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: 4-Round Action Match</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u43.nextMatch}</Text>
           </Pressable>
         </View>
       )}
@@ -81,12 +93,12 @@ export const Unit43Abilities: React.FC<{ onFinish: () => void }> = ({ onFinish }
       {stage === 1 && (
         <View style={{ gap: 11 }}>
           <View style={styles.rowBetween}>
-            <Text style={styles.eyebrow}>ROUND {qIdx + 1}/{QUIZ.length} · SCORE {score}</Text>
+            <Text style={styles.eyebrow}>{loc.u43.roundWord} {qIdx + 1}/{QUIZ.length} · {loc.u43.scoreWord} {score}</Text>
             <Pressable onPress={() => speakText(q.label)}>
               <IconVolume size={17} color={COLORS.abilities} />
             </Pressable>
           </View>
-          <Text style={styles.big}>Tap “{q.label}”</Text>
+          <Text style={styles.big}>{loc.u43.tapPromptPrefix} “{q.label}”</Text>
           <View style={styles.grid2}>
             {q.opts.map((id) => {
               const ok = picked === id && id === q.target;
@@ -116,7 +128,7 @@ export const Unit43Abilities: React.FC<{ onFinish: () => void }> = ({ onFinish }
           {score >= 2 && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.foundations} />
-              <Text style={ui.feedbackTextOk}>All 16 ability verbs unlocked!</Text>
+              <Text style={ui.feedbackTextOk}>{loc.u43.quizOk}</Text>
             </View>
           )}
         </View>
@@ -130,8 +142,8 @@ const styles = StyleSheet.create({
   big: { fontSize: 17.5, fontWeight: '800', color: COLORS.ink },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.abilitiesSoft, borderWidth: 1, borderColor: COLORS.abilitiesBorder },
   grid4: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
-  tileLbl: { fontSize: 9.8, fontWeight: '600', color: COLORS.ink },
+  tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 2, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
+  tileLbl: { fontSize: 9.8, fontWeight: '600', color: COLORS.ink, textAlign: 'center' },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
   qTile: { width: '48%', alignItems: 'center', paddingVertical: 14, borderRadius: RADIUS.lg, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderDefault },

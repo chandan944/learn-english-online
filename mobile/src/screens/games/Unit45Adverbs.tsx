@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { AbilitySvg, type AbilityId } from '../../components/Chapter7Visuals';
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh07Locale } from '../../i18n/curriculum/ch07.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -21,6 +22,7 @@ const QUIZ = [
 ];
 
 export const Unit45Adverbs: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useCh07Locale();
   const [stage, setStage] = useState(0);
   const [ans, setAns] = useState<Record<number, string>>({});
 
@@ -29,8 +31,8 @@ export const Unit45Adverbs: React.FC<{ onFinish: () => void }> = ({ onFinish }) 
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['45.1 Adjective -> Adverb', '45.2 Good at + -ing (4)'].map((lbl, i) => (
-          <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
+        {loc.u45.tabs.map((lbl, i) => (
+          <Pressable key={i} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
         ))}
@@ -38,19 +40,22 @@ export const Unit45Adverbs: React.FC<{ onFinish: () => void }> = ({ onFinish }) 
 
       {stage === 0 && (
         <View style={{ gap: 10 }}>
-          <Text style={styles.title}>Adverbs describe HOW you do an action</Text>
-          {PAIRS.map((p) => (
+          <Text style={styles.title}>{loc.u45.s0Title}</Text>
+          {PAIRS.map((p, idx) => (
             <Pressable key={p.adj} style={styles.pairCard} onPress={() => { tapHaptic('light'); speakText(p.line); }}>
               <AbilitySvg id={p.id} size={46} />
-              <View style={{ flex: 1 }}>
+              <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={styles.bold}>{p.adj}  {'->'}  {p.adv}</Text>
                 <Text style={ui.screenSub}>{p.line}</Text>
+                {loc.u45.pairsNative?.[idx] ? (
+                  <Text style={[ui.screenSub, { fontSize: 12, lineHeight: 17 }]}>{loc.u45.pairsNative[idx]}</Text>
+                ) : null}
               </View>
               <IconVolume size={16} color={COLORS.hobbies} />
             </Pressable>
           ))}
           <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: Regular & Irregular Quiz</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u45.nextQuiz}</Text>
           </Pressable>
         </View>
       )}
@@ -60,6 +65,9 @@ export const Unit45Adverbs: React.FC<{ onFinish: () => void }> = ({ onFinish }) 
           {QUIZ.map((q, i) => (
             <View key={q.s} style={{ gap: 5 }}>
               <Text style={styles.bold}>{i + 1}. {q.s}</Text>
+              {loc.u45.quizNative?.[i] ? (
+                <Text style={[ui.screenSub, { fontSize: 12, lineHeight: 17 }]}>{loc.u45.quizNative[i]}</Text>
+              ) : null}
               <View style={styles.row}>
                 {q.opts.map((opt) => (
                   <Pressable key={opt} style={[styles.btn, ans[i] === opt && (opt === q.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === q.ans ? 'success' : 'light'); }}>
@@ -72,11 +80,11 @@ export const Unit45Adverbs: React.FC<{ onFinish: () => void }> = ({ onFinish }) 
           {allOk && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.foundations} />
-              <Text style={ui.feedbackTextOk}>Adverbs of manner nailed!</Text>
+              <Text style={ui.feedbackTextOk}>{loc.u45.allOk}</Text>
             </View>
           )}
           <Pressable style={[ui.btnPrimary, !allOk && { opacity: 0.45 }]} disabled={!allOk} onPress={onFinish}>
-            <Text style={ui.btnPrimaryText}>Complete Unit 45</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u45.completeBtn}</Text>
           </Pressable>
         </View>
       )}
@@ -89,7 +97,7 @@ const styles = StyleSheet.create({
   pairCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   bold: { fontSize: 13.2, fontWeight: '700', color: COLORS.ink },
   row: { flexDirection: 'row', gap: 8 },
-  btn: { flex: 1, height: 38, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  btn: { flex: 1, minHeight: 40, paddingVertical: 6, paddingHorizontal: 6, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
   ok: { borderColor: COLORS.hobbies, backgroundColor: COLORS.hobbiesSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });
