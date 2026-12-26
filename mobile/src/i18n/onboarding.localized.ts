@@ -19,6 +19,11 @@ export interface OnboardingLevelOption {
 }
 
 export interface OnboardingLocale {
+  splashHeadline: string;
+  splashSub: string;
+  startLearningBtn: string;
+  alreadyAccountPrefix: string;
+  loginLinkText: string;
   booksTitle: string;
   bookPreviews: OnboardingBookPreview[];
   goals: OnboardingGoalOption[];
@@ -48,6 +53,11 @@ export interface OnboardingLocale {
 }
 
 export const EN_ONBOARDING: OnboardingLocale = {
+  splashHeadline: 'Learn English.\nLevel Up Your World.',
+  splashSub: 'Master real English with visual lessons, clear speech, and friendly daily practice.',
+  startLearningBtn: 'Start Learning',
+  alreadyAccountPrefix: 'Already have an account?',
+  loginLinkText: 'Log in',
   booksTitle: '8 simple books inside.',
   bookPreviews: [
     { code: 'Book 1', desc: 'First words, hello & family.' },
@@ -104,6 +114,11 @@ export const EN_ONBOARDING: OnboardingLocale = {
 };
 
 export const HI_ONBOARDING: OnboardingLocale = {
+  splashHeadline: 'अंग्रेज़ी सीखें।\nअपनी दुनिया आगे बढ़ाएँ।',
+  splashSub: 'मज़ेदार चित्रों, साफ़ आवाज़ और रोज़ाना अभ्यास से सहज अंग्रेज़ी बोलना सीखें।',
+  startLearningBtn: 'सीखना शुरू करें',
+  alreadyAccountPrefix: 'पहले से अकाउंट है?',
+  loginLinkText: 'लॉग इन करें',
   booksTitle: 'अंदर 8 आसान किताबें हैं।',
   bookPreviews: [
     { code: 'किताब 1', desc: 'शुरुआती शब्द, नमस्ते और परिवार।' },
@@ -160,6 +175,11 @@ export const HI_ONBOARDING: OnboardingLocale = {
 };
 
 export const DE_ONBOARDING: OnboardingLocale = {
+  splashHeadline: 'Englisch lernen.\nEntdecke neue Welten.',
+  splashSub: 'Lerne echtes Englisch mit visuellen Lektionen, klarer Aussprache und täglicher Übung.',
+  startLearningBtn: 'Jetzt starten',
+  alreadyAccountPrefix: 'Schon ein Konto?',
+  loginLinkText: 'Anmelden',
   booksTitle: '8 klare Bücher erwarten dich.',
   bookPreviews: [
     { code: 'Buch 1', desc: 'Erste Wörter, Begrüßung & Familie.' },

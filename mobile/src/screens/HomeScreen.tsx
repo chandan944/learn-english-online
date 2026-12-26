@@ -1,0 +1,540 @@
+import React from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  AmbientMintGlow,
+  ContinueDialogueSvg,
+  GoalChestSvg,
+  PipPeekSvg,
+} from '../components/BotanicalVisuals';
+import {
+  IconBook,
+  IconChevronRight,
+  IconFlame,
+  IconMedal,
+  IconMessage,
+  IconPuzzle,
+  IconRoute,
+  IconTarget,
+  IconUsers,
+} from '../components/Icons';
+import { tapHaptic } from '../core/adapters';
+import { LEVEL_1_CHAPTERS, LEVEL_1_UNITS } from '../data/level1';
+import type { MyProfile } from '../data/social';
+import { getLocalizedChapter, getLocalizedUnit } from '../i18n/curriculum/resolveLevel1';
+import { useI18n } from '../i18n/I18nContext';
+import { COLORS, RADIUS } from '../theme/tokens';
+import { ui } from '../theme/ui';
+
+interface HomeScreenProps {
+  profile: MyProfile;
+  completedCodes: string[];
+  onContinueLesson: (unitCode: string) => void;
+  onOpenSimulation: () => void;
+  onOpenGames: () => void;
+  onOpenBooks: () => void;
+  onOpenFriends: () => void;
+  onOpenVocabs: () => void;
+  onOpenPath: () => void;
+}
+
+export const HomeScreen: React.FC<HomeScreenProps> = ({
+  profile,
+  completedCodes,
+  onContinueLesson,
+  onOpenSimulation,
+  onOpenGames,
+  onOpenBooks,
+  onOpenFriends,
+  onOpenVocabs,
+  onOpenPath,
+}) => {
+  const { t, sourceLang, showNativeHints } = useI18n();
+
+  const doneSet = new Set(completedCodes);
+  const currentUnit =
+    LEVEL_1_UNITS.find((u) => !doneSet.has(u.code)) ?? LEVEL_1_UNITS[LEVEL_1_UNITS.length - 1];
+  const currentCh =
+    LEVEL_1_CHAPTERS.find((c) => c.id === currentUnit.chapterId) ?? LEVEL_1_CHAPTERS[0];
+
+  const unitLoc = getLocalizedUnit(currentUnit, sourceLang, showNativeHints);
+  const chLoc = getLocalizedChapter(currentCh, sourceLang, showNativeHints);
+
+  const chapterUnits = LEVEL_1_UNITS.filter((u) => u.chapterId === currentCh.id);
+  const chapterDoneCount = chapterUnits.filter((u) => doneSet.has(u.code)).length;
+  const chPct = Math.max(
+    12,
+    Math.round((chapterDoneCount / Math.max(1, chapterUnits.length)) * 100)
+  );
+
+  const firstName = (profile.displayName || 'Learner').split(' ')[0];
+  const myXp = profile.xp ?? Math.max(120, completedCodes.length * 50);
+  const myStreak = profile.streakDays ?? 1;
+  const dailyDone = Math.min(profile.dailyGoal, completedCodes.length);
+
+  const leagueName =
+    myXp >= 600
+      ? t('homeLeagueGold')
+      : myXp >= 250
+      ? t('homeLeagueSilver')
+      : t('homeLeagueBronze');
+
+  const quickCards = [
+    {
+      id: 'cafe',
+      title: t('homeQuickCafeTitle'),
+      sub: t('homeQuickCafeSub'),
+      bg: '#DCFCE7',
+      fg: '#15803D',
+      onPress: onOpenSimulation,
+      renderIcon: () => <IconMessage size={21} color="#15803D" />,
+    },
+    {
+      id: 'games',
+      title: t('homeQuickGamesTitle'),
+      sub: t('homeQuickGamesSub'),
+      bg: '#EDE9FE',
+      fg: '#6D28D9',
+      onPress: onOpenGames,
+      renderIcon: () => <IconPuzzle size={21} color="#6D28D9" />,
+    },
+    {
+      id: 'books',
+      title: t('homeQuickBooksTitle'),
+      sub: t('homeQuickBooksSub'),
+      bg: '#DBEAFE',
+      fg: '#1D4ED8',
+      onPress: onOpenBooks,
+      renderIcon: () => <IconBook size={21} color="#1D4ED8" />,
+    },
+    {
+      id: 'vocabs',
+      title: t('tabVocabs'),
+      sub: '1,800',
+      bg: '#FEF3C7',
+      fg: '#B45309',
+      onPress: onOpenVocabs,
+      renderIcon: () => <IconRoute size={21} color="#B45309" />,
+    },
+    {
+      id: 'friends',
+      title: t('homeQuickFriendsTitle'),
+      sub: t('homeQuickFriendsSub'),
+      bg: '#FCE7F3',
+      fg: '#BE185D',
+      onPress: onOpenFriends,
+      renderIcon: () => <IconUsers size={21} color="#BE185D" />,
+    },
+  ];
+
+  return (
+    <View style={styles.root}>
+      <AmbientMintGlow height={210} />
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Hero Greeting Row with Peeking Mascot */}
+        <View style={styles.greetingRow}>
+          <View style={styles.greetingText}>
+            <Text style={styles.heyTitle} numberOfLines={1}>
+              {t('homeHeyPrefix')} {firstName}!
+            </Text>
+            <Text style={styles.heySub}>{t('homeStreakSub')}</Text>
+          </View>
+          <Pressable
+            onPress={() => {
+              tapHaptic('light');
+              onOpenPath();
+            }}
+            hitSlop={8}
+          >
+            <PipPeekSvg size={58} />
+          </Pressable>
+        </View>
+
+        {/* 3-Card Stat Trio (Streak / XP / League) */}
+        <View style={styles.statGrid}>
+          <Pressable
+            style={styles.statCard}
+            onPress={() => {
+              tapHaptic('light');
+              onOpenFriends();
+            }}
+          >
+            <IconFlame size={25} />
+            <Text style={styles.statLbl} numberOfLines={1}>{t('homeStreakCardTitle')}</Text>
+            <Text style={styles.statBig}>{myStreak}</Text>
+            <Text style={styles.statSub} numberOfLines={1}>{t('homeDaysSuffix')}</Text>
+          </Pressable>
+
+          <Pressable
+            style={styles.statCard}
+            onPress={() => {
+              tapHaptic('light');
+              onOpenFriends();
+            }}
+          >
+            <IconTarget size={25} />
+            <Text style={styles.statLbl} numberOfLines={1}>{t('homeXpCardTitle')}</Text>
+            <Text style={styles.statBig}>{myXp}</Text>
+            <Text style={styles.statSub} numberOfLines={1}>{t('homeTotalXpSub')}</Text>
+          </Pressable>
+
+          <Pressable
+            style={styles.statCard}
+            onPress={() => {
+              tapHaptic('light');
+              onOpenFriends();
+            }}
+          >
+            <IconMedal size={25} />
+            <Text style={styles.statLbl} numberOfLines={1}>{t('homeLeagueCardTitle')}</Text>
+            <Text style={[styles.statBig, { fontSize: 17 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+              {leagueName}
+            </Text>
+            <Text style={styles.statSub} numberOfLines={1}>{t('homeLeagueTopSub')}</Text>
+          </Pressable>
+        </View>
+
+        {/* Dark Botanical Forest "Continue Learning" Card */}
+        <View style={styles.darkHeroCard}>
+          <View style={styles.darkHeroContent}>
+            <View style={{ flex: 1, gap: 6 }}>
+              <Text style={styles.darkOverline}>{t('homeContinueLearning')}</Text>
+              <Text style={styles.darkTitle} numberOfLines={1}>
+                {chLoc.title}
+              </Text>
+              <Text style={styles.darkSub} numberOfLines={2}>
+                {t('pathUnitWord')} {currentUnit.code} · {unitLoc.nativeTitle ?? currentUnit.title}
+              </Text>
+
+              {/* Emerald Progress Track with Inline % Pill */}
+              <View style={styles.darkProgWrap}>
+                <View style={styles.darkProgTrack}>
+                  <View style={[styles.darkProgFill, { width: `${chPct}%` }]}>
+                    <View style={styles.darkPctBadge}>
+                      <Text style={styles.darkPctTxt}>{chPct}%</Text>
+                    </View>
+                  </View>
+                </View>
+              </View>
+
+              <Pressable
+                style={styles.darkContinueBtn}
+                onPress={() => {
+                  tapHaptic('light');
+                  onContinueLesson(currentUnit.code);
+                }}
+              >
+                <Text style={styles.darkContinueTxt}>{t('homeContinueBtn')}</Text>
+              </Pressable>
+            </View>
+
+            <View style={styles.dialogueArtWrap}>
+              <ContinueDialogueSvg width={104} height={82} />
+            </View>
+          </View>
+        </View>
+
+        {/* Today's Goal Card */}
+        <View style={styles.sectionHead}>
+          <Text style={styles.sectionTitle}>{t('homeTodaysGoal')}</Text>
+          <Pressable
+            onPress={() => {
+              tapHaptic('light');
+              onOpenFriends();
+            }}
+            hitSlop={8}
+          >
+            <Text style={styles.sectionLink}>{t('homeEditBtn')}</Text>
+          </Pressable>
+        </View>
+
+        <Pressable
+          style={[ui.card, styles.goalCard]}
+          onPress={() => {
+            tapHaptic('light');
+            onOpenPath();
+          }}
+        >
+          <View style={styles.goalClockBadge}>
+            <IconTarget size={20} />
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={styles.goalCardTitle}>
+              {t('homeGoalLabel')} {profile.dailyGoal} {t('homeLessonsWord')}
+            </Text>
+            <Text style={styles.goalCardSub}>
+              {dailyDone} / {profile.dailyGoal} {t('homeLessonsWord')}
+            </Text>
+          </View>
+          <GoalChestSvg size={46} />
+        </Pressable>
+
+        {/* Quick Practice Carousel */}
+        <View style={styles.sectionHead}>
+          <Text style={styles.sectionTitle}>{t('homeQuickPractice')}</Text>
+          <Pressable
+            onPress={() => {
+              tapHaptic('light');
+              onOpenGames();
+            }}
+            hitSlop={8}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+              <Text style={styles.sectionLink}>{t('homeSeeAll')}</Text>
+              <IconChevronRight size={14} color={COLORS.emeraldBtn} />
+            </View>
+          </Pressable>
+        </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.quickRow}
+        >
+          {quickCards.map((c) => (
+            <Pressable
+              key={c.id}
+              style={styles.quickCard}
+              onPress={() => {
+                tapHaptic('light');
+                c.onPress();
+              }}
+            >
+              <View style={[styles.quickIconBox, { backgroundColor: c.bg }]}>
+                {c.renderIcon()}
+              </View>
+              <Text style={styles.quickTitle} numberOfLines={1}>
+                {c.title}
+              </Text>
+              <Text style={styles.quickSub} numberOfLines={1}>
+                {c.sub}
+              </Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+      </ScrollView>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: COLORS.canvas },
+  scroll: { padding: 16, paddingBottom: 102, gap: 14 },
+  greetingRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    gap: 10,
+    paddingHorizontal: 2,
+    marginBottom: -4,
+  },
+  greetingText: { flex: 1, gap: 2, paddingBottom: 6 },
+  heyTitle: {
+    fontSize: 24,
+    lineHeight: 32,
+    fontWeight: '800',
+    color: COLORS.ink,
+    letterSpacing: -0.4,
+  },
+  heySub: {
+    fontSize: 13.5,
+    lineHeight: 19,
+    color: COLORS.inkSecondary,
+    fontWeight: '500',
+  },
+  statGrid: {
+    flexDirection: 'row',
+    gap: 9,
+  },
+  statCard: {
+    flex: 1,
+    backgroundColor: COLORS.elevated,
+    borderRadius: RADIUS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+    paddingVertical: 12,
+    paddingHorizontal: 8,
+    alignItems: 'center',
+    gap: 3,
+    shadowColor: '#0F291E',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  statLbl: { fontSize: 12, lineHeight: 17, fontWeight: '600', color: COLORS.inkSecondary, marginTop: 2 },
+  statBig: { fontSize: 20, lineHeight: 26, fontWeight: '800', color: COLORS.ink },
+  statSub: { fontSize: 10.5, lineHeight: 15, color: COLORS.inkTertiary, fontWeight: '600' },
+
+  darkHeroCard: {
+    backgroundColor: COLORS.forestDark,
+    borderRadius: RADIUS.xl,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: COLORS.forestBorder,
+    shadowColor: '#0F291E',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.14,
+    shadowRadius: 12,
+    elevation: 4,
+    overflow: 'hidden',
+  },
+  darkHeroContent: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 8,
+  },
+  darkOverline: {
+    fontSize: 11.5,
+    lineHeight: 16,
+    fontWeight: '600',
+    color: '#A7D7BE',
+  },
+  darkTitle: {
+    fontSize: 19,
+    lineHeight: 25,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    letterSpacing: -0.2,
+  },
+  darkSub: {
+    fontSize: 12.5,
+    lineHeight: 18,
+    color: '#CFE8DA',
+  },
+  darkProgWrap: { marginVertical: 4 },
+  darkProgTrack: {
+    height: 11,
+    borderRadius: 6,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    overflow: 'visible',
+    justifyContent: 'center',
+  },
+  darkProgFill: {
+    height: 11,
+    borderRadius: 6,
+    backgroundColor: '#22C55E',
+    justifyContent: 'center',
+    alignItems: 'flex-end',
+  },
+  darkPctBadge: {
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: 8,
+    marginRight: -6,
+  },
+  darkPctTxt: {
+    fontSize: 9.5,
+    fontWeight: '800',
+    color: COLORS.forestDark,
+  },
+  darkContinueBtn: {
+    alignSelf: 'flex-start',
+    marginTop: 4,
+    paddingHorizontal: 18,
+    paddingVertical: 8,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.emeraldBtn,
+    borderBottomWidth: 2.5,
+    borderBottomColor: COLORS.emeraldBtnEdge,
+  },
+  darkContinueTxt: {
+    fontSize: 13.5,
+    lineHeight: 19,
+    fontWeight: '800',
+    color: '#FFFFFF',
+  },
+  dialogueArtWrap: {
+    marginRight: -6,
+    marginBottom: -12,
+  },
+
+  sectionHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 2,
+    paddingHorizontal: 2,
+  },
+  sectionTitle: {
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: '800',
+    color: COLORS.ink,
+  },
+  sectionLink: {
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: '700',
+    color: COLORS.emeraldBtn,
+  },
+  goalCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+  },
+  goalClockBadge: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: COLORS.subtle,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  goalCardTitle: {
+    fontSize: 14.5,
+    lineHeight: 20,
+    fontWeight: '700',
+    color: COLORS.ink,
+  },
+  goalCardSub: {
+    fontSize: 12,
+    lineHeight: 17,
+    color: COLORS.inkTertiary,
+    fontWeight: '600',
+  },
+  quickRow: {
+    gap: 10,
+    paddingRight: 8,
+  },
+  quickCard: {
+    width: 112,
+    backgroundColor: COLORS.elevated,
+    borderRadius: RADIUS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+    padding: 11,
+    gap: 6,
+    alignItems: 'center',
+    shadowColor: '#0F291E',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  quickIconBox: {
+    width: 46,
+    height: 46,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  quickTitle: {
+    fontSize: 12.5,
+    lineHeight: 17,
+    fontWeight: '700',
+    color: COLORS.ink,
+    textAlign: 'center',
+  },
+  quickSub: {
+    fontSize: 10.5,
+    lineHeight: 14,
+    color: COLORS.inkTertiary,
+    textAlign: 'center',
+  },
+});

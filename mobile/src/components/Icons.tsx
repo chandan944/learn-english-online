@@ -195,11 +195,104 @@ export const IconCards: React.FC<IconProps> = ({ size = 20, color = '#171714', s
   </Svg>
 );
 
-export const IconKids: React.FC<IconProps> = ({ size = 20, color = '#171714', strokeWidth = 1.8 }) => (
+export const IconKids: React.FC<IconProps> = ({ size = 20, color = '#0F291E', strokeWidth = 1.8 }) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
     <Polygon points="12,3 14.9,8.7 21.2,9.6 16.6,14 17.7,20.3 12,17.3 6.3,20.3 7.4,14 2.8,9.6 9.1,8.7" />
     <Circle cx="10" cy="11.5" r="0.8" fill={color} />
     <Circle cx="14" cy="11.5" r="0.8" fill={color} />
     <Path d="M10.2 14.2c1.1.9 2.5.9 3.6 0" />
+  </Svg>
+);
+
+export const IconHome: React.FC<IconProps> = ({ size = 20, color = '#0F291E', strokeWidth = 1.9 }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+    <Path d="M3.5 10.5 12 3.5l8.5 7v8.5a1.5 1.5 0 0 1-1.5 1.5h-4.5v-5.5h-5V20.5H5A1.5 1.5 0 0 1 3.5 19v-8.5z" />
+  </Svg>
+);
+
+export const IconGridApps: React.FC<IconProps> = ({ size = 19, color = '#0F291E', strokeWidth = 1.85 }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth}>
+    <Circle cx="7.5" cy="7.5" r="2.75" />
+    <Circle cx="16.5" cy="7.5" r="2.75" />
+    <Circle cx="7.5" cy="16.5" r="2.75" />
+    <Circle cx="16.5" cy="16.5" r="2.75" />
+  </Svg>
+);
+
+export const IconBell: React.FC<IconProps> = ({ size = 19, color = '#0F291E', strokeWidth = 1.85 }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+    <Path d="M18 10a6 6 0 1 0-12 0c0 4.5-2 6-2 6h16s-2-1.5-2-6z" />
+    <Path d="M10.3 19.5a2 2 0 0 0 3.4 0" />
+  </Svg>
+);
+
+export const IconFlame: React.FC<IconProps> = ({ size = 18, color = '#F97316' }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M12.5 2.5c.8 3.2-1.2 5-2.6 6.8C8.4 11.2 8 12.6 8 14a4.5 4.5 0 0 0 9 0c0-3.2-2.2-6.1-4.5-11.5z"
+      fill={color}
+    />
+    <Path
+      d="M12.2 12c.4 1.6-.6 2.5-1.2 3.3a2.2 2.2 0 0 0 4.2.2c0-1.6-1.2-2.8-3-3.5z"
+      fill="#FDE047"
+    />
+  </Svg>
+);
+
+export const IconGem: React.FC<IconProps> = ({ size = 17, color = '#F59E0B' }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Polygon points="6.5,4.5 17.5,4.5 21,9.5 12,20.5 3,9.5" fill={color} stroke="#B45309" strokeWidth="1.2" />
+    <Polygon points="8.5,5.5 15.5,5.5 18,9.5 12,17.5 6,9.5" fill="#FDE68A" opacity={0.48} />
+  </Svg>
+);
+
+export const IconTarget: React.FC<IconProps> = ({ size = 22 }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Circle cx="12" cy="12" r="9.5" fill="#FED7AA" stroke="#F97316" strokeWidth="1.5" />
+    <Circle cx="12" cy="12" r="5.5" fill="#FFFFFF" stroke="#F97316" strokeWidth="1.5" />
+    <Circle cx="12" cy="12" r="2.2" fill="#EA580C" />
+  </Svg>
+);
+
+export const IconMedal: React.FC<IconProps> = ({ size = 22 }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Path d="M8.5 3h7l-1.5 6h-4L8.5 3z" fill="#3B82F6" />
+    <Circle cx="12" cy="14" r="6" fill="#FBBF24" stroke="#D97706" strokeWidth="1.4" />
+    <Polygon points="12,10.5 13,12.7 15.4,13 13.7,14.6 14.1,17 12,15.8 9.9,17 10.3,14.6 8.6,13 11,12.7" fill="#FEF3C7" />
+  </Svg>
+);
+
+export const IconHeadphones: React.FC<IconProps> = ({ size = 20, color = '#FFFFFF', strokeWidth = 2 }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+    <Path d="M4.5 14v-2a7.5 7.5 0 0 1 15 0v2" />
+    <Rect x="3.5" y="13" width="3.5" height="6" rx="1.5" />
+    <Rect x="17" y="13" width="3.5" height="6" rx="1.5" />
+  </Svg>
+);
+
+export const IconSwapSpeak: React.FC<IconProps> = ({ size = 20, color = '#FFFFFF', strokeWidth = 2 }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+    <Path d="m7 7 10 0m-3-3 3 3-3 3" />
+    <Path d="m17 17-10 0m3 3-3-3 3-3" />
+  </Svg>
+);
+
+export const IconLock: React.FC<IconProps> = ({ size = 19, color = '#8FA99C', strokeWidth = 2 }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+    <Rect x="5.5" y="11" width="13" height="9" rx="2.5" />
+    <Path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" />
+  </Svg>
+);
+
+export const IconChevronDown: React.FC<IconProps> = ({ size = 15, color = '#FFFFFF', strokeWidth = 2.2 }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+    <Path d="m6 9 6 6 6-6" />
+  </Svg>
+);
+
+export const IconSyllabus: React.FC<IconProps> = ({ size = 18, color = '#FFFFFF', strokeWidth = 1.9 }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+    <Rect x="5" y="4" width="14" height="16" rx="2" />
+    <Path d="M8.5 9h7M8.5 13h7M8.5 17h4.5" />
   </Svg>
 );

@@ -1,13 +1,19 @@
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { AvatarSvg, type AvatarId } from './src/components/AvatarSvg';
 import {
   BrandMark,
   IconArrowLeft,
+  IconBell,
   IconBook,
   IconCards,
+  IconClose,
+  IconFlame,
+  IconGem,
+  IconGridApps,
+  IconHome,
   IconKids,
   IconMessage,
   IconPuzzle,
@@ -15,7 +21,6 @@ import {
   IconRoute,
   IconSearch,
   IconUsers,
-  ProgressRing,
 } from './src/components/Icons';
 import { loadJson, saveJson, tapHaptic } from './src/core/adapters';
 import {
@@ -53,6 +58,7 @@ import { VOCAB_CATEGORIES } from './src/data/vocabs/registry';
 import { ChatScreen } from './src/screens/ChatScreen';
 import { FriendsScreen } from './src/screens/FriendsScreen';
 import { GameHubScreen, getGameTitle } from './src/screens/GameHubScreen';
+import { HomeScreen } from './src/screens/HomeScreen';
 import { getKidsTitle, KidsScreen, type KidsView } from './src/screens/KidsScreen';
 import { LibraryScreen } from './src/screens/LibraryScreen';
 import { OnboardingScreen } from './src/screens/OnboardingScreen';
@@ -64,25 +70,36 @@ import { resolveFriendsLocale, resolveSocialChatLocale } from './src/i18n/social
 import { CATEGORY_TITLES_LOCALIZED } from './src/i18n/vocabs/registry.localized';
 import { COLORS, RADIUS } from './src/theme/tokens';
 
-type TabId = 'path' | 'kids' | 'games' | 'vocabs' | 'friends' | 'chat' | 'books';
+type TabId = 'home' | 'path' | 'kids' | 'games' | 'vocabs' | 'friends' | 'chat' | 'books';
 
 const COMPLETED_KEY = 'leo.completed.v1';
 const SOCIAL_KEY = 'leo.social.v1';
 const ONBOARDED_KEY = 'leo.onboarded.v1';
 
-const TAB_KEYS: Array<{
-  id: TabId;
-  labelKey: 'tabPath' | 'tabKids' | 'tabGames' | 'tabVocabs' | 'tabFriends' | 'tabChat' | 'tabBooks';
-  titleKey: 'titlePath' | 'titleKids' | 'titleGames' | 'titleVocabs' | 'titleFriends' | 'titleChat' | 'titleBooks';
+const BOTTOM_TABS: Array<{
+  id: 'home' | 'path' | 'vocabs' | 'kids' | 'chat';
+  labelKey: 'tabHome' | 'tabPath' | 'tabVocabs' | 'tabKids' | 'tabChat';
 }> = [
-  { id: 'path', labelKey: 'tabPath', titleKey: 'titlePath' },
-  { id: 'kids', labelKey: 'tabKids', titleKey: 'titleKids' },
-  { id: 'games', labelKey: 'tabGames', titleKey: 'titleGames' },
-  { id: 'vocabs', labelKey: 'tabVocabs', titleKey: 'titleVocabs' },
-  { id: 'friends', labelKey: 'tabFriends', titleKey: 'titleFriends' },
-  { id: 'chat', labelKey: 'tabChat', titleKey: 'titleChat' },
-  { id: 'books', labelKey: 'tabBooks', titleKey: 'titleBooks' },
+  { id: 'home', labelKey: 'tabHome' },
+  { id: 'path', labelKey: 'tabPath' },
+  { id: 'vocabs', labelKey: 'tabVocabs' },
+  { id: 'kids', labelKey: 'tabKids' },
+  { id: 'chat', labelKey: 'tabChat' },
 ];
+
+const TAB_TITLE_KEYS: Record<
+  TabId,
+  'titleHome' | 'titlePath' | 'titleKids' | 'titleGames' | 'titleVocabs' | 'titleFriends' | 'titleChat' | 'titleBooks'
+> = {
+  home: 'titleHome',
+  path: 'titlePath',
+  kids: 'titleKids',
+  games: 'titleGames',
+  vocabs: 'titleVocabs',
+  friends: 'titleFriends',
+  chat: 'titleChat',
+  books: 'titleBooks',
+};
 
 const peersEqual = (a: PeerProfile[], b: PeerProfile[]): boolean => {
   if (a === b) return true;
@@ -105,7 +122,8 @@ const peersEqual = (a: PeerProfile[], b: PeerProfile[]): boolean => {
 };
 
 export default function App() {
-  const [tab, setTab] = useState<TabId>('path');
+  const [tab, setTab] = useState<TabId>('home');
+  const [menuOpen, setMenuOpen] = useState(false);
   const [completed, setCompleted] = useState<string[]>([]);
   const [social, setSocial] = useState<SocialData>(INITIAL_SOCIAL);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -614,9 +632,11 @@ export default function App() {
   const socialLoc = resolveSocialChatLocale(activeLang);
   const friendsLoc = resolveFriendsLocale(activeLang);
 
-  const activeTabMeta = TAB_KEYS.find((t) => t.id === tab);
-  const currentTitle = activeTabMeta ? uiTxt[activeTabMeta.titleKey] : friendsLoc.appTitleFallback;
-  const dailyDone = Math.min(social.profile.dailyGoal, completed.length);
+  const titleKey = TAB_TITLE_KEYS[tab];
+  const currentTitle = titleKey ? uiTxt[titleKey] : friendsLoc.appTitleFallback;
+  const myXp = social.profile.xp ?? Math.max(120, completed.length * 50);
+  const myStreak = social.profile.streakDays ?? 1;
+  const isSecondaryRoot = tab === 'games' || tab === 'books' || tab === 'friends';
 
   let subHeader: {
     title: string;
@@ -692,6 +712,10 @@ export default function App() {
         subHeader.onBack();
         return true;
       }
+      if (tab !== 'home') {
+        setTab('home');
+        return true;
+      }
       return false;
     });
     return () => sub.remove();
@@ -741,12 +765,12 @@ export default function App() {
         <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
           <StatusBar style="dark" />
 
-          {/* Single Unified App Header */}
+          {/* Single Unified Top Utility Header */}
           <View style={styles.header}>
             {subHeader ? (
               <View style={styles.subHeaderLeft}>
                 <Pressable
-                  style={styles.backBtn}
+                  style={styles.backCircleBtn}
                   onPress={() => {
                     tapHaptic('light');
                     subHeader?.onBack();
@@ -754,85 +778,175 @@ export default function App() {
                   hitSlop={8}
                 >
                   <IconArrowLeft size={17} color={COLORS.ink} />
-                  <Text style={styles.backBtnText}>{uiTxt.back}</Text>
                 </Pressable>
-              {subHeader.avatarId ? (
-                <View style={styles.headerAvatarWrap}>
-                  <AvatarSvg id={subHeader.avatarId} size={30} />
-                  {subHeader.online ? <View style={styles.headerOnlineDot} /> : null}
-                </View>
-              ) : null}
-              <View style={{ flex: 1 }}>
-                <Text style={styles.headerTitle} numberOfLines={1}>
-                  {subHeader.title}
-                </Text>
-                {subHeader.subtitle ? (
-                  <Text
-                    style={[
-                      styles.headerSub,
-                      subHeader.subtitle === socialLoc.typingStatus && { color: COLORS.foundations, fontWeight: '700' },
-                    ]}
-                    numberOfLines={1}
-                  >
-                    {subHeader.subtitle}
-                  </Text>
+                {subHeader.avatarId ? (
+                  <View style={styles.headerAvatarWrap}>
+                    <AvatarSvg id={subHeader.avatarId} size={30} />
+                    {subHeader.online ? <View style={styles.headerOnlineDot} /> : null}
+                  </View>
                 ) : null}
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.headerTitle} numberOfLines={1}>
+                    {subHeader.title}
+                  </Text>
+                  {subHeader.subtitle ? (
+                    <Text
+                      style={[
+                        styles.headerSub,
+                        subHeader.subtitle === socialLoc.typingStatus && { color: COLORS.foundations, fontWeight: '700' },
+                      ]}
+                      numberOfLines={1}
+                    >
+                      {subHeader.subtitle}
+                    </Text>
+                  ) : null}
+                </View>
               </View>
-            </View>
-          ) : (
-            <Pressable
-              style={styles.brand}
-              onPress={() => {
-                tapHaptic('light');
-                setTab('path');
-              }}
-            >
-              {tab === 'path' && <BrandMark size={26} />}
-              <Text style={styles.headerTitle} numberOfLines={1}>
-                {currentTitle}
-              </Text>
-            </Pressable>
-          )}
-
-          <View style={styles.headerRight}>
-            {subHeader?.onRefresh ? (
+            ) : isSecondaryRoot ? (
+              <View style={styles.subHeaderLeft}>
+                <Pressable
+                  style={styles.backCircleBtn}
+                  onPress={() => {
+                    tapHaptic('light');
+                    setTab('home');
+                  }}
+                  hitSlop={8}
+                >
+                  <IconArrowLeft size={17} color={COLORS.ink} />
+                </Pressable>
+                <Text style={styles.headerTitle} numberOfLines={1}>
+                  {currentTitle}
+                </Text>
+              </View>
+            ) : tab === 'home' ? (
               <Pressable
-                style={styles.iconBtn}
+                style={styles.circleUtilityBtn}
                 onPress={() => {
                   tapHaptic('light');
-                  subHeader?.onRefresh?.();
+                  setMenuOpen(true);
                 }}
-                hitSlop={6}
+                hitSlop={8}
               >
-                <IconRefresh size={17} color={COLORS.foundations} />
+                <IconGridApps size={18} color={COLORS.ink} />
               </Pressable>
-            ) : !subHeader ? (
-              <>
-                <View style={styles.goalChip}>
-                  <ProgressRing progress={dailyDone / Math.max(1, social.profile.dailyGoal)} size={16} />
-                  <Text style={styles.goalText}>
-                    {dailyDone}/{social.profile.dailyGoal}
-                  </Text>
-                </View>
-                {tab === 'path' ? (
-                  <Pressable
-                    style={styles.iconBtn}
-                    onPress={() => {
-                      tapHaptic('light');
-                      setSearchOpen(true);
-                    }}
-                    hitSlop={6}
-                  >
-                    <IconSearch size={18} color={COLORS.ink} />
-                  </Pressable>
-                ) : null}
-              </>
-            ) : null}
+            ) : (
+              <View style={styles.brand}>
+                <Pressable
+                  style={styles.backCircleBtn}
+                  onPress={() => {
+                    tapHaptic('light');
+                    setTab('home');
+                  }}
+                  hitSlop={8}
+                >
+                  <IconArrowLeft size={17} color={COLORS.ink} />
+                </Pressable>
+                <Text style={styles.headerTitle} numberOfLines={1}>
+                  {currentTitle}
+                </Text>
+              </View>
+            )}
+
+            <View style={styles.headerRight}>
+              {subHeader?.onRefresh ? (
+                <Pressable
+                  style={styles.circleUtilityBtn}
+                  onPress={() => {
+                    tapHaptic('light');
+                    subHeader?.onRefresh?.();
+                  }}
+                  hitSlop={6}
+                >
+                  <IconRefresh size={17} color={COLORS.foundations} />
+                </Pressable>
+              ) : (
+                <>
+                  {tab === 'home' ? (
+                    <Pressable
+                      style={styles.statHeaderPill}
+                      onPress={() => {
+                        tapHaptic('light');
+                        setTab('friends');
+                      }}
+                    >
+                      <IconFlame size={16} />
+                      <Text style={styles.statHeaderTxt}>{myStreak}</Text>
+                      <View style={styles.statHeaderSep} />
+                      <IconGem size={15} />
+                      <Text style={styles.statHeaderTxt}>{myXp}</Text>
+                    </Pressable>
+                  ) : (
+                    <Pressable
+                      style={styles.gemPill}
+                      onPress={() => {
+                        tapHaptic('light');
+                        setTab('friends');
+                      }}
+                    >
+                      <IconGem size={15} />
+                      <Text style={styles.statHeaderTxt}>{myXp}</Text>
+                    </Pressable>
+                  )}
+
+                  {tab === 'path' && !subHeader ? (
+                    <Pressable
+                      style={styles.circleUtilityBtn}
+                      onPress={() => {
+                        tapHaptic('light');
+                        setSearchOpen(true);
+                      }}
+                      hitSlop={6}
+                    >
+                      <IconSearch size={17} color={COLORS.ink} />
+                    </Pressable>
+                  ) : null}
+
+                  {tab === 'home' && !subHeader ? (
+                    <Pressable
+                      style={styles.circleUtilityBtn}
+                      onPress={() => {
+                        tapHaptic('light');
+                        setTab('friends');
+                      }}
+                      hitSlop={6}
+                    >
+                      <IconBell size={17} color={COLORS.ink} />
+                      {reqCount > 0 ? <View style={styles.notifyDot} /> : null}
+                    </Pressable>
+                  ) : null}
+                </>
+              )}
+            </View>
           </View>
-        </View>
 
         {/* Active Screen */}
         <View style={styles.body}>
+          {tab === 'home' && (
+            <HomeScreen
+              profile={social.profile}
+              completedCodes={completed}
+              onContinueLesson={(code) => {
+                setGameTarget(code);
+                setTab('games');
+              }}
+              onOpenSimulation={() => {
+                setGameTarget('SIM-CAFE');
+                setTab('games');
+              }}
+              onOpenGames={() => {
+                setGameTarget(null);
+                setTab('games');
+              }}
+              onOpenBooks={() => {
+                setBookSub(null);
+                setOpenBookId(null);
+                setTab('books');
+              }}
+              onOpenFriends={() => setTab('friends')}
+              onOpenVocabs={() => setTab('vocabs')}
+              onOpenPath={() => setTab('path')}
+            />
+          )}
           {tab === 'path' && (
             <PathScreen
               completedCodes={completed}
@@ -924,60 +1038,136 @@ export default function App() {
           )}
         </View>
 
-        {/* Native Bottom Tab Bar */}
-        <View style={styles.tabBar}>
-          {TAB_KEYS.map((t) => {
-            const active = tab === t.id;
-            const color = active ? COLORS.ink : COLORS.inkTertiary;
-            const badge = t.id === 'chat' ? unreadCount : t.id === 'friends' ? reqCount : 0;
-            return (
-              <Pressable
-                key={t.id}
-                style={styles.tabBtn}
-                onPress={() => {
-                  tapHaptic('light');
-                  if (t.id === tab) {
-                    if (t.id === 'kids') setKidsView(null);
-                    if (t.id === 'vocabs') setVocabView(null);
-                    if (t.id === 'games') setGameTarget(null);
-                    if (t.id === 'chat') setChatPeerId(null);
-                    if (t.id === 'books') {
-                      if (bookSub) setBookSub(null);
-                      else setOpenBookId(null);
-                    }
-                  } else {
-                    if (t.id !== 'games') setGameTarget(null);
-                    if (t.id !== 'chat') setChatPeerId(null);
-                    setTab(t.id);
-                  }
-                }}
-              >
-                <View style={[styles.tabIconWrap, active && styles.tabIconActive]}>
-                  {t.id === 'path' && <IconRoute size={19} color={color} />}
-                  {t.id === 'kids' && <IconKids size={19} color={color} />}
-                  {t.id === 'games' && <IconPuzzle size={19} color={color} />}
-                  {t.id === 'vocabs' && <IconCards size={19} color={color} />}
-                  {t.id === 'friends' && <IconUsers size={19} color={color} />}
-                  {t.id === 'chat' && <IconMessage size={19} color={color} />}
-                  {t.id === 'books' && <IconBook size={19} color={color} />}
-                  {badge > 0 && (
-                    <View style={styles.badge}>
-                      <Text style={styles.badgeText}>{badge}</Text>
+        {/* Floating Pill Bottom Navigation Bar */}
+        {!subHeader && (
+          <View style={styles.floatingNavTray}>
+            <View style={styles.floatingNavPill}>
+              {BOTTOM_TABS.map((t) => {
+                const active = tab === t.id;
+                const color = active ? COLORS.emeraldBtn : COLORS.inkTertiary;
+                const badge = t.id === 'chat' ? unreadCount : 0;
+                return (
+                  <Pressable
+                    key={t.id}
+                    style={styles.tabBtn}
+                    onPress={() => {
+                      tapHaptic('light');
+                      if (t.id === tab) {
+                        if (t.id === 'kids') setKidsView(null);
+                        if (t.id === 'vocabs') setVocabView(null);
+                        if (t.id === 'chat') setChatPeerId(null);
+                      } else {
+                        if (t.id !== 'chat') setChatPeerId(null);
+                        setGameTarget(null);
+                        setTab(t.id);
+                      }
+                    }}
+                  >
+                    <View style={[styles.tabIconWrap, active && styles.tabIconActive]}>
+                      {t.id === 'home' && <IconHome size={19} color={color} />}
+                      {t.id === 'path' && <IconRoute size={19} color={color} />}
+                      {t.id === 'vocabs' && <IconCards size={19} color={color} />}
+                      {t.id === 'kids' && <IconKids size={19} color={color} />}
+                      {t.id === 'chat' && <IconMessage size={19} color={color} />}
+                      {badge > 0 && (
+                        <View style={styles.badge}>
+                          <Text style={styles.badgeText}>{badge}</Text>
+                        </View>
+                      )}
                     </View>
-                  )}
+                    <Text
+                      style={[styles.tabLabel, active && styles.tabLabelActive]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.82}
+                    >
+                      {uiTxt[t.labelKey]}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        )}
+
+        {/* Quick Learning Hub Menu (accessible from top-left Grid Icon) */}
+        <Modal
+          visible={menuOpen}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setMenuOpen(false)}
+        >
+          <View style={styles.menuBackdrop}>
+            <Pressable style={{ flex: 1 }} onPress={() => setMenuOpen(false)} />
+            <View style={styles.menuSheet}>
+              <View style={styles.menuHead}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <BrandMark size={24} />
+                  <Text style={styles.menuTitle}>{uiTxt.menuTitle}</Text>
                 </View>
-                <Text
-                  style={[styles.tabLabel, active && styles.tabLabelActive]}
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.82}
-                >
-                  {uiTxt[t.labelKey]}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+                <Pressable onPress={() => setMenuOpen(false)} hitSlop={10}>
+                  <IconClose size={20} color={COLORS.ink} />
+                </Pressable>
+              </View>
+              <View style={styles.menuGrid}>
+                {[
+                  {
+                    id: 'games',
+                    title: uiTxt.titleGames,
+                    sub: uiTxt.homeQuickGamesSub,
+                    bg: '#EDE9FE',
+                    fg: '#6D28D9',
+                    icon: <IconPuzzle size={20} color="#6D28D9" />,
+                    onPress: () => { setGameTarget(null); setTab('games'); },
+                  },
+                  {
+                    id: 'books',
+                    title: uiTxt.titleBooks,
+                    sub: uiTxt.homeQuickBooksSub,
+                    bg: '#DBEAFE',
+                    fg: '#1D4ED8',
+                    icon: <IconBook size={20} color="#1D4ED8" />,
+                    onPress: () => { setBookSub(null); setOpenBookId(null); setTab('books'); },
+                  },
+                  {
+                    id: 'cafe',
+                    title: uiTxt.homeQuickCafeTitle,
+                    sub: uiTxt.homeQuickCafeSub,
+                    bg: '#DCFCE7',
+                    fg: '#15803D',
+                    icon: <IconMessage size={20} color="#15803D" />,
+                    onPress: () => { setGameTarget('SIM-CAFE'); setTab('games'); },
+                  },
+                  {
+                    id: 'friends',
+                    title: uiTxt.homeQuickFriendsTitle,
+                    sub: uiTxt.homeQuickFriendsSub,
+                    bg: '#FCE7F3',
+                    fg: '#BE185D',
+                    icon: <IconUsers size={20} color="#BE185D" />,
+                    onPress: () => setTab('friends'),
+                  },
+                ].map((item) => (
+                  <Pressable
+                    key={item.id}
+                    style={styles.menuCard}
+                    onPress={() => {
+                      tapHaptic('light');
+                      setMenuOpen(false);
+                      item.onPress();
+                    }}
+                  >
+                    <View style={[styles.menuIconWrap, { backgroundColor: item.bg }]}>
+                      {item.icon}
+                    </View>
+                    <Text style={styles.menuCardTitle} numberOfLines={1}>{item.title}</Text>
+                    <Text style={styles.menuCardSub} numberOfLines={1}>{item.sub}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          </View>
+        </Modal>
       </SafeAreaView>
       </I18nProvider>
     </SafeAreaProvider>
@@ -992,25 +1182,53 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: COLORS.canvas,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.borderSubtle,
+    backgroundColor: 'transparent',
   },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 9, flex: 1 },
   subHeaderLeft: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 },
-  backBtn: {
-    height: 34,
-    paddingHorizontal: 10,
-    borderRadius: RADIUS.pill,
+  backCircleBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: COLORS.elevated,
     borderWidth: 1,
-    borderColor: COLORS.borderDefault,
-    flexDirection: 'row',
+    borderColor: COLORS.borderSubtle,
     alignItems: 'center',
-    gap: 5,
+    justifyContent: 'center',
+    shadowColor: '#0F291E',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
   },
-  backBtnText: { fontSize: 13, fontWeight: '700', color: COLORS.ink },
-  headerTitle: { flexShrink: 1, fontSize: 15.5, fontWeight: '700', letterSpacing: -0.3, color: COLORS.ink },
+  circleUtilityBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: COLORS.elevated,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+    shadowColor: '#0F291E',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  notifyDot: {
+    position: 'absolute',
+    top: 7,
+    right: 8,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: COLORS.emeraldBtn,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+  },
+  headerTitle: { flexShrink: 1, fontSize: 17, fontWeight: '800', letterSpacing: -0.3, color: COLORS.ink },
   headerSub: { fontSize: 11, fontWeight: '500', color: COLORS.inkSecondary, marginTop: 0.5 },
   headerAvatarWrap: { position: 'relative' },
   headerOnlineDot: {
@@ -1025,9 +1243,9 @@ const styles = StyleSheet.create({
     borderColor: COLORS.canvas,
   },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  goalChip: {
-    height: 30,
-    paddingHorizontal: 10,
+  statHeaderPill: {
+    height: 36,
+    paddingHorizontal: 12,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.elevated,
     borderWidth: 1,
@@ -1035,23 +1253,80 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    shadowColor: '#0F291E',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
   },
-  goalText: { fontSize: 12, fontWeight: '700', color: COLORS.ink },
-  iconBtn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  gemPill: {
+    height: 36,
+    paddingHorizontal: 12,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.elevated,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    shadowColor: '#0F291E',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  statHeaderTxt: { fontSize: 13.5, fontWeight: '800', color: COLORS.ink },
+  statHeaderSep: { width: 1, height: 14, backgroundColor: COLORS.borderSubtle, marginHorizontal: 2 },
   body: { flex: 1 },
-  tabBar: {
+  floatingNavTray: {
+    paddingHorizontal: 14,
+    paddingTop: 4,
+    paddingBottom: 8,
+    backgroundColor: 'transparent',
+  },
+  floatingNavPill: {
     height: 62,
     flexDirection: 'row',
-    backgroundColor: COLORS.canvas,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.borderSubtle,
-    paddingHorizontal: 4,
+    backgroundColor: COLORS.elevated,
+    borderRadius: 30,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+    paddingHorizontal: 6,
+    shadowColor: '#0F291E',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.09,
+    shadowRadius: 14,
+    elevation: 6,
   },
-  tabBtn: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, paddingHorizontal: 1 },
-  tabIconWrap: { width: 32, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
-  tabIconActive: { backgroundColor: COLORS.muted },
-  tabLabel: { fontSize: 9.2, fontWeight: '500', color: COLORS.inkTertiary },
-  tabLabelActive: { fontWeight: '700', color: COLORS.ink },
-  badge: { position: 'absolute', top: -2, right: 3, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 4, backgroundColor: COLORS.foundations, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: COLORS.canvas },
+  tabBtn: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 2 },
+  tabIconWrap: { width: 38, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  tabIconActive: { backgroundColor: COLORS.foundationsSoft },
+  tabLabel: { fontSize: 10, fontWeight: '600', color: COLORS.inkTertiary },
+  tabLabelActive: { fontWeight: '800', color: COLORS.emeraldBtn },
+  badge: { position: 'absolute', top: -1, right: 2, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 4, backgroundColor: COLORS.emeraldBtn, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: COLORS.elevated },
   badgeText: { color: '#FFFFFF', fontSize: 9, fontWeight: '700' },
+  menuBackdrop: { flex: 1, backgroundColor: 'rgba(15,41,30,0.42)', justifyContent: 'flex-end' },
+  menuSheet: {
+    backgroundColor: COLORS.elevated,
+    borderTopLeftRadius: 26,
+    borderTopRightRadius: 26,
+    padding: 20,
+    paddingBottom: 28,
+    gap: 14,
+  },
+  menuHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  menuTitle: { fontSize: 18, fontWeight: '800', color: COLORS.ink },
+  menuGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  menuCard: {
+    width: '48.3%',
+    backgroundColor: COLORS.canvas,
+    borderRadius: RADIUS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+    padding: 13,
+    gap: 6,
+  },
+  menuIconWrap: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  menuCardTitle: { fontSize: 14, lineHeight: 20, fontWeight: '800', color: COLORS.ink },
+  menuCardSub: { fontSize: 11.5, lineHeight: 16, color: COLORS.inkSecondary },
 });

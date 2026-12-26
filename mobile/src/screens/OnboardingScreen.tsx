@@ -12,13 +12,13 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ALL_AVATARS, AvatarSvg, type AvatarId } from '../components/AvatarSvg';
 import { BrandMark, IconArrowLeft, IconCheck, IconChevronRight, IconVolume } from '../components/Icons';
+import { PipMascotHeroSvg } from '../components/BotanicalVisuals';
 import {
   AuthGatewaySvg,
   BuddyDialogueSvg,
   DailyGoalRingSvg,
   EightBooksAtlasSvg,
   GoogleLogoSvg,
-  HeroJourneySvg,
   IdentityStageSvg,
   PictureQuizArtSvg,
   PrivacyVaultSvg,
@@ -134,6 +134,72 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
 
   const progressPct = ((step + 1) / 10) * 100;
 
+  if (step === 0) {
+    return (
+      <SafeAreaView style={styles.splashRoot} edges={['top', 'bottom']}>
+        <ScrollView
+          style={{ flex: 1 }}
+          contentContainerStyle={styles.splashScroll}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.splashHeroWrap}>
+            <PipMascotHeroSvg height={295} />
+            {onCancel ? (
+              <Pressable style={styles.splashBackBtn} onPress={back} hitSlop={8}>
+                <IconArrowLeft size={18} color={COLORS.ink} />
+              </Pressable>
+            ) : null}
+          </View>
+
+          <View style={styles.splashDeck}>
+            <Text style={styles.splashTitle}>{loc.splashHeadline}</Text>
+            <Text style={styles.splashSub}>{loc.splashSub}</Text>
+
+            <View style={styles.splashTrackRow}>
+              {(['en', 'hi', 'de'] as SourceLanguage[]).map((code) => {
+                const meta = LANGUAGE_TRACKS[code];
+                const active = sourceLang === code;
+                return (
+                  <Pressable
+                    key={code}
+                    onPress={() => {
+                      setSourceLang(code);
+                      speakText(meta.sampleNative, { lang: meta.bcp47 });
+                    }}
+                    style={[styles.splashTrackPill, active && styles.splashTrackPillActive]}
+                  >
+                    <Text style={[styles.splashTrackTxt, active && styles.splashTrackTxtActive]} numberOfLines={1}>
+                      {code === 'en' ? 'English' : code === 'hi' ? 'हिन्दी' : 'Deutsch'}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            <Pressable style={styles.splashStartBtn} onPress={next}>
+              <Text style={styles.splashStartBtnTxt}>{loc.startLearningBtn}</Text>
+            </Pressable>
+
+            <Pressable
+              style={styles.splashLoginRow}
+              onPress={() => {
+                tapHaptic('light');
+                setAuthTab('signin');
+                setStep(9);
+              }}
+              hitSlop={8}
+            >
+              <Text style={styles.splashLoginTxt}>
+                {loc.alreadyAccountPrefix}{' '}
+                <Text style={styles.splashLoginAccent}>{loc.loginLinkText}</Text>
+              </Text>
+            </Pressable>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <KeyboardAvoidingView
@@ -180,58 +246,6 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          {step === 0 && (
-            <View style={styles.slide}>
-              <HeroJourneySvg />
-              <Text style={ui.screenTitle}>{t('onboardTitle0')}</Text>
-              <Text style={ui.screenSub}>{t('onboardSub0')}</Text>
-
-              <View style={styles.langDeck}>
-                <Text style={ui.kicker}>{t('chooseTrackHeading')}</Text>
-                <View style={styles.langList}>
-                  {(['en', 'hi', 'de'] as SourceLanguage[]).map((code) => {
-                    const meta = LANGUAGE_TRACKS[code];
-                    const active = sourceLang === code;
-                    return (
-                      <Pressable
-                        key={code}
-                        onPress={() => {
-                          setSourceLang(code);
-                          speakText(meta.sampleNative, { lang: meta.bcp47 });
-                        }}
-                        style={[
-                          styles.langCard,
-                          active && { borderColor: meta.accent, backgroundColor: meta.soft },
-                        ]}
-                      >
-                        <View style={[styles.langBadge, { backgroundColor: active ? meta.accent : COLORS.subtle }]}>
-                          <Text style={[styles.langBadgeTxt, active && { color: '#FFFFFF' }]}>
-                            {meta.badge}
-                          </Text>
-                        </View>
-                        <View style={{ flex: 1 }}>
-                          <Text style={styles.langTitle}>{meta.nativeTitle}</Text>
-                          <Text style={styles.miniSub} numberOfLines={2}>{meta.subtitle}</Text>
-                        </View>
-                        {active ? <IconCheck size={17} color={meta.accent} /> : null}
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              </View>
-
-              <Pressable
-                style={styles.listenRow}
-                onPress={() => {
-                  tapHaptic('light');
-                  speakText(LANGUAGE_TRACKS[sourceLang].sampleTarget, { lang: 'en-US' });
-                }}
-              >
-                <IconVolume size={16} color={COLORS.foundations} />
-                <Text style={styles.listenTxt}>{t('listen')}</Text>
-              </Pressable>
-            </View>
-          )}
 
           {step === 1 && (
             <View style={styles.slide}>
@@ -548,6 +562,101 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
 };
 
 const styles = StyleSheet.create({
+  splashRoot: { flex: 1, backgroundColor: COLORS.forestDark },
+  splashScroll: { flexGrow: 1, backgroundColor: COLORS.forestDark, justifyContent: 'space-between' },
+  splashHeroWrap: { position: 'relative' },
+  splashBackBtn: {
+    position: 'absolute',
+    top: 14,
+    left: 16,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  splashDeck: {
+    flex: 1,
+    backgroundColor: COLORS.forestDark,
+    paddingHorizontal: 22,
+    paddingTop: 12,
+    paddingBottom: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 14,
+  },
+  splashTitle: {
+    fontSize: 27,
+    lineHeight: 35,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    textAlign: 'center',
+    letterSpacing: -0.4,
+  },
+  splashSub: {
+    fontSize: 13.5,
+    lineHeight: 20,
+    color: '#B8DAC8',
+    textAlign: 'center',
+    maxWidth: 320,
+  },
+  splashTrackRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 2,
+  },
+  splashTrackPill: {
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.forestCard,
+    borderWidth: 1.5,
+    borderColor: COLORS.forestBorder,
+  },
+  splashTrackPillActive: {
+    backgroundColor: '#1E5B42',
+    borderColor: '#4ADE80',
+  },
+  splashTrackTxt: {
+    fontSize: 12.5,
+    lineHeight: 18,
+    fontWeight: '700',
+    color: '#B8DAC8',
+  },
+  splashTrackTxtActive: {
+    color: '#FFFFFF',
+  },
+  splashStartBtn: {
+    width: '100%',
+    minHeight: 52,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.emeraldBtn,
+    borderBottomWidth: 3.5,
+    borderBottomColor: COLORS.emeraldBtnEdge,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 4,
+    paddingVertical: 10,
+  },
+  splashStartBtnTxt: {
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: '800',
+    color: '#FFFFFF',
+  },
+  splashLoginRow: {
+    paddingVertical: 6,
+  },
+  splashLoginTxt: {
+    fontSize: 13,
+    lineHeight: 19,
+    color: '#A7CBB9',
+  },
+  splashLoginAccent: {
+    color: '#4ADE80',
+    fontWeight: '800',
+  },
   root: { flex: 1, backgroundColor: COLORS.canvas },
   topBar: {
     height: 54,
