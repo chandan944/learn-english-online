@@ -3,6 +3,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { FoodItemSvg, type FoodId } from '../../../components/HomeFoodVisuals';
 import { IconCheck, IconVolume } from '../../../components/Icons';
 import { speakText, tapHaptic } from '../../../core/adapters';
+import { useI18n } from '../../../i18n/I18nContext';
+import { useLevel2Wave2Locale } from '../../../i18n/curriculum/level2.wave2';
 import { COLORS, RADIUS } from '../../../theme/tokens';
 import { ui } from '../../../theme/ui';
 
@@ -14,6 +16,8 @@ const DINING_QS = [
 ];
 
 export const L2Unit48EatingOut: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const { u48 } = useLevel2Wave2Locale();
+  const { sourceLang, showNativeHints } = useI18n();
   const [starter, setStarter] = useState<'salad' | 'bread'>('salad');
   const [main, setMain] = useState<'fish' | 'meat' | 'pasta'>('fish');
   const [dessert, setDessert] = useState<'cake' | 'strawberry'>('cake');
@@ -28,7 +32,7 @@ export const L2Unit48EatingOut: React.FC<{ onFinish: () => void }> = ({ onFinish
 
   return (
     <View style={[ui.card, { gap: 12 }]}>
-      <Text style={styles.title}>Ordering a 3-Course Restaurant Meal</Text>
+      <Text style={styles.title}>{u48.title}</Text>
       <View style={styles.menuCard}>
         <View style={{ flexDirection: 'row', gap: 12, justifyContent: 'center' }}>
           <FoodItemSvg id={starter as FoodId} size={52} />
@@ -36,13 +40,16 @@ export const L2Unit48EatingOut: React.FC<{ onFinish: () => void }> = ({ onFinish
           <FoodItemSvg id={dessert as FoodId} size={52} />
         </View>
         <Text style={styles.bold}>{orderLine}</Text>
+        {sourceLang !== 'en' && showNativeHints ? (
+          <Text style={styles.clue}>{u48.courseSummaryFmt(starter, main, dessert)}</Text>
+        ) : null}
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Pressable style={ui.chip} onPress={() => setUkTerms((v) => !v)}>
-            <Text style={ui.chipText}>{ukTerms ? 'UK: Starter / Bill' : 'US: Appetizer / Check'}</Text>
+            <Text style={ui.chipText}>{ukTerms ? u48.ukChip : u48.usChip}</Text>
           </Pressable>
           <Pressable style={ui.chip} onPress={() => speakText(orderLine)}>
             <IconVolume size={13} color={COLORS.questions} />
-            <Text style={ui.chipText}>Speak Order</Text>
+            <Text style={ui.chipText}>{u48.speakOrderBtn}</Text>
           </Pressable>
         </View>
       </View>
@@ -67,7 +74,10 @@ export const L2Unit48EatingOut: React.FC<{ onFinish: () => void }> = ({ onFinish
 
       {DINING_QS.map((d, i) => (
         <View key={d.q} style={{ gap: 4 }}>
-          <Text style={styles.bold}>{i + 1}. {d.q}</Text>
+          <Text style={[styles.bold, { textAlign: 'left' }]}>{i + 1}. {d.q}</Text>
+          {sourceLang !== 'en' && showNativeHints ? (
+            <Text style={[styles.clue, { textAlign: 'left' }]}>{u48.diningHints[i]}</Text>
+          ) : null}
           {d.opts.map((opt) => (
             <Pressable key={opt} style={[styles.opt, ans[i] === opt && (opt === d.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === d.ans ? 'success' : 'light'); }}>
               <Text style={styles.bold}>{opt}</Text>
@@ -78,11 +88,11 @@ export const L2Unit48EatingOut: React.FC<{ onFinish: () => void }> = ({ onFinish
       {allOk && (
         <View style={ui.feedbackOk}>
           <IconCheck size={14} color={COLORS.foundations} />
-          <Text style={ui.feedbackTextOk}>Restaurant etiquette & cooking verbs complete!</Text>
+          <Text style={ui.feedbackTextOk}>{u48.done}</Text>
         </View>
       )}
       <Pressable style={[ui.btnPrimary, !allOk && { opacity: 0.45 }]} disabled={!allOk} onPress={onFinish}>
-        <Text style={ui.btnPrimaryText}>Complete L2 Unit 48</Text>
+        <Text style={ui.btnPrimaryText}>{u48.complete}</Text>
       </Pressable>
     </View>
   );
@@ -91,6 +101,7 @@ export const L2Unit48EatingOut: React.FC<{ onFinish: () => void }> = ({ onFinish
 const styles = StyleSheet.create({
   title: { fontSize: 18, fontWeight: '700', color: COLORS.ink },
   bold: { fontSize: 12.6, fontWeight: '700', color: COLORS.ink, textAlign: 'center' },
+  clue: { fontSize: 11.5, fontWeight: '600', color: COLORS.questions, textAlign: 'center' },
   menuCard: { alignItems: 'center', gap: 9, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.questionsSoft, borderWidth: 1, borderColor: COLORS.questionsBorder },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 5 },
   btn: { paddingHorizontal: 10, height: 34, borderRadius: RADIUS.sm, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },

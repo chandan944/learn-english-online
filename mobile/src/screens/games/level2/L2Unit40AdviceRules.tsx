@@ -4,6 +4,8 @@ import { IconCheck, IconVolume } from '../../../components/Icons';
 import { IllustratedWordSvg, type WordIconRef } from '../../../components/IllustratedWord';
 import { ModalCertaintySvg } from '../../../components/Level2Wave3Svg';
 import { speakText, tapHaptic } from '../../../core/adapters';
+import { useI18n } from '../../../i18n/I18nContext';
+import { useLevel2Wave2Locale } from '../../../i18n/curriculum/level2.wave2';
 import { COLORS, RADIUS } from '../../../theme/tokens';
 import { ui } from '../../../theme/ui';
 
@@ -15,6 +17,8 @@ const MODAL_QS: Array<{ icon: WordIconRef; q: string; opts: string[]; ans: strin
 ];
 
 export const L2Unit40AdviceRules: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const { u40 } = useLevel2Wave2Locale();
+  const { sourceLang, showNativeHints } = useI18n();
   const [modal, setModal] = useState<'must' | 'should' | 'might'>('should');
   const [ans, setAns] = useState<Record<number, string>>({});
 
@@ -29,11 +33,16 @@ export const L2Unit40AdviceRules: React.FC<{ onFinish: () => void }> = ({ onFini
 
   return (
     <View style={[ui.card, { gap: 12 }]}>
-      <Text style={styles.title}>Advice, Rules & Possibility (should / must / might)</Text>
+      <Text style={styles.title}>{u40.title}</Text>
       <ModalCertaintySvg modal={modal} />
 
       <Pressable style={styles.sayBox} onPress={() => speakText(modalLine)}>
-        <Text style={[styles.bold, { flex: 1 }]}>{modalLine}</Text>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={styles.bold}>{modalLine}</Text>
+          {sourceLang !== 'en' && showNativeHints ? (
+            <Text style={styles.clue}>{u40.modalNotes[modal]}</Text>
+          ) : null}
+        </View>
         <IconVolume size={17} color={COLORS.abilities} />
       </Pressable>
 
@@ -50,6 +59,9 @@ export const L2Unit40AdviceRules: React.FC<{ onFinish: () => void }> = ({ onFini
           <IllustratedWordSvg icon={q.icon} size={46} />
           <View style={{ flex: 1, gap: 5 }}>
             <Text style={styles.bold}>{q.q}</Text>
+            {sourceLang !== 'en' && showNativeHints ? (
+              <Text style={styles.clue}>{u40.modalHints[i]}</Text>
+            ) : null}
             <View style={styles.row}>
               {q.opts.map((opt) => (
                 <Pressable key={opt} style={[styles.btn, ans[i] === opt && (opt === q.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === q.ans ? 'success' : 'light'); }}>
@@ -63,11 +75,11 @@ export const L2Unit40AdviceRules: React.FC<{ onFinish: () => void }> = ({ onFini
       {allOk && (
         <View style={ui.feedbackOk}>
           <IconCheck size={14} color={COLORS.foundations} />
-          <Text style={ui.feedbackTextOk}>Advice, rules & possibility mastered!</Text>
+          <Text style={ui.feedbackTextOk}>{u40.done}</Text>
         </View>
       )}
       <Pressable style={[ui.btnPrimary, !allOk && { opacity: 0.45 }]} disabled={!allOk} onPress={onFinish}>
-        <Text style={ui.btnPrimaryText}>Complete L2 Units 40–44</Text>
+        <Text style={ui.btnPrimaryText}>{u40.complete}</Text>
       </Pressable>
     </View>
   );
@@ -76,6 +88,7 @@ export const L2Unit40AdviceRules: React.FC<{ onFinish: () => void }> = ({ onFini
 const styles = StyleSheet.create({
   title: { fontSize: 18, fontWeight: '700', color: COLORS.ink },
   bold: { fontSize: 12.8, fontWeight: '700', color: COLORS.ink },
+  clue: { fontSize: 11.5, fontWeight: '600', color: COLORS.abilities },
   sayBox: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 11, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   vCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   row: { flexDirection: 'row', gap: 7 },

@@ -3,6 +3,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { IconCheck, IconVolume } from '../../../components/Icons';
 import { IllustratedWordSvg, type WordIconRef } from '../../../components/IllustratedWord';
 import { speakText, tapHaptic } from '../../../core/adapters';
+import { useI18n } from '../../../i18n/I18nContext';
+import { useLevel2Wave2Locale } from '../../../i18n/curriculum/level2.wave2';
 import { COLORS, RADIUS } from '../../../theme/tokens';
 import { ui } from '../../../theme/ui';
 
@@ -21,6 +23,8 @@ const DIARY_QS: Array<{ icon: WordIconRef; s: string; opts: string[]; ans: strin
 ];
 
 export const L2Unit23PastRegular: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const { u23 } = useLevel2Wave2Locale();
+  const { sourceLang, showNativeHints } = useI18n();
   const [stage, setStage] = useState(0);
   const [spell, setSpell] = useState<Record<number, string>>({});
   const [ans, setAns] = useState<Record<number, string>>({});
@@ -31,7 +35,7 @@ export const L2Unit23PastRegular: React.FC<{ onFinish: () => void }> = ({ onFini
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['L2.23 -ed Spelling (4)', 'Diary & "didn\'t" (4)'].map((lbl, i) => (
+        {u23.tabs.map((lbl, i) => (
           <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
@@ -42,7 +46,7 @@ export const L2Unit23PastRegular: React.FC<{ onFinish: () => void }> = ({ onFini
         <View style={{ gap: 10 }}>
           <Pressable style={styles.ruleBox} onPress={() => speakText('I visited Luke last Friday. He did not play tennis.')}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}>SAME FOR ALL SUBJECTS · DIDN'T + BASE VERB</Text>
+              <Text style={styles.eyebrow}>{u23.eyebrow}</Text>
               <Text style={styles.bold}>
                 {"wash -> washed · stop -> stopped · dance -> danced · try -> tried"}
               </Text>
@@ -52,7 +56,7 @@ export const L2Unit23PastRegular: React.FC<{ onFinish: () => void }> = ({ onFini
 
           {SPELL_QS.map((q, i) => (
             <View key={q.base} style={{ gap: 4 }}>
-              <Text style={styles.bold}>{i + 1}. {q.base}</Text>
+              <Text style={styles.bold}>{i + 1}. {u23.spellHints[i] ?? q.base}</Text>
               <View style={styles.row}>
                 {q.opts.map((opt) => (
                   <Pressable key={opt} style={[styles.btn, spell[i] === opt && (opt === q.ans ? styles.ok : styles.bad)]} onPress={() => { setSpell((p) => ({ ...p, [i]: opt })); tapHaptic(opt === q.ans ? 'success' : 'light'); }}>
@@ -63,7 +67,7 @@ export const L2Unit23PastRegular: React.FC<{ onFinish: () => void }> = ({ onFini
             </View>
           ))}
           <Pressable style={[ui.btnPrimary, !spOk && { opacity: 0.45 }]} disabled={!spOk} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: Joyce's Diary & Negatives</Text>
+            <Text style={ui.btnPrimaryText}>{u23.next}</Text>
           </Pressable>
         </View>
       )}
@@ -75,6 +79,9 @@ export const L2Unit23PastRegular: React.FC<{ onFinish: () => void }> = ({ onFini
               <IllustratedWordSvg icon={d.icon} size={46} />
               <View style={{ flex: 1, gap: 5 }}>
                 <Text style={styles.bold}>{d.s}</Text>
+                {sourceLang !== 'en' && showNativeHints ? (
+                  <Text style={styles.clue}>{u23.diaryHints[i]}</Text>
+                ) : null}
                 <View style={styles.row}>
                   {d.opts.map((opt) => (
                     <Pressable key={opt} style={[styles.btn, ans[i] === opt && (opt === d.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === d.ans ? 'success' : 'light'); }}>
@@ -88,11 +95,11 @@ export const L2Unit23PastRegular: React.FC<{ onFinish: () => void }> = ({ onFini
           {diaryOk && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.foundations} />
-              <Text style={ui.feedbackTextOk}>Regular past events mastered!</Text>
+              <Text style={ui.feedbackTextOk}>{u23.done}</Text>
             </View>
           )}
           <Pressable style={[ui.btnPrimary, !diaryOk && { opacity: 0.45 }]} disabled={!diaryOk} onPress={onFinish}>
-            <Text style={ui.btnPrimaryText}>Complete L2 Unit 23</Text>
+            <Text style={ui.btnPrimaryText}>{u23.complete}</Text>
           </Pressable>
         </View>
       )}
@@ -103,6 +110,7 @@ export const L2Unit23PastRegular: React.FC<{ onFinish: () => void }> = ({ onFini
 const styles = StyleSheet.create({
   eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.town, letterSpacing: 0.5 },
   bold: { fontSize: 12.8, fontWeight: '700', color: COLORS.ink },
+  clue: { fontSize: 11.5, fontWeight: '600', color: COLORS.town },
   ruleBox: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 11, borderRadius: RADIUS.md, backgroundColor: COLORS.townSoft, borderWidth: 1, borderColor: COLORS.townBorder },
   vCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   row: { flexDirection: 'row', gap: 7 },

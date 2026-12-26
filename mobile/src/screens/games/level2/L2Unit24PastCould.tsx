@@ -3,6 +3,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { AbilitySvg, type AbilityId } from '../../../components/Chapter7Visuals';
 import { IconCheck, IconVolume } from '../../../components/Icons';
 import { speakText, tapHaptic } from '../../../core/adapters';
+import { useI18n } from '../../../i18n/I18nContext';
+import { useLevel2Wave2Locale } from '../../../i18n/curriculum/level2.wave2';
 import { COLORS, RADIUS } from '../../../theme/tokens';
 import { ui } from '../../../theme/ui';
 
@@ -14,6 +16,8 @@ const COULD_QS: Array<{ id: AbilityId; q: string; opts: string[]; ans: string }>
 ];
 
 export const L2Unit24PastCould: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const { u24 } = useLevel2Wave2Locale();
+  const { sourceLang, showNativeHints } = useI18n();
   const [age, setAge] = useState<'younger' | 'now'>('younger');
   const [ans, setAns] = useState<Record<number, string>>({});
 
@@ -26,16 +30,19 @@ export const L2Unit24PastCould: React.FC<{ onFinish: () => void }> = ({ onFinish
 
   return (
     <View style={[ui.card, { gap: 12 }]}>
-      <Text style={styles.title}>Past Abilities with “could / couldn't”</Text>
+      <Text style={styles.title}>{u24.title}</Text>
       <View style={styles.demoBox}>
         <AbilitySvg id={age === 'younger' ? 'climb' : 'drive'} size={62} />
         <Text style={styles.big}>{line}</Text>
+        {sourceLang !== 'en' && showNativeHints ? (
+          <Text style={styles.clue}>{age === 'younger' ? u24.lineYoungerNative : u24.lineNowNative}</Text>
+        ) : null}
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Pressable style={[ui.chip, age === 'younger' && ui.chipActive]} onPress={() => { setAge('younger'); speakText(line); }}>
-            <Text style={[ui.chipText, age === 'younger' && ui.chipTextActive]}>When I was younger (could)</Text>
+            <Text style={[ui.chipText, age === 'younger' && ui.chipTextActive]}>{u24.youngerPill}</Text>
           </Pressable>
           <Pressable style={[ui.chip, age === 'now' && ui.chipActive]} onPress={() => { setAge('now'); speakText(line); }}>
-            <Text style={[ui.chipText, age === 'now' && ui.chipTextActive]}>Now (can't)</Text>
+            <Text style={[ui.chipText, age === 'now' && ui.chipTextActive]}>{u24.nowPill}</Text>
           </Pressable>
         </View>
       </View>
@@ -45,6 +52,9 @@ export const L2Unit24PastCould: React.FC<{ onFinish: () => void }> = ({ onFinish
           <AbilitySvg id={c.id} size={44} />
           <View style={{ flex: 1, gap: 5 }}>
             <Text style={styles.bold}>{c.q}</Text>
+            {sourceLang !== 'en' && showNativeHints ? (
+              <Text style={styles.clue}>{u24.couldHints[i]}</Text>
+            ) : null}
             <View style={styles.row}>
               {c.opts.map((opt) => (
                 <Pressable key={opt} style={[styles.btn, ans[i] === opt && (opt === c.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === c.ans ? 'success' : 'light'); }}>
@@ -58,11 +68,11 @@ export const L2Unit24PastCould: React.FC<{ onFinish: () => void }> = ({ onFinish
       {allOk && (
         <View style={ui.feedbackOk}>
           <IconCheck size={14} color={COLORS.foundations} />
-          <Text style={ui.feedbackTextOk}>Past "could / couldn't" mastered!</Text>
+          <Text style={ui.feedbackTextOk}>{u24.done}</Text>
         </View>
       )}
       <Pressable style={[ui.btnPrimary, !allOk && { opacity: 0.45 }]} disabled={!allOk} onPress={onFinish}>
-        <Text style={ui.btnPrimaryText}>Complete L2 Unit 24</Text>
+        <Text style={ui.btnPrimaryText}>{u24.complete}</Text>
       </Pressable>
     </View>
   );
@@ -72,6 +82,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 18, fontWeight: '700', color: COLORS.ink },
   big: { fontSize: 16, fontWeight: '800', color: COLORS.ink, textAlign: 'center' },
   bold: { fontSize: 12.8, fontWeight: '700', color: COLORS.ink },
+  clue: { fontSize: 11.5, fontWeight: '600', color: COLORS.abilities, textAlign: 'center' },
   demoBox: { alignItems: 'center', gap: 9, padding: 14, borderRadius: RADIUS.lg, backgroundColor: COLORS.abilitiesSoft, borderWidth: 1, borderColor: COLORS.abilitiesBorder },
   vCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   row: { flexDirection: 'row', gap: 7 },

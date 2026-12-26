@@ -3,6 +3,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { IconCheck, IconVolume } from '../../../components/Icons';
 import { IllustratedWordSvg, type WordIconRef } from '../../../components/IllustratedWord';
 import { speakText, tapHaptic } from '../../../core/adapters';
+import { useI18n } from '../../../i18n/I18nContext';
+import { useLevel2Wave2Locale } from '../../../i18n/curriculum/level2.wave2';
 import { COLORS, RADIUS } from '../../../theme/tokens';
 import { ui } from '../../../theme/ui';
 
@@ -20,6 +22,8 @@ const DID_QS = [
 ];
 
 export const L2Unit28StoryDid: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const { u28 } = useLevel2Wave2Locale();
+  const { sourceLang, showNativeHints } = useI18n();
   const [stage, setStage] = useState(0);
   const [ans, setAns] = useState<Record<number, string>>({});
   const [dAns, setDAns] = useState<Record<number, string>>({});
@@ -30,7 +34,7 @@ export const L2Unit28StoryDid: React.FC<{ onFinish: () => void }> = ({ onFinish 
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['L2.28 Millie\'s Magic! (4)', 'L2.29 Did Questions (3)'].map((lbl, i) => (
+        {u28.tabs.map((lbl, i) => (
           <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
@@ -41,8 +45,11 @@ export const L2Unit28StoryDid: React.FC<{ onFinish: () => void }> = ({ onFinish 
         <View style={{ gap: 10 }}>
           <Pressable style={styles.revBox} onPress={() => speakText("Millie's Magic is a wonderful musical about singing and hope. Miss Graham helps her, while Miss Cafferty is the villain.")}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}>STAGE REVIEW · MILLIE'S MAGIC!</Text>
+              <Text style={styles.eyebrow}>{u28.revEyebrow}</Text>
               <Text style={ui.screenSub}>A new musical about Millie learning to sing with Miss Graham, while strict Miss Cafferty tries to stop her.</Text>
+              {sourceLang !== 'en' && showNativeHints ? (
+                <Text style={[styles.clue, { marginTop: 3 }]}>{u28.revSummary}</Text>
+              ) : null}
             </View>
             <IconVolume size={17} color={COLORS.town} />
           </Pressable>
@@ -51,6 +58,9 @@ export const L2Unit28StoryDid: React.FC<{ onFinish: () => void }> = ({ onFinish 
               <IllustratedWordSvg icon={q.icon} size={46} />
               <View style={{ flex: 1, gap: 5 }}>
                 <Text style={styles.bold}>{q.q}</Text>
+                {sourceLang !== 'en' && showNativeHints ? (
+                  <Text style={styles.clue}>{u28.storyHints[i]}</Text>
+                ) : null}
                 <View style={styles.row}>
                   {q.opts.map((opt) => (
                     <Pressable key={opt} style={[styles.btn, ans[i] === opt && (opt === q.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === q.ans ? 'success' : 'light'); }}>
@@ -62,7 +72,7 @@ export const L2Unit28StoryDid: React.FC<{ onFinish: () => void }> = ({ onFinish 
             </View>
           ))}
           <Pressable style={[ui.btnPrimary, !sOk && { opacity: 0.45 }]} disabled={!sOk} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: Asking About the Past</Text>
+            <Text style={ui.btnPrimaryText}>{u28.next}</Text>
           </Pressable>
         </View>
       )}
@@ -72,6 +82,9 @@ export const L2Unit28StoryDid: React.FC<{ onFinish: () => void }> = ({ onFinish 
           {DID_QS.map((d, i) => (
             <View key={d.s} style={{ gap: 5 }}>
               <Text style={styles.bold}>{i + 1}. {d.s}</Text>
+              {sourceLang !== 'en' && showNativeHints ? (
+                <Text style={styles.clue}>{u28.didHints[i]}</Text>
+              ) : null}
               {d.opts.map((opt) => (
                 <Pressable key={opt} style={[styles.opt, dAns[i] === opt && (opt === d.ans ? styles.ok : styles.bad)]} onPress={() => { setDAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === d.ans ? 'success' : 'light'); }}>
                   <Text style={styles.bold}>{opt}</Text>
@@ -82,11 +95,11 @@ export const L2Unit28StoryDid: React.FC<{ onFinish: () => void }> = ({ onFinish 
           {dOk && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.foundations} />
-              <Text style={ui.feedbackTextOk}>Culture opinions & "Did...?" mastered!</Text>
+              <Text style={ui.feedbackTextOk}>{u28.done}</Text>
             </View>
           )}
           <Pressable style={[ui.btnPrimary, !dOk && { opacity: 0.45 }]} disabled={!dOk} onPress={onFinish}>
-            <Text style={ui.btnPrimaryText}>Complete L2 Units 28–29</Text>
+            <Text style={ui.btnPrimaryText}>{u28.complete}</Text>
           </Pressable>
         </View>
       )}
@@ -97,6 +110,7 @@ export const L2Unit28StoryDid: React.FC<{ onFinish: () => void }> = ({ onFinish 
 const styles = StyleSheet.create({
   eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.town, letterSpacing: 0.5 },
   bold: { fontSize: 12.8, fontWeight: '700', color: COLORS.ink },
+  clue: { fontSize: 11.5, fontWeight: '600', color: COLORS.town },
   revBox: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 11, borderRadius: RADIUS.md, backgroundColor: COLORS.townSoft, borderWidth: 1, borderColor: COLORS.townBorder },
   vCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   row: { flexDirection: 'row', gap: 7 },

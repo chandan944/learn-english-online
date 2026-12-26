@@ -3,6 +3,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { AtlasSvg, type AtlasSvgId } from '../../../components/AtlasVisuals';
 import { IconCheck, IconVolume } from '../../../components/Icons';
 import { speakText, tapHaptic } from '../../../core/adapters';
+import { useI18n } from '../../../i18n/I18nContext';
+import { useLevel2Wave2Locale } from '../../../i18n/curriculum/level2.wave2';
 import { COLORS, RADIUS } from '../../../theme/tokens';
 import { ui } from '../../../theme/ui';
 
@@ -25,16 +27,20 @@ const WILL_QS = [
 ];
 
 export const L2Unit38AnimalsWill: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const { u38 } = useLevel2Wave2Locale();
+  const { sourceLang, showNativeHints } = useI18n();
   const [stage, setStage] = useState(0);
-  const [active, setActive] = useState(WILD_ANIMALS[0]);
+  const [activeIdx, setActiveIdx] = useState(0);
   const [ans, setAns] = useState<Record<number, string>>({});
 
+  const active = WILD_ANIMALS[activeIdx];
+  const activeLoc = u38.animals[activeIdx];
   const allOk = WILL_QS.every((w, i) => ans[i] === w.ans);
 
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['L2.38 Wildlife Deck (8)', 'L2.39 Future "will" (4)'].map((lbl, i) => (
+        {u38.tabs.map((lbl, i) => (
           <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
@@ -46,24 +52,32 @@ export const L2Unit38AnimalsWill: React.FC<{ onFinish: () => void }> = ({ onFini
           <View style={styles.hero}>
             <AtlasSvg id={active.id} size={70} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}>{active.group.toUpperCase()}</Text>
+              <Text style={styles.eyebrow}>{activeLoc.group.toUpperCase()}</Text>
               <Text style={styles.big}>{active.name}</Text>
-              <Text style={ui.screenSub}>You will see {active.name.toLowerCase()}s on your trip!</Text>
+              {sourceLang !== 'en' && showNativeHints ? (
+                <Text style={styles.nativeSub}>{activeLoc.native}</Text>
+              ) : null}
+              <Text style={ui.screenSub}>
+                {u38.subLineFmt(sourceLang !== 'en' && showNativeHints ? activeLoc.native : active.name)}
+              </Text>
             </View>
             <Pressable onPress={() => speakText(`${active.name}. ${active.group}`)}>
               <IconVolume size={18} color={COLORS.routines} />
             </Pressable>
           </View>
           <View style={styles.grid4}>
-            {WILD_ANIMALS.map((a) => (
-              <Pressable key={a.id} style={[styles.tile, active.id === a.id && styles.ok]} onPress={() => { setActive(a); tapHaptic('light'); speakText(a.name); }}>
+            {WILD_ANIMALS.map((a, aIdx) => (
+              <Pressable key={a.id} style={[styles.tile, active.id === a.id && styles.ok]} onPress={() => { setActiveIdx(aIdx); tapHaptic('light'); speakText(a.name); }}>
                 <AtlasSvg id={a.id} size={46} />
                 <Text style={styles.tileLbl}>{a.name}</Text>
+                {sourceLang !== 'en' && showNativeHints ? (
+                  <Text style={styles.tileNative} numberOfLines={1}>{u38.animals[aIdx].native}</Text>
+                ) : null}
               </Pressable>
             ))}
           </View>
           <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: Predictions with "will"</Text>
+            <Text style={ui.btnPrimaryText}>{u38.next}</Text>
           </Pressable>
         </View>
       )}
@@ -73,6 +87,9 @@ export const L2Unit38AnimalsWill: React.FC<{ onFinish: () => void }> = ({ onFini
           {WILL_QS.map((w, i) => (
             <View key={w.s} style={{ gap: 5 }}>
               <Text style={styles.bold}>{i + 1}. {w.s}</Text>
+              {sourceLang !== 'en' && showNativeHints ? (
+                <Text style={styles.clue}>{u38.willHints[i]}</Text>
+              ) : null}
               <View style={styles.row}>
                 {w.opts.map((opt) => (
                   <Pressable key={opt} style={[styles.btn, ans[i] === opt && (opt === w.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === w.ans ? 'success' : 'light'); }}>
@@ -85,11 +102,11 @@ export const L2Unit38AnimalsWill: React.FC<{ onFinish: () => void }> = ({ onFini
           {allOk && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.foundations} />
-              <Text style={ui.feedbackTextOk}>Animals & "will / won't" mastered!</Text>
+              <Text style={ui.feedbackTextOk}>{u38.done}</Text>
             </View>
           )}
           <Pressable style={[ui.btnPrimary, !allOk && { opacity: 0.45 }]} disabled={!allOk} onPress={onFinish}>
-            <Text style={ui.btnPrimaryText}>Complete L2 Units 38–39</Text>
+            <Text style={ui.btnPrimaryText}>{u38.complete}</Text>
           </Pressable>
         </View>
       )}
@@ -100,11 +117,14 @@ export const L2Unit38AnimalsWill: React.FC<{ onFinish: () => void }> = ({ onFini
 const styles = StyleSheet.create({
   eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.routines, letterSpacing: 0.6 },
   big: { fontSize: 17.5, fontWeight: '800', color: COLORS.ink },
+  nativeSub: { fontSize: 13.5, fontWeight: '700', color: COLORS.routines },
   bold: { fontSize: 13, fontWeight: '700', color: COLORS.ink },
+  clue: { fontSize: 11.5, fontWeight: '600', color: COLORS.routines },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.routinesSoft, borderWidth: 1, borderColor: COLORS.routinesBorder },
   grid4: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
   tileLbl: { fontSize: 10, fontWeight: '600', color: COLORS.ink },
+  tileNative: { fontSize: 9, fontWeight: '600', color: COLORS.inkSecondary, textAlign: 'center' },
   row: { flexDirection: 'row', gap: 8 },
   btn: { flex: 1, height: 37, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
   ok: { borderColor: COLORS.routines, backgroundColor: COLORS.routinesSoft },

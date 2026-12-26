@@ -3,6 +3,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { IconCheck, IconVolume } from '../../../components/Icons';
 import { IllustratedWordSvg, type WordIconRef } from '../../../components/IllustratedWord';
 import { speakText, tapHaptic } from '../../../core/adapters';
+import { useI18n } from '../../../i18n/I18nContext';
+import { useLevel2Wave2Locale } from '../../../i18n/curriculum/level2.wave2';
 import { COLORS, RADIUS } from '../../../theme/tokens';
 import { ui } from '../../../theme/ui';
 
@@ -14,6 +16,8 @@ const ACHIEVE_QS: Array<{ icon: WordIconRef; q: string; opts: string[]; ans: str
 ];
 
 export const L2Unit49Achievements: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const { u49 } = useLevel2Wave2Locale();
+  const { sourceLang, showNativeHints } = useI18n();
   const [wishMode, setWishMode] = useState<'desire' | 'plan'>('desire');
   const [ans, setAns] = useState<Record<number, string>>({});
 
@@ -26,22 +30,25 @@ export const L2Unit49Achievements: React.FC<{ onFinish: () => void }> = ({ onFin
 
   return (
     <View style={[ui.card, { gap: 12 }]}>
-      <Text style={styles.title}>Achievements & Ambitions (Level 2 Finale)</Text>
+      <Text style={styles.title}>{u49.title}</Text>
       <Pressable style={styles.heroBox} onPress={() => speakText(line)}>
         <IllustratedWordSvg icon="atlas:rocket" size={56} />
         <View style={{ flex: 1, gap: 2 }}>
-          <Text style={styles.eyebrow}>HAVE YOU EVER...?</Text>
+          <Text style={styles.eyebrow}>{u49.eyebrow}</Text>
           <Text style={styles.bold}>{line}</Text>
+          {sourceLang !== 'en' && showNativeHints ? (
+            <Text style={styles.clue}>{wishMode === 'desire' ? u49.lineDesireNative : u49.linePlanNative}</Text>
+          ) : null}
         </View>
         <IconVolume size={17} color={COLORS.foundations} />
       </Pressable>
 
       <View style={styles.row}>
         <Pressable style={[styles.btn, wishMode === 'desire' && styles.ok]} onPress={() => { setWishMode('desire'); speakText("I'd like to work in Asia."); }}>
-          <Text style={styles.bold}>Wish ("I'd like to")</Text>
+          <Text style={styles.bold}>{u49.wishPill}</Text>
         </Pressable>
         <Pressable style={[styles.btn, wishMode === 'plan' && styles.ok]} onPress={() => { setWishMode('plan'); speakText("I'm going to work in Asia next year."); }}>
-          <Text style={styles.bold}>Plan ("I'm going to")</Text>
+          <Text style={styles.bold}>{u49.planPill}</Text>
         </Pressable>
       </View>
 
@@ -50,6 +57,9 @@ export const L2Unit49Achievements: React.FC<{ onFinish: () => void }> = ({ onFin
           <IllustratedWordSvg icon={q.icon} size={46} />
           <View style={{ flex: 1, gap: 5 }}>
             <Text style={styles.bold}>{q.q}</Text>
+            {sourceLang !== 'en' && showNativeHints ? (
+              <Text style={styles.clue}>{u49.achieveHints[i]}</Text>
+            ) : null}
             <View style={styles.row}>
               {q.opts.map((opt) => (
                 <Pressable key={opt} style={[styles.btn, ans[i] === opt && (opt === q.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === q.ans ? 'success' : 'light'); }}>
@@ -63,11 +73,11 @@ export const L2Unit49Achievements: React.FC<{ onFinish: () => void }> = ({ onFin
       {allOk && (
         <View style={ui.feedbackOk}>
           <IconCheck size={14} color={COLORS.foundations} />
-          <Text style={ui.feedbackTextOk}>Level 2 (All 49 Units) complete! Ready for Level 3.</Text>
+          <Text style={ui.feedbackTextOk}>{u49.done}</Text>
         </View>
       )}
       <Pressable style={[ui.btnPrimary, !allOk && { opacity: 0.45 }]} disabled={!allOk} onPress={onFinish}>
-        <Text style={ui.btnPrimaryText}>Graduate Level 2 (Unit 49)</Text>
+        <Text style={ui.btnPrimaryText}>{u49.complete}</Text>
       </Pressable>
     </View>
   );
@@ -77,6 +87,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 18, fontWeight: '700', color: COLORS.ink },
   eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.foundations, letterSpacing: 0.5 },
   bold: { fontSize: 12.8, fontWeight: '700', color: COLORS.ink },
+  clue: { fontSize: 11.5, fontWeight: '600', color: COLORS.foundations },
   heroBox: { flexDirection: 'row', alignItems: 'center', gap: 11, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.foundationsSoft, borderWidth: 1, borderColor: COLORS.foundationsBorder },
   vCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   row: { flexDirection: 'row', gap: 7 },
