@@ -3,6 +3,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { IconCheck, IconVolume } from '../../../components/Icons';
 import { IllustratedWordSvg, type WordIconRef } from '../../../components/IllustratedWord';
 import { speakText, tapHaptic } from '../../../core/adapters';
+import { useI18n } from '../../../i18n/I18nContext';
+import { useLevel2Wave1Locale } from '../../../i18n/curriculum/level2.wave1';
 import { COLORS, RADIUS } from '../../../theme/tokens';
 import { ui } from '../../../theme/ui';
 
@@ -23,6 +25,8 @@ const FIX_STATE = [
 ];
 
 export const L2Unit05ActionState: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const { u05 } = useLevel2Wave1Locale();
+  const { sourceLang, showNativeHints } = useI18n();
   const [stage, setStage] = useState(0);
   const [picked, setPicked] = useState<Record<string, 'Action' | 'State'>>({});
   const [ans, setAns] = useState<Record<number, string>>({});
@@ -33,7 +37,7 @@ export const L2Unit05ActionState: React.FC<{ onFinish: () => void }> = ({ onFini
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['L2.5 Action vs State (6)', 'Spot State Errors (4)'].map((lbl, i) => (
+        {u05.tabs.map((lbl, i) => (
           <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
@@ -44,8 +48,8 @@ export const L2Unit05ActionState: React.FC<{ onFinish: () => void }> = ({ onFini
         <View style={{ gap: 10 }}>
           <Pressable style={styles.ruleBox} onPress={() => speakText('I am reading a book is an action. I love books is a state.')}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}>ACTION VERBS (-ing OK) · STATE VERBS (NO -ing)</Text>
-              <Text style={styles.bold}>Want, love, hate, know, remember stay in Simple form.</Text>
+              <Text style={styles.eyebrow}>{u05.eyebrow}</Text>
+              <Text style={styles.bold}>{u05.ruleText}</Text>
             </View>
             <IconVolume size={17} color={COLORS.foundations} />
           </Pressable>
@@ -55,13 +59,13 @@ export const L2Unit05ActionState: React.FC<{ onFinish: () => void }> = ({ onFini
               <Text style={[styles.bold, { flex: 1 }]}>{v.verb}</Text>
               {(['Action', 'State'] as const).map((t) => (
                 <Pressable key={t} style={[styles.pillBtn, picked[v.verb] === t && (t === v.type ? styles.ok : styles.bad)]} onPress={() => { setPicked((p) => ({ ...p, [v.verb]: t })); tapHaptic(t === v.type ? 'success' : 'light'); }}>
-                  <Text style={styles.bold}>{t}</Text>
+                  <Text style={styles.bold}>{u05.typeLabels[t]}</Text>
                 </Pressable>
               ))}
             </View>
           ))}
           <Pressable style={[ui.btnPrimary, !sortOk && { opacity: 0.45 }]} disabled={!sortOk} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: Fix State Verb Errors</Text>
+            <Text style={ui.btnPrimaryText}>{u05.next}</Text>
           </Pressable>
         </View>
       )}
@@ -73,6 +77,9 @@ export const L2Unit05ActionState: React.FC<{ onFinish: () => void }> = ({ onFini
               <IllustratedWordSvg icon={f.icon} size={46} />
               <View style={{ flex: 1, gap: 5 }}>
                 <Text style={styles.bold}>{f.q}</Text>
+                {sourceLang !== 'en' && showNativeHints ? (
+                  <Text style={styles.clue}>{u05.fixHints[i]}</Text>
+                ) : null}
                 {f.opts.map((opt) => (
                   <Pressable key={opt} style={[styles.opt, ans[i] === opt && (opt === f.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === f.ans ? 'success' : 'light'); }}>
                     <Text style={styles.bold}>{opt}</Text>
@@ -84,11 +91,11 @@ export const L2Unit05ActionState: React.FC<{ onFinish: () => void }> = ({ onFini
           {fixOk && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.foundations} />
-              <Text style={ui.feedbackTextOk}>State vs Action verbs crystal clear!</Text>
+              <Text style={ui.feedbackTextOk}>{u05.done}</Text>
             </View>
           )}
           <Pressable style={[ui.btnPrimary, !fixOk && { opacity: 0.45 }]} disabled={!fixOk} onPress={onFinish}>
-            <Text style={ui.btnPrimaryText}>Complete L2 Unit 05</Text>
+            <Text style={ui.btnPrimaryText}>{u05.complete}</Text>
           </Pressable>
         </View>
       )}
@@ -99,6 +106,7 @@ export const L2Unit05ActionState: React.FC<{ onFinish: () => void }> = ({ onFini
 const styles = StyleSheet.create({
   eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.foundations, letterSpacing: 0.5 },
   bold: { fontSize: 13, fontWeight: '700', color: COLORS.ink },
+  clue: { fontSize: 11.5, fontWeight: '600', color: COLORS.foundations },
   ruleBox: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 11, borderRadius: RADIUS.md, backgroundColor: COLORS.foundationsSoft, borderWidth: 1, borderColor: COLORS.foundationsBorder },
   vRow: { flexDirection: 'row', alignItems: 'center', gap: 9, padding: 8, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   pillBtn: { paddingHorizontal: 13, paddingVertical: 8, borderRadius: RADIUS.sm, borderWidth: 1.5, borderColor: COLORS.borderDefault, backgroundColor: COLORS.elevated },

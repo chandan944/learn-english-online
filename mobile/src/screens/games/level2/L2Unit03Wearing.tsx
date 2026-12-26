@@ -3,6 +3,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ClothingSvg, type ClothingId } from '../../../components/ClothesShopVisuals';
 import { IconCheck, IconVolume } from '../../../components/Icons';
 import { speakText, tapHaptic } from '../../../core/adapters';
+import { useI18n } from '../../../i18n/I18nContext';
+import { useLevel2Wave1Locale } from '../../../i18n/curriculum/level2.wave1';
 import { COLORS, RADIUS } from '../../../theme/tokens';
 import { ui } from '../../../theme/ui';
 
@@ -21,6 +23,8 @@ const MIX_QS = [
 ];
 
 export const L2Unit03Wearing: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const { u03 } = useLevel2Wave1Locale();
+  const { sourceLang, showNativeHints } = useI18n();
   const [stage, setStage] = useState(0);
   const [garment, setGarment] = useState<ClothingId>('dress');
   const [color, setColor] = useState({ name: 'red', hex: '#DC2626' });
@@ -34,7 +38,7 @@ export const L2Unit03Wearing: React.FC<{ onFinish: () => void }> = ({ onFinish }
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['L2.3 Outfit Studio', '-ing Spelling (4)', 'Routine vs Now (4)'].map((lbl, i) => (
+        {u03.tabs.map((lbl, i) => (
           <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
@@ -43,13 +47,13 @@ export const L2Unit03Wearing: React.FC<{ onFinish: () => void }> = ({ onFinish }
 
       {stage === 0 && (
         <View style={{ gap: 11 }}>
-          <Text style={styles.title}>Usually (Simple) vs Today (Continuous)</Text>
+          <Text style={styles.title}>{u03.title}</Text>
           <View style={styles.hero}>
             <ClothingSvg id={garment} tint={color.hex} size={74} />
             <View style={{ flex: 1, gap: 3 }}>
-              <Text style={styles.eyebrow}>PRESENT CONTINUOUS NOW</Text>
+              <Text style={styles.eyebrow}>{u03.eyebrow}</Text>
               <Text style={styles.big}>{liveLine}</Text>
-              <Text style={ui.screenSub}>Contrast: She usually wears jeans.</Text>
+              <Text style={ui.screenSub}>{u03.contrast}</Text>
             </View>
             <Pressable onPress={() => speakText(liveLine)}>
               <IconVolume size={18} color={COLORS.routines} />
@@ -58,27 +62,27 @@ export const L2Unit03Wearing: React.FC<{ onFinish: () => void }> = ({ onFinish }
 
           <View style={styles.row}>
             {[
-              { name: 'red', hex: '#DC2626' },
-              { name: 'blue', hex: '#0284C7' },
-              { name: 'green', hex: '#15803D' },
-              { name: 'purple', hex: '#7C3AED' },
+              { name: 'red' as const, hex: '#DC2626' },
+              { name: 'blue' as const, hex: '#0284C7' },
+              { name: 'green' as const, hex: '#15803D' },
+              { name: 'purple' as const, hex: '#7C3AED' },
             ].map((c) => (
               <Pressable key={c.name} style={[styles.btn, color.name === c.name && styles.ok]} onPress={() => { setColor(c); tapHaptic('light'); }}>
-                <Text style={styles.bold}>{c.name}</Text>
+                <Text style={styles.bold}>{u03.colors[c.name]}</Text>
               </Pressable>
             ))}
           </View>
 
           <View style={styles.row}>
-            {(['dress', 'coat', 'jacket', 'shirt'] as ClothingId[]).map((g) => (
+            {(['dress', 'coat', 'jacket', 'shirt'] as const).map((g) => (
               <Pressable key={g} style={[styles.btn, garment === g && styles.ok]} onPress={() => { setGarment(g); speakText(`She is wearing a ${color.name} ${g}`); }}>
-                <Text style={styles.bold}>{g}</Text>
+                <Text style={styles.bold}>{u03.garments[g]}</Text>
               </Pressable>
             ))}
           </View>
 
           <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: Present Participle Spelling</Text>
+            <Text style={ui.btnPrimaryText}>{u03.next1}</Text>
           </Pressable>
         </View>
       )}
@@ -87,7 +91,7 @@ export const L2Unit03Wearing: React.FC<{ onFinish: () => void }> = ({ onFinish }
         <View style={{ gap: 10 }}>
           {SPELL_FIX.map((s, i) => (
             <View key={s.base} style={{ gap: 4 }}>
-              <Text style={styles.bold}>{i + 1}. {s.base}</Text>
+              <Text style={styles.bold}>{i + 1}. {u03.spellHints[i] ?? s.base}</Text>
               <View style={styles.row}>
                 {s.opts.map((opt) => (
                   <Pressable key={opt} style={[styles.btn, spell[i] === opt && (opt === s.ans ? styles.ok : styles.bad)]} onPress={() => { setSpell((p) => ({ ...p, [i]: opt })); tapHaptic(opt === s.ans ? 'success' : 'light'); }}>
@@ -98,7 +102,7 @@ export const L2Unit03Wearing: React.FC<{ onFinish: () => void }> = ({ onFinish }
             </View>
           ))}
           <Pressable style={[ui.btnPrimary, !spellOk && { opacity: 0.45 }]} disabled={!spellOk} onPress={() => setStage(2)}>
-            <Text style={ui.btnPrimaryText}>Next: Illustrated Dress Quiz</Text>
+            <Text style={ui.btnPrimaryText}>{u03.next2}</Text>
           </Pressable>
         </View>
       )}
@@ -110,6 +114,9 @@ export const L2Unit03Wearing: React.FC<{ onFinish: () => void }> = ({ onFinish }
               <ClothingSvg id={m.id} tint={m.color} size={48} />
               <View style={{ flex: 1, gap: 5 }}>
                 <Text style={styles.bold}>{m.s}</Text>
+                {sourceLang !== 'en' && showNativeHints ? (
+                  <Text style={styles.clue}>{u03.mixHints[i]}</Text>
+                ) : null}
                 <View style={styles.row}>
                   {m.opts.map((opt) => (
                     <Pressable key={opt} style={[styles.btn, ans[i] === opt && (opt === m.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === m.ans ? 'success' : 'light'); }}>
@@ -123,11 +130,11 @@ export const L2Unit03Wearing: React.FC<{ onFinish: () => void }> = ({ onFinish }
           {allOk && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.foundations} />
-              <Text style={ui.feedbackTextOk}>Level 2 Present Continuous nailed!</Text>
+              <Text style={ui.feedbackTextOk}>{u03.done}</Text>
             </View>
           )}
           <Pressable style={[ui.btnPrimary, !allOk && { opacity: 0.45 }]} disabled={!allOk} onPress={onFinish}>
-            <Text style={ui.btnPrimaryText}>Complete L2 Unit 03</Text>
+            <Text style={ui.btnPrimaryText}>{u03.complete}</Text>
           </Pressable>
         </View>
       )}
@@ -140,6 +147,7 @@ const styles = StyleSheet.create({
   eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.routines, letterSpacing: 0.6 },
   big: { fontSize: 16, fontWeight: '800', color: COLORS.ink },
   bold: { fontSize: 13, fontWeight: '700', color: COLORS.ink },
+  clue: { fontSize: 11.5, fontWeight: '600', color: COLORS.town },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.routinesSoft, borderWidth: 1, borderColor: COLORS.routinesBorder },
   vCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   row: { flexDirection: 'row', gap: 7 },

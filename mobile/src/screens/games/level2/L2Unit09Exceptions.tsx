@@ -3,6 +3,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { IconCheck, IconVolume } from '../../../components/Icons';
 import { IllustratedWordSvg, type WordIconRef } from '../../../components/IllustratedWord';
 import { speakText, tapHaptic } from '../../../core/adapters';
+import { useI18n } from '../../../i18n/I18nContext';
+import { useLevel2Wave1Locale } from '../../../i18n/curriculum/level2.wave1';
 import { COLORS, RADIUS } from '../../../theme/tokens';
 import { ui } from '../../../theme/ui';
 
@@ -20,6 +22,8 @@ const CHAT_QS = [
 ];
 
 export const L2Unit09Exceptions: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const { u09 } = useLevel2Wave1Locale();
+  const { sourceLang, showNativeHints } = useI18n();
   const [stage, setStage] = useState(0);
   const [ans, setAns] = useState<Record<number, string>>({});
   const [chatAns, setChatAns] = useState<Record<number, string>>({});
@@ -30,7 +34,7 @@ export const L2Unit09Exceptions: React.FC<{ onFinish: () => void }> = ({ onFinis
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['L2.9 Routine vs Today (4)', 'Group Chat Check (3)'].map((lbl, i) => (
+        {u09.tabs.map((lbl, i) => (
           <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
@@ -41,8 +45,11 @@ export const L2Unit09Exceptions: React.FC<{ onFinish: () => void }> = ({ onFinis
         <View style={{ gap: 10 }}>
           <Pressable style={styles.ruleBox} onPress={() => speakText('I usually drive to work, but today I am walking.')}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}>ROUTINE (SIMPLE) + BUT + EXCEPTION NOW (CONTINUOUS)</Text>
+              <Text style={styles.eyebrow}>{u09.eyebrow}</Text>
               <Text style={styles.bold}>I usually drive to work, but today I'm walking.</Text>
+              {sourceLang !== 'en' && showNativeHints ? (
+                <Text style={styles.clue}>{u09.ruleLine}</Text>
+              ) : null}
             </View>
             <IconVolume size={17} color={COLORS.routines} />
           </Pressable>
@@ -51,6 +58,9 @@ export const L2Unit09Exceptions: React.FC<{ onFinish: () => void }> = ({ onFinis
               <IllustratedWordSvg icon={e.icon} size={46} />
               <View style={{ flex: 1, gap: 5 }}>
                 <Text style={styles.bold}>{e.line}</Text>
+                {sourceLang !== 'en' && showNativeHints ? (
+                  <Text style={styles.clue}>{u09.exHints[i]}</Text>
+                ) : null}
                 <View style={styles.row}>
                   {e.opts.map((opt) => (
                     <Pressable key={opt} style={[styles.btn, ans[i] === opt && (opt === e.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === e.ans ? 'success' : 'light'); }}>
@@ -62,7 +72,7 @@ export const L2Unit09Exceptions: React.FC<{ onFinish: () => void }> = ({ onFinis
             </View>
           ))}
           <Pressable style={[ui.btnPrimary, !exOk && { opacity: 0.45 }]} disabled={!exOk} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: Friends Phone Chat</Text>
+            <Text style={ui.btnPrimaryText}>{u09.next}</Text>
           </Pressable>
         </View>
       )}
@@ -73,6 +83,13 @@ export const L2Unit09Exceptions: React.FC<{ onFinish: () => void }> = ({ onFinis
             <Text style={styles.chatMsg}><Text style={styles.bold}>Chrissy: </Text>I'm not studying tonight—I'm watching a movie!</Text>
             <Text style={styles.chatMsg}><Text style={styles.bold}>Marlow: </Text>I'm playing hockey in the park right now.</Text>
             <Text style={styles.chatMsg}><Text style={styles.bold}>Roxy: </Text>Sorry, I'm making dinner for my parents right now.</Text>
+            {sourceLang !== 'en' && showNativeHints ? (
+              <View style={{ borderTopWidth: 1, borderTopColor: COLORS.borderSubtle, paddingTop: 6, gap: 3 }}>
+                {u09.chatLines.map((cl) => (
+                  <Text key={cl} style={styles.clue}>{cl}</Text>
+                ))}
+              </View>
+            ) : null}
           </View>
           {CHAT_QS.map((c, i) => (
             <View key={c.q} style={{ gap: 5 }}>
@@ -87,11 +104,11 @@ export const L2Unit09Exceptions: React.FC<{ onFinish: () => void }> = ({ onFinis
           {chatOk && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.foundations} />
-              <Text style={ui.feedbackTextOk}>Routines vs exceptions mastered!</Text>
+              <Text style={ui.feedbackTextOk}>{u09.done}</Text>
             </View>
           )}
           <Pressable style={[ui.btnPrimary, !chatOk && { opacity: 0.45 }]} disabled={!chatOk} onPress={onFinish}>
-            <Text style={ui.btnPrimaryText}>Complete L2 Unit 09</Text>
+            <Text style={ui.btnPrimaryText}>{u09.complete}</Text>
           </Pressable>
         </View>
       )}
@@ -102,6 +119,7 @@ export const L2Unit09Exceptions: React.FC<{ onFinish: () => void }> = ({ onFinis
 const styles = StyleSheet.create({
   eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.routines, letterSpacing: 0.5 },
   bold: { fontSize: 13, fontWeight: '700', color: COLORS.ink },
+  clue: { fontSize: 11.5, fontWeight: '600', color: COLORS.routines },
   ruleBox: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 11, borderRadius: RADIUS.md, backgroundColor: COLORS.routinesSoft, borderWidth: 1, borderColor: COLORS.routinesBorder },
   vCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   row: { flexDirection: 'row', gap: 7 },

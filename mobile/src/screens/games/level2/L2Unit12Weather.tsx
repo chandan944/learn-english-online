@@ -7,6 +7,8 @@ import {
   type WeatherId,
 } from '../../../components/Level2BodyWeatherSvg';
 import { speakText, tapHaptic } from '../../../core/adapters';
+import { useI18n } from '../../../i18n/I18nContext';
+import { useLevel2Wave1Locale } from '../../../i18n/curriculum/level2.wave1';
 import { COLORS, RADIUS } from '../../../theme/tokens';
 import { ui } from '../../../theme/ui';
 
@@ -45,6 +47,8 @@ const FORECAST_QS: Array<{ id: WeatherId; prompt: string; opts: string[]; ans: s
 ];
 
 export const L2Unit12Weather: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const { u12 } = useLevel2Wave1Locale();
+  const { sourceLang, showNativeHints } = useI18n();
   const [stage, setStage] = useState(0);
   const [active, setActive] = useState(WEATHER_DECK[0]);
   const [tempIdx, setTempIdx] = useState(2);
@@ -52,11 +56,12 @@ export const L2Unit12Weather: React.FC<{ onFinish: () => void }> = ({ onFinish }
 
   const t = TEMPS[tempIdx];
   const allOk = FORECAST_QS.every((q, i) => ans[i] === q.ans);
+  const wLoc = u12.nouns[active.id];
 
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['L2.12 Weather (16)', 'Temperature Meter', 'Weather Rules (4)'].map((lbl, i) => (
+        {u12.tabs.map((lbl, i) => (
           <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
@@ -68,8 +73,13 @@ export const L2Unit12Weather: React.FC<{ onFinish: () => void }> = ({ onFinish }
           <View style={styles.hero}>
             <WeatherBadgeSvg id={active.id} size={70} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}>NOUN {'->'} ADJECTIVE</Text>
+              <Text style={styles.eyebrow}>{u12.eyebrow}</Text>
               <Text style={styles.big}>{active.noun}{active.adj ? ` -> ${active.adj}` : ''}</Text>
+              {sourceLang !== 'en' && showNativeHints ? (
+                <Text style={styles.clue}>
+                  {wLoc.native}{wLoc.adjNative ? ` -> ${wLoc.adjNative}` : ''}
+                </Text>
+              ) : null}
               <Text style={ui.screenSub}>{active.adj ? `It is ${active.adj} today.` : `There is ${active.noun.toLowerCase()}.`}</Text>
             </View>
             <Pressable onPress={() => speakText(active.adj ? `${active.noun}. It is ${active.adj}.` : active.noun)}>
@@ -81,19 +91,25 @@ export const L2Unit12Weather: React.FC<{ onFinish: () => void }> = ({ onFinish }
               <Pressable key={w.id} style={[styles.tile, active.id === w.id && styles.ok]} onPress={() => { setActive(w); tapHaptic('light'); speakText(w.adj ?? w.noun); }}>
                 <WeatherBadgeSvg id={w.id} size={44} />
                 <Text style={styles.tileLbl} numberOfLines={1}>{w.noun}</Text>
+                {sourceLang !== 'en' && showNativeHints ? (
+                  <Text style={styles.tileNative} numberOfLines={1}>{u12.nouns[w.id].native}</Text>
+                ) : null}
               </Pressable>
             ))}
           </View>
           <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: Live Thermometer</Text>
+            <Text style={ui.btnPrimaryText}>{u12.next1}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 1 && (
         <View style={{ gap: 11 }}>
-          <Text style={styles.title}>Temperature Scale</Text>
+          <Text style={styles.title}>{u12.tempTitle}</Text>
           <ThermometerSvg tempLevel={t.lv} label={`${t.word.toUpperCase()} — ${t.line}`} />
+          {sourceLang !== 'en' && showNativeHints ? (
+            <Text style={[styles.clue, { textAlign: 'center' }]}>{u12.temps[tempIdx]}</Text>
+          ) : null}
           <View style={styles.row}>
             {TEMPS.map((item, i) => (
               <Pressable key={item.word} style={[styles.btn, tempIdx === i && styles.ok]} onPress={() => { setTempIdx(i); tapHaptic('light'); speakText(item.line); }}>
@@ -102,7 +118,7 @@ export const L2Unit12Weather: React.FC<{ onFinish: () => void }> = ({ onFinish }
             ))}
           </View>
           <Pressable style={ui.btnPrimary} onPress={() => setStage(2)}>
-            <Text style={ui.btnPrimaryText}>Next: Weather Adjectives Quiz</Text>
+            <Text style={ui.btnPrimaryText}>{u12.next2}</Text>
           </Pressable>
         </View>
       )}
@@ -114,6 +130,9 @@ export const L2Unit12Weather: React.FC<{ onFinish: () => void }> = ({ onFinish }
               <WeatherBadgeSvg id={q.id} size={46} />
               <View style={{ flex: 1, gap: 5 }}>
                 <Text style={styles.bold}>{q.prompt}</Text>
+                {sourceLang !== 'en' && showNativeHints ? (
+                  <Text style={styles.clue}>{u12.forecastHints[i]}</Text>
+                ) : null}
                 <View style={styles.row}>
                   {q.opts.map((opt) => (
                     <Pressable key={opt} style={[styles.btn, ans[i] === opt && (opt === q.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === q.ans ? 'success' : 'light'); }}>
@@ -127,11 +146,11 @@ export const L2Unit12Weather: React.FC<{ onFinish: () => void }> = ({ onFinish }
           {allOk && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.foundations} />
-              <Text style={ui.feedbackTextOk}>Level 2 Weather & Seasons mastered!</Text>
+              <Text style={ui.feedbackTextOk}>{u12.done}</Text>
             </View>
           )}
           <Pressable style={[ui.btnPrimary, !allOk && { opacity: 0.45 }]} disabled={!allOk} onPress={onFinish}>
-            <Text style={ui.btnPrimaryText}>Complete L2 Units 12–13</Text>
+            <Text style={ui.btnPrimaryText}>{u12.complete}</Text>
           </Pressable>
         </View>
       )}
@@ -144,10 +163,12 @@ const styles = StyleSheet.create({
   eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.hobbies, letterSpacing: 0.6 },
   big: { fontSize: 17, fontWeight: '800', color: COLORS.ink },
   bold: { fontSize: 12.8, fontWeight: '700', color: COLORS.ink },
+  clue: { fontSize: 11.5, fontWeight: '600', color: COLORS.hobbies },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.hobbiesSoft, borderWidth: 1, borderColor: COLORS.hobbiesBorder },
   grid4: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
   tileLbl: { fontSize: 9.8, fontWeight: '600', color: COLORS.ink },
+  tileNative: { fontSize: 9, fontWeight: '600', color: COLORS.inkSecondary, textAlign: 'center' },
   vCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   row: { flexDirection: 'row', gap: 6 },
   btn: { flex: 1, height: 37, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },

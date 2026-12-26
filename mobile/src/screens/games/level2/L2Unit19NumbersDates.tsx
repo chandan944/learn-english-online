@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { IconCheck, IconVolume } from '../../../components/Icons';
 import { speakText, tapHaptic } from '../../../core/adapters';
+import { useI18n } from '../../../i18n/I18nContext';
+import { useLevel2Wave1Locale } from '../../../i18n/curriculum/level2.wave1';
 import { COLORS, RADIUS } from '../../../theme/tokens';
 import { ui } from '../../../theme/ui';
 
@@ -20,17 +22,20 @@ const DATE_QS = [
 ];
 
 export const L2Unit19NumbersDates: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const { u19 } = useLevel2Wave1Locale();
+  const { sourceLang, showNativeHints } = useI18n();
   const [stage, setStage] = useState(0);
-  const [num, setNum] = useState(BIG_NUMS[0]);
+  const [numIdx, setNumIdx] = useState(0);
   const [ukDate, setUkDate] = useState(false);
   const [ans, setAns] = useState<Record<number, string>>({});
 
+  const num = BIG_NUMS[numIdx];
   const allOk = DATE_QS.every((d, i) => ans[i] === d.ans);
 
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['L2.19 Large Numbers', 'L2.20-21 Dates & Ago (4)'].map((lbl, i) => (
+        {u19.tabs.map((lbl, i) => (
           <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
@@ -39,24 +44,27 @@ export const L2Unit19NumbersDates: React.FC<{ onFinish: () => void }> = ({ onFin
 
       {stage === 0 && (
         <View style={{ gap: 11 }}>
-          <Text style={styles.title}>Saying Large Numbers Aloud</Text>
+          <Text style={styles.title}>{u19.title}</Text>
           <View style={styles.numCard}>
             <Text style={styles.bigDigits}>{num.digits}</Text>
             <Text style={styles.wordOut}>{num.words}</Text>
+            {sourceLang !== 'en' && showNativeHints ? (
+              <Text style={styles.clue}>{u19.numGlosses[numIdx]}</Text>
+            ) : null}
             <Pressable style={ui.chip} onPress={() => speakText(num.words)}>
               <IconVolume size={14} color={COLORS.town} />
-              <Text style={ui.chipText}>Hear Number</Text>
+              <Text style={ui.chipText}>{u19.hearBtn}</Text>
             </Pressable>
           </View>
           <View style={styles.grid2}>
-            {BIG_NUMS.map((b) => (
-              <Pressable key={b.digits} style={[styles.tile, num.digits === b.digits && styles.ok]} onPress={() => { setNum(b); tapHaptic('light'); speakText(b.words); }}>
+            {BIG_NUMS.map((b, bIdx) => (
+              <Pressable key={b.digits} style={[styles.tile, num.digits === b.digits && styles.ok]} onPress={() => { setNumIdx(bIdx); tapHaptic('light'); speakText(b.words); }}>
                 <Text style={styles.bold}>{b.digits}</Text>
               </Pressable>
             ))}
           </View>
           <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: Dates, Months & "ago"</Text>
+            <Text style={ui.btnPrimaryText}>{u19.next}</Text>
           </Pressable>
         </View>
       )}
@@ -65,10 +73,13 @@ export const L2Unit19NumbersDates: React.FC<{ onFinish: () => void }> = ({ onFin
         <View style={{ gap: 10 }}>
           <Pressable style={styles.dateBanner} onPress={() => { setUkDate((v) => !v); speakText(ukDate ? 'His meeting is on May tenth.' : 'His meeting is on the tenth of May.'); }}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}>{ukDate ? 'UK DATE STYLE (TAP TO SWITCH)' : 'US DATE STYLE (TAP TO SWITCH)'}</Text>
+              <Text style={styles.eyebrow}>{ukDate ? u19.ukEyebrow : u19.usEyebrow}</Text>
               <Text style={styles.bold}>
                 {ukDate ? 'His meeting is on the 10th of May.' : 'His meeting is on May 10.'}
               </Text>
+              {sourceLang !== 'en' && showNativeHints ? (
+                <Text style={styles.clue}>{u19.dateSubNote}</Text>
+              ) : null}
             </View>
             <IconVolume size={17} color={COLORS.questions} />
           </Pressable>
@@ -76,6 +87,9 @@ export const L2Unit19NumbersDates: React.FC<{ onFinish: () => void }> = ({ onFin
           {DATE_QS.map((d, i) => (
             <View key={d.q} style={{ gap: 5 }}>
               <Text style={styles.bold}>{i + 1}. {d.q}</Text>
+              {sourceLang !== 'en' && showNativeHints ? (
+                <Text style={styles.clue}>{u19.dateHints[i]}</Text>
+              ) : null}
               <View style={styles.row}>
                 {d.opts.map((opt) => (
                   <Pressable key={opt} style={[styles.btn, ans[i] === opt && (opt === d.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === d.ans ? 'success' : 'light'); }}>
@@ -88,11 +102,11 @@ export const L2Unit19NumbersDates: React.FC<{ onFinish: () => void }> = ({ onFin
           {allOk && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.foundations} />
-              <Text style={ui.feedbackTextOk}>Large numbers, calendar & dates complete!</Text>
+              <Text style={ui.feedbackTextOk}>{u19.done}</Text>
             </View>
           )}
           <Pressable style={[ui.btnPrimary, !allOk && { opacity: 0.45 }]} disabled={!allOk} onPress={onFinish}>
-            <Text style={ui.btnPrimaryText}>Complete L2 Units 19–21</Text>
+            <Text style={ui.btnPrimaryText}>{u19.complete}</Text>
           </Pressable>
         </View>
       )}
@@ -105,6 +119,7 @@ const styles = StyleSheet.create({
   eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.questions, letterSpacing: 0.5 },
   bigDigits: { fontSize: 28, fontWeight: '800', color: COLORS.town, letterSpacing: -0.5 },
   wordOut: { fontSize: 14, fontWeight: '700', color: COLORS.ink, textAlign: 'center' },
+  clue: { fontSize: 11.8, fontWeight: '600', color: COLORS.town, textAlign: 'center' },
   bold: { fontSize: 13, fontWeight: '700', color: COLORS.ink },
   numCard: { alignItems: 'center', gap: 9, padding: 16, borderRadius: RADIUS.lg, backgroundColor: COLORS.townSoft, borderWidth: 1, borderColor: COLORS.townBorder },
   grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

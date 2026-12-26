@@ -3,6 +3,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { IconCheck, IconVolume } from '../../../components/Icons';
 import { IllustratedWordSvg, type WordIconRef } from '../../../components/IllustratedWord';
 import { speakText, tapHaptic } from '../../../core/adapters';
+import { useI18n } from '../../../i18n/I18nContext';
+import { useLevel2Wave1Locale } from '../../../i18n/curriculum/level2.wave1';
 import { COLORS, RADIUS } from '../../../theme/tokens';
 import { ui } from '../../../theme/ui';
 
@@ -23,16 +25,20 @@ const COMPARE_QS: Array<{ icon: WordIconRef; q: string; opts: string[]; ans: str
 ];
 
 export const L2Unit15Comparisons: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const { u15 } = useLevel2Wave1Locale();
+  const { sourceLang, showNativeHints } = useI18n();
   const [stage, setStage] = useState(0);
-  const [active, setActive] = useState(TRAVEL_WORDS[0]);
+  const [activeIdx, setActiveIdx] = useState(0);
   const [ans, setAns] = useState<Record<number, string>>({});
 
+  const active = TRAVEL_WORDS[activeIdx];
+  const activeLoc = u15.travel[activeIdx];
   const allOk = COMPARE_QS.every((c, i) => ans[i] === c.ans);
 
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['L2.14 Travel Pack (6)', 'L2.15 Comparisons (4)'].map((lbl, i) => (
+        {u15.tabs.map((lbl, i) => (
           <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
@@ -44,8 +50,11 @@ export const L2Unit15Comparisons: React.FC<{ onFinish: () => void }> = ({ onFini
           <View style={styles.hero}>
             <IllustratedWordSvg icon={active.icon} size={66} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}>TRAVEL VOCABULARY</Text>
+              <Text style={styles.eyebrow}>{u15.eyebrow}</Text>
               <Text style={styles.big}>{active.word}</Text>
+              {sourceLang !== 'en' && showNativeHints ? (
+                <Text style={styles.clue}>{activeLoc.native} — {activeLoc.lineNative}</Text>
+              ) : null}
               <Text style={ui.screenSub}>{active.line}</Text>
             </View>
             <Pressable onPress={() => speakText(active.line)}>
@@ -53,15 +62,18 @@ export const L2Unit15Comparisons: React.FC<{ onFinish: () => void }> = ({ onFini
             </Pressable>
           </View>
           <View style={styles.grid3}>
-            {TRAVEL_WORDS.map((t) => (
-              <Pressable key={t.word} style={[styles.tile, active.word === t.word && styles.ok]} onPress={() => { setActive(t); tapHaptic('light'); speakText(t.word); }}>
+            {TRAVEL_WORDS.map((t, tIdx) => (
+              <Pressable key={t.word} style={[styles.tile, active.word === t.word && styles.ok]} onPress={() => { setActiveIdx(tIdx); tapHaptic('light'); speakText(t.word); }}>
                 <IllustratedWordSvg icon={t.icon} size={44} />
                 <Text style={styles.tileLbl} numberOfLines={1}>{t.word}</Text>
+                {sourceLang !== 'en' && showNativeHints ? (
+                  <Text style={styles.tileNative} numberOfLines={1}>{u15.travel[tIdx].native}</Text>
+                ) : null}
               </Pressable>
             ))}
           </View>
           <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: Comparative Adjectives</Text>
+            <Text style={ui.btnPrimaryText}>{u15.next}</Text>
           </Pressable>
         </View>
       )}
@@ -69,13 +81,16 @@ export const L2Unit15Comparisons: React.FC<{ onFinish: () => void }> = ({ onFini
       {stage === 1 && (
         <View style={{ gap: 10 }}>
           <View style={styles.ruleBox}>
-            <Text style={styles.bold}>Short adj + -er + than · Long (2-3+ syllables): more + adj + than</Text>
+            <Text style={styles.bold}>{u15.ruleText}</Text>
           </View>
           {COMPARE_QS.map((c, i) => (
             <View key={c.q} style={styles.vCard}>
               <IllustratedWordSvg icon={c.icon} size={46} />
               <View style={{ flex: 1, gap: 5 }}>
                 <Text style={styles.bold}>{c.q}</Text>
+                {sourceLang !== 'en' && showNativeHints ? (
+                  <Text style={styles.clue}>{u15.compareHints[i]}</Text>
+                ) : null}
                 <View style={styles.row}>
                   {c.opts.map((opt) => (
                     <Pressable key={opt} style={[styles.btn, ans[i] === opt && (opt === c.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === c.ans ? 'success' : 'light'); }}>
@@ -89,11 +104,11 @@ export const L2Unit15Comparisons: React.FC<{ onFinish: () => void }> = ({ onFini
           {allOk && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.foundations} />
-              <Text style={ui.feedbackTextOk}>Travel & comparatives complete!</Text>
+              <Text style={ui.feedbackTextOk}>{u15.done}</Text>
             </View>
           )}
           <Pressable style={[ui.btnPrimary, !allOk && { opacity: 0.45 }]} disabled={!allOk} onPress={onFinish}>
-            <Text style={ui.btnPrimaryText}>Complete L2 Units 14–15</Text>
+            <Text style={ui.btnPrimaryText}>{u15.complete}</Text>
           </Pressable>
         </View>
       )}
@@ -109,6 +124,8 @@ const styles = StyleSheet.create({
   grid3: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tile: { width: '31.5%', alignItems: 'center', gap: 4, paddingVertical: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
   tileLbl: { fontSize: 10, fontWeight: '600', color: COLORS.ink },
+  tileNative: { fontSize: 9.2, fontWeight: '600', color: COLORS.inkSecondary, textAlign: 'center' },
+  clue: { fontSize: 11.5, fontWeight: '600', color: COLORS.hobbies },
   ruleBox: { padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.hobbiesSoft, borderWidth: 1, borderColor: COLORS.hobbiesBorder },
   vCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   row: { flexDirection: 'row', gap: 7 },

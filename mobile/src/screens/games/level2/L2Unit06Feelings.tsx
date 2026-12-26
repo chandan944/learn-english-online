@@ -3,6 +3,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { IconCheck, IconVolume } from '../../../components/Icons';
 import { MoodSvg, type MoodId } from '../../../components/Level2BodyWeatherSvg';
 import { speakText, tapHaptic } from '../../../core/adapters';
+import { useI18n } from '../../../i18n/I18nContext';
+import { useLevel2Wave1Locale } from '../../../i18n/curriculum/level2.wave1';
 import { COLORS, RADIUS } from '../../../theme/tokens';
 import { ui } from '../../../theme/ui';
 
@@ -29,6 +31,8 @@ const OPPOSITES: Array<{ left: MoodId; prompt: string; opts: MoodId[]; ans: Mood
 ];
 
 export const L2Unit06Feelings: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const { u06 } = useLevel2Wave1Locale();
+  const { sourceLang, showNativeHints } = useI18n();
   const [stage, setStage] = useState(0);
   const [active, setActive] = useState(MOODS[0]);
   const [qIdx, setQIdx] = useState(0);
@@ -40,7 +44,7 @@ export const L2Unit06Feelings: React.FC<{ onFinish: () => void }> = ({ onFinish 
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['L2.6 Mood Portraits (12)', 'Opposite Match (4)'].map((lbl, i) => (
+        {u06.tabs.map((lbl, i) => (
           <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
@@ -52,8 +56,11 @@ export const L2Unit06Feelings: React.FC<{ onFinish: () => void }> = ({ onFinish 
           <View style={styles.hero}>
             <MoodSvg id={active.id} size={70} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}>HOW ARE YOU FEELING?</Text>
+              <Text style={styles.eyebrow}>{u06.eyebrow}</Text>
               <Text style={styles.big}>{active.adj}</Text>
+              {sourceLang !== 'en' && showNativeHints ? (
+                <Text style={styles.nativeSub}>{u06.moods[active.id]}</Text>
+              ) : null}
               <Text style={ui.screenSub}>{active.line}</Text>
             </View>
             <Pressable onPress={() => speakText(active.line)}>
@@ -65,21 +72,29 @@ export const L2Unit06Feelings: React.FC<{ onFinish: () => void }> = ({ onFinish 
               <Pressable key={m.id} style={[styles.tile, active.id === m.id && styles.ok]} onPress={() => { setActive(m); tapHaptic('light'); speakText(m.line); }}>
                 <MoodSvg id={m.id} size={46} />
                 <Text style={styles.tileLbl}>{m.adj}</Text>
+                {sourceLang !== 'en' && showNativeHints ? (
+                  <Text style={styles.tileNative} numberOfLines={1}>{u06.moods[m.id]}</Text>
+                ) : null}
               </Pressable>
             ))}
           </View>
           <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: Opposite Feelings Quiz</Text>
+            <Text style={ui.btnPrimaryText}>{u06.next}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 1 && (
         <View style={{ gap: 11 }}>
-          <Text style={styles.eyebrow}>ROUND {qIdx + 1}/{OPPOSITES.length} · SCORE {score}</Text>
+          <Text style={styles.eyebrow}>{u06.roundFmt(qIdx + 1, OPPOSITES.length, score)}</Text>
           <View style={styles.hero}>
             <MoodSvg id={q.left} size={60} />
-            <Text style={styles.big}>{q.prompt}</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.big}>{q.prompt}</Text>
+              {sourceLang !== 'en' && showNativeHints ? (
+                <Text style={styles.nativeSub}>{u06.oppositePromptFmt(u06.moods[q.left])}</Text>
+              ) : null}
+            </View>
           </View>
           <View style={styles.row}>
             {q.opts.map((opt) => {
@@ -104,6 +119,9 @@ export const L2Unit06Feelings: React.FC<{ onFinish: () => void }> = ({ onFinish 
                 >
                   <MoodSvg id={opt} size={56} />
                   <Text style={styles.bold}>{opt}</Text>
+                  {sourceLang !== 'en' && showNativeHints ? (
+                    <Text style={styles.tileNative} numberOfLines={1}>{u06.moods[opt]}</Text>
+                  ) : null}
                 </Pressable>
               );
             })}
@@ -111,7 +129,7 @@ export const L2Unit06Feelings: React.FC<{ onFinish: () => void }> = ({ onFinish 
           {score >= 2 && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.foundations} />
-              <Text style={ui.feedbackTextOk}>Feelings vocabulary unlocked!</Text>
+              <Text style={ui.feedbackTextOk}>{u06.done}</Text>
             </View>
           )}
         </View>
@@ -123,11 +141,13 @@ export const L2Unit06Feelings: React.FC<{ onFinish: () => void }> = ({ onFinish 
 const styles = StyleSheet.create({
   eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.town, letterSpacing: 0.6 },
   big: { fontSize: 17.5, fontWeight: '800', color: COLORS.ink },
+  nativeSub: { fontSize: 13.5, fontWeight: '700', color: COLORS.town },
   bold: { fontSize: 12.5, fontWeight: '700', color: COLORS.ink },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.townSoft, borderWidth: 1, borderColor: COLORS.townBorder },
   grid4: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
   tileLbl: { fontSize: 10, fontWeight: '600', color: COLORS.ink },
+  tileNative: { fontSize: 9.2, fontWeight: '600', color: COLORS.inkSecondary, textAlign: 'center' },
   row: { flexDirection: 'row', gap: 8 },
   qTile: { flex: 1, alignItems: 'center', gap: 6, paddingVertical: 14, borderRadius: RADIUS.lg, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderDefault },
   ok: { borderColor: COLORS.town, backgroundColor: COLORS.townSoft },

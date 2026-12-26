@@ -19,6 +19,7 @@ import {
   type PhraseCard,
 } from '../../data/multiBooks';
 import { useI18n } from '../../i18n/I18nContext';
+import { useLevel2BaseLocale } from '../../i18n/curriculum/level2.base';
 import {
   getGrammarBlueprintGloss,
   getGrammarSectionGloss,
@@ -424,6 +425,7 @@ export const Level2to4Studio: React.FC<{
   onSelectSub?: (next: { code: string; title: string } | null) => void;
   onMarkComplete?: (code: string) => void;
 }> = ({ level, completedCodes = [], activeSubCode, onSelectSub, onMarkComplete }) => {
+  const l2 = useLevel2BaseLocale();
   const [ans, setAns] = useState<Record<number, string>>({});
   const [localL2, setLocalL2] = useState<string | null>(null);
   const [doneL2, setDoneL2] = useState<string[]>([]);
@@ -431,7 +433,7 @@ export const Level2to4Studio: React.FC<{
 
   const chooseL2 = (code: string | null, label?: string) => {
     setLocalL2(code);
-    onSelectSub?.(code ? { code, title: label || `Level 2 Unit ${code}` } : null);
+    onSelectSub?.(code ? { code, title: label || l2.unitTitleFmt(code, code) } : null);
   };
 
   if (level === '2') {
@@ -528,18 +530,23 @@ export const Level2to4Studio: React.FC<{
     return (
       <View style={{ gap: 11 }}>
         <View style={[ui.card, { gap: 9 }]}>
-          <Text style={styles.title}>Playable Level 2 Interactive Games (Units 01–49)</Text>
+          <Text style={styles.title}>{l2.playableHeader}</Text>
           <View style={styles.l2Grid}>
             {featured.map((f) => {
               const isDone = doneL2.includes(f.code);
+              const fLabel = l2.featuredLabels[f.code] ?? f.label;
+              const uLoc = l2.units[f.code];
               return (
                 <Pressable
                   key={f.code}
                   style={[styles.l2Tile, isDone && styles.ok]}
-                  onPress={() => { tapHaptic('light'); chooseL2(f.code, `Unit ${f.label}`); }}
+                  onPress={() => {
+                    tapHaptic('light');
+                    chooseL2(f.code, l2.unitTitleFmt(f.code, uLoc?.title ?? fLabel));
+                  }}
                 >
                   <IllustratedWordSvg icon={f.icon} size={46} />
-                  <Text style={styles.l2Lbl} numberOfLines={1}>{f.label}</Text>
+                  <Text style={styles.l2Lbl} numberOfLines={1}>{fLabel}</Text>
                 </Pressable>
               );
             })}
@@ -547,26 +554,30 @@ export const Level2to4Studio: React.FC<{
         </View>
 
         <View style={[ui.card, { gap: 8 }]}>
-          <Text style={styles.title}>All {LEVEL_2_UNITS.length} Level 2 Course Units</Text>
+          <Text style={styles.title}>{l2.allUnitsFmt(LEVEL_2_UNITS.length)}</Text>
           {LEVEL_2_UNITS.map((u) => {
             const playable = L2_PLAYABLE.has(u.code);
+            const uLoc = l2.units[u.code];
+            const secLoc = l2.sections[u.section] ?? u.section;
+            const unitTitle = uLoc?.title ?? u.title;
+            const unitFocus = uLoc?.focus ?? u.focus;
             return (
               <Pressable
                 key={u.code}
                 style={[styles.uRow, playable && { borderColor: COLORS.routinesBorder }]}
                 onPress={() => {
                   tapHaptic('light');
-                  if (playable) chooseL2(u.code, `Unit ${u.code}: ${u.title}`);
+                  if (playable) chooseL2(u.code, l2.unitTitleFmt(u.code, unitTitle));
                   else speakText(`${u.title}. ${u.focus}`);
                 }}
               >
                 <IllustratedWordSvg icon={u.icon} size={40} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.eyebrow}>
-                    UNIT {u.code} · {u.section.toUpperCase()}{playable ? ' · PLAYABLE' : ''}
+                    {l2.unitEyebrowPrefix} {u.code} · {secLoc.toUpperCase()}{playable ? ` · ${l2.playableTag}` : ''}
                   </Text>
-                  <Text style={styles.bold}>{u.title}</Text>
-                  <Text style={ui.screenSub}>{u.focus}</Text>
+                  <Text style={styles.bold}>{unitTitle}</Text>
+                  <Text style={ui.screenSub}>{unitFocus}</Text>
                 </View>
                 <IconVolume size={15} color={COLORS.routines} />
               </Pressable>
