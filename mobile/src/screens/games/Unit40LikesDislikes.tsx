@@ -4,6 +4,7 @@ import Svg, { Path } from 'react-native-svg';
 import { FoodItemSvg, type FoodId } from '../../components/HomeFoodVisuals';
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh06Locale } from '../../i18n/curriculum/ch06.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -23,6 +24,7 @@ const AGREES = [
 ];
 
 export const Unit40LikesDislikes: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useCh06Locale();
   const [stage, setStage] = useState(0);
   const [idx, setIdx] = useState(0);
   const [ans, setAns] = useState<Record<number, string>>({});
@@ -33,8 +35,8 @@ export const Unit40LikesDislikes: React.FC<{ onFinish: () => void }> = ({ onFini
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['40.1 Love -> Hate Scale', '40.2 Agree & Rules (4)'].map((lbl, i) => (
-          <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
+        {loc.u40.tabs.map((lbl, i) => (
+          <Pressable key={i} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
         ))}
@@ -42,10 +44,10 @@ export const Unit40LikesDislikes: React.FC<{ onFinish: () => void }> = ({ onFini
 
       {stage === 0 && (
         <View style={{ gap: 11 }}>
-          <Text style={styles.title}>Expressing Likes & Dislikes</Text>
+          <Text style={styles.title}>{loc.u40.s0Title}</Text>
           <View style={styles.hero}>
             <FoodItemSvg id={cur.food} size={68} />
-            <View style={{ flex: 1, gap: 4 }}>
+            <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
               <View style={{ flexDirection: 'row', gap: 4 }}>
                 {[1, 2, 3, 4, 5].map((s) => (
                   <Svg key={s} width={15} height={15} viewBox="0 0 24 24">
@@ -57,6 +59,11 @@ export const Unit40LikesDislikes: React.FC<{ onFinish: () => void }> = ({ onFini
                 ))}
               </View>
               <Text style={styles.big}>{cur.verb.toUpperCase()}</Text>
+              {loc.u40.verbsNative?.[cur.verb] ? (
+                <Text style={[ui.screenSub, { fontWeight: '600', color: COLORS.abilities, lineHeight: 19 }]}>
+                  {loc.u40.verbsNative[cur.verb]}
+                </Text>
+              ) : null}
               <Text style={ui.screenSub}>{cur.line}</Text>
             </View>
             <Pressable onPress={() => speakText(cur.line)}>
@@ -73,17 +80,17 @@ export const Unit40LikesDislikes: React.FC<{ onFinish: () => void }> = ({ onFini
           </ScrollView>
 
           <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: Agreement & Verb-ing</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u40.nextRules}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 1 && (
         <View style={{ gap: 10 }}>
-          <Text style={styles.title}>Choose the natural response</Text>
+          <Text style={styles.title}>{loc.u40.s1Title}</Text>
           {AGREES.map((a, i) => (
             <View key={a.prompt} style={styles.qBox}>
-              <Text style={styles.bold}>{i + 1}. {a.prompt}</Text>
+              <Text style={styles.bold}>{i + 1}. {loc.u40.agreePrompts[i] ?? a.prompt}</Text>
               {a.opts.map((opt) => (
                 <Pressable key={opt} style={[styles.opt, ans[i] === opt && (opt === a.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === a.ans ? 'success' : 'light'); }}>
                   <Text style={styles.bold}>{opt}</Text>
@@ -94,11 +101,11 @@ export const Unit40LikesDislikes: React.FC<{ onFinish: () => void }> = ({ onFini
           {allOk && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.foundations} />
-              <Text style={ui.feedbackTextOk}>All 4 preference rules solved!</Text>
+              <Text style={ui.feedbackTextOk}>{loc.u40.allOk}</Text>
             </View>
           )}
           <Pressable style={[ui.btnPrimary, !allOk && { opacity: 0.45 }]} disabled={!allOk} onPress={onFinish}>
-            <Text style={ui.btnPrimaryText}>Complete Unit 40</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u40.completeBtn}</Text>
           </Pressable>
         </View>
       )}

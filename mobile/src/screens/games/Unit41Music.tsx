@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { InstrumentSvg, type InstrumentId } from '../../components/Chapter6Visuals';
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh06Locale } from '../../i18n/curriculum/ch06.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -27,6 +28,7 @@ const QUIZ: Array<{ target: InstrumentId; label: string; opts: InstrumentId[] }>
 ];
 
 export const Unit41Music: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useCh06Locale();
   const [stage, setStage] = useState(0);
   const [active, setActive] = useState(INSTRUMENTS[0]);
   const [qIdx, setQIdx] = useState(0);
@@ -38,8 +40,8 @@ export const Unit41Music: React.FC<{ onFinish: () => void }> = ({ onFinish }) =>
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['41.1 Band Stage (10)', '41.2 Sound & Visual Quiz (4)'].map((lbl, i) => (
-          <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
+        {loc.u41.tabs.map((lbl, i) => (
+          <Pressable key={i} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
         ))}
@@ -49,10 +51,15 @@ export const Unit41Music: React.FC<{ onFinish: () => void }> = ({ onFinish }) =>
         <View style={{ gap: 11 }}>
           <View style={styles.hero}>
             <InstrumentSvg id={active.id} size={70} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}>PLAY THE {active.name.toUpperCase()}</Text>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={styles.eyebrow}>{loc.u41.playTagPrefix} {active.name.toUpperCase()}</Text>
               <Text style={styles.big}>{active.name}</Text>
-              <Text style={ui.screenSub}>Popular genre: {active.genre}</Text>
+              {loc.u41.instrumentsNative?.[active.id] ? (
+                <Text style={[ui.screenSub, { fontWeight: '600', color: COLORS.town, lineHeight: 19 }]}>
+                  {loc.u41.instrumentsNative[active.id]}
+                </Text>
+              ) : null}
+              <Text style={ui.screenSub}>{loc.u41.genrePrefix} {active.genre}</Text>
             </View>
             <Pressable onPress={() => speakText(`I play the ${active.name}. I listen to ${active.genre} music.`)}>
               <IconVolume size={18} color={COLORS.town} />
@@ -63,11 +70,16 @@ export const Unit41Music: React.FC<{ onFinish: () => void }> = ({ onFinish }) =>
               <Pressable key={ins.id} style={[styles.tile, active.id === ins.id && styles.ok]} onPress={() => { setActive(ins); tapHaptic('light'); speakText(ins.name); }}>
                 <InstrumentSvg id={ins.id} size={46} />
                 <Text style={styles.tileLbl} numberOfLines={1}>{ins.name}</Text>
+                {loc.u41.instrumentsNative?.[ins.id] ? (
+                  <Text style={[styles.tileLbl, { fontSize: 9, fontWeight: '500', color: COLORS.inkSecondary, lineHeight: 13 }]} numberOfLines={2}>
+                    {loc.u41.instrumentsNative[ins.id]}
+                  </Text>
+                ) : null}
               </Pressable>
             ))}
           </View>
           <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: Instrument Quiz</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u41.nextQuiz}</Text>
           </Pressable>
         </View>
       )}
@@ -75,12 +87,12 @@ export const Unit41Music: React.FC<{ onFinish: () => void }> = ({ onFinish }) =>
       {stage === 1 && (
         <View style={{ gap: 11 }}>
           <View style={styles.rowBetween}>
-            <Text style={styles.eyebrow}>ROUND {qIdx + 1}/{QUIZ.length} · SCORE {score}</Text>
+            <Text style={styles.eyebrow}>{loc.u41.roundWord} {qIdx + 1}/{QUIZ.length} · {loc.u41.scoreWord} {score}</Text>
             <Pressable onPress={() => speakText(q.label)}>
               <IconVolume size={17} color={COLORS.town} />
             </Pressable>
           </View>
-          <Text style={styles.big}>Tap the “{q.label}”</Text>
+          <Text style={styles.big}>{loc.u41.tapPromptPrefix} “{q.label}”</Text>
           <View style={styles.grid2}>
             {q.opts.map((id) => {
               const ok = picked === id && id === q.target;
@@ -110,7 +122,7 @@ export const Unit41Music: React.FC<{ onFinish: () => void }> = ({ onFinish }) =>
           {score >= 2 && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.foundations} />
-              <Text style={ui.feedbackTextOk}>Great ear & music sight!</Text>
+              <Text style={ui.feedbackTextOk}>{loc.u41.quizOk}</Text>
             </View>
           )}
         </View>
@@ -125,7 +137,7 @@ const styles = StyleSheet.create({
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.townSoft, borderWidth: 1, borderColor: COLORS.townBorder },
   grid4: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 2, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
-  tileLbl: { fontSize: 9.5, fontWeight: '600', color: COLORS.ink },
+  tileLbl: { fontSize: 9.5, fontWeight: '600', color: COLORS.ink, textAlign: 'center' },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
   qTile: { width: '48%', alignItems: 'center', paddingVertical: 14, borderRadius: RADIUS.lg, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderDefault },

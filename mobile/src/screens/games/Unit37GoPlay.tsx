@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SportSvg, type SportId } from '../../components/Chapter6Visuals';
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh06Locale } from '../../i18n/curriculum/ch06.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -23,6 +24,7 @@ const NEWS_QS = [
 ];
 
 export const Unit37GoPlay: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useCh06Locale();
   const [stage, setStage] = useState(0);
   const [picked, setPicked] = useState<Record<string, 'go' | 'play'>>({});
   const [spell, setSpell] = useState<Record<number, string>>({});
@@ -35,8 +37,8 @@ export const Unit37GoPlay: React.FC<{ onFinish: () => void }> = ({ onFinish }) =
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['37.1 go vs play (6)', '37.2 -ing Spelling', '37.3 Sports News (4)'].map((lbl, i) => (
-          <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
+        {loc.u37.tabs.map((lbl, i) => (
+          <Pressable key={i} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
         ))}
@@ -45,12 +47,17 @@ export const Unit37GoPlay: React.FC<{ onFinish: () => void }> = ({ onFinish }) =
       {stage === 0 && (
         <View style={{ gap: 10 }}>
           <View style={styles.rule}>
-            <Text style={styles.bold}>GO + activity ending in -ing  ·  PLAY + ball / team game</Text>
+            <Text style={styles.bold}>{loc.u37.ruleBanner}</Text>
           </View>
           {SORT_ITEMS.map((item) => (
             <View key={item.id} style={styles.vRow}>
               <SportSvg id={item.id} size={42} />
-              <Text style={[styles.bold, { flex: 1 }]}>{item.label}</Text>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={styles.bold}>{item.label}</Text>
+                {loc.u37.sortNative?.[item.id] ? (
+                  <Text style={[ui.screenSub, { fontSize: 11.5, lineHeight: 16 }]}>{loc.u37.sortNative[item.id]}</Text>
+                ) : null}
+              </View>
               {(['go', 'play'] as const).map((verb) => (
                 <Pressable
                   key={verb}
@@ -67,21 +74,21 @@ export const Unit37GoPlay: React.FC<{ onFinish: () => void }> = ({ onFinish }) =
             </View>
           ))}
           <Pressable style={[ui.btnPrimary, !sortOk && { opacity: 0.45 }]} disabled={!sortOk} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: Gerund Spelling</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u37.nextSpell}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 1 && (
         <View style={{ gap: 10 }}>
-          <Text style={styles.title}>Forming “go + -ing”</Text>
+          <Text style={styles.title}>{loc.u37.s1Title}</Text>
           {[
             { base: 'run (double n)', opts: ['runing', 'running'], ans: 'running' },
             { base: 'skate (drop silent -e)', opts: ['skateing', 'skating'], ans: 'skating' },
             { base: 'swim (double m)', opts: ['swimming', 'swiming'], ans: 'swimming' },
           ].map((s, i) => (
             <View key={s.base} style={{ gap: 5 }}>
-              <Text style={styles.bold}>{i + 1}. {s.base}</Text>
+              <Text style={styles.bold}>{i + 1}. {loc.u37.spellBases[i] ?? s.base}</Text>
               <View style={styles.row}>
                 {s.opts.map((opt) => (
                   <Pressable key={opt} style={[styles.btn, spell[i] === opt && (opt === s.ans ? styles.ok : styles.bad)]} onPress={() => { setSpell((p) => ({ ...p, [i]: opt })); tapHaptic(opt === s.ans ? 'success' : 'light'); }}>
@@ -92,7 +99,7 @@ export const Unit37GoPlay: React.FC<{ onFinish: () => void }> = ({ onFinish }) =
             </View>
           ))}
           <Pressable style={[ui.btnPrimary, !spellOk && { opacity: 0.45 }]} disabled={!spellOk} onPress={() => setStage(2)}>
-            <Text style={ui.btnPrimaryText}>Next: Littleton Sports News</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u37.nextNews}</Text>
           </Pressable>
         </View>
       )}
@@ -100,9 +107,9 @@ export const Unit37GoPlay: React.FC<{ onFinish: () => void }> = ({ onFinish }) =
       {stage === 2 && (
         <View style={{ gap: 10 }}>
           <Pressable style={styles.newsBox} onPress={() => speakText('Littleton Sports Scene: Running Saturdays, Kids soccer Tuesdays, Swimming Wednesday nights, Golf on Sundays.')}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}>LITTLETON SPORTS SCENE</Text>
-              <Text style={ui.screenSub}>Sat: Running · Tue: Kids soccer · Wed night: Swimming · Sun: Golf</Text>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={styles.eyebrow}>{loc.u37.newsTag}</Text>
+              <Text style={ui.screenSub}>{loc.u37.newsSummary}</Text>
             </View>
             <IconVolume size={17} color={COLORS.hobbies} />
           </Pressable>
@@ -110,24 +117,27 @@ export const Unit37GoPlay: React.FC<{ onFinish: () => void }> = ({ onFinish }) =
           {NEWS_QS.map((q, i) => (
             <View key={q.q} style={styles.tfCard}>
               <Text style={styles.bold}>{i + 1}. {q.q}</Text>
+              {loc.u37.newsQNative?.[i] ? (
+                <Text style={[ui.screenSub, { fontSize: 12, lineHeight: 18 }]}>{loc.u37.newsQNative[i]}</Text>
+              ) : null}
               <View style={styles.row}>
                 {[true, false].map((val) => (
                   <Pressable key={String(val)} style={[styles.btn, tf[i] === val && (val === q.ans ? styles.ok : styles.bad)]} onPress={() => { setTf((p) => ({ ...p, [i]: val })); tapHaptic(val === q.ans ? 'success' : 'light'); }}>
-                    <Text style={styles.bold}>{val ? 'True' : 'False'}</Text>
+                    <Text style={styles.bold}>{val ? loc.u37.trueOpt : loc.u37.falseOpt}</Text>
                   </Pressable>
                 ))}
               </View>
-              {tf[i] !== undefined && <Text style={{ fontSize: 11.5, color: COLORS.inkSecondary }}>{q.note}</Text>}
+              {tf[i] !== undefined && <Text style={{ fontSize: 11.5, lineHeight: 17, color: COLORS.inkSecondary }}>{loc.u37.newsNotes[i] ?? q.note}</Text>}
             </View>
           ))}
           {newsOk && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.foundations} />
-              <Text style={ui.feedbackTextOk}>Sports verbs & reading complete!</Text>
+              <Text style={ui.feedbackTextOk}>{loc.u37.newsOk}</Text>
             </View>
           )}
           <Pressable style={[ui.btnPrimary, !newsOk && { opacity: 0.45 }]} disabled={!newsOk} onPress={onFinish}>
-            <Text style={ui.btnPrimaryText}>Complete Unit 37</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u37.completeBtn}</Text>
           </Pressable>
         </View>
       )}
@@ -143,7 +153,7 @@ const styles = StyleSheet.create({
   vRow: { flexDirection: 'row', alignItems: 'center', gap: 9, padding: 8, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   pillBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADIUS.sm, borderWidth: 1.5, borderColor: COLORS.borderDefault, backgroundColor: COLORS.elevated },
   row: { flexDirection: 'row', gap: 8 },
-  btn: { flex: 1, height: 38, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  btn: { flex: 1, minHeight: 40, paddingVertical: 6, paddingHorizontal: 6, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
   newsBox: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.hobbiesSoft, borderWidth: 1, borderColor: COLORS.hobbiesBorder },
   tfCard: { padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle, gap: 6 },
   ok: { borderColor: COLORS.hobbies, backgroundColor: COLORS.hobbiesSoft },

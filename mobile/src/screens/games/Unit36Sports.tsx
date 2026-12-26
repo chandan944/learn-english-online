@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SportSvg, VenueSvg, type SportId, type VenueId } from '../../components/Chapter6Visuals';
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh06Locale } from '../../i18n/curriculum/ch06.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -51,6 +52,7 @@ const QUIZ: Array<{ target: SportId; label: string; opts: SportId[] }> = [
 ];
 
 export const Unit36Sports: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useCh06Locale();
   const [stage, setStage] = useState(0);
   const [cat, setCat] = useState<Cat>('All');
   const [active, setActive] = useState(SPORTS[0]);
@@ -64,8 +66,8 @@ export const Unit36Sports: React.FC<{ onFinish: () => void }> = ({ onFinish }) =
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['36.1 Sports & Venues (28)', '36.2 Visual Match (5)'].map((lbl, i) => (
-          <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
+        {loc.u36.tabs.map((lbl, i) => (
+          <Pressable key={i} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
         ))}
@@ -75,10 +77,15 @@ export const Unit36Sports: React.FC<{ onFinish: () => void }> = ({ onFinish }) =
         <View style={{ gap: 11 }}>
           <View style={styles.hero}>
             <SportSvg id={active.id} size={70} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}>{active.cat}</Text>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={styles.eyebrow}>{loc.u36.cats[active.cat]}</Text>
               <Text style={styles.big}>{active.name}</Text>
-              {active.uk && <Text style={ui.screenSub}>UK: {active.uk}</Text>}
+              {loc.u36.sportsNative?.[active.id] ? (
+                <Text style={[ui.screenSub, { fontWeight: '600', color: COLORS.hobbies, lineHeight: 19 }]}>
+                  {loc.u36.sportsNative[active.id]}
+                </Text>
+              ) : null}
+              {active.uk && <Text style={ui.screenSub}>{loc.u36.ukPrefix} {active.uk}</Text>}
             </View>
             <Pressable onPress={() => speakText(active.name)}>
               <IconVolume size={18} color={COLORS.hobbies} />
@@ -88,7 +95,7 @@ export const Unit36Sports: React.FC<{ onFinish: () => void }> = ({ onFinish }) =
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
             {(['All', 'Water & Board', 'Ball', 'Track & Outdoor'] as Cat[]).map((c) => (
               <Pressable key={c} style={[ui.chip, cat === c && ui.chipActive]} onPress={() => setCat(c)}>
-                <Text style={[ui.chipText, cat === c && ui.chipTextActive]}>{c}</Text>
+                <Text style={[ui.chipText, cat === c && ui.chipTextActive]}>{loc.u36.cats[c]}</Text>
               </Pressable>
             ))}
           </ScrollView>
@@ -102,22 +109,32 @@ export const Unit36Sports: React.FC<{ onFinish: () => void }> = ({ onFinish }) =
               >
                 <SportSvg id={s.id} size={44} />
                 <Text style={styles.tileLbl} numberOfLines={1}>{s.name}</Text>
+                {loc.u36.sportsNative?.[s.id] ? (
+                  <Text style={[styles.tileLbl, { fontSize: 9, fontWeight: '500', color: COLORS.inkSecondary, lineHeight: 13 }]} numberOfLines={2}>
+                    {loc.u36.sportsNative[s.id]}
+                  </Text>
+                ) : null}
               </Pressable>
             ))}
           </View>
 
-          <Text style={styles.eyebrow}>VENUES & EQUIPMENT</Text>
+          <Text style={styles.eyebrow}>{loc.u36.venuesTag}</Text>
           <View style={styles.grid4}>
             {VENUES.map((v) => (
               <Pressable key={v.id} style={styles.tile} onPress={() => { tapHaptic('light'); speakText(v.name); }}>
                 <VenueSvg id={v.id} size={44} />
                 <Text style={styles.tileLbl} numberOfLines={1}>{v.name}</Text>
+                {loc.u36.venuesNative?.[v.id] ? (
+                  <Text style={[styles.tileLbl, { fontSize: 9, fontWeight: '500', color: COLORS.inkSecondary, lineHeight: 13 }]} numberOfLines={2}>
+                    {loc.u36.venuesNative[v.id]}
+                  </Text>
+                ) : null}
               </Pressable>
             ))}
           </View>
 
           <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: 5-Round Sport Match</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u36.nextMatch}</Text>
           </Pressable>
         </View>
       )}
@@ -125,12 +142,12 @@ export const Unit36Sports: React.FC<{ onFinish: () => void }> = ({ onFinish }) =
       {stage === 1 && (
         <View style={{ gap: 11 }}>
           <View style={styles.rowBetween}>
-            <Text style={styles.eyebrow}>ROUND {qIdx + 1}/{QUIZ.length} · SCORE {score}</Text>
+            <Text style={styles.eyebrow}>{loc.u36.roundWord} {qIdx + 1}/{QUIZ.length} · {loc.u36.scoreWord} {score}</Text>
             <Pressable onPress={() => speakText(q.label)}>
               <IconVolume size={17} color={COLORS.hobbies} />
             </Pressable>
           </View>
-          <Text style={styles.big}>Tap the “{q.label}”</Text>
+          <Text style={styles.big}>{loc.u36.tapPromptPrefix} “{q.label}”</Text>
           <View style={styles.grid2}>
             {q.opts.map((id) => {
               const ok = picked === id && id === q.target;
@@ -160,7 +177,7 @@ export const Unit36Sports: React.FC<{ onFinish: () => void }> = ({ onFinish }) =
           {score >= 3 && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.foundations} />
-              <Text style={ui.feedbackTextOk}>Sports & venues mastered!</Text>
+              <Text style={ui.feedbackTextOk}>{loc.u36.quizOk}</Text>
             </View>
           )}
         </View>
@@ -175,7 +192,7 @@ const styles = StyleSheet.create({
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.hobbiesSoft, borderWidth: 1, borderColor: COLORS.hobbiesBorder },
   grid4: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 2, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
-  tileLbl: { fontSize: 9.8, fontWeight: '600', color: COLORS.ink },
+  tileLbl: { fontSize: 9.8, fontWeight: '600', color: COLORS.ink, textAlign: 'center' },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
   qTile: { width: '48%', alignItems: 'center', paddingVertical: 14, borderRadius: RADIUS.lg, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderDefault },
