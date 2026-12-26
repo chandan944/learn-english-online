@@ -7,11 +7,22 @@ import { speakText, tapHaptic } from '../../core/adapters';
 import { VISUAL_DICTIONARY_WORDS } from '../../data/multiBooks';
 import { ALL_VOCAB_WORDS } from '../../data/vocabs/allWords';
 import { VOCAB_CATEGORIES } from '../../data/vocabs/registry';
+import type { VocabCatId } from '../../data/vocabs/types';
+import { useI18n } from '../../i18n/I18nContext';
+import {
+  useLibraryBaseLocale,
+  type AtlasCategoryFilter,
+} from '../../i18n/curriculum/library.base';
+import { getVisualDictGloss } from '../../i18n/curriculum/library.dict';
+import { CATEGORY_TITLES_LOCALIZED } from '../../i18n/vocabs/registry.localized';
+import { formatGlossTitle, getVocabGloss } from '../../i18n/vocabs/resolveVocab';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
 type DictEntry = {
   key: string;
+  wordId?: string;
+  catId?: VocabCatId;
   word: string;
   category: string;
   uk?: string;
@@ -58,6 +69,8 @@ const ALL_DICT_ENTRIES: DictEntry[] = (() => {
     seen.add(lw);
     combined.push({
       key: `voc-${w.id}`,
+      wordId: w.id,
+      catId: w.catId,
       word: w.word,
       category: CAT_TITLES[w.catId] || mapCatToGroup(w.catId),
       uk: w.uk,
@@ -70,27 +83,72 @@ const ALL_DICT_ENTRIES: DictEntry[] = (() => {
 })();
 
 export const DictionaryStudio: React.FC = () => {
+  const lib = useLibraryBaseLocale();
+  const { sourceLang, showNativeHints, showTranslit } = useI18n();
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<string>('All');
   const [limit, setLimit] = useState(24);
   const [selected, setSelected] = useState<DictEntry>(ALL_DICT_ENTRIES[0]);
 
+  const resolveEntryMeta = (entry: DictEntry) => {
+    let nativeTitle: string | null = null;
+    let hintText = entry.hint;
+    if (sourceLang !== 'en' && showNativeHints) {
+      if (entry.kind === 'atlas') {
+        const g = getVisualDictGloss(entry.word, sourceLang);
+        if (g) {
+          nativeTitle = g.native;
+          hintText = g.hint;
+        }
+      } else if (entry.wordId) {
+        const g = getVocabGloss(entry.wordId, sourceLang);
+        if (g) {
+          nativeTitle = formatGlossTitle(g, sourceLang, showTranslit);
+          hintText = g.hint;
+        }
+      }
+    }
+    const categoryTitle =
+      sourceLang !== 'en'
+        ? entry.kind === 'atlas'
+          ? lib.atlas.categories[entry.category as AtlasCategoryFilter] ?? entry.category
+          : entry.catId
+          ? CATEGORY_TITLES_LOCALIZED[sourceLang]?.[entry.catId] ?? entry.category
+          : entry.category
+        : entry.category;
+    return { nativeTitle, hintText, categoryTitle };
+  };
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return ALL_DICT_ENTRIES.filter((e) => {
       const matchGroup = group === 'All' || e.category.toLowerCase().includes(group.toLowerCase());
-      const matchQ =
-        !q ||
+      if (!matchGroup) return false;
+      if (!q) return true;
+      if (
         e.word.toLowerCase().includes(q) ||
         e.category.toLowerCase().includes(q) ||
         e.hint.toLowerCase().includes(q) ||
-        (e.uk && e.uk.toLowerCase().includes(q));
-      return matchGroup && matchQ;
+        (e.uk && e.uk.toLowerCase().includes(q))
+      ) {
+        return true;
+      }
+      if (sourceLang !== 'en') {
+        if (e.kind === 'atlas') {
+          const g = getVisualDictGloss(e.word, sourceLang);
+          if (g && (g.native.toLowerCase().includes(q) || g.hint.toLowerCase().includes(q))) return true;
+        } else if (e.wordId) {
+          const g = getVocabGloss(e.wordId, sourceLang);
+          if (g && (g.native.toLowerCase().includes(q) || g.hint.toLowerCase().includes(q))) return true;
+        }
+      }
+      return false;
     });
-  }, [query, group]);
+  }, [query, group, sourceLang]);
 
   const visible = filtered.slice(0, limit);
   const filters = ['All', 'Body', 'Food', 'Animals', 'Travel', 'Tech', 'School', 'Weather'];
+  const selectedMeta = resolveEntryMeta(selected);
 
   return (
     <View style={{ gap: 12 }}>
@@ -98,7 +156,7 @@ export const DictionaryStudio: React.FC = () => {
         <IconSearch size={16} color={COLORS.inkTertiary} />
         <TextInput
           style={{ flex: 1, fontSize: 14, color: COLORS.ink }}
-          placeholder={`Search ${ALL_DICT_ENTRIES.length} visual words...`}
+          placeholder={lib.dictionary.searchPlaceholderFmt(ALL_DICT_ENTRIES.length)}
           placeholderTextColor={COLORS.inkMuted}
           value={query}
           onChangeText={(txt) => {
@@ -109,7 +167,7 @@ export const DictionaryStudio: React.FC = () => {
       </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {filters.map((f) => (
+        {filters.map((f, fIdx) => (
           <Pressable
             key={f}
             style={[ui.chip, group === f && ui.chipActive]}
@@ -119,7 +177,9 @@ export const DictionaryStudio: React.FC = () => {
               setLimit(24);
             }}
           >
-            <Text style={[ui.chipText, group === f && ui.chipTextActive]}>{f}</Text>
+            <Text style={[ui.chipText, group === f && ui.chipTextActive]}>
+              {lib.dictionary.filters[fIdx] ?? f}
+            </Text>
           </Pressable>
         ))}
       </ScrollView>
@@ -132,10 +192,13 @@ export const DictionaryStudio: React.FC = () => {
             <VocabWordSvg svgKey={selected.svgKey || 'c01:hello'} size={82} />
           )}
           <View style={{ flex: 1, gap: 2 }}>
-            <Text style={styles.eyebrow}>{selected.category}</Text>
+            <Text style={styles.eyebrow}>{selectedMeta.categoryTitle}</Text>
             <Text style={styles.spotTitle}>{selected.word}</Text>
-            {selected.uk ? <Text style={styles.uk}>UK: {selected.uk}</Text> : null}
-            <Text style={ui.screenSub}>{selected.hint}</Text>
+            {selectedMeta.nativeTitle ? (
+              <Text style={styles.nativeSpot}>{selectedMeta.nativeTitle}</Text>
+            ) : null}
+            {selected.uk ? <Text style={styles.uk}>{lib.dictionary.ukPrefix} {selected.uk}</Text> : null}
+            <Text style={ui.screenSub}>{selectedMeta.hintText}</Text>
           </View>
           <Pressable
             style={styles.speakBtn}
@@ -147,25 +210,30 @@ export const DictionaryStudio: React.FC = () => {
       </View>
 
       <View style={styles.grid}>
-        {visible.map((entry) => (
-          <Pressable
-            key={entry.key}
-            style={[styles.card, selected.key === entry.key && styles.cardActive]}
-            onPress={() => {
-              setSelected(entry);
-              tapHaptic('light');
-              speakText(entry.word);
-            }}
-          >
-            {entry.kind === 'atlas' && entry.icon ? (
-              <IllustratedWordSvg icon={entry.icon} size={50} />
-            ) : (
-              <VocabWordSvg svgKey={entry.svgKey || 'c01:hello'} size={50} />
-            )}
-            <Text style={styles.word} numberOfLines={1}>{entry.word}</Text>
-            <Text style={styles.cat} numberOfLines={1}>{entry.category}</Text>
-          </Pressable>
-        ))}
+        {visible.map((entry) => {
+          const entryMeta = resolveEntryMeta(entry);
+          return (
+            <Pressable
+              key={entry.key}
+              style={[styles.card, selected.key === entry.key && styles.cardActive]}
+              onPress={() => {
+                setSelected(entry);
+                tapHaptic('light');
+                speakText(entry.word);
+              }}
+            >
+              {entry.kind === 'atlas' && entry.icon ? (
+                <IllustratedWordSvg icon={entry.icon} size={50} />
+              ) : (
+                <VocabWordSvg svgKey={entry.svgKey || 'c01:hello'} size={50} />
+              )}
+              <Text style={styles.word} numberOfLines={1}>{entry.word}</Text>
+              <Text style={styles.cat} numberOfLines={1}>
+                {entryMeta.nativeTitle ?? entryMeta.categoryTitle}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
 
       {filtered.length > limit ? (
@@ -174,7 +242,7 @@ export const DictionaryStudio: React.FC = () => {
           onPress={() => setLimit((prev) => prev + 60)}
         >
           <Text style={ui.btnSecondaryText}>
-            Show More ({filtered.length - limit} remaining)
+            {lib.dictionary.showMoreFmt(filtered.length - limit)}
           </Text>
         </Pressable>
       ) : null}
@@ -187,6 +255,7 @@ const styles = StyleSheet.create({
   spot: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.questions, textTransform: 'uppercase', letterSpacing: 0.6 },
   spotTitle: { fontSize: 21, fontWeight: '800', color: COLORS.ink },
+  nativeSpot: { fontSize: 15, fontWeight: '700', color: COLORS.questions, lineHeight: 21 },
   uk: { fontSize: 12, fontWeight: '700', color: COLORS.hobbies },
   speakBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: COLORS.questionsSoft, borderWidth: 1, borderColor: COLORS.questionsBorder, alignItems: 'center', justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

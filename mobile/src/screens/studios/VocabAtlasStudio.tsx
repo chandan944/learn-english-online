@@ -8,6 +8,12 @@ import {
   VOCAB_BUILDER_SECTIONS,
   type VocabFlashEntry,
 } from '../../data/multiBooks';
+import { useI18n } from '../../i18n/I18nContext';
+import {
+  useLibraryBaseLocale,
+  type AtlasCategoryFilter,
+} from '../../i18n/curriculum/library.base';
+import { getVisualDictGloss } from '../../i18n/curriculum/library.dict';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -48,6 +54,8 @@ const ODD_ONE_OUT = [
 ];
 
 export const VocabAtlasStudio: React.FC = () => {
+  const lib = useLibraryBaseLocale();
+  const { sourceLang, showNativeHints } = useI18n();
   const [tab, setTab] = useState<'cards' | 'quiz' | 'drills' | 'syllabus'>('cards');
   const [cat, setCat] = useState<CatFilter>('All');
   const [gridLimit, setGridLimit] = useState(24);
@@ -77,14 +85,21 @@ export const VocabAtlasStudio: React.FC = () => {
     return { target, opts };
   }, [round]);
 
+  const activeGloss =
+    sourceLang !== 'en' && showNativeHints ? getVisualDictGloss(active.word, sourceLang) : null;
+  const targetGloss =
+    sourceLang !== 'en' && showNativeHints
+      ? getVisualDictGloss(quizRounds.target.word, sourceLang)
+      : null;
+
   return (
     <View style={{ gap: 12 }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
         {[
-          ['cards', `Pictures (${VISUAL_DICTIONARY_WORDS.length})`],
-          ['quiz', 'Picture Quiz'],
-          ['drills', 'Word Game'],
-          ['syllabus', 'All Topics'],
+          ['cards', lib.atlas.tabs.cardsFmt(VISUAL_DICTIONARY_WORDS.length)],
+          ['quiz', lib.atlas.tabs.quiz],
+          ['drills', lib.atlas.tabs.drills],
+          ['syllabus', lib.atlas.tabs.syllabus],
         ].map(([id, lbl]) => (
           <Pressable
             key={id}
@@ -100,11 +115,14 @@ export const VocabAtlasStudio: React.FC = () => {
         <View style={[ui.card, { gap: 11 }]}>
           <View style={styles.hero}>
             <IllustratedWordSvg icon={active.icon} size={74} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}>{active.category.toUpperCase()}</Text>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={styles.eyebrow}>
+                {(lib.atlas.categories[active.category as AtlasCategoryFilter] ?? active.category).toUpperCase()}
+              </Text>
               <Text style={styles.big}>{active.word}</Text>
-              {active.uk && <Text style={styles.ukTag}>UK: {active.uk}</Text>}
-              <Text style={ui.screenSub}>{active.hint}</Text>
+              {activeGloss ? <Text style={styles.nativeSpot}>{activeGloss.native}</Text> : null}
+              {active.uk && <Text style={styles.ukTag}>{lib.atlas.ukPrefix} {active.uk}</Text>}
+              <Text style={ui.screenSub}>{activeGloss?.hint ?? active.hint}</Text>
             </View>
             <Pressable onPress={() => speakText(`${active.word}. ${active.hint}`)}>
               <IconVolume size={18} color={COLORS.home} />
@@ -114,26 +132,37 @@ export const VocabAtlasStudio: React.FC = () => {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
             {CATS.map((c) => (
               <Pressable key={c} style={[ui.chip, cat === c && ui.chipActive]} onPress={() => { setCat(c); setGridLimit(24); }}>
-                <Text style={[ui.chipText, cat === c && ui.chipTextActive]}>{c}</Text>
+                <Text style={[ui.chipText, cat === c && ui.chipTextActive]}>
+                  {lib.atlas.categories[c]}
+                </Text>
               </Pressable>
             ))}
           </ScrollView>
 
           <View style={styles.grid4}>
-            {visibleWords.slice(0, gridLimit).map((w) => (
-              <Pressable
-                key={w.word}
-                style={[styles.tile, active.word === w.word && styles.ok]}
-                onPress={() => { setActive(w); tapHaptic('light'); speakText(w.word); }}
-              >
-                <IllustratedWordSvg icon={w.icon} size={44} />
-                <Text style={styles.tileLbl} numberOfLines={1}>{w.word}</Text>
-              </Pressable>
-            ))}
+            {visibleWords.slice(0, gridLimit).map((w) => {
+              const tGloss =
+                sourceLang !== 'en' && showNativeHints ? getVisualDictGloss(w.word, sourceLang) : null;
+              return (
+                <Pressable
+                  key={w.word}
+                  style={[styles.tile, active.word === w.word && styles.ok]}
+                  onPress={() => { setActive(w); tapHaptic('light'); speakText(w.word); }}
+                >
+                  <IllustratedWordSvg icon={w.icon} size={44} />
+                  <Text style={styles.tileLbl} numberOfLines={1}>{w.word}</Text>
+                  {tGloss ? (
+                    <Text style={styles.tileNative} numberOfLines={1}>{tGloss.native}</Text>
+                  ) : null}
+                </Pressable>
+              );
+            })}
           </View>
           {visibleWords.length > gridLimit ? (
             <Pressable style={ui.btnSecondary} onPress={() => setGridLimit((n) => n + 32)}>
-              <Text style={ui.btnSecondaryText}>Show More ({visibleWords.length - gridLimit} more)</Text>
+              <Text style={ui.btnSecondaryText}>
+                {lib.atlas.showMoreFmt(visibleWords.length - gridLimit)}
+              </Text>
             </Pressable>
           ) : null}
         </View>
@@ -142,13 +171,14 @@ export const VocabAtlasStudio: React.FC = () => {
       {tab === 'quiz' && (
         <View style={[ui.card, { gap: 11 }]}>
           <View style={styles.rowBetween}>
-            <Text style={styles.eyebrow}>PICTURE CHALLENGE #{round + 1} · SCORE {score}</Text>
+            <Text style={styles.eyebrow}>{lib.atlas.quizHeaderFmt(round + 1, score)}</Text>
             <Pressable onPress={() => speakText(quizRounds.target.word)}>
               <IconVolume size={17} color={COLORS.home} />
             </Pressable>
           </View>
-          <Text style={styles.big}>Tap the “{quizRounds.target.word}”</Text>
-          <Text style={ui.screenSub}>{quizRounds.target.hint}</Text>
+          <Text style={styles.big}>{lib.atlas.tapPromptFmt(quizRounds.target.word)}</Text>
+          {targetGloss ? <Text style={styles.nativeSpot}>{targetGloss.native}</Text> : null}
+          <Text style={ui.screenSub}>{targetGloss?.hint ?? quizRounds.target.hint}</Text>
           <View style={styles.grid2}>
             {quizRounds.opts.map((opt) => {
               const ok = picked === opt.word && opt.word === quizRounds.target.word;
@@ -172,7 +202,7 @@ export const VocabAtlasStudio: React.FC = () => {
                   <IllustratedWordSvg icon={opt.icon} size={66} />
                   {picked === opt.word && (
                     <Text style={{ fontSize: 11.5, fontWeight: '700', color: ok ? COLORS.home : COLORS.questions }}>
-                      {ok ? 'Exact match!' : opt.word}
+                      {ok ? lib.atlas.exactMatch : opt.word}
                     </Text>
                   )}
                 </Pressable>
@@ -182,7 +212,7 @@ export const VocabAtlasStudio: React.FC = () => {
           {score > 0 && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.home} />
-              <Text style={ui.feedbackTextOk}>Streak score: {score} visual hits!</Text>
+              <Text style={ui.feedbackTextOk}>{lib.atlas.streakFmt(score)}</Text>
             </View>
           )}
         </View>
@@ -190,12 +220,12 @@ export const VocabAtlasStudio: React.FC = () => {
 
       {tab === 'drills' && (
         <View style={[ui.card, { gap: 11 }]}>
-          <Text style={styles.big}>Market & US/UK Vocabulary Drills</Text>
+          <Text style={styles.big}>{lib.atlas.drillsHeading}</Text>
           {ODD_ONE_OUT.map((d, i) => (
             <View key={d.prompt} style={styles.vCard}>
               <IllustratedWordSvg icon={d.icon} size={46} />
               <View style={{ flex: 1, gap: 6 }}>
-                <Text style={styles.bold}>{d.prompt}</Text>
+                <Text style={styles.bold}>{lib.atlas.drillPrompts[i] ?? d.prompt}</Text>
                 <View style={styles.row}>
                   {d.opts.map((opt) => (
                     <Pressable
@@ -221,16 +251,20 @@ export const VocabAtlasStudio: React.FC = () => {
 
       {tab === 'syllabus' && (
         <View style={{ gap: 10 }}>
-          {VOCAB_BUILDER_SECTIONS.map((sec) => (
+          {VOCAB_BUILDER_SECTIONS.map((sec, sIdx) => (
             <View key={sec.section} style={[ui.card, { gap: 8 }]}>
               <View style={styles.secHead}>
                 <IllustratedWordSvg icon={sec.icon} size={46} />
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.eyebrow, { color: sec.color }]}>MODULES {sec.range}</Text>
-                  <Text style={styles.secTitle}>{sec.section}</Text>
+                  <Text style={[styles.eyebrow, { color: sec.color }]}>
+                    {lib.atlas.modulesPrefix} {sec.range}
+                  </Text>
+                  <Text style={styles.secTitle}>{lib.atlas.sectionTitles[sIdx] ?? sec.section}</Text>
                 </View>
                 <View style={[styles.badgePill, { backgroundColor: sec.soft }]}>
-                  <Text style={[styles.badgeTxt, { color: sec.color }]}>{sec.topics.length} units</Text>
+                  <Text style={[styles.badgeTxt, { color: sec.color }]}>
+                    {lib.atlas.unitsCountFmt(sec.topics.length)}
+                  </Text>
                 </View>
               </View>
               <View style={styles.tagWrap}>
@@ -252,10 +286,12 @@ const styles = StyleSheet.create({
   eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.home, letterSpacing: 0.6 },
   big: { fontSize: 18, fontWeight: '800', color: COLORS.ink },
   ukTag: { fontSize: 11.5, fontWeight: '700', color: COLORS.hobbies },
+  nativeSpot: { fontSize: 14.5, fontWeight: '700', color: COLORS.home, lineHeight: 20 },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.homeSoft, borderWidth: 1, borderColor: COLORS.homeBorder },
   grid4: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 2, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
   tileLbl: { fontSize: 9.8, fontWeight: '600', color: COLORS.ink, textAlign: 'center' },
+  tileNative: { fontSize: 9, fontWeight: '600', color: COLORS.inkSecondary, textAlign: 'center' },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
   qTile: { width: '48%', alignItems: 'center', gap: 4, paddingVertical: 14, borderRadius: RADIUS.lg, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderDefault },

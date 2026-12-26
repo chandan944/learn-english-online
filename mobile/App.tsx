@@ -51,6 +51,7 @@ import { OnboardingScreen } from './src/screens/OnboardingScreen';
 import { PathScreen } from './src/screens/PathScreen';
 import { VocabsScreen, type VocabView } from './src/screens/VocabsScreen';
 import { getUiBundle, I18nProvider } from './src/i18n/I18nContext';
+import { resolveLibraryBaseLocale, type BookId } from './src/i18n/curriculum/library.base';
 import { resolveSocialChatLocale } from './src/i18n/social.localized';
 import { CATEGORY_TITLES_LOCALIZED } from './src/i18n/vocabs/registry.localized';
 import { COLORS, RADIUS } from './src/theme/tokens';
@@ -572,8 +573,10 @@ export default function App() {
       };
     } else {
       const book = LIBRARY_BOOKS.find((b) => b.id === openBookId);
+      const libLoc = resolveLibraryBaseLocale(activeLang);
+      const bookLoc = book ? libLoc.books[book.id as BookId] : null;
       subHeader = {
-        title: book ? book.title : 'Book',
+        title: bookLoc ? bookLoc.title : book ? book.title : 'Book',
         onBack: () => setOpenBookId(null),
       };
     }

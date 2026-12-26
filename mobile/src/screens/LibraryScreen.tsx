@@ -4,6 +4,7 @@ import { IconChevronRight, IconVolume } from '../components/Icons';
 import { IllustratedWordSvg, type WordIconRef } from '../components/IllustratedWord';
 import { speakText, tapHaptic } from '../core/adapters';
 import { LIBRARY_BOOKS } from '../data/books';
+import { useLibraryBaseLocale, type BookId } from '../i18n/curriculum/library.base';
 import { COLORS, RADIUS } from '../theme/tokens';
 import { ui } from '../theme/ui';
 import { DictionaryStudio } from './studios/DictionaryStudio';
@@ -58,9 +59,11 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
   onOpenLevel1Games,
   onPracticeInChat,
 }) => {
+  const libLoc = useLibraryBaseLocale();
   const openBook = LIBRARY_BOOKS.find((b) => b.id === openBookId) ?? null;
 
   if (openBook) {
+    const openLoc = libLoc.books[openBook.id as BookId];
     return (
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         {!activeSubCode ? (
@@ -68,12 +71,12 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
             <Image source={BOOK_COVER_ART[openBook.id] ?? HERO_ART} style={styles.heroImg} resizeMode="cover" />
             <View style={styles.studioHeroBody}>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Text style={[styles.studioTitle, { flex: 1 }]}>{openBook.title}</Text>
+                <Text style={[styles.studioTitle, { flex: 1 }]}>{openLoc?.title ?? openBook.title}</Text>
                 <Pressable onPress={() => speakText(openBook.title)} hitSlop={8}>
                   <IconVolume size={18} color={COLORS.foundations} />
                 </Pressable>
               </View>
-              <Text style={ui.screenSub}>{openBook.subtitle}</Text>
+              <Text style={ui.screenSub}>{openLoc?.subtitle ?? openBook.subtitle}</Text>
             </View>
           </View>
         ) : null}
@@ -117,34 +120,37 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
 
   return (
     <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-      {LIBRARY_BOOKS.map((book) => (
-        <Pressable
-          key={book.id}
-          style={styles.bookCard}
-          onPress={() => {
-            tapHaptic('light');
-            if (book.id === 'level-1' && onOpenLevel1Games) {
-              onOpenLevel1Games();
-            } else {
-              onSelectBook(book.id);
-            }
-          }}
-        >
-          <Image
-            source={BOOK_COVER_ART[book.id] ?? HERO_ART}
-            style={styles.cardCover}
-            resizeMode="cover"
-          />
-          <View style={styles.cardBody}>
-            <IllustratedWordSvg icon={BOOK_ICON[book.id] ?? 'atlas:planet'} size={44} />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={styles.title}>{book.title}</Text>
-              <Text style={styles.sub}>{book.subtitle}</Text>
+      {LIBRARY_BOOKS.map((book) => {
+        const bLoc = libLoc.books[book.id as BookId];
+        return (
+          <Pressable
+            key={book.id}
+            style={styles.bookCard}
+            onPress={() => {
+              tapHaptic('light');
+              if (book.id === 'level-1' && onOpenLevel1Games) {
+                onOpenLevel1Games();
+              } else {
+                onSelectBook(book.id);
+              }
+            }}
+          >
+            <Image
+              source={BOOK_COVER_ART[book.id] ?? HERO_ART}
+              style={styles.cardCover}
+              resizeMode="cover"
+            />
+            <View style={styles.cardBody}>
+              <IllustratedWordSvg icon={BOOK_ICON[book.id] ?? 'atlas:planet'} size={44} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={styles.title}>{bLoc?.title ?? book.title}</Text>
+                <Text style={styles.sub}>{bLoc?.subtitle ?? book.subtitle}</Text>
+              </View>
+              <IconChevronRight size={18} color={COLORS.inkMuted} />
             </View>
-            <IconChevronRight size={18} color={COLORS.inkMuted} />
-          </View>
-        </Pressable>
-      ))}
+          </Pressable>
+        );
+      })}
     </ScrollView>
   );
 };
