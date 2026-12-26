@@ -37,23 +37,28 @@ export async function initChatDatabase(legacyMessages: ChatMsg[] = []): Promise<
       const verRow = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
       const curVer = verRow?.user_version ?? 0;
 
-      if (curVer < 1) {
+      if (curVer < 2) {
         await db.withTransactionAsync(async () => {
+          if (curVer < 1) {
+            await db.execAsync(`
+              CREATE TABLE IF NOT EXISTS chat_messages (
+                id TEXT PRIMARY KEY NOT NULL,
+                peer_id TEXT NOT NULL,
+                sender TEXT NOT NULL,
+                body TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'delivered',
+                created_at INTEGER NOT NULL
+              ) WITHOUT ROWID;
+              CREATE INDEX IF NOT EXISTS idx_chat_peer_ts ON chat_messages(peer_id, created_at);
+              CREATE TABLE IF NOT EXISTS chat_meta (
+                k TEXT PRIMARY KEY NOT NULL,
+                v TEXT NOT NULL
+              ) WITHOUT ROWID;
+            `);
+          }
           await db.execAsync(`
-            CREATE TABLE IF NOT EXISTS chat_messages (
-              id TEXT PRIMARY KEY NOT NULL,
-              peer_id TEXT NOT NULL,
-              sender TEXT NOT NULL,
-              body TEXT NOT NULL,
-              status TEXT NOT NULL DEFAULT 'delivered',
-              created_at INTEGER NOT NULL
-            ) WITHOUT ROWID;
-            CREATE INDEX IF NOT EXISTS idx_chat_peer_ts ON chat_messages(peer_id, created_at);
-            CREATE TABLE IF NOT EXISTS chat_meta (
-              k TEXT PRIMARY KEY NOT NULL,
-              v TEXT NOT NULL
-            ) WITHOUT ROWID;
-            PRAGMA user_version = 1;
+            DELETE FROM chat_messages WHERE peer_id IN ('demo-alex', 'peer-maya', 'peer-arun', 'peer-nora', 'peer-lucas');
+            PRAGMA user_version = 2;
           `);
         });
       }
@@ -194,16 +199,15 @@ export async function upgradeMessagesStatusInDb(
   }
 }
 
-export async function getPendingCloudOutbox(demoPeerId: string): Promise<ChatMsg[]> {
+export async function getPendingCloudOutbox(): Promise<ChatMsg[]> {
   try {
     const db = await openChatDb();
     const rows = await db.getAllAsync<RawSqliteMsgRow>(
       `SELECT id, peer_id, sender, body, status, created_at
        FROM chat_messages
-       WHERE sender = 'me' AND status = 'pending' AND peer_id != ?
+       WHERE sender = 'me' AND status = 'pending'
        ORDER BY created_at ASC
-       LIMIT 100`,
-      demoPeerId
+       LIMIT 100`
     );
     return rows.map((r) => ({
       id: r.id,

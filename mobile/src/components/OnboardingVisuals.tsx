@@ -403,17 +403,17 @@ export const BuddyDialogueSvg: React.FC<{ topic: string }> = ({ topic }) => (
   <Svg width="100%" height={184} viewBox="0 0 320 184">
     <Rect width="320" height="184" rx="22" fill="#F0FDF4" stroke="#BBF7D0" strokeWidth="1.5" />
     <Rect x="20" y="20" width="188" height="62" rx="15" fill="#FFFFFF" stroke="#D1E7D9" strokeWidth="1.5" />
-    <SvgText x="34" y="39" fontSize="9.5" fontWeight="800" fill="#15803D">ALEX · DEMO PARTNER</SvgText>
+    <SvgText x="34" y="39" fontSize="9.5" fontWeight="800" fill="#15803D">SAMIR · STUDY PARTNER</SvgText>
     <SvgText x="34" y="55" fontSize="10.5" fontWeight="700" fill="#0F291E">How is your day going?</SvgText>
-    <Rect x="34" y="62" width="144" height="14" rx="6" fill="#FEF3C7" />
-    <SvgText x="40" y="72" fontSize="8" fontWeight="700" fill="#92400E">Coach Tip in your language</SvgText>
+    <Rect x="34" y="62" width="144" height="14" rx="6" fill="#DCFCE7" />
+    <SvgText x="40" y="72" fontSize="8" fontWeight="700" fill="#15803D">Tap Listen anytime</SvgText>
 
     <Rect x="116" y="96" width="184" height="46" rx="15" fill="#16A34A" />
     <SvgText x="130" y="115" fontSize="9.5" fontWeight="800" fill="#DCFCE7">YOU · REPLY</SvgText>
     <SvgText x="130" y="131" fontSize="10.5" fontWeight="700" fill="#FFFFFF">Ready to chat about {topic}!</SvgText>
 
     <SvgText x="160" y="166" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#15803D">
-      REAL-TIME 1-ON-1 CHAT + DEMO COACH
+      REAL-TIME 1-ON-1 CHAT + AUDIO
     </SvgText>
   </Svg>
 );

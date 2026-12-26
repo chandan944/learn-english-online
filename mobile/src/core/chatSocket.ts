@@ -1,5 +1,5 @@
 import { AppState, type AppStateStatus } from 'react-native';
-import { DEMO_PEER_ID, type ChatMsg, type CloudSession } from '../data/social';
+import type { ChatMsg, CloudSession } from '../data/social';
 import {
   getPendingCloudOutbox,
   saveIncomingMessageIdempotent,
@@ -166,7 +166,6 @@ export class ChatSocketClient {
   }
 
   sendMessage(msg: ChatMsg): boolean {
-    if (msg.peerId === DEMO_PEER_ID) return false;
     const rawBody = msg.body.trim();
     if (!rawBody) return false;
     const truncated = rawBody.slice(0, MAX_CLIENT_BYTES);
@@ -239,7 +238,7 @@ export class ChatSocketClient {
 
   private async flushOutbox(): Promise<void> {
     if (!this.isOpen()) return;
-    const pendingRows = await getPendingCloudOutbox(DEMO_PEER_ID);
+    const pendingRows = await getPendingCloudOutbox();
     for (const m of pendingRows) {
       this.inFlight.set(m.id, { to: m.peerId, b: m.body.slice(0, MAX_CLIENT_BYTES), sentAt: Date.now() });
     }

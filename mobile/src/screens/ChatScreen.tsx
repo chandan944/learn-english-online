@@ -26,10 +26,8 @@ import {
   IconVolume,
 } from '../components/Icons';
 import { speakText, tapHaptic } from '../core/adapters';
-import { DEMO_PEER_ID, type ChatMsg, type PeerProfile } from '../data/social';
-import { useI18n } from '../i18n/I18nContext';
+import { type ChatMsg, type PeerProfile } from '../data/social';
 import {
-  getDemoCoachingTip,
   useSocialChatLocale,
   type SocialChatLocale,
 } from '../i18n/social.localized';
@@ -106,7 +104,6 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
 }) => {
   const soc = useSocialChatLocale();
   const insets = useSafeAreaInsets();
-  const { sourceLang, showNativeHints, speakNative } = useI18n();
   const [draft, setDraft] = useState('');
   const [search, setSearch] = useState('');
   const listRef = useRef<FlatList<TimelineRow> | null>(null);
@@ -192,11 +189,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     }
   };
 
-  const peerDisplayName = peer
-    ? peer.id === DEMO_PEER_ID
-      ? soc.demoPeerName
-      : peer.displayName
-    : '';
+  const peerDisplayName = peer ? peer.displayName : '';
 
   // ============================================================
   // 1-ON-1 CONVERSATION ROOM (Botanical Emerald Theme)
@@ -310,11 +303,6 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                   );
                 }
 
-                const coachTip =
-                  msg.peerId === DEMO_PEER_ID
-                    ? getDemoCoachingTip(msg.body, sourceLang, showNativeHints)
-                    : null;
-
                 return (
                   <View style={styles.incomingGroup}>
                     <View style={styles.avatarSlot}>
@@ -322,22 +310,6 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                     </View>
                     <View style={styles.bubblePeer}>
                       <Text style={styles.bubblePeerText}>{msg.body}</Text>
-                      {coachTip ? (
-                        <View style={styles.coachTipBox}>
-                          <Text style={styles.coachTipText}>{coachTip}</Text>
-                          <Pressable
-                            onPress={() => {
-                              tapHaptic('light');
-                              speakNative(coachTip);
-                            }}
-                            style={styles.coachTipBtn}
-                            hitSlop={6}
-                          >
-                            <IconVolume size={11} color={COLORS.emeraldBtnEdge} />
-                            <Text style={styles.coachTipBtnText}>{soc.hearTipBtn}</Text>
-                          </Pressable>
-                        </View>
-                      ) : null}
                       <View style={styles.peerFooter}>
                         <Text style={styles.peerTime}>{formatClock(msg.createdAt)}</Text>
                         <Pressable
@@ -481,10 +453,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                   contentContainerStyle={{ gap: 14, paddingRight: 6 }}
                 >
                   {friends.map((p) => {
-                    const isDemo = p.id === DEMO_PEER_ID;
-                    const labelName = isDemo
-                      ? soc.demoPeerName.split(' ')[0]
-                      : p.displayName.split(' ')[0];
+                    const labelName = p.displayName.split(' ')[0];
                     return (
                       <Pressable
                         key={`quick-${p.id}`}
@@ -499,7 +468,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                           <View
                             style={[
                               styles.onlineDotLarge,
-                              !isDemo && !p.isCloud && { backgroundColor: '#94A3B8' },
+                              !p.isCloud && { backgroundColor: '#94A3B8' },
                             ]}
                           />
                         </View>
@@ -558,8 +527,6 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         renderItem={({ item: p }) => {
           const last = lastMsgByPeer.get(p.id);
           const count = unread[p.id] || 0;
-          const isDemo = p.id === DEMO_PEER_ID;
-          const threadTitle = isDemo ? soc.demoPeerName : p.displayName;
           return (
             <Pressable
               style={({ pressed }) => [
@@ -576,7 +543,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                 <View
                   style={[
                     styles.onlineDotLarge,
-                    !isDemo && !p.isCloud && { backgroundColor: '#94A3B8' },
+                    !p.isCloud && { backgroundColor: '#94A3B8' },
                   ]}
                 />
               </View>
@@ -584,13 +551,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                 <View style={styles.threadTopRow}>
                   <View style={styles.nameBadgeRow}>
                     <Text style={styles.threadName} numberOfLines={1}>
-                      {threadTitle}
+                      {p.displayName}
                     </Text>
-                    {isDemo ? (
-                      <View style={styles.demoTag}>
-                        <Text style={styles.demoTagText}>{soc.practiceTag}</Text>
-                      </View>
-                    ) : null}
                   </View>
                   {last ? (
                     <Text
@@ -715,15 +677,6 @@ const styles = StyleSheet.create({
   threadTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
   nameBadgeRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 },
   threadName: { fontSize: 15.5, lineHeight: 22, fontWeight: '700', color: COLORS.ink, flexShrink: 1 },
-  demoTag: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.foundationsSoft,
-    borderWidth: 1,
-    borderColor: COLORS.foundationsBorder,
-  },
-  demoTagText: { fontSize: 10, fontWeight: '700', color: COLORS.emeraldBtnEdge },
   stampText: { fontSize: 11.5, color: COLORS.inkMuted },
   threadBottomRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   threadPreview: { flex: 1, fontSize: 13, lineHeight: 19, color: COLORS.inkSecondary },
@@ -844,28 +797,6 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   bubblePeerText: { fontSize: 15, color: COLORS.ink, lineHeight: 21 },
-  coachTipBox: {
-    marginTop: 2,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    borderRadius: RADIUS.md,
-    backgroundColor: COLORS.goldSoft,
-    borderWidth: 1,
-    borderColor: COLORS.goldBorder,
-    gap: 4,
-  },
-  coachTipText: { fontSize: 12.5, lineHeight: 19, color: COLORS.ink, fontWeight: '500' },
-  coachTipBtn: {
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: RADIUS.pill,
-    backgroundColor: '#FFFFFF',
-  },
-  coachTipBtnText: { fontSize: 10.5, fontWeight: '700', color: COLORS.emeraldBtnEdge },
   peerFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   peerTime: { fontSize: 10.5, color: COLORS.inkMuted },
   hearChip: {

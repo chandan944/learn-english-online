@@ -51,10 +51,6 @@ import {
 } from './src/core/cloudSync';
 import { LIBRARY_BOOKS } from './src/data/books';
 import {
-  DEMO_PEER_ID,
-  ensureDemoPeer,
-  generateDemoReply,
-  INITIAL_DEMO_MESSAGE,
   INITIAL_SOCIAL,
   LEGACY_BOT_IDS,
   type CloudSession,
@@ -157,9 +153,6 @@ export default function App() {
   const activeChatRef = useRef<string | null>(null);
   const cloudSessionRef = useRef<CloudSession | null>(null);
   const openChatRef = useRef<(peerId: string | null, prompt?: string) => void>(() => {});
-  const demoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const demoTurnRef = useRef(0);
-  const [typingPeerId, setTypingPeerId] = useState<string | null>(null);
   const sqliteReadyRef = useRef(false);
   const socketRef = useRef<ChatSocketClient | null>(null);
   const [v2Fallback, setV2Fallback] = useState(false);
@@ -167,7 +160,6 @@ export default function App() {
 
   useEffect(() => {
     return () => {
-      if (demoTimerRef.current) clearTimeout(demoTimerRef.current);
       socketRef.current?.stop();
     };
   }, []);
@@ -201,7 +193,7 @@ export default function App() {
           }
         }
       }
-      const mergedPeers = remotePeers ? ensureDemoPeer(remotePeers) : prev.peers;
+      const mergedPeers = remotePeers ?? prev.peers;
       const samePeers = !remotePeers || peersEqual(prev.peers, mergedPeers);
       const needsFriendRefresh =
         !remotePeers &&
@@ -278,11 +270,8 @@ export default function App() {
         loadJson<boolean>(ONBOARDED_KEY, false),
       ]);
       setCompleted(c);
-      const cleanPeersRaw = s.peers.filter((p) => !LEGACY_BOT_IDS.has(p.id));
-      const cleanPeers = ensureDemoPeer(cleanPeersRaw);
-      const cleanMsgsRaw = s.messages.filter((m) => !LEGACY_BOT_IDS.has(m.peerId));
-      const hasDemoMsg = cleanMsgsRaw.some((m) => m.peerId === DEMO_PEER_ID);
-      const cleanMsgs = hasDemoMsg ? cleanMsgsRaw : [INITIAL_DEMO_MESSAGE, ...cleanMsgsRaw];
+      const cleanPeers = s.peers.filter((p) => !LEGACY_BOT_IDS.has(p.id));
+      const cleanMsgs = s.messages.filter((m) => !LEGACY_BOT_IDS.has(m.peerId));
       const cleanUnread: Record<string, number> = {};
       let unreadDirty = false;
       for (const [k, v] of Object.entries(s.unread || {})) {
@@ -299,10 +288,7 @@ export default function App() {
       sqliteReadyRef.current = sqliteOk;
       let resolvedMsgs = cleanMsgs;
       if (sqliteOk) {
-        const dbMsgs = await loadMessagesFromDb();
-        resolvedMsgs = dbMsgs.some((m) => m.peerId === DEMO_PEER_ID)
-          ? dbMsgs
-          : [INITIAL_DEMO_MESSAGE, ...dbMsgs];
+        resolvedMsgs = await loadMessagesFromDb();
       }
 
       const nextSocial: SocialData = {
@@ -336,7 +322,7 @@ export default function App() {
   }, []);
 
   const flushPendingViaHttp = async (session: CloudSession) => {
-    const outbox = await getPendingCloudOutbox(DEMO_PEER_ID);
+    const outbox = await getPendingCloudOutbox();
     let activeSession = session;
     for (const msg of outbox) {
       try {
@@ -526,7 +512,7 @@ export default function App() {
       void saveJson(SOCIAL_KEY, stored);
       return next;
     });
-    if (cloudSession?.edgeUrl && peerId !== DEMO_PEER_ID) {
+    if (cloudSession?.edgeUrl) {
       const action =
         relation === 'outgoing'
           ? 'request'
@@ -676,14 +662,13 @@ export default function App() {
     const now = Date.now();
     const msgId = `m-${now}-${Math.random().toString(36).slice(2, 6)}`;
     const today = new Date().toISOString().slice(0, 10);
-    const isDemoMsg = peerId === DEMO_PEER_ID;
     const outMsg: SocialData['messages'][number] = {
       id: msgId,
       peerId,
       sender: 'me',
       body,
       createdAt: now,
-      status: isDemoMsg ? 'delivered' : 'pending',
+      status: 'pending',
     };
     if (sqliteReadyRef.current) {
       void saveOutgoingMessageLocal(outMsg);
@@ -707,43 +692,6 @@ export default function App() {
       void saveJson(SOCIAL_KEY, stored);
       return updated;
     });
-
-    if (isDemoMsg) {
-      const replyText = generateDemoReply(body, demoTurnRef.current);
-      demoTurnRef.current += 1;
-      setTypingPeerId(DEMO_PEER_ID);
-      if (demoTimerRef.current) clearTimeout(demoTimerRef.current);
-      demoTimerRef.current = setTimeout(() => {
-        const replyAt = Date.now();
-        setTypingPeerId((curr) => (curr === DEMO_PEER_ID ? null : curr));
-        const replyMsg = {
-          id: `m-demo-${replyAt}`,
-          peerId: DEMO_PEER_ID,
-          sender: 'peer' as const,
-          body: replyText,
-          createdAt: replyAt,
-          status: 'delivered' as const,
-        };
-        if (sqliteReadyRef.current) {
-          void saveIncomingMessageIdempotent(replyMsg);
-        }
-        setSocial((prev) => {
-          const nextUnread =
-            activeChatRef.current === DEMO_PEER_ID
-              ? prev.unread
-              : { ...prev.unread, [DEMO_PEER_ID]: (prev.unread[DEMO_PEER_ID] ?? 0) + 1 };
-          const updated: SocialData = {
-            ...prev,
-            messages: [...prev.messages, replyMsg],
-            unread: nextUnread,
-          };
-          const stored: SocialData = sqliteReadyRef.current ? { ...updated, messages: [] } : updated;
-          void saveJson(SOCIAL_KEY, stored);
-          return updated;
-        });
-      }, 620);
-      return;
-    }
 
     if (cloudSession?.edgeUrl && chatV2Active && socketRef.current) {
       socketRef.current.sendMessage(outMsg);
@@ -836,22 +784,18 @@ export default function App() {
     };
   } else if (tab === 'chat' && chatPeerId) {
     const peer = social.peers.find((p) => p.id === chatPeerId);
-    const isDemo = peer?.id === DEMO_PEER_ID;
-    const peerTitle = isDemo ? socialLoc.demoPeerName : peer ? peer.displayName : socialLoc.chatFallbackTitle;
+    const peerTitle = peer ? peer.displayName : socialLoc.chatFallbackTitle;
     subHeader = {
       title: peerTitle,
-      subtitle:
-        typingPeerId === chatPeerId
-          ? socialLoc.typingStatus
-          : peer
-          ? isDemo || peer.isCloud
-            ? `${socialLoc.onlineStatus} · ${peer.handle}`
-            : peer.handle
-          : undefined,
+      subtitle: peer
+        ? peer.isCloud
+          ? `${socialLoc.onlineStatus} · ${peer.handle}`
+          : peer.handle
+        : undefined,
       avatarId: peer?.avatarId,
-      online: Boolean(isDemo || peer?.isCloud),
+      online: Boolean(peer?.isCloud),
       onBack: () => setChatPeerId(null),
-      canRefresh: Boolean(cloudSession?.edgeUrl && !isDemo),
+      canRefresh: Boolean(cloudSession?.edgeUrl),
     };
   } else if (tab === 'books' && openBookId) {
     if (bookSub) {
@@ -1158,7 +1102,6 @@ export default function App() {
               unread={social.unread}
               activePeerId={chatPeerId}
               activePrompt={chatPrompt}
-              isPeerTyping={typingPeerId === chatPeerId}
               cloudActive={Boolean(cloudSession?.edgeUrl)}
               onSyncNow={() => {
                 if (v2Fallback && isChatV2Enabled()) {

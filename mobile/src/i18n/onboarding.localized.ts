@@ -158,7 +158,7 @@ export const EN_ONBOARDING: OnboardingLocale = {
   gramTitle: 'Snap the missing word.',
   gramSub: 'No dense rules—just color blocks that click into place.',
   chatTitle: 'Chat 1-on-1 with learners.',
-  chatSub: 'Practice live with real friends or Alex with instant bilingual tips.',
+  chatSub: 'Add real learners and practice English messages together live.',
   chatTopics: [
     { key: 'Cafe', label: 'Cafe' },
     { key: 'Travel', label: 'Travel' },
@@ -271,7 +271,7 @@ export const HI_ONBOARDING: OnboardingLocale = {
   gramTitle: 'सही शब्द चुनकर वाक्य पूरा करें।',
   gramSub: 'भारी नियम नहीं—रंगीन ब्लॉक अपने आप जुड़ते हैं।',
   chatTitle: 'दोस्तों के साथ 1-ऑन-1 चैट करें।',
-  chatSub: 'असली सीखने वालों या Alex से तुरंत हिन्दी टिप्स के साथ अभ्यास करें।',
+  chatSub: 'असली सीखने वालों को जोड़ें और साथ में अंग्रेज़ी बातचीत का अभ्यास करें।',
   chatTopics: [
     { key: 'Cafe', label: 'कैफ़े' },
     { key: 'Travel', label: 'यात्रा' },
@@ -384,7 +384,7 @@ export const DE_ONBOARDING: OnboardingLocale = {
   gramTitle: 'Ergänze das fehlende Wort.',
   gramSub: 'Keine trockene Theorie—farbige Blöcke rasten intuitiv ein.',
   chatTitle: '1-zu-1-Chat mit Lernpartnern.',
-  chatSub: 'Schreibe direkt mit Freunden oder Alex inklusive deutscher Lerntipps.',
+  chatSub: 'Verbinde dich mit anderen Lernenden und übt direkt auf Englisch.',
   chatTopics: [
     { key: 'Cafe', label: 'Café' },
     { key: 'Travel', label: 'Reise' },

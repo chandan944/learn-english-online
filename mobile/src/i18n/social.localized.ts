@@ -8,15 +8,10 @@ export interface ChatQuickStarter {
 }
 
 export interface SocialChatLocale {
-  demoPeerName: string;
-  demoPeerFocus: string;
-  practiceTag: string;
   typingStatus: string;
   onlineStatus: string;
   chatFallbackTitle: string;
   listenBtn: string;
-  hearTipBtn: string;
-  coachTipPrefix: string;
   todayLabel: string;
   yesterdayLabel: string;
   monthsShort: [string, string, string, string, string, string, string, string, string, string, string, string];
@@ -42,15 +37,10 @@ export interface SocialChatLocale {
 }
 
 export const EN_SOCIAL_CHAT: SocialChatLocale = {
-  demoPeerName: 'Alex Morgan (Demo)',
-  demoPeerFocus: 'Practice buddy · Replies right away',
-  practiceTag: 'Practice',
   typingStatus: 'Typing...',
   onlineStatus: 'Online',
   chatFallbackTitle: 'Chat',
   listenBtn: 'Listen',
-  hearTipBtn: 'Tip',
-  coachTipPrefix: 'Coach tip:',
   todayLabel: 'Today',
   yesterdayLabel: 'Yesterday',
   monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
@@ -82,15 +72,10 @@ export const EN_SOCIAL_CHAT: SocialChatLocale = {
 };
 
 export const HI_SOCIAL_CHAT: SocialChatLocale = {
-  demoPeerName: 'Alex Morgan (डेमो साथी)',
-  demoPeerFocus: 'अभ्यास साथी · तुरंत जवाब देते हैं',
-  practiceTag: 'अभ्यास',
   typingStatus: 'लिख रहे हैं...',
   onlineStatus: 'ऑनलाइन',
   chatFallbackTitle: 'चैट',
   listenBtn: 'सुनें',
-  hearTipBtn: 'टिप सुनें',
-  coachTipPrefix: 'अभ्यास टिप:',
   todayLabel: 'आज',
   yesterdayLabel: 'कल',
   monthsShort: ['जन', 'फ़र', 'मार्च', 'अप्रै', 'मई', 'जून', 'जुल', 'अग', 'सित', 'अक्टू', 'नव', 'दिस'],
@@ -122,15 +107,10 @@ export const HI_SOCIAL_CHAT: SocialChatLocale = {
 };
 
 export const DE_SOCIAL_CHAT: SocialChatLocale = {
-  demoPeerName: 'Alex Morgan (Demo)',
-  demoPeerFocus: 'Übungspartner · Antwortet sofort',
-  practiceTag: 'Übung',
   typingStatus: 'Schreibt...',
   onlineStatus: 'Online',
   chatFallbackTitle: 'Chat',
   listenBtn: 'Anhören',
-  hearTipBtn: 'Tipp',
-  coachTipPrefix: 'Lerntipp:',
   todayLabel: 'Heute',
   yesterdayLabel: 'Gestern',
   monthsShort: ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'],
@@ -174,92 +154,6 @@ export function resolveSocialChatLocale(lang: SourceLanguage): SocialChatLocale 
 export function useSocialChatLocale(): SocialChatLocale {
   const { sourceLang } = useI18n();
   return resolveSocialChatLocale(sourceLang);
-}
-
-const DEMO_COACHING_RULES: Array<{
-  match: RegExp;
-  hi: string;
-  de: string;
-}> = [
-  {
-    match: /demo chat friend/i,
-    hi: 'जवाब देने के लिए नीचे "Hi कहें" टैप करें या अपना छोटा अंग्रेज़ी वाक्य लिखें!',
-    de: 'Tippe unten auf „Hallo sagen“ oder schreibe selbst einen kurzen Satz auf Englisch!',
-  },
-  {
-    match: /Nice to meet you/i,
-    hi: '"Nice to meet you" (आपसे मिलकर खुशी हुई) और "How is your day going?" रोज़मर्रा की बातचीत के आसान अभिवादन हैं।',
-    de: '„Nice to meet you“ und „How is your day going?“ sind freundliche englische Alltagsgrüße.',
-  },
-  {
-    match: /glad to hear that/i,
-    hi: 'उत्तर टिप: अंग्रेज़ी में "I am doing great" या "I am fine, thank you" दोनों विनम्र उत्तर हैं।',
-    de: 'Antwort-Tipp: Mit „I am doing great, thanks“ oder „I am good“ antwortest du ganz natürlich.',
-  },
-  {
-    match: /Sunny Cafe/i,
-    hi: 'कैफ़े अंग्रेज़ी: कुछ माँगते समय "I want..." की जगह विनम्र "I would like..." ("मुझे चाहिए...") बोलें।',
-    de: 'Café-Englisch: „I would like...“ (Ich hätte gern...) klingt deutlich höflicher als „I want...“.',
-  },
-  {
-    match: /one thing you did this morning/i,
-    hi: 'काल टिप: सुबह की बात भूतकाल (Past Simple) में बताएँ — जैसे "I drank tea" या "I walked outside".',
-    de: 'Zeitform-Tipp: Erzähle vom Morgen im Simple Past — z. B. „I drank coffee“ oder „I woke up early“.',
-  },
-  {
-    match: /family|pet/i,
-    hi: 'परिवार टिप: रिश्तों या पालतू पशुओं के लिए "I have a dog / two sisters" बोलें (न कि "I am having")।',
-    de: 'Familie-Tipp: Für Besitz oder Familie immer „I have...“ verwenden — nie die Verlaufsform „I am having“!',
-  },
-  {
-    match: /sunny|weather|trip|travel/i,
-    hi: 'मौसम टिप: मौसम हमेशा "It is..." से शुरू करें — जैसे "It is sunny" या "It is raining today".',
-    de: 'Wetter-Tipp: Auf Englisch sagt man „It is sunny / cold“, wörtlich „Es ist sonnig“.',
-  },
-  {
-    match: /reading|music|hobbies|weekends/i,
-    hi: 'शौक़ टिप: "enjoy" के बाद क्रिया में हमेशा -ing जोड़ें — जैसे "I enjoy reading" या "I enjoy cooking".',
-    de: 'Hobby-Tipp: Nach „enjoy“ steht im Englischen immer die -ing-Form („I enjoy reading“), kein „to“!',
-  },
-  {
-    match: /You are welcome/i,
-    hi: 'शिष्टता टिप: धन्यवाद के जवाब में "You are welcome" ("आपका स्वागत है") बोलना सबसे स्वाभाविक है।',
-    de: 'Höflichkeits-Tipp: Auf „Thank you“ antwortet man klassisch mit „You are welcome!“ (Gern geschehen!).',
-  },
-  {
-    match: /Great question!/i,
-    hi: 'प्रश्न क्रम: सवाल पूछते समय सहायक क्रिया ("Do / Are / What") हमेशा कर्ता से पहले रखें।',
-    de: 'Fragebau: Bei Fragen steht „do / does / is“ oder das Fragewort direkt vor dem Subjekt.',
-  },
-  {
-    match: /favorite food or drink/i,
-    hi: 'बातचीत आगे बढ़ाएँ: कहें "My favorite food is..." ("मेरा पसंदीदा खाना ... है")।',
-    de: 'Satzstarter für dich: Antworte einfach mit „My favorite food/drink is...“.',
-  },
-  {
-    match: /practicing English from today/i,
-    hi: 'स्थान टिप: अपने देश या शहर का नाम बताने के लिए `from` लगाएँ — जैसे "I am writing from India".',
-    de: 'Ortsangabe: Nutze „from“ für deine Herkunft oder deinen Ort — z. B. „I am in Germany“ / „from Berlin“.',
-  },
-  {
-    match: /Try using "because"/i,
-    hi: 'कारण जोड़ना: कारण बताने के लिए "because" ("क्योंकि") लगाकर दो छोटे वाक्य जोड़ें।',
-    de: 'Satzbau-Tipp: Verbinde zwei Ideen mit „because“ — im Englischen bleibt die Wortstellung dabei SVO.',
-  },
-];
-
-export function getDemoCoachingTip(
-  messageBody: string,
-  lang: SourceLanguage,
-  showNativeHints: boolean
-): string | null {
-  if (lang === 'en' || !showNativeHints) return null;
-  for (const rule of DEMO_COACHING_RULES) {
-    if (rule.match.test(messageBody)) {
-      return lang === 'hi' ? rule.hi : rule.de;
-    }
-  }
-  return null;
 }
 
 export interface FriendsLocale {
