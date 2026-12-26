@@ -2,6 +2,7 @@
   "expo": {
     "name": "Learn English online",
     "slug": "learn-english-online",
+    "scheme": "learnenglishonline",
     "version": "0.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -33,7 +34,9 @@
           "color": "#10B981",
           "defaultChannel": "chat-messages"
         }
-      ]
+      ],
+      "expo-web-browser",
+      "@react-native-google-signin/google-signin"
     ]
   }
 }

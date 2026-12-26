@@ -11,7 +11,8 @@ export const DEFAULT_EDGE_URL =
   process.env.EXPO_PUBLIC_EDGE_URL ?? '';
 
 export const DEFAULT_GOOGLE_CLIENT_ID =
-  process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID ?? '';
+  process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID ||
+  '25398261669-8fbdbp0dssk1sdmps9oub9u98f92g996.apps.googleusercontent.com';
 
 interface RawLearnerRow {
   id: string;
@@ -45,13 +46,19 @@ export const saveCloudSession = (session: CloudSession | null): Promise<void> =>
 
 const mapAuthError = (msg?: string): string => {
   if (!msg) return 'Sign-in could not be completed right now.';
-  if (msg.includes('EMAIL_EXISTS')) return 'That email is already registered. Try Sign In.';
+  if (msg.includes('EMAIL_EXISTS')) return 'That email is already registered. Switch to Sign In or reset your password.';
+  if (msg.includes('INVALID_EMAIL')) return 'Please enter a valid email address.';
   if (msg.includes('INVALID_LOGIN_CREDENTIALS') || msg.includes('INVALID_PASSWORD') || msg.includes('EMAIL_NOT_FOUND')) {
     return 'Incorrect email or password.';
   }
-  if (msg.includes('WEAK_PASSWORD')) return 'Password must be at least 6 characters.';
+  if (msg.includes('USER_DISABLED')) return 'This account has been disabled.';
+  if (msg.includes('TOO_MANY_ATTEMPTS_TRY_LATER')) {
+    return 'Too many attempts. Please wait a few minutes before trying again.';
+  }
+  if (msg.includes('WEAK_PASSWORD')) return 'Password is too weak. Use 8+ characters with a letter and a number.';
+  if (msg.includes('INVALID_IDP_RESPONSE')) return 'Google sign-in token expired or was rejected. Please try again.';
   if (msg.includes('OPERATION_NOT_ALLOWED') || msg.includes('ADMIN_ONLY_OPERATION')) {
-    return 'Cloud sign-in is unavailable right now. Continue as Guest to start immediately.';
+    return 'This sign-in provider is not enabled in Firebase Console yet. Use Email or Guest below.';
   }
   if (msg.includes('API_KEY_INVALID')) return 'Cloud sign-in service is not configured yet.';
   return msg.replace(/_/g, ' ');
@@ -63,6 +70,7 @@ export const authenticateFirebase = async (params: {
   edgeUrl?: string;
   email?: string;
   password?: string;
+  displayName?: string;
 }): Promise<CloudSession> => {
   const apiKey = (params.apiKey ?? '').trim() || DEFAULT_FIREBASE_API_KEY;
   const edgeUrl = normalizeEdgeUrl((params.edgeUrl ?? '').trim() || DEFAULT_EDGE_URL);
@@ -103,9 +111,23 @@ export const authenticateFirebase = async (params: {
   }
 
   const ttlMs = (Number(data.expiresIn) || 3600) * 1000;
+  const cleanDisplayName = params.displayName?.trim();
+  if (params.mode === 'signup' && cleanDisplayName) {
+    void fetch(`https://identitytoolkit.googleapis.com/v1/accounts:update?key=${apiKey}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        idToken: data.idToken,
+        displayName: cleanDisplayName.slice(0, 40),
+        returnSecureToken: false,
+      }),
+    }).catch(() => {});
+  }
+
   return {
     uid: data.localId,
     email: data.email ?? null,
+    displayName: cleanDisplayName ?? null,
     isAnonymous: params.mode === 'anonymous',
     idToken: data.idToken,
     refreshToken: data.refreshToken ?? '',
@@ -114,6 +136,32 @@ export const authenticateFirebase = async (params: {
     firebaseApiKey: apiKey,
     lastSyncedAt: 0,
   };
+};
+
+export const sendPasswordResetEmail = async (email: string): Promise<void> => {
+  const apiKey = DEFAULT_FIREBASE_API_KEY;
+  if (!apiKey) {
+    throw new Error('Cloud password reset is unavailable offline.');
+  }
+  const cleanEmail = email.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    throw new Error('Enter a valid email address first.');
+  }
+  const res = await fetch(
+    `https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${apiKey}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        requestType: 'PASSWORD_RESET',
+        email: cleanEmail,
+      }),
+    }
+  );
+  const data = (await res.json()) as { email?: string; error?: { message?: string } };
+  if (!res.ok) {
+    throw new Error(mapAuthError(data.error?.message));
+  }
 };
 
 export const signInWithGoogleIdToken = async (
@@ -139,6 +187,8 @@ export const signInWithGoogleIdToken = async (
   const data = (await res.json()) as {
     localId?: string;
     email?: string;
+    displayName?: string;
+    fullName?: string;
     idToken?: string;
     refreshToken?: string;
     expiresIn?: string;
@@ -151,6 +201,7 @@ export const signInWithGoogleIdToken = async (
   return {
     uid: data.localId,
     email: data.email ?? null,
+    displayName: data.displayName || data.fullName || null,
     isAnonymous: false,
     idToken: data.idToken,
     refreshToken: data.refreshToken ?? '',

@@ -46,6 +46,7 @@ import {
   searchCloudDirectory,
   sendCloudChat,
   sendCloudFriendAction,
+  signInWithGoogleIdToken,
   syncCloudAll,
 } from './src/core/cloudSync';
 import { LIBRARY_BOOKS } from './src/data/books';
@@ -68,7 +69,7 @@ import { GameHubScreen, getGameTitle } from './src/screens/GameHubScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { getKidsTitle, KidsScreen, type KidsView } from './src/screens/KidsScreen';
 import { LibraryScreen } from './src/screens/LibraryScreen';
-import { OnboardingScreen } from './src/screens/OnboardingScreen';
+import { ONBOARDING_AUTH_STEP, OnboardingScreen } from './src/screens/OnboardingScreen';
 import { PathScreen } from './src/screens/PathScreen';
 import { VocabsScreen, type VocabView } from './src/screens/VocabsScreen';
 import { getUiBundle, I18nProvider } from './src/i18n/I18nContext';
@@ -572,7 +573,12 @@ export default function App() {
     profilePatch: MyProfile
   ): Promise<string | null> => {
     try {
-      const session = await authenticateFirebase({ mode, email, password });
+      const session = await authenticateFirebase({
+        mode,
+        email,
+        password,
+        displayName: mode === 'signup' ? profilePatch.displayName : undefined,
+      });
       await saveCloudSession(session);
       setCloudSession(session);
       const nextSocial: SocialData = { ...social, profile: profilePatch };
@@ -581,6 +587,38 @@ export default function App() {
       void saveJson(ONBOARDED_KEY, true);
       if (session.edgeUrl) {
         void runCloudSync(session, profilePatch, completed);
+      }
+      setOnboardingStep(null);
+      return null;
+    } catch (e) {
+      const fallback = resolveFriendsLocale(profilePatch.sourceLang ?? 'en').unableSignIn;
+      return e instanceof Error ? e.message : fallback;
+    }
+  };
+
+  const completeGoogleOnboarding = async (
+    googleIdToken: string,
+    profilePatch: MyProfile,
+    suggestedName?: string | null
+  ): Promise<string | null> => {
+    try {
+      const session = await signInWithGoogleIdToken(googleIdToken);
+      const resolvedName =
+        profilePatch.displayName && profilePatch.displayName !== 'Learner'
+          ? profilePatch.displayName
+          : suggestedName?.trim() || session.displayName || profilePatch.displayName;
+      const finalProfile: MyProfile = {
+        ...profilePatch,
+        displayName: resolvedName,
+      };
+      await saveCloudSession(session);
+      setCloudSession(session);
+      const nextSocial: SocialData = { ...social, profile: finalProfile };
+      persistSocial(nextSocial);
+      setHasOnboarded(true);
+      void saveJson(ONBOARDED_KEY, true);
+      if (session.edgeUrl) {
+        void runCloudSync(session, finalProfile, completed);
       }
       setOnboardingStep(null);
       return null;
@@ -873,6 +911,7 @@ export default function App() {
             initialProfile={social.profile}
             onCompleteGuest={completeGuestOnboarding}
             onCompleteEmailAuth={completeEmailOnboarding}
+            onCompleteGoogleAuth={completeGoogleOnboarding}
             onCancel={hasOnboarded ? () => setOnboardingStep(null) : undefined}
           />
         </I18nProvider>
@@ -1105,7 +1144,7 @@ export default function App() {
               onSaveProfile={saveProfile}
               onRelationChange={changeRelation}
               onOpenChat={openChat}
-              onOpenAuthGate={() => setOnboardingStep(9)}
+              onOpenAuthGate={() => setOnboardingStep(ONBOARDING_AUTH_STEP)}
               onReplayTour={() => setOnboardingStep(0)}
               onSyncNow={() => { void runCloudSync(); }}
               onSignOut={signOutCloud}

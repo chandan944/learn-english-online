@@ -6,7 +6,7 @@
  *   so 4,000 DAU reconnects never hit Firebase Auth Spark's 3,000 DAU cap.
  */
 
-import { signEdgeSessionJwt, verifyRequestToken } from './auth';
+import { b64UrlToUint8, signEdgeSessionJwt, verifyRequestToken } from './auth';
 import { ChatHub } from './chatHub';
 import type { Env } from './types';
 
@@ -55,6 +55,55 @@ export default {
         origin,
         60
       );
+    }
+
+    // Google OAuth browser callback trampoline (relays id_token fragment back to native/Expo Go app scheme)
+    if (request.method === 'GET' && pathname === '/auth/google/callback') {
+      const stateRaw = url.searchParams.get('state') || '';
+      let targetReturn = '';
+      if (stateRaw) {
+        try {
+          const decoded = new TextDecoder().decode(b64UrlToUint8(stateRaw));
+          const parsed = JSON.parse(decoded) as { r?: unknown };
+          if (typeof parsed.r === 'string') {
+            targetReturn = parsed.r.trim();
+          }
+        } catch {
+          // ignore malformed state
+        }
+      }
+      const allowedScheme = /^(exp:\/\/|learnenglishonline:\/\/|http:\/\/localhost:\d+|http:\/\/127\.0\.0\.1:\d+)/i;
+      if (!targetReturn || !allowedScheme.test(targetReturn) || targetReturn.length > 300) {
+        return new Response('Invalid app redirect state.', {
+          status: 400,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+        });
+      }
+      const safeTargetJson = JSON.stringify(targetReturn);
+      const html = `<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signing in...</title>
+<style>body{font-family:system-ui,sans-serif;background:#F4FAF6;color:#0F291E;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px;text-align:center}.card{background:#fff;border:1px solid #D1E7D9;border-radius:20px;padding:24px;max-width:340px}a{display:inline-block;margin-top:14px;background:#16A34A;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:700}</style>
+</head><body>
+<div class="card"><h3>Returning to Learn English online...</h3><p>Tap below if the app does not reopen automatically.</p><a id="backBtn" href="#">Return to App</a></div>
+<script>
+(function(){
+  var base = ${safeTargetJson};
+  var frag = window.location.hash ? window.location.hash.slice(1) : '';
+  var qs = window.location.search ? window.location.search.slice(1) : '';
+  var parts = [frag, qs].filter(Boolean).join('&');
+  var dest = base + (parts ? (base.indexOf('#') >= 0 ? '&' : '#') + parts : '');
+  document.getElementById('backBtn').setAttribute('href', dest);
+  window.location.replace(dest);
+})();
+</script></body></html>`;
+      return new Response(html, {
+        status: 200,
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-store',
+        },
+      });
     }
 
     // Edge-cached Top 20 Leaderboard

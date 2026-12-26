@@ -41,6 +41,7 @@ export interface ChatMsg {
 export interface CloudSession {
   uid: string;
   email: string | null;
+  displayName?: string | null;
   isAnonymous: boolean;
   idToken: string;
   refreshToken: string;
