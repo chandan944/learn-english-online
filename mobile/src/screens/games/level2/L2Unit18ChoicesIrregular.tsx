@@ -46,7 +46,7 @@ export const L2Unit18ChoicesIrregular: React.FC<{ onFinish: () => void }> = ({ o
           {CHOICE_QS.map((c, i) => (
             <View key={c.q} style={styles.vCard}>
               <IllustratedWordSvg icon={c.icon} size={46} />
-              <View style={{ flex: 1, gap: 5 }}>
+              <View style={{ flex: 1, minWidth: 0, gap: 5 }}>
                 <Text style={styles.bold}>{c.q}</Text>
                 {sourceLang !== 'en' && showNativeHints ? (
                   <Text style={styles.clue}>{u18.choiceHints[i]}</Text>
@@ -54,7 +54,7 @@ export const L2Unit18ChoicesIrregular: React.FC<{ onFinish: () => void }> = ({ o
                 <View style={styles.row}>
                   {c.opts.map((opt) => (
                     <Pressable key={opt} style={[styles.btn, ans[i] === opt && (opt === c.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === c.ans ? 'success' : 'light'); }}>
-                      <Text style={styles.bold}>{opt}</Text>
+                      <Text style={styles.btnTxt}>{opt}</Text>
                     </Pressable>
                   ))}
                 </View>
@@ -71,7 +71,7 @@ export const L2Unit18ChoicesIrregular: React.FC<{ onFinish: () => void }> = ({ o
         <View style={{ gap: 10 }}>
           {IRREG.map((ir, irIdx) => (
             <Pressable key={ir.base} style={styles.irrCard} onPress={() => speakText(ir.ex)}>
-              <View style={{ flex: 1 }}>
+              <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={styles.bold}>{ir.base}  {'->'}  {ir.comp}  {'->'}  {ir.sup}</Text>
                 <Text style={ui.screenSub}>{u18.irregEx[irIdx] ?? ir.ex}</Text>
               </View>
@@ -82,7 +82,7 @@ export const L2Unit18ChoicesIrregular: React.FC<{ onFinish: () => void }> = ({ o
           <View style={styles.row}>
             {['gooder', 'better'].map((o) => (
               <Pressable key={o} style={[styles.btn, irrAns[0] === o && (o === 'better' ? styles.ok : styles.bad)]} onPress={() => { setIrrAns((p) => ({ ...p, [0]: o })); tapHaptic(o === 'better' ? 'success' : 'light'); }}>
-                <Text style={styles.bold}>{o}</Text>
+                <Text style={styles.btnTxt}>{o}</Text>
               </Pressable>
             ))}
           </View>
@@ -90,7 +90,7 @@ export const L2Unit18ChoicesIrregular: React.FC<{ onFinish: () => void }> = ({ o
           <View style={styles.row}>
             {['baddest', 'worst'].map((o) => (
               <Pressable key={o} style={[styles.btn, irrAns[1] === o && (o === 'worst' ? styles.ok : styles.bad)]} onPress={() => { setIrrAns((p) => ({ ...p, [1]: o })); tapHaptic(o === 'worst' ? 'success' : 'light'); }}>
-                <Text style={styles.bold}>{o}</Text>
+                <Text style={styles.btnTxt}>{o}</Text>
               </Pressable>
             ))}
           </View>
@@ -114,8 +114,9 @@ const styles = StyleSheet.create({
   clue: { fontSize: 11.5, fontWeight: '600', color: COLORS.town },
   vCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   irrCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 11, borderRadius: RADIUS.md, backgroundColor: COLORS.townSoft, borderWidth: 1, borderColor: COLORS.townBorder },
-  row: { flexDirection: 'row', gap: 8 },
-  btn: { flex: 1, height: 37, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  btn: { flex: 1, minWidth: 88, minHeight: 37, paddingHorizontal: 8, paddingVertical: 7, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  btnTxt: { fontSize: 13, fontWeight: '700', color: COLORS.ink, textAlign: 'center', flexShrink: 1 },
   ok: { borderColor: COLORS.town, backgroundColor: COLORS.townSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

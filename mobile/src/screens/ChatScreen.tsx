@@ -204,33 +204,35 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         <AmbientMintGlow height={150} />
         {activePrompt ? (
           <View style={styles.promptBanner}>
-            <View style={{ flex: 1, gap: 2 }}>
+            <View style={{ flex: 1, minWidth: 140, gap: 2 }}>
               <Text style={styles.promptKicker}>{soc.practicePhraseReady}</Text>
-              <Text style={styles.promptText} numberOfLines={2}>
+              <Text style={styles.promptText} numberOfLines={3}>
                 {`"${activePrompt}"`}
               </Text>
             </View>
-            <Pressable
-              style={[ui.btnPrimary, ui.btnSmall, { paddingHorizontal: 10 }]}
-              onPress={() => {
-                handleSendText(activePrompt);
-                onClearPrompt?.();
-              }}
-            >
-              <Text style={[ui.btnPrimaryText, { fontSize: 12 }]}>{soc.sendBtn}</Text>
-            </Pressable>
-            <Pressable
-              style={[ui.btnSecondary, ui.btnSmall, { paddingHorizontal: 9 }]}
-              onPress={() => {
-                setDraft(activePrompt);
-                onClearPrompt?.();
-              }}
-            >
-              <Text style={[ui.btnSecondaryText, { fontSize: 12 }]}>{soc.editBtn}</Text>
-            </Pressable>
-            <Pressable onPress={onClearPrompt} hitSlop={8}>
-              <IconClose size={16} color={COLORS.inkTertiary} />
-            </Pressable>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+              <Pressable
+                style={[ui.btnPrimary, ui.btnSmall, { paddingHorizontal: 10 }]}
+                onPress={() => {
+                  handleSendText(activePrompt);
+                  onClearPrompt?.();
+                }}
+              >
+                <Text style={[ui.btnPrimaryText, { fontSize: 12 }]}>{soc.sendBtn}</Text>
+              </Pressable>
+              <Pressable
+                style={[ui.btnSecondary, ui.btnSmall, { paddingHorizontal: 9 }]}
+                onPress={() => {
+                  setDraft(activePrompt);
+                  onClearPrompt?.();
+                }}
+              >
+                <Text style={[ui.btnSecondaryText, { fontSize: 12 }]}>{soc.editBtn}</Text>
+              </Pressable>
+              <Pressable onPress={onClearPrompt} hitSlop={8}>
+                <IconClose size={16} color={COLORS.inkTertiary} />
+              </Pressable>
+            </View>
           </View>
         ) : null}
 
@@ -472,7 +474,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                             ]}
                           />
                         </View>
-                        <Text style={styles.quickName} numberOfLines={1}>
+                        <Text style={styles.quickName} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
                           {labelName}
                         </Text>
                       </Pressable>
@@ -547,7 +549,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                   ]}
                 />
               </View>
-              <View style={{ flex: 1, gap: 3 }}>
+              <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
                 <View style={styles.threadTopRow}>
                   <View style={styles.nameBadgeRow}>
                     <Text style={styles.threadName} numberOfLines={1}>
@@ -598,12 +600,14 @@ const styles = StyleSheet.create({
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   searchBox: {
     flex: 1,
-    height: 44,
+    minWidth: 0,
+    minHeight: 44,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.elevated,
     borderWidth: 1,
     borderColor: COLORS.borderSubtle,
     paddingHorizontal: 14,
+    paddingVertical: 4,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -613,7 +617,7 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     elevation: 2,
   },
-  searchInput: { flex: 1, fontSize: 14, color: COLORS.ink },
+  searchInput: { flex: 1, minWidth: 0, fontSize: 14, color: COLORS.ink, paddingVertical: 0 },
   friendsQuickBtn: {
     width: 44,
     height: 44,
@@ -675,16 +679,18 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   threadTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
-  nameBadgeRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 },
+  nameBadgeRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, minWidth: 0 },
   threadName: { fontSize: 15.5, lineHeight: 22, fontWeight: '700', color: COLORS.ink, flexShrink: 1 },
-  stampText: { fontSize: 11.5, color: COLORS.inkMuted },
+  stampText: { fontSize: 11.5, color: COLORS.inkMuted, flexShrink: 0 },
   threadBottomRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  threadPreview: { flex: 1, fontSize: 13, lineHeight: 19, color: COLORS.inkSecondary },
+  threadPreview: { flex: 1, minWidth: 0, fontSize: 13, lineHeight: 19, color: COLORS.inkSecondary },
   unreadPill: {
     minWidth: 20,
-    height: 20,
+    minHeight: 20,
     borderRadius: 10,
     paddingHorizontal: 6,
+    paddingVertical: 2,
+    flexShrink: 0,
     backgroundColor: COLORS.emeraldBtn,
     alignItems: 'center',
     justifyContent: 'center',
@@ -730,8 +736,10 @@ const styles = StyleSheet.create({
   emptySub: { fontSize: 13, color: COLORS.inkSecondary, textAlign: 'center', lineHeight: 19 },
   promptBanner: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    gap: 10,
+    justifyContent: 'space-between',
+    gap: 8,
     marginHorizontal: 20,
     marginTop: 10,
     paddingHorizontal: 14,
@@ -781,6 +789,7 @@ const styles = StyleSheet.create({
   },
   avatarSlot: { width: 26, alignItems: 'center' },
   bubblePeer: {
+    flexShrink: 1,
     backgroundColor: COLORS.elevated,
     borderWidth: 1,
     borderColor: COLORS.borderSubtle,

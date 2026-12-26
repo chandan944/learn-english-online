@@ -126,7 +126,7 @@ export const Unit27House: React.FC<{ onFinish: () => void }> = ({ onFinish }) =>
                   onPress={() => { tapHaptic('light'); speakText(f.label); }}
                 >
                   <HomeItemSvg id={f.id} size={46} />
-                  <Text style={styles.tileLbl} numberOfLines={1}>{f.label}</Text>
+                  <Text style={styles.tileLbl} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{f.label}</Text>
                   {furnNative ? (
                     <Text style={[styles.tileLbl, { fontSize: 9, fontWeight: '500', color: COLORS.inkSecondary, lineHeight: 13 }]} numberOfLines={2}>
                       {furnNative}
@@ -197,12 +197,12 @@ const styles = StyleSheet.create({
   ukTag: { fontSize: 11.5, fontWeight: '600', color: COLORS.hobbies },
   infoBox: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.homeSoft, borderWidth: 1, borderColor: COLORS.homeBorder },
   grid4: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 3, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
-  tileLbl: { fontSize: 9.8, fontWeight: '600', color: COLORS.ink, textAlign: 'center' },
+  tile: { width: '22.5%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 3, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
+  tileLbl: { fontSize: 9.8, fontWeight: '600', color: COLORS.ink, textAlign: 'center', maxWidth: '100%' },
   quizBox: { padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.subtle, borderWidth: 1, borderColor: COLORS.borderSubtle, gap: 9 },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  qTile: { width: '48%', alignItems: 'center', gap: 4, paddingVertical: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault },
+  qTile: { width: '47.5%', alignItems: 'center', gap: 4, paddingVertical: 10, paddingHorizontal: 6, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault },
   ok: { borderColor: COLORS.home, backgroundColor: COLORS.homeSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

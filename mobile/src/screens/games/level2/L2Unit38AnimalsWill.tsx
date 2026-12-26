@@ -51,7 +51,7 @@ export const L2Unit38AnimalsWill: React.FC<{ onFinish: () => void }> = ({ onFini
         <View style={{ gap: 11 }}>
           <View style={styles.hero}>
             <AtlasSvg id={active.id} size={70} />
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.eyebrow}>{activeLoc.group.toUpperCase()}</Text>
               <Text style={styles.big}>{active.name}</Text>
               {sourceLang !== 'en' && showNativeHints ? (
@@ -69,9 +69,9 @@ export const L2Unit38AnimalsWill: React.FC<{ onFinish: () => void }> = ({ onFini
             {WILD_ANIMALS.map((a, aIdx) => (
               <Pressable key={a.id} style={[styles.tile, active.id === a.id && styles.ok]} onPress={() => { setActiveIdx(aIdx); tapHaptic('light'); speakText(a.name); }}>
                 <AtlasSvg id={a.id} size={46} />
-                <Text style={styles.tileLbl}>{a.name}</Text>
+                <Text style={styles.tileLbl} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{a.name}</Text>
                 {sourceLang !== 'en' && showNativeHints ? (
-                  <Text style={styles.tileNative} numberOfLines={1}>{u38.animals[aIdx].native}</Text>
+                  <Text style={styles.tileNative} numberOfLines={2}>{u38.animals[aIdx].native}</Text>
                 ) : null}
               </Pressable>
             ))}
@@ -93,7 +93,7 @@ export const L2Unit38AnimalsWill: React.FC<{ onFinish: () => void }> = ({ onFini
               <View style={styles.row}>
                 {w.opts.map((opt) => (
                   <Pressable key={opt} style={[styles.btn, ans[i] === opt && (opt === w.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === w.ans ? 'success' : 'light'); }}>
-                    <Text style={styles.bold}>{opt}</Text>
+                    <Text style={styles.btnTxt}>{opt}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -122,11 +122,12 @@ const styles = StyleSheet.create({
   clue: { fontSize: 11.5, fontWeight: '600', color: COLORS.routines },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.routinesSoft, borderWidth: 1, borderColor: COLORS.routinesBorder },
   grid4: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
-  tileLbl: { fontSize: 10, fontWeight: '600', color: COLORS.ink },
-  tileNative: { fontSize: 9, fontWeight: '600', color: COLORS.inkSecondary, textAlign: 'center' },
-  row: { flexDirection: 'row', gap: 8 },
-  btn: { flex: 1, height: 37, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  tile: { width: '22.5%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 3, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
+  tileLbl: { width: '100%', fontSize: 10, lineHeight: 14, fontWeight: '600', color: COLORS.ink, textAlign: 'center' },
+  tileNative: { width: '100%', fontSize: 9, lineHeight: 13, fontWeight: '600', color: COLORS.inkSecondary, textAlign: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  btn: { flex: 1, minWidth: 88, minHeight: 37, paddingHorizontal: 8, paddingVertical: 7, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  btnTxt: { fontSize: 13, fontWeight: '700', color: COLORS.ink, textAlign: 'center', flexShrink: 1 },
   ok: { borderColor: COLORS.routines, backgroundColor: COLORS.routinesSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

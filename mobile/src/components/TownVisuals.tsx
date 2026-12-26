@@ -291,8 +291,8 @@ export const DirectionsMapSvg: React.FC<{ route: 'cafe' | 'station' | 'hospital'
       <Rect x="18" y="46" width="284" height="24" fill="#E5E1D8" />
       <Rect x="18" y="108" width="284" height="24" fill="#E5E1D8" />
       {/* Buildings */}
-      <Rect x="72" y="18" width="48" height="24" rx="5" fill="#BE123C" />
-      <SvgText x="96" y="34" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#FFFFFF">HOSPITAL</SvgText>
+      <Rect x="64" y="18" width="64" height="24" rx="5" fill="#BE123C" />
+      <SvgText x="96" y="33.5" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="#FFFFFF">HOSPITAL</SvgText>
 
       <Rect x="226" y="18" width="60" height="24" rx="5" fill="#C2410C" />
       <SvgText x="256" y="34" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#FFFFFF">STATION</SvgText>
@@ -307,7 +307,7 @@ export const DirectionsMapSvg: React.FC<{ route: 'cafe' | 'station' | 'hospital'
       <Path d={pathD} stroke="#6D28D9" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       {/* Start Pin */}
       <Circle cx="185" cy="154" r="7" fill="#6D28D9" stroke="#FFFFFF" strokeWidth="2.5" />
-      <SvgText x="224" y="158" fontSize="9.5" fontWeight="800" fill="#6D28D9">YOU ARE HERE</SvgText>
+      <SvgText x="202" y="157.5" fontSize="9" fontWeight="800" fill="#6D28D9">YOU ARE HERE</SvgText>
     </Svg>
   );
 };
@@ -326,7 +326,7 @@ export const Unit20SceneBanner: React.FC<{ height?: number }> = ({ height = 148 
 );
 
 export const Unit21SceneBanner: React.FC<{ height?: number }> = ({ height = 148 }) => (
-  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid slice">
+  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid meet">
     <Rect width="384" height="148" fill="#E7F4F2" />
     <Rect x="28" y="38" width="144" height="72" rx="14" fill="#FFFFFF" stroke="#0F766E" strokeWidth="2.2" />
     <SvgText x="100" y="68" textAnchor="middle" fontSize="13" fontWeight="700" fill="#0F766E">1 HOSPITAL</SvgText>
@@ -338,7 +338,7 @@ export const Unit21SceneBanner: React.FC<{ height?: number }> = ({ height = 148 
 );
 
 export const Unit22SceneBanner: React.FC<{ height?: number }> = ({ height = 148 }) => (
-  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid slice">
+  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid meet">
     <Rect width="384" height="148" fill="#F2EDFD" />
     <Rect x="34" y="42" width="140" height="64" rx="14" fill="#FFFFFF" stroke="#6D28D9" strokeWidth="2.2" />
     <SvgText x="104" y="70" textAnchor="middle" fontSize="11" fontWeight="700" fill="#736F65">GENERAL</SvgText>
@@ -361,7 +361,7 @@ export const Unit23SceneBanner: React.FC<{ height?: number }> = ({ height = 148 
 );
 
 export const Unit24SceneBanner: React.FC<{ height?: number }> = ({ height = 148 }) => (
-  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid slice">
+  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid meet">
     <Rect width="384" height="148" fill="#FCF0E9" />
     <Rect x="32" y="42" width="136" height="64" rx="14" fill="#0F766E" />
     <SvgText x="100" y="70" textAnchor="middle" fontSize="11" fontWeight="700" fill="#E7F4F2">ADD IDEAS</SvgText>
@@ -383,7 +383,7 @@ export const Unit25SceneBanner: React.FC<{ height?: number }> = ({ height = 148 
 );
 
 export const Unit26SceneBanner: React.FC<{ height?: number }> = ({ height = 148 }) => (
-  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid slice">
+  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid meet">
     <Rect width="384" height="148" fill="#F2EDFD" />
     <Rect x="24" y="44" width="118" height="60" rx="12" fill="#FFFFFF" stroke="#6D28D9" strokeWidth="2" />
     <SvgText x="83" y="78" textAnchor="middle" fontSize="13" fontWeight="700" fill="#171714">RESULT</SvgText>

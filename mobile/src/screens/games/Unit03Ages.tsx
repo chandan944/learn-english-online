@@ -151,7 +151,7 @@ export const Unit03Ages: React.FC<{ banner?: ImageSourcePropType; onFinish: () =
                   }}
                 >
                   <Text style={styles.numVal}>{n}</Text>
-                  <Text style={styles.numWord} numberOfLines={1}>{w}</Text>
+                  <Text style={styles.numWord} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{w}</Text>
                 </Pressable>
               ))}
             </View>
@@ -296,9 +296,9 @@ const styles = StyleSheet.create({
   heading: { fontSize: 16.5, fontWeight: '700', color: COLORS.ink },
   row: { flexDirection: 'row', gap: 7 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  stepBtn: { flex: 1, height: 42, borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.borderDefault, backgroundColor: COLORS.elevated, alignItems: 'center', justifyContent: 'center' },
+  stepBtn: { flex: 1, minHeight: 42, paddingHorizontal: 8, paddingVertical: 6, borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.borderDefault, backgroundColor: COLORS.elevated, alignItems: 'center', justifyContent: 'center' },
   stepText: { fontSize: 14, fontWeight: '700', color: COLORS.ink },
-  pillBtn: { flex: 1, height: 42, borderRadius: RADIUS.md, borderWidth: 1.5, borderColor: COLORS.borderDefault, backgroundColor: COLORS.elevated, alignItems: 'center', justifyContent: 'center' },
+  pillBtn: { flex: 1, minHeight: 42, paddingHorizontal: 8, paddingVertical: 6, borderRadius: RADIUS.md, borderWidth: 1.5, borderColor: COLORS.borderDefault, backgroundColor: COLORS.elevated, alignItems: 'center', justifyContent: 'center' },
   pillOk: { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
   pillBad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
   pillText: { fontSize: 13, fontWeight: '600', color: COLORS.ink },
@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
   numActive: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
   numVal: { fontSize: 14.5, fontWeight: '700', color: COLORS.ink },
   numWord: { fontSize: 10, color: COLORS.inkSecondary, marginTop: 1 },
-  stressCard: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 9, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
+  stressCard: { flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 4, padding: 9, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   stressNum: { fontSize: 14, fontWeight: '700', color: COLORS.ink },
   syl: { paddingHorizontal: 4, paddingVertical: 2, borderRadius: 5, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderSubtle },
   sylStrong: { backgroundColor: COLORS.questions, borderColor: COLORS.questions },
@@ -315,5 +315,5 @@ const styles = StyleSheet.create({
   quizCard: { padding: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle, gap: 9 },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   grid3: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  flagPick: { width: '31.5%', alignItems: 'center', gap: 4, paddingVertical: 9, borderRadius: RADIUS.md, borderWidth: 1.5, borderColor: COLORS.borderSubtle, backgroundColor: COLORS.canvas },
+  flagPick: { width: '30.8%', alignItems: 'center', gap: 4, paddingVertical: 9, paddingHorizontal: 4, borderRadius: RADIUS.md, borderWidth: 1.5, borderColor: COLORS.borderSubtle, backgroundColor: COLORS.canvas },
 });

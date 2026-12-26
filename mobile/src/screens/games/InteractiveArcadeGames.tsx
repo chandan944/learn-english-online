@@ -199,8 +199,8 @@ export const ArcadeMemoryMatch: React.FC<{ onFinish: () => void }> = ({ onFinish
 
       <View style={[ui.card, { gap: 12 }]}>
         <View style={styles.rowBetween}>
-          <Text style={ui.kicker}>{arc.memory.kicker}</Text>
-          <Text style={styles.statText}>
+          <Text style={[ui.kicker, { flex: 1, flexShrink: 1 }]}>{arc.memory.kicker}</Text>
+          <Text style={[styles.statText, { flexShrink: 0 }]}>
             {arc.memory.statsFmt(matchedIds.length, moves)}
           </Text>
         </View>
@@ -225,12 +225,12 @@ export const ArcadeMemoryMatch: React.FC<{ onFinish: () => void }> = ({ onFinish
                   c.kind === 'pic' ? (
                     <VocabWordSvg svgKey={c.svg} size={50} />
                   ) : (
-                    <View style={{ alignItems: 'center' }}>
+                    <View style={{ alignItems: 'center', width: '100%' }}>
                       <Text style={styles.memoryWordTxt} numberOfLines={2}>
                         {c.word}
                       </Text>
                       {gloss ? (
-                        <Text style={styles.memoryNativeTxt} numberOfLines={1}>
+                        <Text style={styles.memoryNativeTxt} numberOfLines={2}>
                           {gloss.native}
                         </Text>
                       ) : null}
@@ -246,13 +246,13 @@ export const ArcadeMemoryMatch: React.FC<{ onFinish: () => void }> = ({ onFinish
           })}
         </View>
 
-        <View style={styles.rowBetween}>
-          <Pressable style={ui.btnSecondary} onPress={() => resetDeck()}>
+        <View style={[styles.rowBetween, { flexWrap: 'wrap' }]}>
+          <Pressable style={[ui.btnSecondary, { flexShrink: 1 }]} onPress={() => resetDeck()}>
             <IconRefresh size={14} color={COLORS.ink} />
             <Text style={ui.btnSecondaryText}>{arc.memory.newCardsBtn}</Text>
           </Pressable>
           {allMatched ? (
-            <Pressable style={[ui.btnPrimary, { flex: 1 }]} onPress={onFinish}>
+            <Pressable style={[ui.btnPrimary, { flex: 1, minWidth: 140 }]} onPress={onFinish}>
               <IconCheck size={15} color="#FFFFFF" />
               <Text style={ui.btnPrimaryText}>{arc.memory.collectXpBtn}</Text>
             </Pressable>
@@ -337,8 +337,8 @@ export const ArcadeSpellScratch: React.FC<{ onFinish: () => void }> = ({ onFinis
   return (
     <View style={[ui.card, { gap: 14, alignItems: 'center' }]}>
       <View style={[styles.rowBetween, { width: '100%' }]}>
-        <Text style={ui.kicker}>{arc.scramble.wordFmt(idx + 1, rounds.length)}</Text>
-        <View style={ui.badge}>
+        <Text style={[ui.kicker, { flex: 1, flexShrink: 1 }]}>{arc.scramble.wordFmt(idx + 1, rounds.length)}</Text>
+        <View style={[ui.badge, { flexShrink: 0 }]}>
           <Text style={ui.badgeText}>{arc.scramble.solvedFmt(score)}</Text>
         </View>
       </View>
@@ -510,7 +510,7 @@ export const ArcadeSentenceBuilder: React.FC<{ onFinish: () => void }> = ({ onFi
   return (
     <View style={[ui.card, { gap: 13 }]}>
       <View style={styles.rowBetween}>
-        <Text style={ui.kicker}>{arc.sentence.kickerFmt(round + 1, SENTENCE_ROUNDS.length)}</Text>
+        <Text style={[ui.kicker, { flex: 1, flexShrink: 1 }]}>{arc.sentence.kickerFmt(round + 1, SENTENCE_ROUNDS.length)}</Text>
         <Pressable
           style={styles.hearBtn}
           onPress={() => {
@@ -588,9 +588,9 @@ export const ArcadeSentenceBuilder: React.FC<{ onFinish: () => void }> = ({ onFi
           </Pressable>
         </View>
       ) : (
-        <View style={styles.rowBetween}>
+        <View style={[styles.rowBetween, { flexWrap: 'wrap' }]}>
           <Pressable
-            style={[ui.btnSecondary, { flex: 0.38 }]}
+            style={[ui.btnSecondary, { minWidth: 96, flexGrow: 0.4, flexShrink: 1 }]}
             onPress={() => {
               setPlaced([]);
               setChecked(false);
@@ -599,7 +599,7 @@ export const ArcadeSentenceBuilder: React.FC<{ onFinish: () => void }> = ({ onFi
             <Text style={ui.btnSecondaryText}>{arc.sentence.resetBtn}</Text>
           </Pressable>
           <Pressable
-            style={[ui.btnPrimary, { flex: 0.62, opacity: placed.length === cur.words.length ? 1 : 0.45 }]}
+            style={[ui.btnPrimary, { minWidth: 132, flex: 1, opacity: placed.length === cur.words.length ? 1 : 0.45 }]}
             disabled={placed.length !== cur.words.length}
             onPress={handleCheck}
           >
@@ -673,8 +673,8 @@ export const ArcadeTrueFalseBlitz: React.FC<{ onFinish: () => void }> = ({ onFin
   return (
     <View style={[ui.card, { gap: 14, alignItems: 'center' }]}>
       <View style={[styles.rowBetween, { width: '100%' }]}>
-        <Text style={ui.kicker}>{arc.blitz.kickerFmt(round + 1, deck.length)}</Text>
-        <View style={ui.badge}>
+        <Text style={[ui.kicker, { flex: 1, flexShrink: 1 }]}>{arc.blitz.kickerFmt(round + 1, deck.length)}</Text>
+        <View style={[ui.badge, { flexShrink: 0 }]}>
           <Text style={ui.badgeText}>
             {arc.blitz.statsFmt(hits, streak)}
           </Text>
@@ -741,8 +741,8 @@ const styles = StyleSheet.create({
   statText: { fontSize: 12, fontWeight: '700', color: COLORS.foundations },
   memoryGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between' },
   memoryCard: {
-    width: '31.5%',
-    height: 76,
+    width: '30.8%',
+    minHeight: 78,
     borderRadius: RADIUS.md,
     backgroundColor: '#6D28D9',
     borderWidth: 2,
@@ -854,7 +854,9 @@ const styles = StyleSheet.create({
   claimWord: { fontSize: 22, fontWeight: '800', color: COLORS.ink },
   tfBtn: {
     flex: 1,
-    height: 56,
+    minHeight: 56,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
     borderRadius: RADIUS.lg,
     borderWidth: 1.8,
     flexDirection: 'row',
@@ -862,6 +864,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
   },
-  tfText: { fontSize: 16, fontWeight: '800' },
+  tfText: { flexShrink: 1, fontSize: 16, fontWeight: '800', textAlign: 'center' },
   blitzResult: { fontSize: 13.5, fontWeight: '700', color: COLORS.ink, textAlign: 'center' },
 });

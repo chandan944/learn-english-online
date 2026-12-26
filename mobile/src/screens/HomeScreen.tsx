@@ -105,7 +105,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         {/* Hero Greeting Row with Peeking Mascot */}
         <View style={styles.greetingRow}>
           <View style={styles.greetingText}>
-            <Text style={styles.heyTitle} numberOfLines={1}>
+            <Text style={styles.heyTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
               {t('homeHeyPrefix')} {firstName}!
             </Text>
             <Text style={styles.heySub}>{t('homeStreakSub')}</Text>
@@ -131,9 +131,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             }}
           >
             <IconFlame size={25} />
-            <Text style={styles.statLbl} numberOfLines={1}>{t('homeStreakCardTitle')}</Text>
+            <Text style={styles.statLbl} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.76}>{t('homeStreakCardTitle')}</Text>
             <Text style={styles.statBig}>{myStreak}</Text>
-            <Text style={styles.statSub} numberOfLines={1}>{t('homeDaysSuffix')}</Text>
+            <Text style={styles.statSub} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.76}>{t('homeDaysSuffix')}</Text>
           </Pressable>
 
           <Pressable
@@ -144,9 +144,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             }}
           >
             <IconTarget size={25} />
-            <Text style={styles.statLbl} numberOfLines={1}>{t('homeXpCardTitle')}</Text>
+            <Text style={styles.statLbl} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.76}>{t('homeXpCardTitle')}</Text>
             <Text style={styles.statBig}>{myXp}</Text>
-            <Text style={styles.statSub} numberOfLines={1}>{t('homeTotalXpSub')}</Text>
+            <Text style={styles.statSub} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.76}>{t('homeTotalXpSub')}</Text>
           </Pressable>
 
           <Pressable
@@ -157,23 +157,23 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             }}
           >
             <IconMedal size={25} />
-            <Text style={styles.statLbl} numberOfLines={1}>{t('homeLeagueCardTitle')}</Text>
-            <Text style={[styles.statBig, { fontSize: 17 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+            <Text style={styles.statLbl} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.76}>{t('homeLeagueCardTitle')}</Text>
+            <Text style={[styles.statBig, { fontSize: 17 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.76}>
               {leagueName}
             </Text>
-            <Text style={styles.statSub} numberOfLines={1}>{t('homeLeagueTopSub')}</Text>
+            <Text style={styles.statSub} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.76}>{t('homeLeagueTopSub')}</Text>
           </Pressable>
         </View>
 
         {/* Dark Botanical Forest "Continue Learning" Card */}
         <View style={styles.darkHeroCard}>
           <View style={styles.darkHeroContent}>
-            <View style={{ flex: 1, gap: 6 }}>
+            <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
               <Text style={styles.darkOverline}>{t('homeContinueLearning')}</Text>
-              <Text style={styles.darkTitle} numberOfLines={1}>
+              <Text style={styles.darkTitle} numberOfLines={2}>
                 {chLoc.title}
               </Text>
-              <Text style={styles.darkSub} numberOfLines={2}>
+              <Text style={styles.darkSub} numberOfLines={3}>
                 {t('pathUnitWord')} {currentUnit.code} · {unitLoc.nativeTitle ?? currentUnit.title}
               </Text>
 
@@ -198,7 +198,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </View>
 
             <View style={styles.dialogueArtWrap}>
-              <ContinueDialogueSvg width={100} height={80} />
+              <ContinueDialogueSvg width={88} height={72} />
             </View>
           </View>
         </View>
@@ -227,7 +227,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <View style={styles.goalClockBadge}>
             <IconTarget size={20} />
           </View>
-          <View style={{ flex: 1, gap: 2 }}>
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
             <Text style={styles.goalCardTitle}>
               {t('homeGoalLabel')} {profile.dailyGoal} {t('homeLessonsWord')}
             </Text>
@@ -257,7 +257,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         <View style={[ui.card, styles.wotdCard]}>
           <View style={styles.wotdTopRow}>
             <View style={styles.wotdCatPill}>
-              <Text style={styles.wotdCatTxt} numberOfLines={1}>
+              <Text style={styles.wotdCatTxt} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
                 {wordOfDay.cat.num} {wordOfDay.catLabel}
               </Text>
             </View>
@@ -285,14 +285,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <VocabWordSvg svgKey={wordOfDay.entry.svg} size={62} />
             </Pressable>
 
-            <View style={{ flex: 1, gap: 3 }}>
+            <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
               <Text style={styles.wotdWord}>{wordOfDay.entry.word}</Text>
               {wordOfDay.nativeTitle ? (
-                <Text style={styles.wotdNative} numberOfLines={1}>
+                <Text style={styles.wotdNative} numberOfLines={2}>
                   {wordOfDay.nativeTitle}
                 </Text>
               ) : null}
-              <Text style={styles.wotdHint} numberOfLines={2}>
+              <Text style={styles.wotdHint} numberOfLines={3}>
                 {wordOfDay.hintLine}
               </Text>
             </View>
@@ -323,7 +323,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 12,
   },
-  greetingText: { flex: 1, gap: 3 },
+  greetingText: { flex: 1, minWidth: 0, gap: 3 },
   heyTitle: {
     fontSize: 24,
     lineHeight: 32,
@@ -340,6 +340,7 @@ const styles = StyleSheet.create({
   statGrid: { flexDirection: 'row', gap: 10 },
   statCard: {
     flex: 1,
+    minWidth: 0,
     minHeight: 112,
     backgroundColor: COLORS.elevated,
     borderRadius: RADIUS.lg,
@@ -408,17 +409,18 @@ const styles = StyleSheet.create({
     borderBottomColor: COLORS.emeraldBtnEdge,
   },
   darkContinueTxt: { fontSize: 13.5, lineHeight: 19, fontWeight: '800', color: '#FFFFFF' },
-  dialogueArtWrap: { marginRight: -4, marginBottom: -10 },
+  dialogueArtWrap: { marginRight: 0, marginBottom: -4, flexShrink: 0 },
 
   sectionHead: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 10,
     marginTop: 4,
   },
-  sectionTitle: { fontSize: 16, lineHeight: 22, fontWeight: '800', color: COLORS.ink },
+  sectionTitle: { flex: 1, flexShrink: 1, fontSize: 16, lineHeight: 22, fontWeight: '800', color: COLORS.ink },
   sectionLink: { fontSize: 13, lineHeight: 18, fontWeight: '700', color: COLORS.emeraldBtn },
-  nextWordBtn: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  nextWordBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, flexShrink: 0 },
   goalCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -455,10 +457,11 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.pill,
     paddingHorizontal: 10,
     paddingVertical: 3,
-    maxWidth: '64%',
+    flexShrink: 1,
+    alignSelf: 'flex-start',
   },
   wotdCatTxt: { fontSize: 11, lineHeight: 16, fontWeight: '700', color: COLORS.emeraldBtnEdge },
-  wotdTopicLink: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  wotdTopicLink: { flexDirection: 'row', alignItems: 'center', gap: 2, flexShrink: 0 },
   wotdTopicLinkTxt: { fontSize: 12.5, lineHeight: 18, fontWeight: '700', color: COLORS.emeraldBtn },
   wotdBodyRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   wotdArtBox: {

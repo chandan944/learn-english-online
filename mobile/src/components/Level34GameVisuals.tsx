@@ -46,35 +46,53 @@ export const TenseClashSvg: React.FC<{ mode: 'interrupted' | 'earlier' }> = ({ m
 export const DeductionSpotlightSvg: React.FC<{ clue: 'lights' | 'empty' | 'dark' }> = ({ clue }) => {
   const meta =
     clue === 'lights'
-      ? { bg: '#E7F5EF', col: '#047857', pct: '99% MUST BE', desc: 'Warm lights glow inside — Sam is definitely at home.' }
+      ? {
+          bg: '#E7F5EF',
+          col: '#047857',
+          pct: '99% MUST BE',
+          line1: 'Warm lights glow inside —',
+          line2: 'Sam is definitely at home.',
+        }
       : clue === 'empty'
-      ? { bg: '#FCEDF0', col: '#BE123C', pct: "0% CAN'T BE", desc: 'Suitcase gone and flights boarded — she cannot be here.' }
-      : { bg: '#FEF3C7', col: '#B45309', pct: '50% MIGHT BE', desc: 'Grey clouds gathering — it could rain later today.' };
+      ? {
+          bg: '#FCEDF0',
+          col: '#BE123C',
+          pct: "0% CAN'T BE",
+          line1: 'Suitcase gone and flight boarded —',
+          line2: 'she cannot be here.',
+        }
+      : {
+          bg: '#FEF3C7',
+          col: '#B45309',
+          pct: '50% MIGHT BE',
+          line1: 'Grey clouds gathering —',
+          line2: 'it could rain later today.',
+        };
 
   return (
     <Svg width="100%" height={116} viewBox="0 0 320 116">
       <Rect width="320" height="116" rx="14" fill={meta.bg} />
-      <Circle cx="54" cy="54" r="28" fill="#FFFFFF" stroke={meta.col} strokeWidth="3" />
+      <Circle cx="52" cy="54" r="28" fill="#FFFFFF" stroke={meta.col} strokeWidth="3" />
       {clue === 'lights' && (
         <G>
-          <Circle cx="54" cy="51" r="11" fill="#F59E0B" />
-          <Rect x="48" y="64" width="12" height="7" rx="2" fill="#475569" />
+          <Circle cx="52" cy="51" r="11" fill="#F59E0B" />
+          <Rect x="46" y="64" width="12" height="7" rx="2" fill="#475569" />
         </G>
       )}
       {clue === 'empty' && (
         <G>
-          <Line x1="42" y1="42" x2="66" y2="66" stroke="#BE123C" strokeWidth="4.5" strokeLinecap="round" />
-          <Line x1="66" y1="42" x2="42" y2="66" stroke="#BE123C" strokeWidth="4.5" strokeLinecap="round" />
+          <Line x1="40" y1="42" x2="64" y2="66" stroke="#BE123C" strokeWidth="4.5" strokeLinecap="round" />
+          <Line x1="64" y1="42" x2="40" y2="66" stroke="#BE123C" strokeWidth="4.5" strokeLinecap="round" />
         </G>
       )}
       {clue === 'dark' && (
         <G>
-          <Path d="M40 60a10 10 0 0 1 8-16 11 11 0 0 1 19 4 8 8 0 0 1-1 14H42Z" fill="#94A3B8" />
+          <Path d="M38 60a10 10 0 0 1 8-16 11 11 0 0 1 19 4 8 8 0 0 1-1 14H40Z" fill="#94A3B8" />
         </G>
       )}
-      <SvgText x="98" y="48" fontSize="14" fontWeight="800" fill={meta.col}>{meta.pct}</SvgText>
-      <SvgText x="98" y="68" fontSize="9.8" fontWeight="700" fill="#171714">{meta.desc.slice(0, 42)}</SvgText>
-      <SvgText x="98" y="83" fontSize="9.8" fontWeight="700" fill="#171714">{meta.desc.slice(42)}</SvgText>
+      <SvgText x="94" y="48" fontSize="14" fontWeight="800" fill={meta.col}>{meta.pct}</SvgText>
+      <SvgText x="94" y="68" fontSize="9.4" fontWeight="700" fill="#171714">{meta.line1}</SvgText>
+      <SvgText x="94" y="83" fontSize="9.4" fontWeight="700" fill="#171714">{meta.line2}</SvgText>
     </Svg>
   );
 };
@@ -121,9 +139,9 @@ export const ReportedMirrorSvg: React.FC<{ reported: boolean }> = ({ reported })
 
     <Polygon points="156,44 166,44 161,39" fill="#0F766E" transform="rotate(90 161 44)" />
 
-    <Rect x="172" y="18" width="130" height="52" rx="12" fill={reported ? '#0F766E' : '#FFFFFF'} stroke="#0F766E" strokeWidth="2" />
-    <SvgText x="237" y="37" textAnchor="middle" fontSize="9" fontWeight="800" fill={reported ? '#B8DDD7' : '#0F766E'}>REPORTED</SvgText>
-    <SvgText x="237" y="56" textAnchor="middle" fontSize="10.5" fontWeight="800" fill={reported ? '#FFFFFF' : '#171714'}>She said she was tired</SvgText>
+    <Rect x="166" y="18" width="138" height="52" rx="12" fill={reported ? '#0F766E' : '#FFFFFF'} stroke="#0F766E" strokeWidth="2" />
+    <SvgText x="235" y="37" textAnchor="middle" fontSize="9" fontWeight="800" fill={reported ? '#B8DDD7' : '#0F766E'}>REPORTED</SvgText>
+    <SvgText x="235" y="56" textAnchor="middle" fontSize="9.5" fontWeight="800" fill={reported ? '#FFFFFF' : '#171714'}>She said she was tired</SvgText>
 
     <SvgText x="160" y="91" textAnchor="middle" fontSize="9.8" fontWeight="800" fill="#C2410C">
       {"Backshift rule: am/is -> was | will -> would | can -> could"}
@@ -164,7 +182,7 @@ export const C1HedgeScaleSvg: React.FC<{ hedged: boolean }> = ({ hedged }) => (
     <SvgText x="160" y="60" textAnchor="middle" fontSize="12" fontWeight="800" fill={hedged ? '#047857' : '#BE123C'}>
       {hedged ? '"With respect, we may want to revisit Q3."' : '"Your Q3 plan is completely wrong."'}
     </SvgText>
-    <SvgText x="160" y="86" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#535048">
+    <SvgText x="160" y="86" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="#535048">
       {hedged ? 'C1 DIPLOMATIC REGISTER: Softens friction while staying firm' : 'TOO BLUNT: Can trigger defensiveness in meetings'}
     </SvgText>
   </Svg>

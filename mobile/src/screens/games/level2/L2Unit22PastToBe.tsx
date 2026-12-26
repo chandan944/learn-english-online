@@ -47,10 +47,10 @@ export const L2Unit22PastToBe: React.FC<{ onFinish: () => void }> = ({ onFinish 
           <PastTimelineSvg tense={tense} />
           <View style={styles.row}>
             <Pressable style={[styles.btn, tense === 'present' && styles.ok]} onPress={() => { setTense('present'); speakText('Jill is a businesswoman now.'); }}>
-              <Text style={styles.bold}>{u22.nowPill}</Text>
+              <Text style={styles.btnTxt}>{u22.nowPill}</Text>
             </Pressable>
             <Pressable style={[styles.btn, tense === 'past' && styles.ok]} onPress={() => { setTense('past'); speakText('She was a student in 1985.'); }}>
-              <Text style={styles.bold}>{u22.pastPill}</Text>
+              <Text style={styles.btnTxt}>{u22.pastPill}</Text>
             </Pressable>
           </View>
           {GAPS.map((g, i) => (
@@ -62,7 +62,7 @@ export const L2Unit22PastToBe: React.FC<{ onFinish: () => void }> = ({ onFinish 
               <View style={styles.row}>
                 {g.opts.map((opt) => (
                   <Pressable key={opt} style={[styles.btn, ans[i] === opt && (opt === g.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === g.ans ? 'success' : 'light'); }}>
-                    <Text style={styles.bold}>{opt}</Text>
+                    <Text style={styles.btnTxt}>{opt}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -77,7 +77,7 @@ export const L2Unit22PastToBe: React.FC<{ onFinish: () => void }> = ({ onFinish 
       {stage === 1 && (
         <View style={{ gap: 10 }}>
           <Pressable style={styles.emailBox} onPress={() => speakText('I was in Los Angeles on the weekend at Manhattan Beach. It was very hot and we were at Ocean View cafe.')}>
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.eyebrow}>{u22.emailEyebrow}</Text>
               <Text style={ui.screenSub}>
                 I was at Manhattan Beach. It was very hot and there were many cafes. I was in Ocean View cafe and Malcolm was there with Stacey!
@@ -95,7 +95,7 @@ export const L2Unit22PastToBe: React.FC<{ onFinish: () => void }> = ({ onFinish 
               <View style={styles.row}>
                 {[true, false].map((val) => (
                   <Pressable key={String(val)} style={[styles.btn, tf[i] === val && (val === e.ans ? styles.ok : styles.bad)]} onPress={() => { setTf((p) => ({ ...p, [i]: val })); tapHaptic(val === e.ans ? 'success' : 'light'); }}>
-                    <Text style={styles.bold}>{val ? u22.trueBtn : u22.falseBtn}</Text>
+                    <Text style={styles.btnTxt}>{val ? u22.trueBtn : u22.falseBtn}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -125,8 +125,9 @@ const styles = StyleSheet.create({
   eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.questions, letterSpacing: 0.5 },
   bold: { fontSize: 13, fontWeight: '700', color: COLORS.ink },
   clue: { fontSize: 11.5, fontWeight: '600', color: COLORS.town },
-  row: { flexDirection: 'row', gap: 8 },
-  btn: { flex: 1, height: 37, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  btn: { flex: 1, minWidth: 96, minHeight: 37, paddingHorizontal: 10, paddingVertical: 7, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  btnTxt: { fontSize: 13, fontWeight: '700', color: COLORS.ink, textAlign: 'center', flexShrink: 1 },
   emailBox: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.questionsSoft, borderWidth: 1, borderColor: COLORS.questionsBorder },
   tfCard: { padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle, gap: 6 },
   ok: { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },

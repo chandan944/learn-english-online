@@ -62,7 +62,7 @@ export const Level34GameShell: React.FC<Level34GameShellProps> = ({
   return (
     <View style={[ui.card, { gap: 13 }]}>
       <View style={styles.headRow}>
-        <View style={{ flex: 1, gap: 2 }}>
+        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
           <Text style={styles.eyebrow}>{badge}</Text>
           <Text style={styles.title}>{title}</Text>
         </View>
@@ -82,7 +82,7 @@ export const Level34GameShell: React.FC<Level34GameShellProps> = ({
       {snap && (
         <View style={styles.snapCard}>
           <View style={styles.headRow}>
-            <Text style={styles.eyebrow}>{shell.step1Header}</Text>
+            <Text style={[styles.eyebrow, { flex: 1, flexShrink: 1 }]}>{shell.step1Header}</Text>
             {built.length > 0 && (
               <Pressable onPress={() => setBuilt([])}>
                 <Text style={styles.resetTxt}>{shell.resetBtn}</Text>
@@ -130,8 +130,8 @@ export const Level34GameShell: React.FC<Level34GameShellProps> = ({
       )}
 
       <View style={styles.qHeader}>
-        <Text style={styles.eyebrow}>{shell.step2Header}</Text>
-        <Text style={styles.countTxt}>
+        <Text style={[styles.eyebrow, { flex: 1, flexShrink: 1 }]}>{shell.step2Header}</Text>
+        <Text style={[styles.countTxt, { flexShrink: 0 }]}>
           {shell.solvedCountFmt(doneCount, questions.length)}
         </Text>
       </View>
@@ -139,10 +139,10 @@ export const Level34GameShell: React.FC<Level34GameShellProps> = ({
       {questions.map((q, i) => (
         <View key={q.prompt} style={styles.vCard}>
           <IllustratedWordSvg icon={q.icon} size={46} />
-          <View style={{ flex: 1, gap: 6 }}>
+          <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
             <View style={styles.headRow}>
-              <Text style={[styles.bold, { flex: 1 }]}>{q.prompt}</Text>
-              <Pressable onPress={() => speakText(q.speakSample)}>
+              <Text style={[styles.bold, { flex: 1, flexShrink: 1 }]}>{q.prompt}</Text>
+              <Pressable onPress={() => speakText(q.speakSample)} hitSlop={8}>
                 <IconVolume size={14} color={COLORS.hobbies} />
               </Pressable>
             </View>
@@ -161,7 +161,7 @@ export const Level34GameShell: React.FC<Level34GameShellProps> = ({
                       tapHaptic(opt === q.ans ? 'success' : 'light');
                     }}
                   >
-                    <Text style={styles.bold}>{opt}</Text>
+                    <Text style={[styles.bold, { textAlign: 'center', flexShrink: 1 }]}>{opt}</Text>
                   </Pressable>
                 );
               })}
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.hobbiesBorder,
   },
   tokTxt: { fontSize: 12.5, fontWeight: '700', color: COLORS.ink },
-  qHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  qHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   vCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -243,11 +243,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.borderSubtle,
   },
-  optRow: { flexDirection: 'row', gap: 7 },
+  optRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   btn: {
     flex: 1,
+    minWidth: 96,
     minHeight: 37,
-    paddingHorizontal: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
     borderRadius: RADIUS.md,
     backgroundColor: COLORS.elevated,
     borderWidth: 1.5,

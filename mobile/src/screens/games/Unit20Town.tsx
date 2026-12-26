@@ -95,8 +95,8 @@ export const Unit20Town: React.FC<{ onFinish: () => void }> = ({ onFinish }) => 
                 style={[styles.tile, active.id === p.id && styles.active]}
                 onPress={() => { setActive(p); tapHaptic('light'); speakText(p.name); }}
               >
-                <TownPlaceSvg id={p.id} size={50} />
-                <Text style={styles.tileName} numberOfLines={1}>{p.name}</Text>
+                <TownPlaceSvg id={p.id} size={46} />
+                <Text style={styles.tileName} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{p.name}</Text>
               </Pressable>
             ))}
           </View>
@@ -166,12 +166,12 @@ const styles = StyleSheet.create({
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.town, letterSpacing: 0.6, textTransform: 'uppercase' },
   title: { fontSize: 18.5, fontWeight: '700', color: COLORS.ink },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   grid4: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 2, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
-  tileName: { fontSize: 9.8, fontWeight: '600', color: COLORS.ink },
+  tile: { width: '22.5%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 2, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
+  tileName: { fontSize: 9.8, fontWeight: '600', color: COLORS.ink, textAlign: 'center', maxWidth: '100%' },
   grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  qTile: { width: '48.6%', alignItems: 'center', paddingVertical: 14, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
+  qTile: { width: '47.5%', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 6, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
   active: { borderColor: COLORS.town, backgroundColor: COLORS.townSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

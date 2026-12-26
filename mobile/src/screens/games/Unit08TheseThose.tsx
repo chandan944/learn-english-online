@@ -93,9 +93,9 @@ export const Unit08TheseThose: React.FC<{ onFinish: () => void }> = ({ onFinish 
                   speakText(`${p.from}. ${p.to}.`);
                 }}
               >
-                <View style={{ flex: 1 }}>
+                <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={styles.eyebrow}>{pLoc.rule} · {pLoc.note}</Text>
-                  <Text style={styles.bigLine}>{p.from} {'->'} {p.to}</Text>
+                  <Text style={[styles.bigLine, { textAlign: 'left' }]}>{p.from} {'->'} {p.to}</Text>
                 </View>
                 <IconVolume size={16} color={COLORS.hobbies} />
               </Pressable>
@@ -164,12 +164,12 @@ const styles = StyleSheet.create({
   eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.hobbies, letterSpacing: 0.6, textTransform: 'uppercase' },
   matrixStage: { alignItems: 'center', gap: 10, padding: 16, borderRadius: RADIUS.lg, backgroundColor: COLORS.hobbiesSoft, borderWidth: 1, borderColor: COLORS.hobbiesBorder },
   bigLine: { fontSize: 19, fontWeight: '700', color: COLORS.ink, textAlign: 'center' },
-  row: { flexDirection: 'row', gap: 6 },
-  btn: { flex: 1, height: 42, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  btn: { flex: 1, minWidth: 64, minHeight: 42, paddingHorizontal: 8, paddingVertical: 6, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
   active: { borderColor: COLORS.hobbies, backgroundColor: COLORS.hobbiesSoft },
-  btnText: { fontSize: 13.5, fontWeight: '700', color: COLORS.ink },
-  pluralCard: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 14, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
+  btnText: { fontSize: 13.5, fontWeight: '700', color: COLORS.ink, textAlign: 'center' },
+  pluralCard: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: 14, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pairCard: { width: '48.6%', padding: 13, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle, alignItems: 'center' },
+  pairCard: { width: '47.5%', padding: 13, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle, alignItems: 'center' },
   pairText: { fontSize: 15, fontWeight: '700', color: COLORS.ink },
 });

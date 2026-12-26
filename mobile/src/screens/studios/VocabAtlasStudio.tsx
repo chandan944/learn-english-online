@@ -115,7 +115,7 @@ export const VocabAtlasStudio: React.FC = () => {
         <View style={[ui.card, { gap: 11 }]}>
           <View style={styles.hero}>
             <IllustratedWordSvg icon={active.icon} size={74} />
-            <View style={{ flex: 1, gap: 2 }}>
+            <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
               <Text style={styles.eyebrow}>
                 {(lib.atlas.categories[active.category as AtlasCategoryFilter] ?? active.category).toUpperCase()}
               </Text>
@@ -150,9 +150,9 @@ export const VocabAtlasStudio: React.FC = () => {
                   onPress={() => { setActive(w); tapHaptic('light'); speakText(w.word); }}
                 >
                   <IllustratedWordSvg icon={w.icon} size={44} />
-                  <Text style={styles.tileLbl} numberOfLines={1}>{w.word}</Text>
+                  <Text style={styles.tileLbl} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.76}>{w.word}</Text>
                   {tGloss ? (
-                    <Text style={styles.tileNative} numberOfLines={1}>{tGloss.native}</Text>
+                    <Text style={styles.tileNative} numberOfLines={2}>{tGloss.native}</Text>
                   ) : null}
                 </Pressable>
               );
@@ -171,7 +171,7 @@ export const VocabAtlasStudio: React.FC = () => {
       {tab === 'quiz' && (
         <View style={[ui.card, { gap: 11 }]}>
           <View style={styles.rowBetween}>
-            <Text style={styles.eyebrow}>{lib.atlas.quizHeaderFmt(round + 1, score)}</Text>
+            <Text style={[styles.eyebrow, { flex: 1, flexShrink: 1 }]}>{lib.atlas.quizHeaderFmt(round + 1, score)}</Text>
             <Pressable onPress={() => speakText(quizRounds.target.word)}>
               <IconVolume size={17} color={COLORS.home} />
             </Pressable>
@@ -224,7 +224,7 @@ export const VocabAtlasStudio: React.FC = () => {
           {ODD_ONE_OUT.map((d, i) => (
             <View key={d.prompt} style={styles.vCard}>
               <IllustratedWordSvg icon={d.icon} size={46} />
-              <View style={{ flex: 1, gap: 6 }}>
+              <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
                 <Text style={styles.bold}>{lib.atlas.drillPrompts[i] ?? d.prompt}</Text>
                 <View style={styles.row}>
                   {d.opts.map((opt) => (
@@ -239,7 +239,7 @@ export const VocabAtlasStudio: React.FC = () => {
                         tapHaptic(opt === d.ans ? 'success' : 'light');
                       }}
                     >
-                      <Text style={styles.bold}>{opt}</Text>
+                      <Text style={[styles.bold, { textAlign: 'center', flexShrink: 1 }]}>{opt}</Text>
                     </Pressable>
                   ))}
                 </View>
@@ -255,7 +255,7 @@ export const VocabAtlasStudio: React.FC = () => {
             <View key={sec.section} style={[ui.card, { gap: 8 }]}>
               <View style={styles.secHead}>
                 <IllustratedWordSvg icon={sec.icon} size={46} />
-                <View style={{ flex: 1 }}>
+                <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={[styles.eyebrow, { color: sec.color }]}>
                     {lib.atlas.modulesPrefix} {sec.range}
                   </Text>
@@ -289,15 +289,15 @@ const styles = StyleSheet.create({
   nativeSpot: { fontSize: 14.5, fontWeight: '700', color: COLORS.home, lineHeight: 21 },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.homeSoft, borderWidth: 1, borderColor: COLORS.homeBorder },
   grid4: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 2, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
-  tileLbl: { fontSize: 9.8, lineHeight: 14, fontWeight: '600', color: COLORS.ink, textAlign: 'center' },
-  tileNative: { fontSize: 9, lineHeight: 14, fontWeight: '600', color: COLORS.inkSecondary, textAlign: 'center' },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  tile: { width: '22.5%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 3, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
+  tileLbl: { width: '100%', fontSize: 9.8, lineHeight: 14, fontWeight: '600', color: COLORS.ink, textAlign: 'center' },
+  tileNative: { width: '100%', fontSize: 9, lineHeight: 13.5, fontWeight: '600', color: COLORS.inkSecondary, textAlign: 'center' },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
-  qTile: { width: '48%', alignItems: 'center', gap: 4, paddingVertical: 14, borderRadius: RADIUS.lg, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderDefault },
+  qTile: { width: '47.5%', alignItems: 'center', gap: 4, paddingVertical: 14, paddingHorizontal: 8, borderRadius: RADIUS.lg, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderDefault },
   secHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   secTitle: { fontSize: 15.5, fontWeight: '700', color: COLORS.ink },
-  badgePill: { paddingHorizontal: 9, paddingVertical: 3, borderRadius: RADIUS.pill },
+  badgePill: { flexShrink: 0, paddingHorizontal: 9, paddingVertical: 3, borderRadius: RADIUS.pill },
   badgeTxt: { fontSize: 11, fontWeight: '700' },
   tagWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   topicChip: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: RADIUS.pill, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
@@ -305,7 +305,7 @@ const styles = StyleSheet.create({
   ok: { borderColor: COLORS.home, backgroundColor: COLORS.homeSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
   vCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
-  row: { flexDirection: 'row', gap: 6 },
-  drillBtn: { flex: 1, height: 35, borderRadius: RADIUS.sm, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  drillBtn: { flex: 1, minWidth: 68, minHeight: 36, paddingHorizontal: 8, paddingVertical: 6, borderRadius: RADIUS.sm, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
   bold: { fontSize: 12.2, fontWeight: '700', color: COLORS.ink },
 });

@@ -74,8 +74,8 @@ export const IntonationSvg: React.FC<{ rising: boolean }> = ({ rising }) => (
     />
     <SvgText
       x="14"
-      y={rising ? 16 : 30}
-      fontSize="10.5"
+      y={rising ? 15 : 29}
+      fontSize="9.5"
       fontWeight="700"
       fill={rising ? '#0F766E' : '#C2410C'}
     >
@@ -105,7 +105,7 @@ export const Unit12SceneBanner: React.FC<{ height?: number }> = ({ height = 148 
 );
 
 export const Unit13SceneBanner: React.FC<{ height?: number }> = ({ height = 148 }) => (
-  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid slice">
+  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid meet">
     <Rect width="384" height="148" fill="#EFF6E3" />
     <Rect x="26" y="42" width="128" height="64" rx="12" fill="#FFFFFF" stroke="#4D7C0F" strokeWidth="2.2" />
     <SvgText x="90" y="70" textAnchor="middle" fontSize="13" fontWeight="700" fill="#4D7C0F">I / YOU / WE</SvgText>
@@ -118,7 +118,7 @@ export const Unit13SceneBanner: React.FC<{ height?: number }> = ({ height = 148 
 );
 
 export const Unit14SceneBanner: React.FC<{ height?: number }> = ({ height = 148 }) => (
-  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid slice">
+  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid meet">
     <Rect width="384" height="148" fill="#EFF6E3" />
     {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => {
       const wknd = i >= 5;
@@ -140,7 +140,7 @@ export const Unit14SceneBanner: React.FC<{ height?: number }> = ({ height = 148 
 );
 
 export const Unit15SceneBanner: React.FC<{ height?: number }> = ({ height = 148 }) => (
-  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid slice">
+  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid meet">
     <Rect width="384" height="148" fill="#FCF0E9" />
     <Circle cx="122" cy="74" r="38" fill="#E7F4F2" stroke="#0F766E" strokeWidth="2.5" />
     <Path d="M106 74l10 10 22-22" stroke="#0F766E" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
@@ -151,7 +151,7 @@ export const Unit15SceneBanner: React.FC<{ height?: number }> = ({ height = 148 
 );
 
 export const Unit16SceneBanner: React.FC<{ height?: number }> = ({ height = 148 }) => (
-  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid slice">
+  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid meet">
     <Rect width="384" height="148" fill="#FCF0E9" />
     <Rect x="28" y="40" width="144" height="68" rx="14" fill="#FFFFFF" stroke="#C2410C" strokeWidth="2.2" />
     <SvgText x="100" y="70" textAnchor="middle" fontSize="12" fontWeight="700" fill="#736F65">DO NOT</SvgText>
@@ -163,7 +163,7 @@ export const Unit16SceneBanner: React.FC<{ height?: number }> = ({ height = 148 
 );
 
 export const Unit17SceneBanner: React.FC<{ height?: number }> = ({ height = 148 }) => (
-  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid slice">
+  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid meet">
     <Rect width="384" height="148" fill="#FCF0E9" />
     <Rect x="56" y="28" width="108" height="40" rx="10" fill="#0F766E" />
     <SvgText x="110" y="53" textAnchor="middle" fontSize="15" fontWeight="800" fill="#FFFFFF">YOU</SvgText>
@@ -176,7 +176,7 @@ export const Unit17SceneBanner: React.FC<{ height?: number }> = ({ height = 148 
 );
 
 export const Unit18SceneBanner: React.FC<{ height?: number }> = ({ height = 148 }) => (
-  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid slice">
+  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid meet">
     <Rect width="384" height="148" fill="#E7F4F2" />
     <Rect x="28" y="34" width="166" height="48" rx="14" fill="#FFFFFF" stroke="#0F766E" strokeWidth="2.2" />
     <SvgText x="111" y="64" textAnchor="middle" fontSize="14" fontWeight="700" fill="#171714">Do you work?</SvgText>
@@ -188,7 +188,7 @@ export const Unit18SceneBanner: React.FC<{ height?: number }> = ({ height = 148 
 );
 
 export const Unit19SceneBanner: React.FC<{ height?: number }> = ({ height = 148 }) => (
-  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid slice">
+  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid meet">
     <Rect width="384" height="148" fill="#F2EDFD" />
     {[
       ['WHO', 56, 48, '#6D28D9'],

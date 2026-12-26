@@ -47,7 +47,7 @@ export const L2Unit05ActionState: React.FC<{ onFinish: () => void }> = ({ onFini
       {stage === 0 && (
         <View style={{ gap: 10 }}>
           <Pressable style={styles.ruleBox} onPress={() => speakText('I am reading a book is an action. I love books is a state.')}>
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.eyebrow}>{u05.eyebrow}</Text>
               <Text style={styles.bold}>{u05.ruleText}</Text>
             </View>
@@ -55,13 +55,17 @@ export const L2Unit05ActionState: React.FC<{ onFinish: () => void }> = ({ onFini
           </Pressable>
           {VERBS.map((v) => (
             <View key={v.verb} style={styles.vRow}>
-              <IllustratedWordSvg icon={v.icon} size={42} />
-              <Text style={[styles.bold, { flex: 1 }]}>{v.verb}</Text>
-              {(['Action', 'State'] as const).map((t) => (
-                <Pressable key={t} style={[styles.pillBtn, picked[v.verb] === t && (t === v.type ? styles.ok : styles.bad)]} onPress={() => { setPicked((p) => ({ ...p, [v.verb]: t })); tapHaptic(t === v.type ? 'success' : 'light'); }}>
-                  <Text style={styles.bold}>{u05.typeLabels[t]}</Text>
-                </Pressable>
-              ))}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, flex: 1, minWidth: 96 }}>
+                <IllustratedWordSvg icon={v.icon} size={42} />
+                <Text style={styles.bold}>{v.verb}</Text>
+              </View>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                {(['Action', 'State'] as const).map((t) => (
+                  <Pressable key={t} style={[styles.pillBtn, picked[v.verb] === t && (t === v.type ? styles.ok : styles.bad)]} onPress={() => { setPicked((p) => ({ ...p, [v.verb]: t })); tapHaptic(t === v.type ? 'success' : 'light'); }}>
+                    <Text style={styles.bold}>{u05.typeLabels[t]}</Text>
+                  </Pressable>
+                ))}
+              </View>
             </View>
           ))}
           <Pressable style={[ui.btnPrimary, !sortOk && { opacity: 0.45 }]} disabled={!sortOk} onPress={() => setStage(1)}>
@@ -75,7 +79,7 @@ export const L2Unit05ActionState: React.FC<{ onFinish: () => void }> = ({ onFini
           {FIX_STATE.map((f, i) => (
             <View key={f.q} style={styles.vCard}>
               <IllustratedWordSvg icon={f.icon} size={46} />
-              <View style={{ flex: 1, gap: 5 }}>
+              <View style={{ flex: 1, minWidth: 0, gap: 5 }}>
                 <Text style={styles.bold}>{f.q}</Text>
                 {sourceLang !== 'en' && showNativeHints ? (
                   <Text style={styles.clue}>{u05.fixHints[i]}</Text>
@@ -108,8 +112,8 @@ const styles = StyleSheet.create({
   bold: { fontSize: 13, fontWeight: '700', color: COLORS.ink },
   clue: { fontSize: 11.5, fontWeight: '600', color: COLORS.foundations },
   ruleBox: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 11, borderRadius: RADIUS.md, backgroundColor: COLORS.foundationsSoft, borderWidth: 1, borderColor: COLORS.foundationsBorder },
-  vRow: { flexDirection: 'row', alignItems: 'center', gap: 9, padding: 8, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
-  pillBtn: { paddingHorizontal: 13, paddingVertical: 8, borderRadius: RADIUS.sm, borderWidth: 1.5, borderColor: COLORS.borderDefault, backgroundColor: COLORS.elevated },
+  vRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 9, padding: 8, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
+  pillBtn: { paddingHorizontal: 11, paddingVertical: 8, borderRadius: RADIUS.sm, borderWidth: 1.5, borderColor: COLORS.borderDefault, backgroundColor: COLORS.elevated },
   vCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   opt: { paddingVertical: 8, paddingHorizontal: 10, borderRadius: RADIUS.sm, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault },
   ok: { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },

@@ -44,7 +44,7 @@ export const L2Unit46PresentPerfect: React.FC<{ onFinish: () => void }> = ({ onF
       {stage === 0 && (
         <View style={{ gap: 10 }}>
           <Pressable style={styles.ruleBox} onPress={() => speakText("She's gone to Florida means she is still there. I've been to Florida means I went and came back.")}>
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.eyebrow}>{u46.eyebrow}</Text>
               <Text style={styles.bold}>{u46.ruleLine}</Text>
             </View>
@@ -54,7 +54,7 @@ export const L2Unit46PresentPerfect: React.FC<{ onFinish: () => void }> = ({ onF
           {PP_QS.map((q, i) => (
             <View key={q.q} style={styles.vCard}>
               <IllustratedWordSvg icon={q.icon} size={46} />
-              <View style={{ flex: 1, gap: 5 }}>
+              <View style={{ flex: 1, minWidth: 0, gap: 5 }}>
                 <Text style={styles.bold}>{q.q}</Text>
                 {sourceLang !== 'en' && showNativeHints ? (
                   <Text style={styles.clue}>{u46.ppHints[i]}</Text>

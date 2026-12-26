@@ -276,13 +276,13 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
           showsVerticalScrollIndicator={false}
         >
         <View style={[ui.card, styles.quizCard]}>
-          <View style={styles.rowBetween}>
-            <View style={[styles.topicTagPill, { backgroundColor: quizCat.soft }]}>
-              <Text style={[styles.topicTagText, { color: quizCat.color }]}>
+          <View style={[styles.rowBetween, { width: '100%' }]}>
+            <View style={[styles.topicTagPill, { backgroundColor: quizCat.soft, flexShrink: 1 }]}>
+              <Text style={[styles.topicTagText, { color: quizCat.color }]} numberOfLines={2}>
                 {quizCat.num} · {catLabel(quizCat)}
               </Text>
             </View>
-            <View style={ui.badge}>
+            <View style={[ui.badge, { flexShrink: 0 }]}>
               <Text style={ui.badgeText}>
                 {quizScore.correct}/{quizScore.total}
                 {quizAcc !== null ? ` (${quizAcc}%)` : ''}
@@ -411,8 +411,8 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
           ]}
         >
           <View style={styles.rowBetween}>
-            <View style={[styles.topicTagPill, { backgroundColor: activeCategory.soft }]}>
-              <Text style={[styles.topicTagText, { color: activeCategory.color }]}>
+            <View style={[styles.topicTagPill, { backgroundColor: activeCategory.soft, flexShrink: 1 }]}>
+              <Text style={[styles.topicTagText, { color: activeCategory.color }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
                 {t('vocabWordCounter')} {spotIndex + 1} {t('vocabOf')} {topicWords.length}
               </Text>
             </View>
@@ -583,12 +583,12 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
                 <View style={styles.wordNameRow}>
                   <Text style={styles.wordName}>{item.word}</Text>
                   {rowNative ? (
-                    <Text style={[styles.wordNativeInline, { color: trackMeta.accent }]} numberOfLines={1}>
+                    <Text style={[styles.wordNativeInline, { color: trackMeta.accent }]} numberOfLines={2}>
                       {rowNative}
                     </Text>
                   ) : null}
                 </View>
-                <Text style={styles.wordHintText} numberOfLines={2}>
+                <Text style={styles.wordHintText} numberOfLines={3}>
                   {rowGloss ? rowGloss.hint : item.hint}
                 </Text>
               </View>
@@ -796,12 +796,12 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
                 <View style={styles.wordNameRow}>
                   <Text style={styles.wordName}>{item.word}</Text>
                   {searchNative ? (
-                    <Text style={[styles.wordNativeInline, { color: trackMeta.accent }]} numberOfLines={1}>
+                    <Text style={[styles.wordNativeInline, { color: trackMeta.accent }]} numberOfLines={2}>
                       {searchNative}
                     </Text>
                   ) : null}
                 </View>
-                <Text style={styles.wordHintText} numberOfLines={1}>
+                <Text style={styles.wordHintText} numberOfLines={2}>
                   {cat.num} {catLabel(cat)} · {searchGloss ? searchGloss.hint : item.hint}
                 </Text>
               </View>
@@ -876,6 +876,12 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
                     <View style={styles.railCol}>
                       <View
                         style={[
+                          styles.railConnectorTop,
+                          idx === 0 && { opacity: 0 },
+                        ]}
+                      />
+                      <View
+                        style={[
                           styles.pathNode,
                           isDone && { backgroundColor: cat.soft, borderColor: cat.color },
                           isNext && { backgroundColor: cat.color, borderColor: cat.color },
@@ -909,14 +915,14 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
                       <VocabLevelArtwork
                         cat={cat}
                         heroSvgKey={heroKey}
-                        size={60}
+                        size={54}
                         isDone={isDone}
                         isNext={isNext}
                       />
 
                       <View style={styles.stepContent}>
                         <View style={styles.rowBetween}>
-                          <Text style={styles.stepTitle} numberOfLines={1}>
+                          <Text style={styles.stepTitle} numberOfLines={2}>
                             {catLabel(cat)}
                           </Text>
                           <View style={[styles.stepCountBadge, { backgroundColor: cat.soft }]}>
@@ -1020,8 +1026,9 @@ const styles = StyleSheet.create({
     color: COLORS.inkTertiary,
   },
   pathRail: { gap: 0 },
-  railRowWrap: { flexDirection: 'row', alignItems: 'stretch', gap: 12 },
-  railCol: { width: 34, alignItems: 'center' },
+  railRowWrap: { flexDirection: 'row', alignItems: 'stretch', gap: 10 },
+  railCol: { width: 32, alignItems: 'center' },
+  railConnectorTop: { height: 22, width: 2.5, backgroundColor: COLORS.borderSubtle, marginBottom: 2 },
   pathNode: {
     width: 32,
     height: 32,
@@ -1031,7 +1038,6 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.elevated,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 24,
   },
   pathNodeNum: { fontSize: 11, fontWeight: '800', color: COLORS.inkSecondary },
   railConnector: {
@@ -1042,19 +1048,21 @@ const styles = StyleSheet.create({
   },
   stepCard: {
     flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 10,
     backgroundColor: COLORS.elevated,
     borderRadius: RADIUS.lg,
     borderWidth: 1.5,
     borderColor: COLORS.borderSubtle,
-    padding: 14,
+    padding: 12,
     marginBottom: 12,
   },
-  stepContent: { flex: 1, gap: 6 },
-  stepTitle: { flex: 1, fontSize: 14.5, fontWeight: '800', color: COLORS.ink },
+  stepContent: { flex: 1, minWidth: 0, gap: 6 },
+  stepTitle: { flex: 1, flexShrink: 1, fontSize: 14.5, lineHeight: 20, fontWeight: '800', color: COLORS.ink },
   stepCountBadge: {
+    flexShrink: 0,
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: RADIUS.pill,
@@ -1063,9 +1071,8 @@ const styles = StyleSheet.create({
   stepVisualRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    flexWrap: 'nowrap',
+    flexWrap: 'wrap',
     gap: 5,
-    overflow: 'hidden',
   },
   miniWordPill: {
     flexDirection: 'row',
@@ -1077,7 +1084,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.subtle,
     borderWidth: 1,
     borderColor: COLORS.borderSubtle,
-    maxWidth: '46%',
+    maxWidth: '100%',
   },
   miniWordText: { fontSize: 11, fontWeight: '700', color: COLORS.inkSecondary, flexShrink: 1 },
   moreCountText: { fontSize: 10.5, fontWeight: '700', color: COLORS.inkMuted, marginLeft: 2 },
@@ -1105,6 +1112,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    flexShrink: 0,
   },
   stepPagerBtn: {
     paddingHorizontal: 10,
@@ -1130,17 +1138,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
+    flexShrink: 0,
   },
-  spotlightInfo: { flex: 1, gap: 4 },
+  spotlightInfo: { flex: 1, minWidth: 0, gap: 4 },
   wordTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: 6,
   },
-  spotlightWord: { fontSize: 20, fontWeight: '800', color: COLORS.ink },
+  spotlightWord: { flexShrink: 1, fontSize: 20, fontWeight: '800', color: COLORS.ink },
   nativeGlossPill: {
     alignSelf: 'flex-start',
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -1150,7 +1160,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     marginTop: 2,
   },
-  nativeGlossTxt: { fontSize: 13.5, fontWeight: '800', lineHeight: 20 },
+  nativeGlossTxt: { flexShrink: 1, fontSize: 13.5, fontWeight: '800', lineHeight: 20 },
   spotlightHint: { fontSize: 13.5, color: COLORS.inkSecondary, lineHeight: 20 },
   bridgeTipBox: {
     flexDirection: 'row',
@@ -1162,33 +1172,39 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   bridgeTipLabel: { fontSize: 12, fontWeight: '800', lineHeight: 18 },
-  bridgeTipText: { flex: 1, fontSize: 12.5, fontWeight: '600', color: COLORS.ink, lineHeight: 18 },
-  spotlightActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  actionBtn: { height: 40, paddingHorizontal: 14 },
+  bridgeTipText: { flex: 1, minWidth: 0, fontSize: 12.5, fontWeight: '600', color: COLORS.ink, lineHeight: 18 },
+  spotlightActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
+  actionBtn: { minHeight: 42, paddingHorizontal: 14, paddingVertical: 8 },
   learnedBtn: {
-    height: 40,
+    minHeight: 42,
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
     paddingHorizontal: 12,
+    paddingVertical: 8,
     borderRadius: RADIUS.md,
     borderWidth: 1.5,
     borderColor: COLORS.foundations,
     backgroundColor: COLORS.foundationsSoft,
   },
   learnedBtnActive: { backgroundColor: COLORS.foundations },
-  learnedBtnText: { fontSize: 13.5, fontWeight: '700', color: COLORS.foundations },
+  learnedBtnText: { flexShrink: 1, fontSize: 13.5, fontWeight: '700', color: COLORS.foundations },
   learnedBtnTextActive: { color: '#FFFFFF' },
   chatPracticeBtn: {
-    height: 40,
+    minHeight: 42,
+    maxWidth: '100%',
     justifyContent: 'center',
+    alignItems: 'center',
     paddingHorizontal: 12,
+    paddingVertical: 8,
     borderRadius: RADIUS.md,
     borderWidth: 1,
     borderColor: COLORS.town,
     backgroundColor: COLORS.townSoft,
   },
-  chatPracticeText: { fontSize: 13.5, fontWeight: '700', color: COLORS.town },
+  chatPracticeText: { flexShrink: 1, fontSize: 13.5, fontWeight: '700', color: COLORS.town },
   wordCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1223,9 +1239,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  wordTextCol: { flex: 1, gap: 2 },
+  wordTextCol: { flex: 1, minWidth: 0, gap: 2 },
   wordNameRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 },
-  wordName: { fontSize: 15.5, fontWeight: '800', color: COLORS.ink },
+  wordName: { flexShrink: 1, fontSize: 15.5, fontWeight: '800', color: COLORS.ink },
   wordNativeInline: { fontSize: 13, fontWeight: '700', lineHeight: 19, flexShrink: 1 },
   wordHintText: { fontSize: 12.5, color: COLORS.inkSecondary, lineHeight: 18 },
   roundIconBtn: {
@@ -1243,7 +1259,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.foundations,
   },
   nextTopicBtn: { marginTop: 8 },
-  quizScroll: { padding: 16, paddingBottom: 40 },
+  quizScroll: { padding: 20, paddingBottom: 40 },
   quizCard: { gap: 14, alignItems: 'center' },
   quizPromptTitle: {
     fontSize: 18,
@@ -1264,6 +1280,7 @@ const styles = StyleSheet.create({
   },
   quizHintText: { fontSize: 14, color: COLORS.inkSecondary, textAlign: 'center', lineHeight: 21 },
   quizAudioBtn: {
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -1274,7 +1291,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.town,
   },
-  quizAudioText: { fontSize: 13, fontWeight: '700', color: COLORS.town },
+  quizAudioText: { flexShrink: 1, fontSize: 13, fontWeight: '700', color: COLORS.town },
   choicesGrid: { width: '100%', gap: 8 },
   choiceBtn: {
     width: '100%',
@@ -1284,7 +1301,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     alignItems: 'center',
   },
-  choiceText: { fontSize: 15.5, fontWeight: '700' },
+  choiceText: { fontSize: 15.5, fontWeight: '700', textAlign: 'center' },
   quizFeedbackBox: {
     width: '100%',
     backgroundColor: COLORS.subtle,

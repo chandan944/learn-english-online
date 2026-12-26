@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -266,7 +267,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
   // ============================================================
   if (step === 0) {
     return (
-      <SafeAreaView style={styles.splashRoot} edges={['top', 'bottom']}>
+      <SafeAreaView style={styles.splashRoot} edges={['top', 'bottom', 'left', 'right']}>
         <ScrollView
           style={{ flex: 1 }}
           contentContainerStyle={styles.splashScroll}
@@ -302,6 +303,8 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                     <Text
                       style={[styles.splashTrackTxt, active && styles.splashTrackTxtActive]}
                       numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.78}
                     >
                       {code === 'en' ? 'English' : code === 'hi' ? 'हिन्दी' : 'Deutsch'}
                     </Text>
@@ -347,44 +350,45 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
   // STEPS 1..12: BOTANICAL EMERALD GUIDED TOUR + ACCOUNT GATEWAY
   // ============================================================
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.root} edges={['top', 'bottom', 'left', 'right']}>
       <AmbientMintGlow height={175} />
+      <View style={styles.topBar}>
+        <Pressable style={styles.backBtn} onPress={back} hitSlop={8}>
+          <IconArrowLeft size={18} color={COLORS.ink} />
+        </Pressable>
+
+        <View style={styles.progWrap}>
+          <View style={styles.progTrack}>
+            <View style={[styles.progFill, { width: `${progressPct}%` }]} />
+          </View>
+          <Text style={styles.progText} numberOfLines={1}>
+            {step + 1}/{ONBOARDING_TOTAL_STEPS}
+          </Text>
+        </View>
+
+        {step < ONBOARDING_AUTH_STEP ? (
+          <Pressable
+            style={styles.skipBtn}
+            onPress={() => {
+              tapHaptic('light');
+              setAuthTab('signin');
+              setStep(ONBOARDING_AUTH_STEP);
+            }}
+          >
+            <Text style={styles.skipTxt}>{t('signIn')}</Text>
+          </Pressable>
+        ) : (
+          <View style={styles.brandSpacer}>
+            <BrandMark size={24} />
+          </View>
+        )}
+      </View>
+
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior="padding"
+        behavior={Platform.OS === 'ios' ? 'padding' : 'padding'}
         keyboardVerticalOffset={insets.top + 58}
       >
-        <View style={styles.topBar}>
-          <Pressable style={styles.backBtn} onPress={back} hitSlop={8}>
-            <IconArrowLeft size={18} color={COLORS.ink} />
-          </Pressable>
-
-          <View style={styles.progWrap}>
-            <View style={styles.progTrack}>
-              <View style={[styles.progFill, { width: `${progressPct}%` }]} />
-            </View>
-            <Text style={styles.progText}>
-              {step + 1}/{ONBOARDING_TOTAL_STEPS}
-            </Text>
-          </View>
-
-          {step < ONBOARDING_AUTH_STEP ? (
-            <Pressable
-              style={styles.skipBtn}
-              onPress={() => {
-                tapHaptic('light');
-                setAuthTab('signin');
-                setStep(ONBOARDING_AUTH_STEP);
-              }}
-            >
-              <Text style={styles.skipTxt}>{t('signIn')}</Text>
-            </Pressable>
-          ) : (
-            <View style={styles.brandSpacer}>
-              <BrandMark size={24} />
-            </View>
-          )}
-        </View>
 
         <ScrollView
           style={{ flex: 1 }}
@@ -529,7 +533,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                       speakText(title, { lang: trackMeta.bcp47 });
                     }}
                   >
-                    <View style={{ flex: 1, gap: 2 }}>
+                    <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                       <Text style={styles.choiceTitle}>{title}</Text>
                       <Text style={styles.infoCardSub}>{sub}</Text>
                     </View>
@@ -599,7 +603,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                         speakText(opt);
                       }}
                     >
-                      <Text style={styles.choiceTitle}>{opt}</Text>
+                      <Text style={[styles.choiceTitle, { flex: 1, flexShrink: 1 }]}>{opt}</Text>
                       {chosen && picSolved === true ? (
                         <IconCheck size={18} color={COLORS.emeraldBtnEdge} />
                       ) : null}
@@ -1007,6 +1011,8 @@ const styles = StyleSheet.create({
   },
   splashTrackPill: {
     flex: 1,
+    minWidth: 0,
+    paddingHorizontal: 8,
     paddingVertical: 9,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.forestCard,
@@ -1019,7 +1025,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#1E5B42',
     borderColor: '#4ADE80',
   },
-  splashTrackTxt: { fontSize: 13, lineHeight: 18, fontWeight: '700', color: '#B8DAC8' },
+  splashTrackTxt: { fontSize: 13, lineHeight: 18, fontWeight: '700', color: '#B8DAC8', textAlign: 'center' },
   splashTrackTxtActive: { color: '#FFFFFF' },
   splashStartBtn: {
     width: '100%',
@@ -1031,9 +1037,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 4,
+    paddingHorizontal: 18,
     paddingVertical: 10,
   },
-  splashStartBtnTxt: { fontSize: 16, lineHeight: 22, fontWeight: '800', color: '#FFFFFF' },
+  splashStartBtnTxt: { fontSize: 16, lineHeight: 22, fontWeight: '800', color: '#FFFFFF', textAlign: 'center' },
   splashLoginRow: { paddingVertical: 6 },
   splashLoginTxt: { fontSize: 13.5, lineHeight: 19, color: '#A7CBB9' },
   splashLoginAccent: { color: '#4ADE80', fontWeight: '800' },
@@ -1061,16 +1068,17 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 2,
   },
-  brandSpacer: { width: 52, alignItems: 'flex-end', justifyContent: 'center' },
-  progWrap: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  brandSpacer: { minWidth: 52, alignItems: 'flex-end', justifyContent: 'center', flexShrink: 0 },
+  progWrap: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 },
   progTrack: { flex: 1, height: 7, borderRadius: 4, backgroundColor: '#D9EBE0', overflow: 'hidden' },
   progFill: { height: '100%', backgroundColor: COLORS.emeraldBtn, borderRadius: 4 },
   progText: {
     fontSize: 11.5,
     fontWeight: '800',
     color: COLORS.inkSecondary,
-    width: 38,
+    minWidth: 38,
     textAlign: 'right',
+    flexShrink: 0,
   },
   skipBtn: {
     paddingHorizontal: 12,
@@ -1079,6 +1087,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.elevated,
     borderWidth: 1,
     borderColor: COLORS.borderSubtle,
+    flexShrink: 0,
   },
   skipTxt: { fontSize: 12, fontWeight: '700', color: COLORS.ink },
 
@@ -1096,6 +1105,7 @@ const styles = StyleSheet.create({
 
   voiceActionPill: {
     alignSelf: 'flex-start',
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -1106,7 +1116,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.foundationsBorder,
   },
-  voiceActionTxt: { fontSize: 13, lineHeight: 18, fontWeight: '700', color: COLORS.emeraldBtnEdge },
+  voiceActionTxt: { flexShrink: 1, fontSize: 13, lineHeight: 18, fontWeight: '700', color: COLORS.emeraldBtnEdge },
 
   infoCard: {
     padding: 15,
@@ -1151,6 +1161,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 10,
     padding: 16,
     borderRadius: RADIUS.lg,
     backgroundColor: COLORS.elevated,
@@ -1187,7 +1198,9 @@ const styles = StyleSheet.create({
   badCard: { borderColor: COLORS.abilities, backgroundColor: COLORS.abilitiesSoft },
   grid3: { flexDirection: 'row', gap: 10 },
   snapBtn: {
-    height: 50,
+    minHeight: 50,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
     borderRadius: RADIUS.lg,
     backgroundColor: COLORS.elevated,
     borderWidth: 1.5,
@@ -1212,12 +1225,13 @@ const styles = StyleSheet.create({
   },
 
   cleanInput: {
-    height: 48,
+    minHeight: 48,
     borderRadius: RADIUS.md,
     borderWidth: 1.2,
     borderColor: COLORS.borderDefault,
     backgroundColor: COLORS.canvas,
     paddingHorizontal: 14,
+    paddingVertical: 10,
     fontSize: 14.5,
     color: COLORS.ink,
   },
@@ -1232,13 +1246,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
     shadowColor: '#0F291E',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 6,
     elevation: 2,
   },
-  googleBtnTxt: { fontSize: 14.5, fontWeight: '800', color: COLORS.ink },
+  googleBtnTxt: { flexShrink: 1, textAlign: 'center', fontSize: 14.5, lineHeight: 20, fontWeight: '800', color: COLORS.ink },
 
   orRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   orLine: { flex: 1, height: 1, backgroundColor: COLORS.borderDefault },
@@ -1268,18 +1284,20 @@ const styles = StyleSheet.create({
   authTabTxtActive: { color: '#FFFFFF', fontWeight: '800' },
 
   pwInputWrap: {
-    height: 48,
+    minHeight: 48,
     borderRadius: RADIUS.md,
     borderWidth: 1.2,
     borderColor: COLORS.borderDefault,
     backgroundColor: COLORS.canvas,
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 6,
     paddingLeft: 14,
     paddingRight: 8,
   },
-  pwInputField: { flex: 1, fontSize: 14.5, color: COLORS.ink, height: '100%' },
+  pwInputField: { flex: 1, minWidth: 0, fontSize: 14, color: COLORS.ink, paddingVertical: 10 },
   pwToggleBtn: {
+    flexShrink: 0,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: RADIUS.sm,

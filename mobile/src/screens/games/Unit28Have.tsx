@@ -158,8 +158,8 @@ export const Unit28Have: React.FC<{ onFinish: () => void }> = ({ onFinish }) => 
           {RENTALS.map((r, idx) => (
             <View key={r.name} style={styles.adCard}>
               <View style={styles.rowBetween}>
-                <Text style={styles.bold}>{r.name}</Text>
-                <Text style={styles.price}>{r.price}</Text>
+                <Text style={[styles.bold, { flex: 1, minWidth: 0 }]}>{r.name}</Text>
+                <Text style={[styles.price, { flexShrink: 0 }]}>{r.price}</Text>
               </View>
               <Text style={ui.screenSub}>{r.desc}</Text>
               {loc.u28.rentalsNative?.[idx] ? (
@@ -180,7 +180,7 @@ export const Unit28Have: React.FC<{ onFinish: () => void }> = ({ onFinish }) => 
                     style={[styles.btn, tf[i] === val && (val === q.ans ? styles.ok : styles.bad)]}
                     onPress={() => { setTf((p) => ({ ...p, [i]: val })); tapHaptic(val === q.ans ? 'success' : 'light'); }}
                   >
-                    <Text style={styles.bold}>{val ? loc.u28.trueOpt : loc.u28.falseOpt}</Text>
+                    <Text style={[styles.bold, { textAlign: 'center' }]}>{val ? loc.u28.trueOpt : loc.u28.falseOpt}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -216,10 +216,10 @@ const styles = StyleSheet.create({
   noteBox: { padding: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.homeSoft, borderWidth: 1, borderColor: COLORS.homeBorder, gap: 4 },
   adCard: { padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle, gap: 3 },
   tfCard: { padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderSubtle, gap: 6 },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   price: { fontSize: 12, fontWeight: '800', color: COLORS.home },
-  row: { flexDirection: 'row', gap: 8 },
-  btn: { flex: 1, minHeight: 40, paddingVertical: 6, paddingHorizontal: 6, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  btn: { flex: 1, minWidth: 72, minHeight: 40, paddingVertical: 6, paddingHorizontal: 6, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
   ok: { borderColor: COLORS.home, backgroundColor: COLORS.homeSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

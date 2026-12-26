@@ -50,7 +50,7 @@ export const L2Unit03Wearing: React.FC<{ onFinish: () => void }> = ({ onFinish }
           <Text style={styles.title}>{u03.title}</Text>
           <View style={styles.hero}>
             <ClothingSvg id={garment} tint={color.hex} size={74} />
-            <View style={{ flex: 1, gap: 3 }}>
+            <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
               <Text style={styles.eyebrow}>{u03.eyebrow}</Text>
               <Text style={styles.big}>{liveLine}</Text>
               <Text style={ui.screenSub}>{u03.contrast}</Text>
@@ -67,16 +67,16 @@ export const L2Unit03Wearing: React.FC<{ onFinish: () => void }> = ({ onFinish }
               { name: 'green' as const, hex: '#15803D' },
               { name: 'purple' as const, hex: '#7C3AED' },
             ].map((c) => (
-              <Pressable key={c.name} style={[styles.btn, color.name === c.name && styles.ok]} onPress={() => { setColor(c); tapHaptic('light'); }}>
-                <Text style={styles.bold}>{u03.colors[c.name]}</Text>
+              <Pressable key={c.name} style={[styles.btn, { minWidth: 68 }, color.name === c.name && styles.ok]} onPress={() => { setColor(c); tapHaptic('light'); }}>
+                <Text style={styles.btnTxt}>{u03.colors[c.name]}</Text>
               </Pressable>
             ))}
           </View>
 
           <View style={styles.row}>
             {(['dress', 'coat', 'jacket', 'shirt'] as const).map((g) => (
-              <Pressable key={g} style={[styles.btn, garment === g && styles.ok]} onPress={() => { setGarment(g); speakText(`She is wearing a ${color.name} ${g}`); }}>
-                <Text style={styles.bold}>{u03.garments[g]}</Text>
+              <Pressable key={g} style={[styles.btn, { minWidth: 68 }, garment === g && styles.ok]} onPress={() => { setGarment(g); speakText(`She is wearing a ${color.name} ${g}`); }}>
+                <Text style={styles.btnTxt}>{u03.garments[g]}</Text>
               </Pressable>
             ))}
           </View>
@@ -95,7 +95,7 @@ export const L2Unit03Wearing: React.FC<{ onFinish: () => void }> = ({ onFinish }
               <View style={styles.row}>
                 {s.opts.map((opt) => (
                   <Pressable key={opt} style={[styles.btn, spell[i] === opt && (opt === s.ans ? styles.ok : styles.bad)]} onPress={() => { setSpell((p) => ({ ...p, [i]: opt })); tapHaptic(opt === s.ans ? 'success' : 'light'); }}>
-                    <Text style={styles.bold}>{opt}</Text>
+                    <Text style={styles.btnTxt}>{opt}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -112,7 +112,7 @@ export const L2Unit03Wearing: React.FC<{ onFinish: () => void }> = ({ onFinish }
           {MIX_QS.map((m, i) => (
             <View key={m.s} style={styles.vCard}>
               <ClothingSvg id={m.id} tint={m.color} size={48} />
-              <View style={{ flex: 1, gap: 5 }}>
+              <View style={{ flex: 1, minWidth: 0, gap: 5 }}>
                 <Text style={styles.bold}>{m.s}</Text>
                 {sourceLang !== 'en' && showNativeHints ? (
                   <Text style={styles.clue}>{u03.mixHints[i]}</Text>
@@ -120,7 +120,7 @@ export const L2Unit03Wearing: React.FC<{ onFinish: () => void }> = ({ onFinish }
                 <View style={styles.row}>
                   {m.opts.map((opt) => (
                     <Pressable key={opt} style={[styles.btn, ans[i] === opt && (opt === m.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === m.ans ? 'success' : 'light'); }}>
-                      <Text style={styles.bold}>{opt}</Text>
+                      <Text style={styles.btnTxt}>{opt}</Text>
                     </Pressable>
                   ))}
                 </View>
@@ -150,8 +150,9 @@ const styles = StyleSheet.create({
   clue: { fontSize: 11.5, fontWeight: '600', color: COLORS.town },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.routinesSoft, borderWidth: 1, borderColor: COLORS.routinesBorder },
   vCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
-  row: { flexDirection: 'row', gap: 7 },
-  btn: { flex: 1, height: 37, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  btn: { flex: 1, minWidth: 74, minHeight: 37, paddingHorizontal: 8, paddingVertical: 7, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  btnTxt: { fontSize: 13, fontWeight: '700', color: COLORS.ink, textAlign: 'center', flexShrink: 1 },
   ok: { borderColor: COLORS.routines, backgroundColor: COLORS.routinesSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

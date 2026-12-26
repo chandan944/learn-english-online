@@ -20,6 +20,7 @@ export const ui = StyleSheet.create({
     backgroundColor: COLORS.emeraldBtn,
     borderBottomWidth: 3,
     borderBottomColor: COLORS.emeraldBtnEdge,
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -32,9 +33,12 @@ export const ui = StyleSheet.create({
     fontSize: 14.5,
     lineHeight: 20,
     fontWeight: '700',
+    flexShrink: 1,
+    textAlign: 'center',
   },
   btnSecondary: {
     minHeight: 46,
+    maxWidth: '100%',
     borderRadius: RADIUS.md,
     backgroundColor: COLORS.elevated,
     borderWidth: 1.5,
@@ -51,13 +55,14 @@ export const ui = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     fontWeight: '700',
+    flexShrink: 1,
+    textAlign: 'center',
   },
   btnSmall: {
     minHeight: 34,
     paddingHorizontal: 12,
-    paddingVertical: 5,
+    paddingVertical: 6,
     borderRadius: RADIUS.sm,
-    borderBottomWidth: 0,
   },
   kicker: {
     fontSize: 11,
@@ -80,6 +85,7 @@ export const ui = StyleSheet.create({
   },
   chip: {
     minHeight: 32,
+    maxWidth: '100%',
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: RADIUS.pill,
@@ -95,6 +101,7 @@ export const ui = StyleSheet.create({
     borderColor: COLORS.ink,
   },
   chipText: {
+    flexShrink: 1,
     fontSize: 12,
     lineHeight: 17,
     fontWeight: '600',
@@ -151,8 +158,9 @@ export const ui = StyleSheet.create({
     color: COLORS.inkSecondary,
   },
   input: {
-    height: 44,
+    minHeight: 44,
     paddingHorizontal: 13,
+    paddingVertical: 8,
     borderRadius: RADIUS.md,
     borderWidth: 1,
     borderColor: COLORS.borderDefault,
@@ -161,6 +169,13 @@ export const ui = StyleSheet.create({
     fontSize: 14,
   },
 });
+
+/** Compute an exact integer tile width for multi-column grids inside a container. */
+export const calcGridTileWidth = (
+  containerWidth: number,
+  columns: number,
+  gap: number
+): number => Math.floor((Math.max(200, containerWidth) - gap * Math.max(0, columns - 1)) / columns);
 
 export const resolveChapterColor = (chapterId: string) => {
   switch (chapterId) {

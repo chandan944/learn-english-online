@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, {
   Circle,
   Ellipse,
@@ -209,7 +209,7 @@ export const FeedMonsterGame: React.FC<{ onFinish: () => void }> = ({ onFinish }
   return (
     <View style={[ui.card, { gap: 12, alignItems: 'center' }]}>
       <View style={[styles.rowBetween, { width: '100%' }]}>
-        <Text style={ui.kicker}>{loc.monster.kicker} {round + 1} / {MONSTER_MISSIONS.length}</Text>
+        <Text style={[ui.kicker, { flex: 1, flexShrink: 1 }]}>{loc.monster.kicker} {round + 1} / {MONSTER_MISSIONS.length}</Text>
         <Pressable
           style={styles.hearBtn}
           onPress={() => {
@@ -319,6 +319,9 @@ const SPLASH_SCENES: Array<{ title: string; goals: SplashGoal[] }> = [
 ];
 
 export const PaintTraceGame: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const { width: winW } = useWindowDimensions();
+  const paintW = Math.min(290, Math.max(210, winW - 76));
+  const paintH = Math.round(paintW * (190 / 290));
   const loc = useKidsPlayLocale();
   const [sceneIdx, setSceneIdx] = useState(0);
   const [selectedColor, setSelectedColor] = useState<string>('yellow');
@@ -378,8 +381,8 @@ export const PaintTraceGame: React.FC<{ onFinish: () => void }> = ({ onFinish })
   return (
     <View style={[ui.card, { gap: 12, alignItems: 'center' }]}>
       <View style={[styles.rowBetween, { width: '100%' }]}>
-        <Text style={ui.kicker}>{loc.paint.kicker} {sceneIdx + 1} / {SPLASH_SCENES.length}</Text>
-        <View style={ui.badge}>
+        <Text style={[ui.kicker, { flex: 1, flexShrink: 1 }]}>{loc.paint.kicker} {sceneIdx + 1} / {SPLASH_SCENES.length}</Text>
+        <View style={[ui.badge, { flexShrink: 0 }]}>
           <Text style={ui.badgeText}>
             {Object.keys(painted).length} / {scene.goals.length} {loc.paint.coloredSuffix}
           </Text>
@@ -400,7 +403,7 @@ export const PaintTraceGame: React.FC<{ onFinish: () => void }> = ({ onFinish })
       {/* Big Interactive Picture */}
       <View style={styles.paintCanvasWrap}>
         {sceneIdx === 0 ? (
-          <Svg width={290} height={190} viewBox="0 0 290 190">
+          <Svg width={paintW} height={paintH} viewBox="0 0 290 190">
             <Rect width="290" height="190" rx="14" fill="#F0F9FF" stroke="#CBD5E1" strokeWidth="2" />
             <Rect y="150" width="290" height="40" fill="#BBF7D0" />
             {/* Sun */}
@@ -453,7 +456,7 @@ export const PaintTraceGame: React.FC<{ onFinish: () => void }> = ({ onFinish })
             </G>
           </Svg>
         ) : (
-          <Svg width={290} height={190} viewBox="0 0 290 190">
+          <Svg width={paintW} height={paintH} viewBox="0 0 290 190">
             <Rect width="290" height="190" rx="14" fill="#F0F9FF" stroke="#CBD5E1" strokeWidth="2" />
             {/* Sea */}
             <G onPress={() => tapPart('sea')}>
@@ -514,7 +517,7 @@ export const PaintTraceGame: React.FC<{ onFinish: () => void }> = ({ onFinish })
               style={[styles.paintTile, active && styles.paintTileActive]}
             >
               <View style={[styles.paintDot, { backgroundColor: c.hex }]} />
-              <Text style={styles.paintLbl} numberOfLines={1}>
+              <Text style={styles.paintLbl} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
                 {loc.paint.colors[c.id as keyof typeof loc.paint.colors] ?? c.label}
               </Text>
             </Pressable>
@@ -596,8 +599,8 @@ export const RocketLaunchGame: React.FC<{ onFinish: () => void }> = ({ onFinish 
   return (
     <View style={[ui.card, { gap: 13, alignItems: 'center' }]}>
       <View style={[styles.rowBetween, { width: '100%' }]}>
-        <Text style={ui.kicker}>{loc.rocket.kicker}</Text>
-        <View style={ui.badge}>
+        <Text style={[ui.kicker, { flex: 1, flexShrink: 1 }]}>{loc.rocket.kicker}</Text>
+        <View style={[ui.badge, { flexShrink: 0 }]}>
           <Text style={ui.badgeText}>{loc.rocket.fuelPrefix} {fuelTicks}/3</Text>
         </View>
       </View>
@@ -754,8 +757,8 @@ export const MagicGardenGame: React.FC<{ onFinish: () => void }> = ({ onFinish }
   return (
     <View style={[ui.card, { gap: 13, alignItems: 'center' }]}>
       <View style={[styles.rowBetween, { width: '100%' }]}>
-        <Text style={ui.kicker}>{loc.garden.kicker}</Text>
-        <View style={ui.badge}>
+        <Text style={[ui.kicker, { flex: 1, flexShrink: 1 }]}>{loc.garden.kicker}</Text>
+        <View style={[ui.badge, { flexShrink: 0 }]}>
           <Text style={ui.badgeText}>{loc.garden.bloomsPrefix} {growths.filter((g) => g >= 2).length} / 4</Text>
         </View>
       </View>
@@ -874,8 +877,8 @@ export const MusicalXylophoneGame: React.FC<{ onFinish: () => void }> = ({ onFin
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <View style={styles.rowBetween}>
-        <Text style={ui.kicker}>{loc.xylophone.kicker}</Text>
-        <View style={ui.badge}>
+        <Text style={[ui.kicker, { flex: 1, flexShrink: 1 }]}>{loc.xylophone.kicker}</Text>
+        <View style={[ui.badge, { flexShrink: 0 }]}>
           <Text style={ui.badgeText}>{loc.xylophone.notesPrefix} {Math.min(stepIdx, MELODY_TARGET.length)} / {MELODY_TARGET.length}</Text>
         </View>
       </View>
@@ -889,14 +892,14 @@ export const MusicalXylophoneGame: React.FC<{ onFinish: () => void }> = ({ onFin
       >
         <VocabWordSvg svgKey={spotlightEntry.svg} size={50} />
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={styles.choiceLbl}>{activeKey.label} · {activeKey.word}</Text>
+          <Text style={[styles.choiceLbl, { textAlign: 'left' }]}>{activeKey.label} · {activeKey.word}</Text>
           {loc.xylophone.keys[activeKeyIdx] &&
           loc.xylophone.keys[activeKeyIdx].color !== activeKey.label ? (
-            <Text style={styles.nativeSub}>
+            <Text style={[styles.nativeSub, { textAlign: 'left' }]}>
               {loc.xylophone.keys[activeKeyIdx].color} · {loc.xylophone.keys[activeKeyIdx].word}
             </Text>
           ) : null}
-          <Text style={styles.helperTxt}>{loc.xylophone.spotlightHint}</Text>
+          <Text style={[styles.helperTxt, { textAlign: 'left' }]}>{loc.xylophone.spotlightHint}</Text>
         </View>
         <IconVolume size={18} color={COLORS.town} />
       </Pressable>
@@ -930,7 +933,7 @@ export const MusicalXylophoneGame: React.FC<{ onFinish: () => void }> = ({ onFin
               ]}
             >
               <View style={[styles.xyloScrew, isGlow && { backgroundColor: '#FACC15', transform: [{ scale: 1.3 }] }]} />
-              <Text style={styles.xyloLbl}>{k.label}</Text>
+              <Text style={styles.xyloLbl} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.55}>{k.label}</Text>
             </Pressable>
           );
         })}
@@ -993,8 +996,8 @@ export const OddOneOutGame: React.FC<{ onFinish: () => void }> = ({ onFinish }) 
   return (
     <View style={[ui.card, { gap: 13 }]}>
       <View style={styles.rowBetween}>
-        <Text style={ui.kicker}>{loc.oddOneOut.kicker} {round + 1} / {ODD_ROUNDS.length}</Text>
-        <View style={ui.badge}>
+        <Text style={[ui.kicker, { flex: 1, flexShrink: 1 }]}>{loc.oddOneOut.kicker} {round + 1} / {ODD_ROUNDS.length}</Text>
+        <View style={[ui.badge, { flexShrink: 0 }]}>
           <Text style={ui.badgeText}>{loc.oddOneOut.badge}</Text>
         </View>
       </View>
@@ -1095,7 +1098,7 @@ export const AnimalPeekabooGame: React.FC<{ onFinish: () => void }> = ({ onFinis
   return (
     <View style={[ui.card, { gap: 13, alignItems: 'center' }]}>
       <View style={[styles.rowBetween, { width: '100%' }]}>
-        <Text style={ui.kicker}>{loc.peekaboo.kicker} {round + 1} / {PEEKABOO_ROUNDS.length}</Text>
+        <Text style={[ui.kicker, { flex: 1, flexShrink: 1 }]}>{loc.peekaboo.kicker} {round + 1} / {PEEKABOO_ROUNDS.length}</Text>
         <Pressable style={styles.hearBtn} onPress={() => speakText(cur.clue)}>
           <IconVolume size={14} color={COLORS.town} />
           <Text style={styles.hearTxt}>{loc.peekaboo.hearClue}</Text>
@@ -1182,7 +1185,7 @@ const styles = StyleSheet.create({
   statusTxt: { fontSize: 14, fontWeight: '700', color: COLORS.ink, textAlign: 'center' },
   grid2x2: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: 9, justifyContent: 'space-between' },
   foodTileBig: {
-    width: '48.2%',
+    width: '47.5%',
     paddingVertical: 12,
     paddingHorizontal: 8,
     borderRadius: RADIUS.lg,
@@ -1196,10 +1199,12 @@ const styles = StyleSheet.create({
   nativeSub: { fontSize: 11.5, fontWeight: '600', color: COLORS.inkSecondary, textAlign: 'center', lineHeight: 16 },
   helperTxt: { fontSize: 12.5, color: COLORS.inkSecondary, textAlign: 'center', lineHeight: 18 },
   paintCanvasWrap: { borderRadius: 16, overflow: 'hidden' },
-  paletteRow: { width: '100%', flexDirection: 'row', justifyContent: 'space-between', gap: 6 },
+  paletteRow: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 },
   paintTile: {
-    flex: 1,
+    flexGrow: 1,
+    minWidth: 54,
     paddingVertical: 8,
+    paddingHorizontal: 6,
     borderRadius: RADIUS.md,
     backgroundColor: COLORS.canvas,
     borderWidth: 1.5,
@@ -1209,7 +1214,7 @@ const styles = StyleSheet.create({
   },
   paintTileActive: { borderWidth: 2.8, borderColor: '#171714', backgroundColor: '#FFFFFF' },
   paintDot: { width: 22, height: 22, borderRadius: 11 },
-  paintLbl: { fontSize: 10.5, fontWeight: '800', color: COLORS.ink },
+  paintLbl: { fontSize: 10.5, lineHeight: 15, fontWeight: '800', color: COLORS.ink, textAlign: 'center' },
   spaceStage: {
     width: '100%',
     height: 178,
@@ -1221,15 +1226,16 @@ const styles = StyleSheet.create({
   },
   pilotPreviewBadge: {
     position: 'absolute',
-    top: 10,
-    right: 10,
-    padding: 6,
+    top: 8,
+    left: 8,
+    padding: 5,
     borderRadius: RADIUS.md,
     backgroundColor: 'rgba(255,255,255,0.9)',
   },
-  binRow: { flexDirection: 'row', gap: 8 },
+  binRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   choiceBox: {
     flex: 1,
+    minWidth: 74,
     paddingVertical: 10,
     paddingHorizontal: 6,
     borderRadius: RADIUS.md,
@@ -1240,7 +1246,7 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   swatchDot: { width: 22, height: 22, borderRadius: 11 },
-  choiceLbl: { fontSize: 12.5, fontWeight: '800', color: COLORS.ink, textAlign: 'center' },
+  choiceLbl: { fontSize: 12.5, lineHeight: 18, fontWeight: '800', color: COLORS.ink, textAlign: 'center' },
   bigCountTxt: { fontSize: 22, fontWeight: '800', color: '#0284C7' },
   xyloSpotlight: {
     flexDirection: 'row',
@@ -1266,9 +1272,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: 10,
+    paddingHorizontal: 2,
   },
   xyloScrew: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#FFFFFF' },
-  xyloLbl: { fontSize: 10, fontWeight: '800', color: '#FFFFFF' },
+  xyloLbl: { fontSize: 10, lineHeight: 14, fontWeight: '800', color: '#FFFFFF', textAlign: 'center', width: '100%' },
   peekBox: {
     width: 156,
     height: 126,

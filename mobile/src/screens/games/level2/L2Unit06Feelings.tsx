@@ -55,7 +55,7 @@ export const L2Unit06Feelings: React.FC<{ onFinish: () => void }> = ({ onFinish 
         <View style={{ gap: 11 }}>
           <View style={styles.hero}>
             <MoodSvg id={active.id} size={70} />
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.eyebrow}>{u06.eyebrow}</Text>
               <Text style={styles.big}>{active.adj}</Text>
               {sourceLang !== 'en' && showNativeHints ? (
@@ -71,9 +71,9 @@ export const L2Unit06Feelings: React.FC<{ onFinish: () => void }> = ({ onFinish 
             {MOODS.map((m) => (
               <Pressable key={m.id} style={[styles.tile, active.id === m.id && styles.ok]} onPress={() => { setActive(m); tapHaptic('light'); speakText(m.line); }}>
                 <MoodSvg id={m.id} size={46} />
-                <Text style={styles.tileLbl}>{m.adj}</Text>
+                <Text style={styles.tileLbl} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{m.adj}</Text>
                 {sourceLang !== 'en' && showNativeHints ? (
-                  <Text style={styles.tileNative} numberOfLines={1}>{u06.moods[m.id]}</Text>
+                  <Text style={styles.tileNative} numberOfLines={2}>{u06.moods[m.id]}</Text>
                 ) : null}
               </Pressable>
             ))}
@@ -89,7 +89,7 @@ export const L2Unit06Feelings: React.FC<{ onFinish: () => void }> = ({ onFinish 
           <Text style={styles.eyebrow}>{u06.roundFmt(qIdx + 1, OPPOSITES.length, score)}</Text>
           <View style={styles.hero}>
             <MoodSvg id={q.left} size={60} />
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.big}>{q.prompt}</Text>
               {sourceLang !== 'en' && showNativeHints ? (
                 <Text style={styles.nativeSub}>{u06.oppositePromptFmt(u06.moods[q.left])}</Text>
@@ -120,7 +120,7 @@ export const L2Unit06Feelings: React.FC<{ onFinish: () => void }> = ({ onFinish 
                   <MoodSvg id={opt} size={56} />
                   <Text style={styles.bold}>{opt}</Text>
                   {sourceLang !== 'en' && showNativeHints ? (
-                    <Text style={styles.tileNative} numberOfLines={1}>{u06.moods[opt]}</Text>
+                    <Text style={styles.tileNative} numberOfLines={2}>{u06.moods[opt]}</Text>
                   ) : null}
                 </Pressable>
               );
@@ -145,11 +145,11 @@ const styles = StyleSheet.create({
   bold: { fontSize: 12.5, fontWeight: '700', color: COLORS.ink },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.townSoft, borderWidth: 1, borderColor: COLORS.townBorder },
   grid4: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
-  tileLbl: { fontSize: 10, fontWeight: '600', color: COLORS.ink },
-  tileNative: { fontSize: 9.2, fontWeight: '600', color: COLORS.inkSecondary, textAlign: 'center' },
-  row: { flexDirection: 'row', gap: 8 },
-  qTile: { flex: 1, alignItems: 'center', gap: 6, paddingVertical: 14, borderRadius: RADIUS.lg, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderDefault },
+  tile: { width: '22.5%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 3, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
+  tileLbl: { width: '100%', fontSize: 10, lineHeight: 14, fontWeight: '600', color: COLORS.ink, textAlign: 'center' },
+  tileNative: { width: '100%', fontSize: 9.2, lineHeight: 13, fontWeight: '600', color: COLORS.inkSecondary, textAlign: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  qTile: { flex: 1, minWidth: 80, alignItems: 'center', gap: 6, paddingVertical: 14, paddingHorizontal: 6, borderRadius: RADIUS.lg, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderDefault },
   ok: { borderColor: COLORS.town, backgroundColor: COLORS.townSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

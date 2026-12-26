@@ -85,7 +85,7 @@ export const Unit29HaveQuestions: React.FC<{ onFinish: () => void }> = ({ onFini
                   onPress={() => { setActive(item); tapHaptic('light'); speakText(item.label); }}
                 >
                   <HomeItemSvg id={item.id} size={46} />
-                  <Text style={styles.tileLbl} numberOfLines={1}>{item.label}</Text>
+                  <Text style={styles.tileLbl} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{item.label}</Text>
                   {kn ? (
                     <Text style={[styles.tileLbl, { fontSize: 9, fontWeight: '500', color: COLORS.inkSecondary, lineHeight: 13 }]} numberOfLines={2}>
                       {kn}
@@ -142,7 +142,7 @@ export const Unit29HaveQuestions: React.FC<{ onFinish: () => void }> = ({ onFini
                     style={[styles.btn, ukAns[i] === opt && (opt === item.ans ? styles.active : styles.bad)]}
                     onPress={() => { setUkAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === item.ans ? 'success' : 'light'); }}
                   >
-                    <Text style={styles.bold}>{opt}</Text>
+                    <Text style={[styles.bold, { textAlign: 'center' }]}>{opt}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -169,12 +169,12 @@ const styles = StyleSheet.create({
   bigName: { fontSize: 18, fontWeight: '800', color: COLORS.ink },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.hobbiesSoft, borderWidth: 1, borderColor: COLORS.hobbiesBorder },
   grid4: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 3, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
-  tileLbl: { fontSize: 9.8, fontWeight: '600', color: COLORS.ink, textAlign: 'center' },
+  tile: { width: '22.5%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 3, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
+  tileLbl: { fontSize: 9.8, fontWeight: '600', color: COLORS.ink, textAlign: 'center', maxWidth: '100%' },
   ruleBox: { padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.homeSoft, borderWidth: 1, borderColor: COLORS.homeBorder },
   bold: { fontSize: 13.2, fontWeight: '700', color: COLORS.ink },
-  row: { flexDirection: 'row', gap: 8 },
-  btn: { flex: 1, paddingVertical: 10, paddingHorizontal: 8, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  btn: { flex: 1, minWidth: 72, paddingVertical: 10, paddingHorizontal: 8, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
   opt: { paddingVertical: 10, paddingHorizontal: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault },
   active: { borderColor: COLORS.home, backgroundColor: COLORS.homeSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },

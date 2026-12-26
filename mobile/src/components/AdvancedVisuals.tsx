@@ -98,7 +98,7 @@ export const ConditionalMeterSvg: React.FC<{ tier: 0 | 1 | 2 | 3 }> = ({ tier })
       <Rect width="320" height="84" rx="14" fill="#F2EDFD" />
       <Rect x="18" y="20" width="284" height="16" rx="8" fill="#DDD6FE" />
       <Rect x="18" y="20" width={(284 * meta.pct) / 100} height="16" rx="8" fill={meta.col} />
-      <SvgText x="160" y="59" textAnchor="middle" fontSize="10" fontWeight="800" fill="#171714">
+      <SvgText x="160" y="59" textAnchor="middle" fontSize="8.6" fontWeight="800" fill="#171714">
         {meta.text}
       </SvgText>
     </Svg>

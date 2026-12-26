@@ -611,7 +611,7 @@ export const Unit36SceneBanner: React.FC<{ height?: number }> = ({ height = 148 
 );
 
 export const Unit37SceneBanner: React.FC<{ height?: number }> = ({ height = 148 }) => (
-  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid slice">
+  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid meet">
     <Rect width="384" height="148" fill="#E7F5EF" />
     <Rect x="34" y="34" width="144" height="80" rx="14" fill="#0F766E" />
     <SvgText x="106" y="81" textAnchor="middle" fontSize="22" fontWeight="800" fill="#FFFFFF">GO + -ing</SvgText>
@@ -664,7 +664,7 @@ export const Unit41SceneBanner: React.FC<{ height?: number }> = ({ height = 148 
 );
 
 export const Unit42SceneBanner: React.FC<{ height?: number }> = ({ height = 148 }) => (
-  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid slice">
+  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid meet">
     <Rect width="384" height="148" fill="#EFF6E3" />
     <Rect x="64" y="68" width="76" height="58" rx="8" fill="#94A3B8" />
     <Rect x="154" y="34" width="76" height="92" rx="8" fill="#0369A1" />

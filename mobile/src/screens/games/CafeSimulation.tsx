@@ -314,7 +314,7 @@ const InteractiveCafeStage: React.FC<InteractiveCafeStageProps> = memo(({
             strokeWidth={order.snack === 'croissant' ? 2 : 1.3}
           />
           <Path d="M229 79 Q239.5 64 250 79 Q239.5 74 229 79 Z" fill="#F59E0B" stroke="#92400E" strokeWidth="1.4" />
-          <SvgText x="239.5" y="95" fontSize="6.5" fontWeight="bold" fill="#78350F" textAnchor="middle">
+          <SvgText x="239.5" y="95" fontSize="5.8" fontWeight="bold" fill="#78350F" textAnchor="middle">
             Croissant
           </SvgText>
         </G>
@@ -360,7 +360,7 @@ const InteractiveCafeStage: React.FC<InteractiveCafeStageProps> = memo(({
 
       {/* Pouring Liquid Animation Stream */}
       {pouring !== 'none' ? (
-        <Line x1="138" y1="102" x2="138" y2={cupY + 4} stroke={streamColor} strokeWidth="6" strokeLinecap="round" />
+        <Line x1="125" y1="102" x2="125" y2={cupY + 4} stroke={streamColor} strokeWidth="6" strokeLinecap="round" />
       ) : null}
 
       {/* Wooden Cafe Countertop */}
@@ -380,8 +380,8 @@ const InteractiveCafeStage: React.FC<InteractiveCafeStageProps> = memo(({
           strokeWidth={step === 0 ? 2.4 : 1.2}
         />
         <Path d="M23 163 A12 11 0 0 1 47 163 Z" fill="#FACC15" stroke="#92400E" strokeWidth="1.5" />
-        <Circle cx="35" cy="151" r="2.2" fill="#FFFFFF" />
-        <SvgText x="35" y="172" fontSize="6.5" fontWeight="bold" fill={bellGlow ? '#78350F' : '#FEF3C7'} textAnchor="middle">
+        <Circle cx="35" cy="151.5" r="2" fill="#FFFFFF" />
+        <SvgText x="35" y="171" fontSize="6.5" fontWeight="bold" fill={bellGlow ? '#78350F' : '#FEF3C7'} textAnchor="middle">
           BELL
         </SvgText>
       </G>
@@ -760,8 +760,8 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
       showsVerticalScrollIndicator={false}
     >
       {/* Top Progress Stepper + Voice Speed */}
-      <View style={styles.rowBetween}>
-        <Text style={ui.kicker}>
+      <View style={[styles.rowBetween, { flexWrap: 'wrap' }]}>
+        <Text style={[ui.kicker, { flex: 1, flexShrink: 1 }]}>
           {completed
             ? loc
               ? loc.stepLabels[5].toUpperCase()
@@ -1164,9 +1164,9 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.canvas },
-  scroll: { padding: 16, paddingBottom: 32, gap: 11 },
+  scroll: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 32, gap: 11 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  topPills: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  topPills: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 0 },
   hearPill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1179,9 +1179,11 @@ const styles = StyleSheet.create({
     borderColor: COLORS.town,
   },
   hearTxt: { fontSize: 12, fontWeight: '700', color: COLORS.town },
-  stepperRow: { flexDirection: 'row', gap: 4 },
+  stepperRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 5 },
   stepPill: {
-    flex: 1,
+    flexGrow: 1,
+    minWidth: 46,
+    paddingHorizontal: 6,
     paddingVertical: 5,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.subtle,
@@ -1189,7 +1191,7 @@ const styles = StyleSheet.create({
   },
   stepPillDone: { backgroundColor: COLORS.foundationsSoft },
   stepPillActive: { backgroundColor: COLORS.foundations },
-  stepPillTxt: { fontSize: 10.5, fontWeight: '700', color: COLORS.inkTertiary },
+  stepPillTxt: { fontSize: 10.5, lineHeight: 15, fontWeight: '700', color: COLORS.inkTertiary, textAlign: 'center' },
   stepPillTxtActive: { color: '#FFFFFF' },
   stageWrap: {
     borderRadius: RADIUS.xl,
@@ -1206,7 +1208,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.foundationsBorder,
     gap: 3,
   },
-  baristaName: { fontSize: 10, fontWeight: '800', color: COLORS.foundations, letterSpacing: 0.6 },
+  baristaName: { flexShrink: 1, fontSize: 10, fontWeight: '800', color: COLORS.foundations, letterSpacing: 0.6 },
   baristaLine: { fontSize: 15, fontWeight: '700', color: COLORS.ink, lineHeight: 21 },
   nativeGuideTxt: { fontSize: 12.5, fontWeight: '600', color: COLORS.foundations, lineHeight: 19, marginTop: 2 },
   youCard: {
@@ -1217,7 +1219,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.townBorder,
     gap: 2,
   },
-  youName: { fontSize: 10, fontWeight: '800', color: COLORS.town, letterSpacing: 0.6 },
+  youName: { flexShrink: 1, fontSize: 10, fontWeight: '800', color: COLORS.town, letterSpacing: 0.6 },
   youLine: { fontSize: 14, fontWeight: '700', color: COLORS.ink },
   deckCard: {
     backgroundColor: COLORS.elevated,
@@ -1228,9 +1230,10 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   choosePrompt: { fontSize: 10.5, fontWeight: '800', color: COLORS.inkTertiary, letterSpacing: 0.6 },
-  tileRow: { flexDirection: 'row', gap: 8 },
+  tileRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   actionTile: {
     flex: 1,
+    minWidth: 132,
     padding: 12,
     borderRadius: RADIUS.md,
     backgroundColor: COLORS.canvas,
@@ -1243,6 +1246,7 @@ const styles = StyleSheet.create({
   tileSub: { fontSize: 11.5, color: COLORS.inkSecondary },
   visualBtn: {
     flex: 1,
+    minWidth: 74,
     paddingVertical: 10,
     paddingHorizontal: 6,
     borderRadius: RADIUS.md,
@@ -1257,14 +1261,16 @@ const styles = StyleSheet.create({
   nativeMiniTxt: { fontSize: 10.5, fontWeight: '600', color: COLORS.inkSecondary, textAlign: 'center', lineHeight: 15 },
   dinePill: {
     flex: 1,
+    minWidth: 116,
     paddingVertical: 10,
+    paddingHorizontal: 8,
     borderRadius: RADIUS.md,
     backgroundColor: COLORS.canvas,
     borderWidth: 1.5,
     borderColor: COLORS.borderDefault,
     alignItems: 'center',
   },
-  dineTxt: { fontSize: 12.5, fontWeight: '700', color: COLORS.ink },
+  dineTxt: { fontSize: 12.5, fontWeight: '700', color: COLORS.ink, textAlign: 'center' },
   cashBox: {
     padding: 11,
     borderRadius: RADIUS.md,
@@ -1276,7 +1282,9 @@ const styles = StyleSheet.create({
   cashHeader: { fontSize: 12, fontWeight: '700', color: COLORS.ink },
   billChip: {
     flex: 1,
+    minWidth: 50,
     paddingVertical: 8,
+    paddingHorizontal: 8,
     borderRadius: RADIUS.sm,
     backgroundColor: COLORS.foundationsSoft,
     borderWidth: 1.5,
@@ -1287,7 +1295,7 @@ const styles = StyleSheet.create({
   scriptRow: { padding: 9, borderRadius: RADIUS.md, flexDirection: 'row', gap: 6 },
   scriptMaya: { backgroundColor: COLORS.canvas },
   scriptYou: { backgroundColor: COLORS.foundationsSoft },
-  scriptRole: { fontSize: 12, fontWeight: '800', color: COLORS.foundations, width: 38 },
+  scriptRole: { fontSize: 12, fontWeight: '800', color: COLORS.foundations, minWidth: 42 },
   scriptTxt: { flex: 1, fontSize: 13, color: COLORS.ink, lineHeight: 18 },
-  actionRow: { flexDirection: 'row', gap: 8 },
+  actionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });

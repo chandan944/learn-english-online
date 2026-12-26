@@ -108,7 +108,7 @@ export const Unit36Sports: React.FC<{ onFinish: () => void }> = ({ onFinish }) =
                 onPress={() => { setActive(s); tapHaptic('light'); speakText(s.name); }}
               >
                 <SportSvg id={s.id} size={44} />
-                <Text style={styles.tileLbl} numberOfLines={1}>{s.name}</Text>
+                <Text style={styles.tileLbl} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{s.name}</Text>
                 {loc.u36.sportsNative?.[s.id] ? (
                   <Text style={[styles.tileLbl, { fontSize: 9, fontWeight: '500', color: COLORS.inkSecondary, lineHeight: 13 }]} numberOfLines={2}>
                     {loc.u36.sportsNative[s.id]}
@@ -123,7 +123,7 @@ export const Unit36Sports: React.FC<{ onFinish: () => void }> = ({ onFinish }) =
             {VENUES.map((v) => (
               <Pressable key={v.id} style={styles.tile} onPress={() => { tapHaptic('light'); speakText(v.name); }}>
                 <VenueSvg id={v.id} size={44} />
-                <Text style={styles.tileLbl} numberOfLines={1}>{v.name}</Text>
+                <Text style={styles.tileLbl} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{v.name}</Text>
                 {loc.u36.venuesNative?.[v.id] ? (
                   <Text style={[styles.tileLbl, { fontSize: 9, fontWeight: '500', color: COLORS.inkSecondary, lineHeight: 13 }]} numberOfLines={2}>
                     {loc.u36.venuesNative[v.id]}
@@ -191,11 +191,11 @@ const styles = StyleSheet.create({
   big: { fontSize: 17.5, fontWeight: '800', color: COLORS.ink },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.hobbiesSoft, borderWidth: 1, borderColor: COLORS.hobbiesBorder },
   grid4: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 2, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
-  tileLbl: { fontSize: 9.8, fontWeight: '600', color: COLORS.ink, textAlign: 'center' },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  tile: { width: '22.5%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 2, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
+  tileLbl: { fontSize: 9.8, fontWeight: '600', color: COLORS.ink, textAlign: 'center', maxWidth: '100%' },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
-  qTile: { width: '48%', alignItems: 'center', paddingVertical: 14, borderRadius: RADIUS.lg, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderDefault },
+  qTile: { width: '47.5%', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 6, borderRadius: RADIUS.lg, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderDefault },
   ok: { borderColor: COLORS.hobbies, backgroundColor: COLORS.hobbiesSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

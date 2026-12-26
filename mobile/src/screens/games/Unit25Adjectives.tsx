@@ -87,7 +87,7 @@ export const Unit25Adjectives: React.FC<{ onFinish: () => void }> = ({ onFinish 
           <View style={styles.grid4}>
             {SCENERY.map((s) => (
               <Pressable key={s.id} style={styles.scCard} onPress={() => { tapHaptic('light'); speakText(s.label); }}>
-                <ScenerySvg id={s.id} size={58} />
+                <ScenerySvg id={s.id} size={48} />
                 <Text style={styles.scLbl}>{s.label}</Text>
                 {loc.u25.sceneryNative?.[s.id] ? (
                   <Text style={[styles.scLbl, { fontWeight: '500', color: COLORS.inkSecondary, textAlign: 'center', lineHeight: 14 }]}>
@@ -141,16 +141,16 @@ export const Unit25Adjectives: React.FC<{ onFinish: () => void }> = ({ onFinish 
 const styles = StyleSheet.create({
   title: { fontSize: 18, fontWeight: '700', color: COLORS.ink },
   pairCard: { padding: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle, gap: 3 },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   adj: { fontSize: 16, fontWeight: '800', color: COLORS.ink },
-  bold: { fontSize: 13.5, fontWeight: '700', color: COLORS.ink },
-  row: { flexDirection: 'row', gap: 7 },
-  btn: { flex: 1, minHeight: 46, paddingVertical: 8, paddingHorizontal: 4, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  bold: { fontSize: 13.5, fontWeight: '700', color: COLORS.ink, textAlign: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  btn: { flex: 1, minWidth: 72, minHeight: 46, paddingVertical: 8, paddingHorizontal: 6, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
   ok: { borderColor: COLORS.hobbies, backgroundColor: COLORS.hobbiesSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
   grid4: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  scCard: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 2, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
-  scLbl: { fontSize: 9.8, fontWeight: '600', color: COLORS.ink },
+  scCard: { width: '22.5%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 2, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
+  scLbl: { fontSize: 9.8, fontWeight: '600', color: COLORS.ink, textAlign: 'center', maxWidth: '100%' },
   qtyBox: { alignItems: 'center', gap: 10, padding: 16, borderRadius: RADIUS.lg, backgroundColor: COLORS.hobbiesSoft, borderWidth: 1, borderColor: COLORS.hobbiesBorder },
   qtyGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 },
 });

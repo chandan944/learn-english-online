@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -9,6 +11,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AmbientMintGlow } from '../components/BotanicalVisuals';
 import { ALL_AVATARS, AvatarSvg, type AvatarId } from '../components/AvatarSvg';
 import { AchievementBadgeSvg, StreakFlameSvg, type BadgeId } from '../components/BadgeSvg';
@@ -59,7 +62,8 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
   onSearchCloud,
 }) => {
   const { width: winW } = useWindowDimensions();
-  const badgeW = Math.floor((winW - 70 - 20) / 3);
+  const insets = useSafeAreaInsets();
+  const badgeW = Math.floor((winW - 72 - 20) / 3);
   const {
     sourceLang,
     showNativeHints,
@@ -155,7 +159,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
         <View style={[ui.card, { gap: 12 }]}>
           <View style={styles.row}>
             <AvatarSvg id={profile.avatarId} size={54} />
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.name}>{profile.displayName}</Text>
               <Text style={styles.handle}>{profile.handle}</Text>
             </View>
@@ -167,7 +171,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
           <View style={styles.cloudBar}>
             <View style={styles.offlineBadge}>
               <IconCloud size={13} color={COLORS.foundations} />
-              <Text style={styles.offlineText}>
+              <Text style={styles.offlineText} numberOfLines={1} ellipsizeMode="middle">
                 {cloudSession
                   ? cloudStatus === 'syncing'
                     ? loc.updatingStatus
@@ -175,7 +179,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                   : loc.guestStatus}
               </Text>
             </View>
-            <View style={{ flexDirection: 'row', gap: 6 }}>
+            <View style={{ flexDirection: 'row', gap: 6, flexShrink: 0 }}>
               {cloudSession ? (
                 <>
                   <Pressable
@@ -232,12 +236,12 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
           </View>
           {cloudError && <Text style={styles.errTxt}>{cloudError}</Text>}
           <View style={styles.statsRow}>
-            <View style={styles.statBox}>
+              <View style={styles.statBox}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
                 <StreakFlameSvg active={myStreak >= 1} size={17} />
                 <Text style={styles.statVal}>{myStreak}d</Text>
               </View>
-              <Text style={styles.statKey}>{loc.statDays}</Text>
+              <Text style={styles.statKey} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{loc.statDays}</Text>
             </View>
             {[
               [String(myXp), loc.statPoints],
@@ -246,7 +250,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
             ].map(([v, k]) => (
               <View key={k} style={styles.statBox}>
                 <Text style={styles.statVal}>{v}</Text>
-                <Text style={styles.statKey}>{k}</Text>
+                <Text style={styles.statKey} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{k}</Text>
               </View>
             ))}
           </View>
@@ -277,7 +281,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                   <Text style={[styles.langTrackBadge, active && { color: meta.accent }]}>
                     {meta.badge}
                   </Text>
-                  <Text style={styles.langTrackName} numberOfLines={1}>
+                  <Text style={styles.langTrackName} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
                     {code === 'en' ? 'English' : code === 'hi' ? 'हिन्दी' : 'Deutsch'}
                   </Text>
                 </Pressable>
@@ -291,7 +295,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                 onPress={() => setShowNativeHints(!showNativeHints)}
                 style={styles.toggleRow}
               >
-                <View style={{ flex: 1 }}>
+                <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={styles.toggleTitle}>{t('nativeHintsLabel')}</Text>
                   <Text style={styles.peerSub}>{t('nativeHintsDesc')}</Text>
                 </View>
@@ -307,7 +311,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                   onPress={() => setShowTranslit(!showTranslit)}
                   style={styles.toggleRow}
                 >
-                  <View style={{ flex: 1 }}>
+                  <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={styles.toggleTitle}>{t('hindiTranslitLabel')}</Text>
                     <Text style={styles.peerSub}>{t('hindiTranslitDesc')}</Text>
                   </View>
@@ -344,10 +348,10 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
             <View key={row.id} style={[styles.lbRow, row.isMe && styles.lbMe]}>
               <Text style={styles.lbRank}>#{idx + 1}</Text>
               <AvatarSvg id={row.avatarId} size={34} />
-              <View style={{ flex: 1, gap: 4 }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                  <Text style={styles.peerName}>{row.name}</Text>
-                  <Text style={styles.lbXp}>{row.xp} XP</Text>
+              <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                  <Text style={[styles.peerName, { flex: 1, flexShrink: 1 }]} numberOfLines={1}>{row.name}</Text>
+                  <Text style={[styles.lbXp, { flexShrink: 0 }]}>{row.xp} XP</Text>
                 </View>
                 <View style={styles.lbTrack}>
                   <View
@@ -371,9 +375,9 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
             {incoming.map((p) => (
               <View key={p.id} style={styles.peerRow}>
                 <AvatarSvg id={p.avatarId} size={42} />
-                <View style={{ flex: 1 }}>
+                <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={styles.peerName}>{p.displayName}</Text>
-                  <Text style={styles.peerSub} numberOfLines={1}>{p.focus}</Text>
+                  <Text style={styles.peerSub} numberOfLines={2}>{p.focus}</Text>
                 </View>
                 <View style={styles.peerBtns}>
                   <Pressable
@@ -411,12 +415,12 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
             friends.map((p) => (
               <View key={p.id} style={styles.peerRow}>
                 <AvatarSvg id={p.avatarId} size={42} />
-                <View style={{ flex: 1 }}>
+                <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={styles.peerName}>
                     {p.displayName}{' '}
                     <Text style={styles.unitPill}>{p.handle} · U{p.unitCode}</Text>
                   </Text>
-                  <Text style={styles.peerSub} numberOfLines={1}>
+                  <Text style={styles.peerSub} numberOfLines={2}>
                     {p.focus}
                   </Text>
                 </View>
@@ -451,7 +455,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
             />
             {cloudSession?.edgeUrl ? (
               <Pressable
-                style={[ui.btnSecondary, ui.btnSmall, { height: 28, paddingHorizontal: 9 }]}
+                style={[ui.btnSecondary, ui.btnSmall, { minHeight: 30, paddingHorizontal: 9, paddingVertical: 4 }]}
                 onPress={() => {
                   tapHaptic('light');
                   onSearchCloud(query);
@@ -471,11 +475,11 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
             discover.map((p) => (
               <View key={p.id} style={styles.peerRow}>
                 <AvatarSvg id={p.avatarId} size={42} />
-                <View style={{ flex: 1 }}>
+                <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={styles.peerName}>
                     {p.displayName} <Text style={styles.unitPill}>{p.handle}</Text>
                   </Text>
-                  <Text style={styles.peerSub} numberOfLines={1}>{p.focus}</Text>
+                  <Text style={styles.peerSub} numberOfLines={2}>{p.focus}</Text>
                 </View>
                 {p.relation === 'outgoing' ? (
                   <View style={ui.badge}>
@@ -510,68 +514,77 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
       </ScrollView>
 
       <Modal visible={editOpen} transparent animationType="slide" onRequestClose={() => setEditOpen(false)}>
-        <View style={styles.modalBackdrop}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'padding'}
+          style={styles.modalBackdrop}
+        >
           <Pressable style={{ flex: 1 }} onPress={() => setEditOpen(false)} />
-          <View style={styles.sheet}>
+          <View style={[styles.sheet, { paddingBottom: Math.max(24, insets.bottom + 12) }]}>
             <View style={styles.sheetHandle} />
             <View style={styles.sheetHead}>
-              <Text style={styles.name}>{loc.editProfileTitle}</Text>
+              <Text style={[styles.name, { flex: 1, flexShrink: 1 }]}>{loc.editProfileTitle}</Text>
               <Pressable onPress={() => setEditOpen(false)} hitSlop={10}>
                 <IconClose size={20} color={COLORS.ink} />
               </Pressable>
             </View>
-            <View style={styles.avatarRow}>
-              {ALL_AVATARS.map((id) => (
-                <Pressable
-                  key={id}
-                  style={[styles.avatarOpt, draftAvatar === id && styles.avatarOptActive]}
-                  onPress={() => setDraftAvatar(id)}
-                >
-                  <AvatarSvg id={id} size={40} />
-                </Pressable>
-              ))}
-            </View>
-            <TextInput style={ui.input} value={draftName} onChangeText={setDraftName} placeholder={loc.displayNamePlaceholder} />
-            <TextInput style={ui.input} value={draftHandle} onChangeText={setDraftHandle} placeholder={loc.handlePlaceholder} />
-            <TextInput style={ui.input} value={draftBio} onChangeText={setDraftBio} placeholder={loc.shortBioPlaceholder} />
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              {[1, 3, 5].map((g) => (
-                <Pressable
-                  key={g}
-                  style={[
-                    g === draftGoal ? ui.btnPrimary : ui.btnSecondary,
-                    ui.btnSmall,
-                    { flex: 1 },
-                  ]}
-                  onPress={() => setDraftGoal(g)}
-                >
-                  <Text style={g === draftGoal ? ui.btnPrimaryText : ui.btnSecondaryText}>
-                    {loc.perDayFmt(g)}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-            <Pressable
-              style={ui.btnPrimary}
-              onPress={() => {
-                tapHaptic('success');
-                onSaveProfile({
-                  ...profile,
-                  displayName: draftName.trim() || loc.defaultLearnerFallback,
-                  handle: draftHandle.trim().startsWith('@')
-                    ? draftHandle.trim().toLowerCase()
-                    : `@${draftHandle.trim().toLowerCase()}`,
-                  bio: draftBio.trim(),
-                  dailyGoal: draftGoal,
-                  avatarId: draftAvatar,
-                });
-                setEditOpen(false);
-              }}
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={{ gap: 12, paddingBottom: 4 }}
             >
-              <Text style={ui.btnPrimaryText}>{loc.saveProfileBtn}</Text>
-            </Pressable>
+              <View style={styles.avatarRow}>
+                {ALL_AVATARS.map((id) => (
+                  <Pressable
+                    key={id}
+                    style={[styles.avatarOpt, draftAvatar === id && styles.avatarOptActive]}
+                    onPress={() => setDraftAvatar(id)}
+                  >
+                    <AvatarSvg id={id} size={36} />
+                  </Pressable>
+                ))}
+              </View>
+              <TextInput style={ui.input} value={draftName} onChangeText={setDraftName} placeholder={loc.displayNamePlaceholder} />
+              <TextInput style={ui.input} value={draftHandle} onChangeText={setDraftHandle} placeholder={loc.handlePlaceholder} />
+              <TextInput style={ui.input} value={draftBio} onChangeText={setDraftBio} placeholder={loc.shortBioPlaceholder} />
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {[1, 3, 5].map((g) => (
+                  <Pressable
+                    key={g}
+                    style={[
+                      g === draftGoal ? ui.btnPrimary : ui.btnSecondary,
+                      ui.btnSmall,
+                      { flex: 1, minWidth: 82 },
+                    ]}
+                    onPress={() => setDraftGoal(g)}
+                  >
+                    <Text style={g === draftGoal ? ui.btnPrimaryText : ui.btnSecondaryText}>
+                      {loc.perDayFmt(g)}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+              <Pressable
+                style={ui.btnPrimary}
+                onPress={() => {
+                  tapHaptic('success');
+                  onSaveProfile({
+                    ...profile,
+                    displayName: draftName.trim() || loc.defaultLearnerFallback,
+                    handle: draftHandle.trim().startsWith('@')
+                      ? draftHandle.trim().toLowerCase()
+                      : `@${draftHandle.trim().toLowerCase()}`,
+                    bio: draftBio.trim(),
+                    dailyGoal: draftGoal,
+                    avatarId: draftAvatar,
+                  });
+                  setEditOpen(false);
+                }}
+              >
+                <Text style={ui.btnPrimaryText}>{loc.saveProfileBtn}</Text>
+              </Pressable>
+            </ScrollView>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );
@@ -585,13 +598,13 @@ const styles = StyleSheet.create({
   name: { fontSize: 17, fontWeight: '700', color: COLORS.ink },
   handle: { fontSize: 12.5, color: COLORS.inkTertiary },
   cloudBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' },
-  offlineBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: RADIUS.pill, backgroundColor: COLORS.foundationsSoft, borderWidth: 1, borderColor: COLORS.foundationsBorder },
-  offlineText: { fontSize: 11.5, fontWeight: '600', color: COLORS.foundations },
+  offlineBadge: { flexShrink: 1, maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: RADIUS.pill, backgroundColor: COLORS.foundationsSoft, borderWidth: 1, borderColor: COLORS.foundationsBorder },
+  offlineText: { flexShrink: 1, fontSize: 11.5, fontWeight: '600', color: COLORS.foundations },
   errTxt: { fontSize: 12, color: COLORS.abilities, fontWeight: '600' },
   statsRow: { flexDirection: 'row', gap: 8 },
-  statBox: { flex: 1, paddingVertical: 9, borderRadius: RADIUS.sm, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle, alignItems: 'center' },
+  statBox: { flex: 1, minWidth: 0, paddingVertical: 9, paddingHorizontal: 4, borderRadius: RADIUS.sm, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle, alignItems: 'center' },
   statVal: { fontSize: 15, fontWeight: '700', color: COLORS.ink },
-  statKey: { fontSize: 10.5, color: COLORS.inkTertiary },
+  statKey: { fontSize: 10.5, color: COLORS.inkTertiary, textAlign: 'center' },
   sectionLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 0.7, color: COLORS.inkMuted },
   peerRow: { flexDirection: 'row', alignItems: 'center', gap: 11, padding: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderSubtle },
   peerName: { fontSize: 14.5, fontWeight: '600', color: COLORS.ink },
@@ -599,12 +612,12 @@ const styles = StyleSheet.create({
   peerSub: { fontSize: 12, lineHeight: 18, color: COLORS.inkSecondary },
   emptyCard: { padding: 14, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderSubtle, gap: 4 },
   peerBtns: { flexDirection: 'row', gap: 6 },
-  searchWrap: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 42, paddingHorizontal: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderDefault },
+  searchWrap: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 42, paddingHorizontal: 12, paddingVertical: 4, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderDefault },
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(23,23,20,0.36)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: COLORS.elevated, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 18, paddingBottom: 28, gap: 12 },
+  sheet: { maxHeight: '88%', backgroundColor: COLORS.elevated, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 18, paddingBottom: 28, gap: 12 },
   sheetHandle: { alignSelf: 'center', width: 38, height: 4, borderRadius: 2, backgroundColor: COLORS.borderStrong },
-  sheetHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  avatarRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  sheetHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  avatarRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
   avatarOpt: { borderRadius: 14, borderWidth: 2, borderColor: 'transparent', padding: 2 },
   avatarOptActive: { borderColor: COLORS.ink },
   badgeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },

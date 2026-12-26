@@ -119,7 +119,7 @@ const KidsMemoryGame: React.FC<{ onReward: () => void; onBack: () => void }> = (
   onBack,
 }) => {
   const { width: winW } = useWindowDimensions();
-  const flipCardW = Math.floor((winW - 70 - 10) / 2);
+  const flipCardW = Math.floor((winW - 72 - 10) / 2);
   const loc = useKidsBaseLocale();
   const lessons = useKidsLessonsLocale();
   const [seed, setSeed] = useState(1);
@@ -198,8 +198,8 @@ const KidsMemoryGame: React.FC<{ onReward: () => void; onBack: () => void }> = (
   return (
     <View style={[ui.card, { gap: 14 }]}>
       <View style={styles.rowBetween}>
-        <Text style={ui.kicker}>{loc.memory.tapToFlip}</Text>
-        <View style={ui.badge}>
+        <Text style={[ui.kicker, { flex: 1, flexShrink: 1 }]}>{loc.memory.tapToFlip}</Text>
+        <View style={[ui.badge, { flexShrink: 0 }]}>
           <Text style={ui.badgeText}>{loc.memory.pairsPrefix} {matched.length} / 4</Text>
         </View>
       </View>
@@ -308,7 +308,7 @@ const KidsScrambleGame: React.FC<{ onReward: () => void; onBack: () => void }> =
   return (
     <View style={[ui.card, { gap: 14, alignItems: 'center' }]}>
       <View style={[styles.rowBetween, { width: '100%' }]}>
-        <Text style={ui.kicker}>
+        <Text style={[ui.kicker, { flex: 1, flexShrink: 1 }]}>
           {loc.scramble.wordWord} {round + 1} {loc.scramble.ofWord} {KID_SCRAMBLE_WORDS.length}
         </Text>
         <Pressable style={styles.hearPill} onPress={() => speakText(cur.word)}>
@@ -404,7 +404,9 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
   const { width: winW } = useWindowDimensions();
   const abcTileW = Math.floor((winW - 40 - 16) / 3);
   const tile2OuterW = Math.floor((winW - 40 - 10) / 2);
-  const tile2InCardW = Math.floor((winW - 70 - 10) / 2);
+  const tile2InCardW = Math.floor((winW - 72 - 10) / 2);
+  const countQuizW = Math.min(220, Math.max(150, winW - 98));
+  const countCardW = Math.min(180, Math.max(130, winW - 142));
   const withGlow = (node: React.ReactNode) => (
     <View style={styles.screen}>
       <AmbientMintGlow height={175} />
@@ -696,7 +698,7 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
       promptTitle = loc.quiz.howManyDots;
       promptSpeak = `Count the dots. Pick ${numEntry.word}.`;
       correctKey = String(targetNum);
-      heroVisual = <KidsCountingVisualSvg count={targetNum} color={numEntry.color} width={220} height={86} />;
+      heroVisual = <KidsCountingVisualSvg count={targetNum} color={numEntry.color} width={countQuizW} height={86} />;
       choices = poolNums.map((n) => ({
         key: String(n),
         label: `${n} (${KIDS_NUMBERS[n - 1].word})`,
@@ -801,9 +803,9 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
     return withGlow(
       <ScrollView style={styles.scrollFlex} contentContainerStyle={styles.scroll}>
         <View style={[ui.card, styles.gameCard]}>
-          <View style={styles.rowBetween}>
-            <Text style={ui.kicker}>{loc.quiz.roundWord} {round + 1} {loc.quiz.ofWord} {TOTAL_ROUNDS}</Text>
-            <View style={ui.badge}>
+          <View style={[styles.rowBetween, { width: '100%' }]}>
+            <Text style={[ui.kicker, { flex: 1, flexShrink: 1 }]}>{loc.quiz.roundWord} {round + 1} {loc.quiz.ofWord} {TOTAL_ROUNDS}</Text>
+            <View style={[ui.badge, { flexShrink: 0 }]}>
               <Text style={ui.badgeText}>{loc.quiz.starsPrefix} {gameScore}</Text>
             </View>
           </View>
@@ -889,12 +891,12 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
                     {currentAbc.letter}{currentAbc.letter.toLowerCase()}
                   </Text>
                 </View>
-                <KidsAbcPictureSvg letter={currentAbc.letter} size={74} />
+                <KidsAbcPictureSvg letter={currentAbc.letter} size={68} />
                 <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                  <View style={styles.rowBetween}>
-                    <Text style={styles.abcWord}>{currentAbc.word}</Text>
+                  <View style={[styles.rowBetween, { flexWrap: 'wrap' }]}>
+                    <Text style={[styles.abcWord, { flexShrink: 1 }]} adjustsFontSizeToFit minimumFontScale={0.8} numberOfLines={1}>{currentAbc.word}</Text>
                     {currentAbc.isVowel ? (
-                      <View style={ui.badge}><Text style={ui.badgeText}>{loc.lessonUi.vowelTag}</Text></View>
+                      <View style={[ui.badge, { flexShrink: 0 }]}><Text style={ui.badgeText}>{loc.lessonUi.vowelTag}</Text></View>
                     ) : null}
                   </View>
                   {abcLoc ? (
@@ -941,9 +943,9 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
                   >
                     <KidsAbcPictureSvg letter={item.letter} size={42} />
                     <Text style={[styles.abcTileLetter, { color: item.color }]}>{item.letter}</Text>
-                    <Text style={styles.abcTileWord} numberOfLines={1}>{item.word}</Text>
+                    <Text style={styles.abcTileWord} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.76}>{item.word}</Text>
                     {itemLoc ? (
-                      <Text style={styles.nativeTinySub} numberOfLines={1}>{itemLoc.word}</Text>
+                      <Text style={styles.nativeTinySub} numberOfLines={2}>{itemLoc.word}</Text>
                     ) : null}
                   </Pressable>
                 );
@@ -994,7 +996,7 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
                       <View style={{ flex: 1, minWidth: 0 }}>
                         <Text style={styles.phonicsWordTxt}>{w.word}</Text>
                         {lessons?.phonicsWords[w.word] ? (
-                          <Text style={[styles.nativeHintSub, { textAlign: 'left' }]} numberOfLines={1}>
+                          <Text style={[styles.nativeHintSub, { textAlign: 'left' }]} numberOfLines={2}>
                             {lessons.phonicsWords[w.word]}
                           </Text>
                         ) : null}
@@ -1038,7 +1040,7 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
                       </View>
                       <IconVolume size={16} color={num.color} />
                     </View>
-                    <KidsCountingVisualSvg count={num.value} color={num.color} width={180} height={54} />
+                    <KidsCountingVisualSvg count={num.value} color={num.color} width={countCardW} height={54} />
                   </View>
                 </Pressable>
               );
@@ -1254,11 +1256,11 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
                 >
                   <KidsThemedVisualSvg kind="body" itemId={sw.iconId} size={56} />
                   <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                    <View style={styles.rowBetween}>
-                      <Text style={[styles.abcWord, { color: sw.color }]}>
+                    <View style={[styles.rowBetween, { flexWrap: 'wrap' }]}>
+                      <Text style={[styles.abcWord, { color: sw.color, flexShrink: 1 }]}>
                         {sw.word}{swLoc ? ` · ${swLoc.word}` : ''}
                       </Text>
-                      <Text style={styles.csSub}>{swLoc ? swLoc.category : sw.category}</Text>
+                      <Text style={[styles.csSub, { flexShrink: 0 }]}>{swLoc ? swLoc.category : sw.category}</Text>
                     </View>
                     <Text style={styles.subText}>{sw.sentence}</Text>
                     {swLoc ? <Text style={[styles.nativeHintSub, { textAlign: 'left' }]}>{swLoc.sentence}</Text> : null}
@@ -1377,11 +1379,11 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
                 >
                   <KidsThemedVisualSvg kind="season" itemId={item.id} size={58} />
                   <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                    <View style={styles.rowBetween}>
-                      <Text style={styles.cardTitle}>
+                    <View style={[styles.rowBetween, { flexWrap: 'wrap' }]}>
+                      <Text style={[styles.cardTitle, { flexShrink: 1 }]}>
                         {item.name}{dLoc ? ` · ${dLoc.name}` : ''}
                       </Text>
-                      <Text style={[styles.soundQuote, { color: item.color }]}>
+                      <Text style={[styles.soundQuote, { color: item.color, flexShrink: 1 }]}>
                         {dLoc ? dLoc.tag : item.tag}
                       </Text>
                     </View>
@@ -1410,11 +1412,11 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
                 >
                   <KidsThemedVisualSvg kind="helper" itemId={item.id} size={62} />
                   <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                    <View style={styles.rowBetween}>
-                      <Text style={styles.cardTitle}>
+                    <View style={[styles.rowBetween, { flexWrap: 'wrap' }]}>
+                      <Text style={[styles.cardTitle, { flexShrink: 1 }]}>
                         {item.name}{hLoc ? ` · ${hLoc.name}` : ''}
                       </Text>
-                      <Text style={[styles.soundQuote, { color: item.color }]}>
+                      <Text style={[styles.soundQuote, { color: item.color, flexShrink: 1 }]}>
                         {hLoc ? hLoc.tag : item.tag}
                       </Text>
                     </View>
@@ -1511,7 +1513,7 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
               data={KIDS_GAMES}
               keyExtractor={(g) => g.id}
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ gap: 10 }}
+              contentContainerStyle={{ gap: 10, alignItems: 'stretch' }}
               initialNumToRender={5}
               maxToRenderPerBatch={4}
               windowSize={5}
@@ -1549,6 +1551,7 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
         return (
           <View style={styles.railRowWrap}>
             <View style={styles.railCol}>
+              <View style={[styles.railConnectorTop, idx === 0 && { opacity: 0 }]} />
               <View
                 style={[
                   styles.pathNode,
@@ -1614,6 +1617,7 @@ const styles = StyleSheet.create({
   pathRail: { gap: 0 },
   railRowWrap: { flexDirection: 'row', alignItems: 'stretch', gap: 10 },
   railCol: { width: 36, alignItems: 'center' },
+  railConnectorTop: { height: 18, width: 2.5, backgroundColor: COLORS.borderSubtle, marginBottom: 2 },
   pathNode: {
     width: 34,
     height: 34,
@@ -1623,12 +1627,12 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.elevated,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 18,
   },
   pathNodeNum: { fontSize: 11.5, fontWeight: '800', color: COLORS.inkSecondary },
   railConnector: { flex: 1, width: 2.5, backgroundColor: COLORS.borderSubtle, marginVertical: 2 },
   stepCard: {
     flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
@@ -1641,12 +1645,13 @@ const styles = StyleSheet.create({
   },
   cardTitle: { fontSize: 15.5, fontWeight: '800', color: COLORS.ink, lineHeight: 22 },
   abcBigBox: {
-    width: 68,
-    height: 68,
+    width: 64,
+    height: 64,
     borderRadius: RADIUS.lg,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   abcBigLetter: { fontSize: 28, fontWeight: '800' },
   abcWord: { fontSize: 22, fontWeight: '800', color: COLORS.ink },
@@ -1717,7 +1722,7 @@ const styles = StyleSheet.create({
   oppCol: { flex: 1, alignItems: 'center', gap: 4 },
   oppWord: { fontSize: 16, fontWeight: '800' },
   vsText: { fontSize: 12, fontWeight: '800', color: COLORS.inkMuted, paddingHorizontal: 6 },
-  storyTitle: { flex: 1, fontSize: 17, fontWeight: '800', color: COLORS.ink },
+  storyTitle: { flexShrink: 1, fontSize: 17, fontWeight: '800', color: COLORS.ink },
   storyLinesBox: { gap: 4, backgroundColor: COLORS.canvas, padding: 12, borderRadius: RADIUS.md },
   storyLineText: { fontSize: 14.5, lineHeight: 21, color: COLORS.ink },
   storyQuestion: { fontSize: 14, fontWeight: '800', color: COLORS.ink },

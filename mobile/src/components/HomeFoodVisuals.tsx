@@ -111,9 +111,9 @@ export const HouseCutawaySvg: React.FC<{
       {/* Attic / Study roof */}
       <G onPress={() => onSelectRoom?.('study')}>
         <Polygon points="68,62 172,12 276,62" fill={hi('study', '#F2F0EA')} stroke={stroke('study')} strokeWidth={sw('study')} />
-        <Rect x="148" y="34" width="38" height="22" rx="3" fill="#92400E" />
-        <Rect x="155" y="23" width="24" height="12" rx="2" fill="#BAE6FD" />
-        <SvgText x="172" y="54" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#171714">STUDY / ATTIC</SvgText>
+        <Rect x="153" y="29" width="38" height="16" rx="3" fill="#92400E" />
+        <Rect x="160" y="19" width="24" height="9" rx="2" fill="#BAE6FD" />
+        <SvgText x="172" y="57.5" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="#171714">STUDY / ATTIC</SvgText>
       </G>
 
       {/* Garage left wing */}

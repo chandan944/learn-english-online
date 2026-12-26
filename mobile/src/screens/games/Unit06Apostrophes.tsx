@@ -49,7 +49,7 @@ export const Unit06Apostrophes: React.FC<{ onFinish: () => void }> = ({ onFinish
           <Text style={styles.title}>{loc.s0Title}</Text>
           <View style={styles.focusBox}>
             <PetSvg id={activeRule >= 2 ? 'cat' : 'parrot'} size={62} />
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.eyebrow}>{loc.rules[activeRule]?.tag ?? RULES[activeRule].tag}</Text>
               <Text style={styles.struck}>{RULES[activeRule].before}</Text>
               <Text style={styles.after}>{RULES[activeRule].after}</Text>

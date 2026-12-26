@@ -88,7 +88,7 @@ export const Unit31Counting: React.FC<{ onFinish: () => void }> = ({ onFinish })
                     style={[styles.btn, nounAns[i] === opt && (opt === f.ans ? styles.ok : styles.bad)]}
                     onPress={() => { setNounAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === f.ans ? 'success' : 'light'); }}
                   >
-                    <Text style={styles.bold}>{opt}</Text>
+                    <Text style={[styles.bold, { textAlign: 'center' }]}>{opt}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -158,7 +158,7 @@ export const Unit31Counting: React.FC<{ onFinish: () => void }> = ({ onFinish })
                     style={[styles.btn, qtyAns[i] === opt && (opt === q.ans ? styles.ok : styles.bad)]}
                     onPress={() => { setQtyAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === q.ans ? 'success' : 'light'); }}
                   >
-                    <Text style={styles.bold}>{opt}</Text>
+                    <Text style={[styles.bold, { textAlign: 'center' }]}>{opt}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -187,10 +187,10 @@ const styles = StyleSheet.create({
   demoBox: { alignItems: 'center', gap: 8, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.homeSoft, borderWidth: 1, borderColor: COLORS.homeBorder },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.homeSoft, borderWidth: 1, borderColor: COLORS.homeBorder },
   grid4: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 2, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
-  tileName: { fontSize: 10, fontWeight: '600', color: COLORS.ink },
-  row: { flexDirection: 'row', gap: 8 },
-  btn: { flex: 1, minHeight: 40, paddingVertical: 6, paddingHorizontal: 6, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  tile: { width: '22.5%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 2, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
+  tileName: { fontSize: 10, fontWeight: '600', color: COLORS.ink, textAlign: 'center', maxWidth: '100%' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  btn: { flex: 1, minWidth: 72, minHeight: 40, paddingVertical: 6, paddingHorizontal: 6, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
   ok: { borderColor: COLORS.home, backgroundColor: COLORS.homeSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

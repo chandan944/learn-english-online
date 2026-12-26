@@ -112,7 +112,7 @@ export const Unit22Articles: React.FC<{ onFinish: () => void }> = ({ onFinish })
                     style={[styles.btn, qa[i] === o && (o === item.ans ? styles.ok : styles.bad)]}
                     onPress={() => { setQa((p) => ({ ...p, [i]: o })); tapHaptic(o === item.ans ? 'success' : 'light'); speakText(o); }}
                   >
-                    <Text style={[styles.bold, { fontSize: 12.5 }]}>{o}</Text>
+                    <Text style={[styles.bold, { fontSize: 12.5, textAlign: 'center' }]}>{o}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -132,8 +132,8 @@ const styles = StyleSheet.create({
   eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.town, letterSpacing: 0.6 },
   card: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   bold: { fontSize: 13.5, fontWeight: '700', color: COLORS.ink },
-  row: { flexDirection: 'row', gap: 7 },
-  btn: { flex: 1, minHeight: 42, paddingVertical: 8, paddingHorizontal: 6, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  btn: { flex: 1, minWidth: 72, minHeight: 42, paddingVertical: 8, paddingHorizontal: 6, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
   ok: { borderColor: COLORS.town, backgroundColor: COLORS.townSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

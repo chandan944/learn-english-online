@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Svg, {
   Circle,
   Defs,
@@ -50,32 +50,32 @@ export const MethodFlowBotanicalSvg: React.FC = () => (
     />
 
     {/* Step 1 Pill: See Picture */}
-    <Rect x="22" y="34" width="118" height="54" rx="14" fill="#FFFFFF" stroke="#BBF7D0" strokeWidth="1.5" />
-    <Circle cx="44" cy="61" r="13" fill="#DCFCE7" />
-    <Circle cx="44" cy="61" r="7" fill="#16A34A" />
-    <SvgText x="64" y="56" fontSize="11" fontWeight="800" fill="#0F291E">1. See Picture</SvgText>
-    <SvgText x="64" y="71" fontSize="9" fontWeight="600" fill="#476959">Clear visual scene</SvgText>
+    <Rect x="16" y="34" width="128" height="54" rx="14" fill="#FFFFFF" stroke="#BBF7D0" strokeWidth="1.5" />
+    <Circle cx="36" cy="61" r="12" fill="#DCFCE7" />
+    <Circle cx="36" cy="61" r="6.5" fill="#16A34A" />
+    <SvgText x="54" y="56" fontSize="10.5" fontWeight="800" fill="#0F291E">1. See Picture</SvgText>
+    <SvgText x="54" y="71" fontSize="8.5" fontWeight="600" fill="#476959">Clear visual scene</SvgText>
 
     {/* Step 2 Pill: Hear Voice */}
-    <Rect x="180" y="34" width="118" height="54" rx="14" fill="#FFFFFF" stroke="#BBF7D0" strokeWidth="1.5" />
-    <Circle cx="202" cy="61" r="13" fill="#E0F2FE" />
-    <Path d="M197 59h3l4-3.5v11L200 63h-3z" fill="#0284C7" />
-    <SvgText x="222" y="56" fontSize="11" fontWeight="800" fill="#0F291E">2. Hear HD</SvgText>
-    <SvgText x="222" y="71" fontSize="9" fontWeight="600" fill="#476959">Natural slow audio</SvgText>
+    <Rect x="176" y="34" width="128" height="54" rx="14" fill="#FFFFFF" stroke="#BBF7D0" strokeWidth="1.5" />
+    <Circle cx="196" cy="61" r="12" fill="#E0F2FE" />
+    <Path d="M191 59h3l4-3.5v11L194 63h-3z" fill="#0284C7" />
+    <SvgText x="214" y="56" fontSize="10.5" fontWeight="800" fill="#0F291E">2. Hear HD</SvgText>
+    <SvgText x="214" y="71" fontSize="8.5" fontWeight="600" fill="#476959">Natural slow audio</SvgText>
 
     {/* Step 3 Pill: Snap & Play */}
-    <Rect x="22" y="102" width="118" height="54" rx="14" fill="#FFFFFF" stroke="#BBF7D0" strokeWidth="1.5" />
-    <Circle cx="44" cy="129" r="13" fill="#FEF3C7" />
-    <Rect x="39" y="124" width="10" height="10" rx="2.5" fill="#D97706" />
-    <SvgText x="64" y="124" fontSize="11" fontWeight="800" fill="#0F291E">3. Play & Snap</SvgText>
-    <SvgText x="64" y="139" fontSize="9" fontWeight="600" fill="#476959">Zero boring drills</SvgText>
+    <Rect x="16" y="102" width="128" height="54" rx="14" fill="#FFFFFF" stroke="#BBF7D0" strokeWidth="1.5" />
+    <Circle cx="36" cy="129" r="12" fill="#FEF3C7" />
+    <Rect x="31" y="124" width="10" height="10" rx="2.5" fill="#D97706" />
+    <SvgText x="54" y="124" fontSize="10.5" fontWeight="800" fill="#0F291E">3. Play & Snap</SvgText>
+    <SvgText x="54" y="139" fontSize="8.5" fontWeight="600" fill="#476959">Zero boring drills</SvgText>
 
     {/* Step 4 Pill: Speak Real */}
-    <Rect x="180" y="102" width="118" height="54" rx="14" fill="url(#mForest)" />
-    <Circle cx="202" cy="129" r="13" fill="#22C55E" />
-    <Path d="M197 129l3.5 3.5 6-7" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-    <SvgText x="222" y="124" fontSize="11" fontWeight="800" fill="#FFFFFF">4. Speak Live</SvgText>
-    <SvgText x="222" y="139" fontSize="9" fontWeight="600" fill="#A7D7BE">Cafe & real chat</SvgText>
+    <Rect x="176" y="102" width="128" height="54" rx="14" fill="url(#mForest)" />
+    <Circle cx="196" cy="129" r="12" fill="#22C55E" />
+    <Path d="M191 129l3.5 3.5 6-7" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    <SvgText x="214" y="124" fontSize="10.5" fontWeight="800" fill="#FFFFFF">4. Speak Live</SvgText>
+    <SvgText x="214" y="139" fontSize="8.5" fontWeight="600" fill="#A7D7BE">Cafe & real chat</SvgText>
 
     <SvgText x="160" y="176" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#15803D">
       3 MINUTES A DAY · VISUAL MEMORY PATH
@@ -229,8 +229,8 @@ export const KidsVoicePreviewSvg: React.FC = () => (
     <Rect x="20" y="112" width="280" height="58" rx="16" fill="#FFFFFF" stroke="#BBF7D0" strokeWidth="1.5" />
     <Circle cx="48" cy="141" r="17" fill="#16A34A" />
     <Path d="M42 138h4l5-4.5v15l-5-4.5h-4z" fill="#FFFFFF" />
-    <SvgText x="76" y="135" fontSize="11.5" fontWeight="800" fill="#0F291E">Clear Neural HD Voice</SvgText>
-    <SvgText x="76" y="152" fontSize="9.5" fontWeight="600" fill="#476959">Tap any word or sentence to hear it spoken</SvgText>
+    <SvgText x="74" y="135" fontSize="11" fontWeight="800" fill="#0F291E">Clear Neural HD Voice</SvgText>
+    <SvgText x="74" y="152" fontSize="9" fontWeight="600" fill="#476959">Tap words or sentences to hear</SvgText>
     <Rect x="254" y="130" width="5" height="22" rx="2.5" fill="#16A34A" />
     <Rect x="263" y="124" width="5" height="34" rx="2.5" fill="#22C55E" />
     <Rect x="272" y="133" width="5" height="16" rx="2.5" fill="#4ADE80" />
@@ -281,11 +281,11 @@ export const DailyGoalRingSvg: React.FC<{ goal: 1 | 3 | 5 }> = ({ goal }) => {
         DAILY GOAL
       </SvgText>
 
-      <Rect x="160" y="46" width="142" height="92" rx="16" fill="#FFFFFF" stroke="#BBF7D0" strokeWidth="1.5" />
-      <SvgText x="174" y="75" fontSize="13.5" fontWeight="800" fill="#0F291E">{meta.title}</SvgText>
-      <SvgText x="174" y="96" fontSize="10" fontWeight="700" fill="#476959">{meta.sub}</SvgText>
-      <Rect x="174" y="112" width="114" height="10" rx="5" fill="#E2EFE7" />
-      <Rect x="174" y="112" width={Math.round(114 * pct)} height="10" rx="5" fill={meta.col} />
+      <Rect x="156" y="46" width="148" height="92" rx="16" fill="#FFFFFF" stroke="#BBF7D0" strokeWidth="1.5" />
+      <SvgText x="168" y="75" fontSize="13" fontWeight="800" fill="#0F291E">{meta.title}</SvgText>
+      <SvgText x="168" y="96" fontSize="9.2" fontWeight="700" fill="#476959">{meta.sub}</SvgText>
+      <Rect x="168" y="112" width="124" height="10" rx="5" fill="#E2EFE7" />
+      <Rect x="168" y="112" width={Math.round(124 * pct)} height="10" rx="5" fill={meta.col} />
     </Svg>
   );
 };
@@ -350,7 +350,7 @@ export const PictureQuizArtSvg: React.FC<{ solved: boolean | null }> = ({ solved
     <Polygon points="160,44 169,78 151,78" fill="#DC2626" />
     <Polygon points="160,112 169,78 151,78" fill="#0F291E" />
     <Circle cx="160" cy="78" r="5" fill="#FACC15" />
-    <SvgText x="160" y="154" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#0F291E">
+    <SvgText x="160" y="154" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#0F291E">
       {solved === true ? 'Correct! A Compass points North, South, East, West.' : 'Tap the matching English word below'}
     </SvgText>
   </Svg>
@@ -391,7 +391,7 @@ export const SnapGrammarTrackSvg: React.FC<{ choice: string | null }> = ({ choic
       <SvgText x="233" y="61" textAnchor="middle" fontSize="13" fontWeight="800" fill="#FFFFFF">wearing a coat</SvgText>
 
       <Rect x="20" y="102" width="280" height="46" rx="14" fill="#FFFFFF" stroke="#BBF7D0" strokeWidth="1.5" />
-      <SvgText x="160" y="129" textAnchor="middle" fontSize="10.5" fontWeight="800" fill={ok ? '#15803D' : '#476959'}>
+      <SvgText x="160" y="129" textAnchor="middle" fontSize="9.5" fontWeight="800" fill={ok ? '#15803D' : '#476959'}>
         {ok ? 'Great! "She is" + verb-ing describes right now.' : 'Tip: Use "is" with he / she / it'}
       </SvgText>
     </Svg>
@@ -408,9 +408,9 @@ export const BuddyDialogueSvg: React.FC<{ topic: string }> = ({ topic }) => (
     <Rect x="34" y="62" width="144" height="14" rx="6" fill="#DCFCE7" />
     <SvgText x="40" y="72" fontSize="8" fontWeight="700" fill="#15803D">Tap Listen anytime</SvgText>
 
-    <Rect x="116" y="96" width="184" height="46" rx="15" fill="#16A34A" />
-    <SvgText x="130" y="115" fontSize="9.5" fontWeight="800" fill="#DCFCE7">YOU · REPLY</SvgText>
-    <SvgText x="130" y="131" fontSize="10.5" fontWeight="700" fill="#FFFFFF">Ready to chat about {topic}!</SvgText>
+    <Rect x="104" y="96" width="198" height="46" rx="15" fill="#16A34A" />
+    <SvgText x="118" y="115" fontSize="9.5" fontWeight="800" fill="#DCFCE7">YOU · REPLY</SvgText>
+    <SvgText x="118" y="131" fontSize="10" fontWeight="700" fill="#FFFFFF">Ready to chat about {topic.slice(0, 14)}!</SvgText>
 
     <SvgText x="160" y="166" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#15803D">
       REAL-TIME 1-ON-1 CHAT + AUDIO
@@ -424,18 +424,13 @@ export const IdentityStageSvg: React.FC<{ name: string; avatarId: AvatarId }> = 
     <View style={visualStyles.idAvatarFrame}>
       <AvatarSvg id={avatarId} size={58} />
     </View>
-    <View style={{ flex: 1, gap: 3 }}>
-      <Svg width="90" height="16" viewBox="0 0 90 16">
-        <Rect width="90" height="16" rx="8" fill="#DCFCE7" />
-        <SvgText x="45" y="11.5" textAnchor="middle" fontSize="9" fontWeight="800" fill="#15803D">
-          LEARNER PASS
-        </SvgText>
-      </Svg>
-      <Svg width="100%" height="24" viewBox="0 0 180 24">
-        <SvgText x="0" y="18" fontSize="17" fontWeight="800" fill="#0F291E">
-          {(name.trim() || 'Guest Learner').slice(0, 20)}
-        </SvgText>
-      </Svg>
+    <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+      <View style={visualStyles.passChip}>
+        <Text style={visualStyles.passChipTxt}>LEARNER PASS</Text>
+      </View>
+      <Text style={visualStyles.idNameTxt} numberOfLines={2}>
+        {name.trim() || 'Guest Learner'}
+      </Text>
     </View>
     <View style={visualStyles.idLvlBadge}>
       <Svg width="52" height="36" viewBox="0 0 52 36">
@@ -481,15 +476,9 @@ export const AuthGatewaySvg: React.FC<{ avatarId: AvatarId; title: string; subti
     <View style={visualStyles.authAvatarWrap}>
       <AvatarSvg id={avatarId} size={56} />
     </View>
-    <View style={{ flex: 1, gap: 4 }}>
-      <Svg width="100%" height="44" viewBox="0 0 210 44">
-        <SvgText x="0" y="19" fontSize="15.5" fontWeight="800" fill="#FFFFFF">
-          {title.slice(0, 28)}
-        </SvgText>
-        <SvgText x="0" y="37" fontSize="10.5" fontWeight="600" fill="#A7D7BE">
-          {subtitle.slice(0, 38)}
-        </SvgText>
-      </Svg>
+    <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+      <Text style={visualStyles.authBannerTitle}>{title}</Text>
+      <Text style={visualStyles.authBannerSub}>{subtitle}</Text>
     </View>
   </View>
 );
@@ -541,7 +530,16 @@ const visualStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  idLvlBadge: { alignItems: 'center', justifyContent: 'center' },
+  idLvlBadge: { alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  passChip: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: 999,
+    backgroundColor: '#DCFCE7',
+  },
+  passChipTxt: { fontSize: 9.5, fontWeight: '800', letterSpacing: 0.5, color: '#15803D' },
+  idNameTxt: { fontSize: 17.5, lineHeight: 23, fontWeight: '800', color: '#0F291E' },
   authBanner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -561,5 +559,8 @@ const visualStyles = StyleSheet.create({
     borderColor: COLORS.emeraldBtn,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
+  authBannerTitle: { fontSize: 16.5, lineHeight: 22, fontWeight: '800', color: '#FFFFFF' },
+  authBannerSub: { fontSize: 12, lineHeight: 17, fontWeight: '600', color: '#A7D7BE' },
 });

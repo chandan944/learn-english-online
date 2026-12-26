@@ -95,7 +95,7 @@ export const Unit02Countries: React.FC<{ banner?: ImageSourcePropType; onFinish:
           <View style={{ gap: 12 }}>
             <View style={styles.hero}>
               <FlagSvg code={active.code} width={88} height={58} />
-              <View style={{ flex: 1, gap: 2 }}>
+              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                 <Text style={styles.eyebrow}>
                   {loc.regions[active.region]} · {active.pattern === 'Irregular' ? loc.irregularPattern : active.pattern}
                 </Text>
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
   regionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 },
   grid3: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  flagTile: { width: '31.5%', paddingVertical: 10, paddingHorizontal: 4, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle, alignItems: 'center', gap: 4 },
+  flagTile: { width: '30.8%', paddingVertical: 10, paddingHorizontal: 4, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle, alignItems: 'center', gap: 4 },
   flagActive: { borderColor: COLORS.hobbies, backgroundColor: COLORS.hobbiesSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
   flagName: { fontSize: 11.5, fontWeight: '700', color: COLORS.ink },
@@ -293,9 +293,9 @@ const styles = StyleSheet.create({
   nativeSub: { fontSize: 12.5, lineHeight: 19, fontWeight: '600', color: COLORS.hobbies },
   patCard: { padding: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle, gap: 8 },
   patRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  patChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 9, paddingVertical: 6, borderRadius: RADIUS.sm, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderSubtle },
-  flipCard: { width: '48.6%', minHeight: 88, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center', gap: 4, padding: 8 },
+  patChip: { maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 9, paddingVertical: 6, borderRadius: RADIUS.sm, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderSubtle },
+  flipCard: { width: '47.5%', minHeight: 88, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center', gap: 4, padding: 8 },
   flipLabel: { fontSize: 14, fontWeight: '700', color: COLORS.ink },
   quizBox: { alignItems: 'center', gap: 10, padding: 18, borderRadius: RADIUS.lg, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
-  choice: { width: '48.6%', height: 46, borderRadius: RADIUS.md, borderWidth: 1.5, borderColor: COLORS.borderDefault, backgroundColor: COLORS.elevated, alignItems: 'center', justifyContent: 'center' },
+  choice: { width: '47.5%', minHeight: 46, paddingHorizontal: 8, paddingVertical: 6, borderRadius: RADIUS.md, borderWidth: 1.5, borderColor: COLORS.borderDefault, backgroundColor: COLORS.elevated, alignItems: 'center', justifyContent: 'center' },
 });

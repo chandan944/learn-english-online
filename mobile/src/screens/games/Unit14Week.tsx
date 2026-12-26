@@ -139,9 +139,9 @@ export const Unit14Week: React.FC<{ onFinish: () => void }> = ({ onFinish }) => 
 
 const styles = StyleSheet.create({
   title: { fontSize: 18.5, fontWeight: '700', color: COLORS.ink },
-  eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.routines, letterSpacing: 0.6 },
+  eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.routines, letterSpacing: 0.6, flexShrink: 1 },
   daysGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  dayCard: { width: '23%', paddingVertical: 10, paddingHorizontal: 3, borderRadius: RADIUS.sm, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle, alignItems: 'center' },
+  dayCard: { width: '22.5%', paddingVertical: 10, paddingHorizontal: 3, borderRadius: RADIUS.sm, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle, alignItems: 'center' },
   dayWknd: { backgroundColor: COLORS.townSoft, borderColor: COLORS.townBorder },
   active: { borderColor: COLORS.routines, backgroundColor: COLORS.routinesSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },

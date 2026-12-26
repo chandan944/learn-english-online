@@ -52,7 +52,7 @@ export const L2Unit10BodyHealth: React.FC<{ onFinish: () => void }> = ({ onFinis
           <BodyDiagramSvg activeZone={zone} onSelect={(z) => { setZone(z); tapHaptic('light'); speakText(`${ZONES[z].title}. ${ZONES[z].parts}`); }} />
 
           <View style={styles.infoCard}>
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.eyebrow}>{infoLoc.title.toUpperCase()}</Text>
               <Text style={styles.bold}>{info.parts}</Text>
               {sourceLang !== 'en' && showNativeHints ? (
@@ -84,7 +84,7 @@ export const L2Unit10BodyHealth: React.FC<{ onFinish: () => void }> = ({ onFinis
           {SYMPTOMS.map((s, i) => (
             <View key={s.prompt} style={styles.vCard}>
               <AtlasSvg id={s.icon} size={46} />
-              <View style={{ flex: 1, gap: 5 }}>
+              <View style={{ flex: 1, minWidth: 0, gap: 5 }}>
                 <Text style={styles.bold}>{s.prompt}</Text>
                 {sourceLang !== 'en' && showNativeHints ? (
                   <Text style={styles.clue}>{u10.symHints[i]}</Text>
@@ -92,7 +92,7 @@ export const L2Unit10BodyHealth: React.FC<{ onFinish: () => void }> = ({ onFinis
                 <View style={styles.row}>
                   {s.opts.map((opt) => (
                     <Pressable key={opt} style={[styles.btn, ans[i] === opt && (opt === s.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === s.ans ? 'success' : 'light'); }}>
-                      <Text style={styles.bold}>{opt}</Text>
+                      <Text style={styles.btnTxt}>{opt}</Text>
                     </Pressable>
                   ))}
                 </View>
@@ -121,8 +121,9 @@ const styles = StyleSheet.create({
   clue: { fontSize: 11.5, fontWeight: '600', color: COLORS.foundations },
   infoCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.foundationsSoft, borderWidth: 1, borderColor: COLORS.foundationsBorder },
   vCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
-  row: { flexDirection: 'row', gap: 7 },
-  btn: { flex: 1, minHeight: 37, paddingHorizontal: 6, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  btn: { flex: 1, minWidth: 96, minHeight: 37, paddingHorizontal: 8, paddingVertical: 7, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  btnTxt: { fontSize: 13, fontWeight: '700', color: COLORS.ink, textAlign: 'center', flexShrink: 1 },
   ok: { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

@@ -254,7 +254,7 @@ export const Unit01Game: React.FC<Unit01GameProps> = ({ banner, onFinish }) => {
                           if (opt === rq.ans) speakText(opt);
                         }}
                       >
-                        <Text style={[styles.choiceText, { fontSize: 11.5 }]} numberOfLines={1}>{opt}</Text>
+                        <Text style={[styles.choiceText, { fontSize: 11.5 }]}>{opt}</Text>
                       </Pressable>
                     );
                   })}
@@ -513,7 +513,7 @@ const styles = StyleSheet.create({
   bannerTitle: { fontSize: 21, fontWeight: '700', color: '#FFFFFF', letterSpacing: -0.3 },
   pills: { gap: 6, marginBottom: 14 },
   body: { gap: 12 },
-  rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 },
   title: { fontSize: 20, fontWeight: '700', color: COLORS.ink, letterSpacing: -0.3 },
   subHead: { fontSize: 13.5, fontWeight: '700', color: COLORS.ink },
   compareCard: { flexDirection: 'row', alignItems: 'center', gap: 11, padding: 13, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
@@ -523,10 +523,10 @@ const styles = StyleSheet.create({
   q: { fontSize: 13, fontWeight: '600', color: COLORS.inkSecondary },
   sectionBox: { padding: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle, gap: 8 },
   alphaGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 5 },
-  alphaKey: { width: '12.7%', height: 34, borderRadius: 7, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  alphaKey: { width: '12.2%', minHeight: 34, paddingVertical: 4, borderRadius: 7, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
   alphaText: { fontSize: 12.5, fontWeight: '700', color: COLORS.ink },
   twoCol: { flexDirection: 'row', gap: 8 },
-  choice: { flex: 1, minHeight: 42, borderRadius: RADIUS.md, borderWidth: 1.5, borderColor: COLORS.borderDefault, backgroundColor: COLORS.elevated, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
+  choice: { flex: 1, minWidth: 72, minHeight: 42, borderRadius: RADIUS.md, borderWidth: 1.5, borderColor: COLORS.borderDefault, backgroundColor: COLORS.elevated, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 6 },
   choiceActive: { backgroundColor: COLORS.ink, borderColor: COLORS.ink },
   choiceOk: { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
   choiceBad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
@@ -534,12 +534,12 @@ const styles = StyleSheet.create({
   morphCard: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 14, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle, gap: 8 },
   morphFolded: { backgroundColor: COLORS.foundationsSoft, borderColor: COLORS.foundationsBorder },
   morphText: { fontSize: 17.5, fontWeight: '700', color: COLORS.ink },
-  jigsawRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginHorizontal: -4 },
+  jigsawRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 2 },
   portraitGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  portraitCard: { width: '48.6%', padding: 12, borderRadius: RADIUS.md, borderWidth: 1.5, borderColor: COLORS.borderSubtle, backgroundColor: COLORS.canvas, alignItems: 'center', gap: 5 },
+  portraitCard: { width: '47.5%', padding: 12, borderRadius: RADIUS.md, borderWidth: 1.5, borderColor: COLORS.borderSubtle, backgroundColor: COLORS.canvas, alignItems: 'center', gap: 5 },
   orderBadge: { position: 'absolute', top: 6, right: 6, width: 22, height: 22, borderRadius: 11, backgroundColor: COLORS.foundations, alignItems: 'center', justifyContent: 'center' },
   orderText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
-  flowOut: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 14, borderRadius: RADIUS.md, backgroundColor: COLORS.foundationsSoft, borderWidth: 1, borderColor: COLORS.foundationsBorder },
+  flowOut: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: 14, borderRadius: RADIUS.md, backgroundColor: COLORS.foundationsSoft, borderWidth: 1, borderColor: COLORS.foundationsBorder },
   flowSentence: { fontSize: 18, fontWeight: '700', color: COLORS.ink },
   discWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 5 },
 });

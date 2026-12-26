@@ -323,7 +323,7 @@ export const Unit43SceneBanner: React.FC<{ height?: number }> = ({ height = 148 
 );
 
 export const Unit44SceneBanner: React.FC<{ height?: number }> = ({ height = 148 }) => (
-  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid slice">
+  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid meet">
     <Rect width="384" height="148" fill="#E7F5EF" />
     <Rect x="44" y="38" width="136" height="72" rx="14" fill="#047857" />
     <SvgText x="112" y="81" textAnchor="middle" fontSize="22" fontWeight="800" fill="#FFFFFF">CAN</SvgText>
@@ -333,7 +333,7 @@ export const Unit44SceneBanner: React.FC<{ height?: number }> = ({ height = 148 
 );
 
 export const Unit45SceneBanner: React.FC<{ height?: number }> = ({ height = 148 }) => (
-  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid slice">
+  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid meet">
     <Rect width="384" height="148" fill="#E8F3FA" />
     <Rect x="46" y="42" width="134" height="64" rx="12" fill="#0369A1" />
     <SvgText x="113" y="81" textAnchor="middle" fontSize="20" fontWeight="800" fill="#FFFFFF">+ -LY</SvgText>
@@ -352,7 +352,7 @@ export const Unit46SceneBanner: React.FC<{ height?: number }> = ({ height = 148 
 );
 
 export const Unit47SceneBanner: React.FC<{ height?: number }> = ({ height = 148 }) => (
-  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid slice">
+  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid meet">
     <Rect width="384" height="148" fill="#F2EDFD" />
     <Ellipse cx="192" cy="70" rx="116" ry="42" fill="#FFFFFF" stroke="#6D28D9" strokeWidth="2.5" />
     <SvgText x="192" y="76" textAnchor="middle" fontSize="19" fontWeight="800" fill="#6D28D9">I'D LIKE TO...</SvgText>
@@ -360,7 +360,7 @@ export const Unit47SceneBanner: React.FC<{ height?: number }> = ({ height = 148 
 );
 
 export const Unit48SceneBanner: React.FC<{ height?: number }> = ({ height = 148 }) => (
-  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid slice">
+  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid meet">
     <Rect width="384" height="148" fill="#E7F4F2" />
     <Polygon points="84,64 192,28 300,64 192,100" fill="#171714" />
     <Rect x="132" y="84" width="120" height="32" rx="6" fill="#0F766E" />

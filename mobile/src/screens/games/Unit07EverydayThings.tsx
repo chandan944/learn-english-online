@@ -67,7 +67,7 @@ export const Unit07EverydayThings: React.FC<{ onFinish: () => void }> = ({ onFin
         <View style={{ gap: 12 }}>
           <View style={styles.hero}>
             <ObjectSvg id={active.id} size={74} />
-            <View style={{ flex: 1, gap: 2 }}>
+            <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
               <Text style={styles.eyebrow}>{loc.cats[active.cat]}</Text>
               <Text style={styles.title}>{active.label}</Text>
               {activeNative && activeNative !== active.label && (
@@ -184,12 +184,12 @@ const styles = StyleSheet.create({
   eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.home, letterSpacing: 0.6, textTransform: 'uppercase' },
   title: { fontSize: 19, fontWeight: '700', color: COLORS.ink },
   nativeLbl: { fontSize: 13.5, lineHeight: 20, fontWeight: '600', color: COLORS.home },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
   grid4: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  objTile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 2, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
-  objName: { fontSize: 9.8, fontWeight: '600', color: COLORS.ink },
+  objTile: { width: '22.5%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 2, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
+  objName: { fontSize: 9.8, fontWeight: '600', color: COLORS.ink, textAlign: 'center' },
   grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  quizTile: { width: '48.6%', alignItems: 'center', paddingVertical: 14, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
+  quizTile: { width: '47.5%', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 6, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
   active: { borderColor: COLORS.home, backgroundColor: COLORS.homeSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

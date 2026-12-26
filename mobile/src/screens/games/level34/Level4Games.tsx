@@ -276,7 +276,9 @@ const styles = StyleSheet.create({
   sampleSub: { fontSize: 11.5, color: COLORS.inkSecondary },
   idiomShowcase: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-around',
+    gap: 8,
     paddingVertical: 6,
     backgroundColor: COLORS.canvas,
     borderRadius: RADIUS.md,

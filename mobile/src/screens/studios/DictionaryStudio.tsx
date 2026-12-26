@@ -155,7 +155,7 @@ export const DictionaryStudio: React.FC = () => {
       <View style={styles.searchBar}>
         <IconSearch size={16} color={COLORS.inkTertiary} />
         <TextInput
-          style={{ flex: 1, fontSize: 14, color: COLORS.ink }}
+          style={{ flex: 1, minWidth: 0, fontSize: 14, color: COLORS.ink, paddingVertical: 0 }}
           placeholder={lib.dictionary.searchPlaceholderFmt(ALL_DICT_ENTRIES.length)}
           placeholderTextColor={COLORS.inkMuted}
           value={query}
@@ -191,7 +191,7 @@ export const DictionaryStudio: React.FC = () => {
           ) : (
             <VocabWordSvg svgKey={selected.svgKey || 'c01:hello'} size={82} />
           )}
-          <View style={{ flex: 1, gap: 2 }}>
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
             <Text style={styles.eyebrow}>{selectedMeta.categoryTitle}</Text>
             <Text style={styles.spotTitle}>{selected.word}</Text>
             {selectedMeta.nativeTitle ? (
@@ -227,8 +227,8 @@ export const DictionaryStudio: React.FC = () => {
               ) : (
                 <VocabWordSvg svgKey={entry.svgKey || 'c01:hello'} size={50} />
               )}
-              <Text style={styles.word} numberOfLines={1}>{entry.word}</Text>
-              <Text style={styles.cat} numberOfLines={1}>
+              <Text style={styles.word} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>{entry.word}</Text>
+              <Text style={styles.cat} numberOfLines={2}>
                 {entryMeta.nativeTitle ?? entryMeta.categoryTitle}
               </Text>
             </Pressable>
@@ -251,16 +251,16 @@ export const DictionaryStudio: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  searchBar: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, paddingHorizontal: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderDefault },
+  searchBar: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 12, paddingVertical: 4, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderDefault },
   spot: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.questions, textTransform: 'uppercase', letterSpacing: 0.6 },
   spotTitle: { fontSize: 21, fontWeight: '800', color: COLORS.ink },
   nativeSpot: { fontSize: 15, fontWeight: '700', color: COLORS.questions, lineHeight: 21 },
   uk: { fontSize: 12, fontWeight: '700', color: COLORS.hobbies },
-  speakBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: COLORS.questionsSoft, borderWidth: 1, borderColor: COLORS.questionsBorder, alignItems: 'center', justifyContent: 'center' },
+  speakBtn: { flexShrink: 0, width: 42, height: 42, borderRadius: 21, backgroundColor: COLORS.questionsSoft, borderWidth: 1, borderColor: COLORS.questionsBorder, alignItems: 'center', justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  card: { width: '31.5%', alignItems: 'center', gap: 5, padding: 10, borderRadius: RADIUS.lg, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
+  card: { width: '30.8%', alignItems: 'center', gap: 5, paddingVertical: 10, paddingHorizontal: 6, borderRadius: RADIUS.lg, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
   cardActive: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
-  word: { fontSize: 12, fontWeight: '700', color: COLORS.ink, textAlign: 'center' },
-  cat: { fontSize: 9.5, color: COLORS.inkTertiary, textAlign: 'center' },
+  word: { width: '100%', fontSize: 12, lineHeight: 16, fontWeight: '700', color: COLORS.ink, textAlign: 'center' },
+  cat: { width: '100%', fontSize: 9.5, lineHeight: 13.5, color: COLORS.inkTertiary, textAlign: 'center' },
 });

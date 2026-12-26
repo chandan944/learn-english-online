@@ -50,7 +50,7 @@ export const L2Unit26IrregularStory: React.FC<{ onFinish: () => void }> = ({ onF
         <View style={{ gap: 11 }}>
           <View style={styles.hero}>
             <IllustratedWordSvg icon={active.icon} size={66} />
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.eyebrow}>{u26.eyebrow}</Text>
               <Text style={styles.big}>{active.base}  {'->'}  {active.past}</Text>
               {sourceLang !== 'en' && showNativeHints ? (
@@ -80,7 +80,7 @@ export const L2Unit26IrregularStory: React.FC<{ onFinish: () => void }> = ({ onF
         <View style={{ gap: 10 }}>
           <Pressable style={styles.storyBox} onPress={() => speakText('First Jack and I bought food and camped in Redwood Park. Then in the morning we saw a bear eating our breakfast. Finally we ran safely back!')}>
             <IllustratedWordSvg icon="hobby:camping" size={48} />
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.eyebrow}>{u26.storyEyebrow}</Text>
               <Text style={ui.screenSub}>First we bought food... Then we saw a bear in our tent! Finally we reached camp safely.</Text>
               {sourceLang !== 'en' && showNativeHints ? (
@@ -99,7 +99,7 @@ export const L2Unit26IrregularStory: React.FC<{ onFinish: () => void }> = ({ onF
               <View style={styles.row}>
                 {b.opts.map((opt) => (
                   <Pressable key={opt} style={[styles.btn, ans[i] === opt && (opt === b.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === b.ans ? 'success' : 'light'); }}>
-                    <Text style={styles.bold}>{opt}</Text>
+                    <Text style={styles.btnTxt}>{opt}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -127,11 +127,12 @@ const styles = StyleSheet.create({
   clue: { fontSize: 11.5, fontWeight: '600', color: COLORS.home },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.homeSoft, borderWidth: 1, borderColor: COLORS.homeBorder },
   grid4: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 2, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
-  tileLbl: { fontSize: 9.5, fontWeight: '700', color: COLORS.ink },
+  tile: { width: '22.5%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 3, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
+  tileLbl: { width: '100%', fontSize: 9.5, lineHeight: 13.5, fontWeight: '700', color: COLORS.ink, textAlign: 'center' },
   storyBox: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 11, borderRadius: RADIUS.md, backgroundColor: COLORS.homeSoft, borderWidth: 1, borderColor: COLORS.homeBorder },
-  row: { flexDirection: 'row', gap: 7 },
-  btn: { flex: 1, height: 37, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  btn: { flex: 1, minWidth: 96, minHeight: 37, paddingHorizontal: 10, paddingVertical: 7, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  btnTxt: { fontSize: 12.8, fontWeight: '700', color: COLORS.ink, textAlign: 'center', flexShrink: 1 },
   ok: { borderColor: COLORS.home, backgroundColor: COLORS.homeSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

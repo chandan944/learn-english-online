@@ -569,7 +569,7 @@ const StageSceneSvg: React.FC<{ wave: number; accent: string; height?: number }>
   };
 
   return (
-    <Svg width="100%" height={height} viewBox="0 0 360 86" preserveAspectRatio="xMaxYMid slice" style={StyleSheet.absoluteFill}>
+    <Svg width="100%" height="100%" viewBox="0 0 360 86" preserveAspectRatio="xMaxYMid meet" style={StyleSheet.absoluteFill}>
       <Rect x="0" y="0" width="360" height="86" fill="transparent" />
       <Circle cx="290" cy="20" r="44" fill={accent} opacity={0.07} />
       {renderScene()}
@@ -623,10 +623,10 @@ export const VocabStageBanner: React.FC<{
             </View>
           ) : null}
         </View>
-        <Text style={styles.stageTitle} numberOfLines={1}>
+        <Text style={styles.stageTitle} numberOfLines={2}>
           {meta.title}
         </Text>
-        <Text style={styles.stageSubtitle} numberOfLines={1}>
+        <Text style={styles.stageSubtitle} numberOfLines={2}>
           {meta.subtitle}
         </Text>
       </View>
@@ -706,11 +706,12 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   stageTextCol: {
-    maxWidth: '61%',
+    maxWidth: '72%',
     gap: 3,
   },
   stageTopRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 6,
     marginBottom: 1,
@@ -763,9 +764,10 @@ const styles = StyleSheet.create({
   heroBanner: {
     borderRadius: RADIUS.md,
     borderWidth: 1,
-    height: 116,
+    minHeight: 116,
     paddingHorizontal: 12,
     paddingVertical: 10,
+    gap: 8,
     justifyContent: 'space-between',
     alignItems: 'flex-start',
     overflow: 'hidden',
@@ -796,13 +798,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   heroMetaPill: {
-    backgroundColor: 'rgba(255,255,255,0.9)',
+    maxWidth: '100%',
+    backgroundColor: 'rgba(255,255,255,0.92)',
     paddingHorizontal: 9,
-    paddingVertical: 3,
+    paddingVertical: 4,
     borderRadius: RADIUS.pill,
   },
   heroMetaPillText: {
+    flexShrink: 1,
     fontSize: 11,
+    lineHeight: 15,
     fontWeight: '800',
   },
 });

@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, BackHandler, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Modal, BackHandler, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { AvatarSvg, type AvatarId } from './src/components/AvatarSvg';
 import {
@@ -906,7 +906,7 @@ export default function App() {
                     {subHeader.online ? <View style={styles.headerOnlineDot} /> : null}
                   </View>
                 ) : null}
-                <View style={{ flex: 1 }}>
+                <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={styles.headerTitle} numberOfLines={1}>
                     {subHeader.title}
                   </Text>
@@ -1187,7 +1187,8 @@ export default function App() {
                       style={[styles.tabLabel, active && styles.tabLabelActive]}
                       numberOfLines={1}
                       adjustsFontSizeToFit
-                      minimumFontScale={0.82}
+                      minimumFontScale={0.75}
+                      maxFontSizeMultiplier={1.15}
                     >
                       {uiTxt[t.labelKey]}
                     </Text>
@@ -1209,70 +1210,72 @@ export default function App() {
             <Pressable style={{ flex: 1 }} onPress={() => setMenuOpen(false)} />
             <View style={styles.menuSheet}>
               <View style={styles.menuHead}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, minWidth: 0 }}>
                   <BrandMark size={24} />
-                  <Text style={styles.menuTitle}>{uiTxt.menuTitle}</Text>
+                  <Text style={styles.menuTitle} numberOfLines={1}>{uiTxt.menuTitle}</Text>
                 </View>
                 <Pressable onPress={() => setMenuOpen(false)} hitSlop={10}>
                   <IconClose size={20} color={COLORS.ink} />
                 </Pressable>
               </View>
-              <View style={styles.menuGrid}>
-                {[
-                  {
-                    id: 'games',
-                    title: uiTxt.titleGames,
-                    sub: uiTxt.homeQuickGamesSub,
-                    bg: '#EDE9FE',
-                    fg: '#6D28D9',
-                    icon: <IconPuzzle size={20} color="#6D28D9" />,
-                    onPress: () => { setGameTarget(null); setTab('games'); },
-                  },
-                  {
-                    id: 'books',
-                    title: uiTxt.titleBooks,
-                    sub: uiTxt.homeQuickBooksSub,
-                    bg: '#DBEAFE',
-                    fg: '#1D4ED8',
-                    icon: <IconBook size={20} color="#1D4ED8" />,
-                    onPress: () => { setBookSub(null); setOpenBookId(null); setTab('books'); },
-                  },
-                  {
-                    id: 'cafe',
-                    title: uiTxt.homeQuickCafeTitle,
-                    sub: uiTxt.homeQuickCafeSub,
-                    bg: '#DCFCE7',
-                    fg: '#15803D',
-                    icon: <IconMessage size={20} color="#15803D" />,
-                    onPress: () => { setGameTarget('SIM-CAFE'); setTab('games'); },
-                  },
-                  {
-                    id: 'friends',
-                    title: uiTxt.homeQuickFriendsTitle,
-                    sub: uiTxt.homeQuickFriendsSub,
-                    bg: '#FCE7F3',
-                    fg: '#BE185D',
-                    icon: <IconUsers size={20} color="#BE185D" />,
-                    onPress: () => setTab('friends'),
-                  },
-                ].map((item) => (
-                  <Pressable
-                    key={item.id}
-                    style={[styles.menuCard, { width: menuCardW }]}
-                    onPress={() => {
-                      tapHaptic('light');
-                      setMenuOpen(false);
-                      item.onPress();
-                    }}
-                  >
-                    <View style={[styles.menuIconWrap, { backgroundColor: item.bg }]}>
-                      {item.icon}
-                    </View>
-                    <Text style={styles.menuCardTitle} numberOfLines={1}>{item.title}</Text>
-                    <Text style={styles.menuCardSub} numberOfLines={1}>{item.sub}</Text>
-                  </Pressable>
-                ))}
-              </View>
+              <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
+                <View style={styles.menuGrid}>
+                  {[
+                    {
+                      id: 'games',
+                      title: uiTxt.titleGames,
+                      sub: uiTxt.homeQuickGamesSub,
+                      bg: '#EDE9FE',
+                      fg: '#6D28D9',
+                      icon: <IconPuzzle size={20} color="#6D28D9" />,
+                      onPress: () => { setGameTarget(null); setTab('games'); },
+                    },
+                    {
+                      id: 'books',
+                      title: uiTxt.titleBooks,
+                      sub: uiTxt.homeQuickBooksSub,
+                      bg: '#DBEAFE',
+                      fg: '#1D4ED8',
+                      icon: <IconBook size={20} color="#1D4ED8" />,
+                      onPress: () => { setBookSub(null); setOpenBookId(null); setTab('books'); },
+                    },
+                    {
+                      id: 'cafe',
+                      title: uiTxt.homeQuickCafeTitle,
+                      sub: uiTxt.homeQuickCafeSub,
+                      bg: '#DCFCE7',
+                      fg: '#15803D',
+                      icon: <IconMessage size={20} color="#15803D" />,
+                      onPress: () => { setGameTarget('SIM-CAFE'); setTab('games'); },
+                    },
+                    {
+                      id: 'friends',
+                      title: uiTxt.homeQuickFriendsTitle,
+                      sub: uiTxt.homeQuickFriendsSub,
+                      bg: '#FCE7F3',
+                      fg: '#BE185D',
+                      icon: <IconUsers size={20} color="#BE185D" />,
+                      onPress: () => setTab('friends'),
+                    },
+                  ].map((item) => (
+                    <Pressable
+                      key={item.id}
+                      style={[styles.menuCard, { width: menuCardW }]}
+                      onPress={() => {
+                        tapHaptic('light');
+                        setMenuOpen(false);
+                        item.onPress();
+                      }}
+                    >
+                      <View style={[styles.menuIconWrap, { backgroundColor: item.bg }]}>
+                        {item.icon}
+                      </View>
+                      <Text style={styles.menuCardTitle} numberOfLines={2}>{item.title}</Text>
+                      <Text style={styles.menuCardSub} numberOfLines={2}>{item.sub}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </ScrollView>
             </View>
           </View>
         </Modal>
@@ -1285,15 +1288,17 @@ export default function App() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: COLORS.canvas },
   header: {
-    height: 58,
+    minHeight: 58,
     paddingHorizontal: 20,
+    paddingVertical: 4,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 10,
     backgroundColor: 'transparent',
   },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 9, flex: 1 },
-  subHeaderLeft: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 9, flex: 1, minWidth: 0 },
+  subHeaderLeft: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 },
   backCircleBtn: {
     width: 38,
     height: 38,
@@ -1350,7 +1355,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: COLORS.canvas,
   },
-  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 0 },
   statHeaderPill: {
     height: 36,
     paddingHorizontal: 12,
@@ -1393,28 +1398,30 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.canvas,
   },
   floatingNavPill: {
-    height: 64,
+    minHeight: 64,
     flexDirection: 'row',
     backgroundColor: COLORS.elevated,
     borderRadius: 32,
     borderWidth: 1,
     borderColor: COLORS.borderSubtle,
     paddingHorizontal: 10,
+    paddingVertical: 6,
     shadowColor: '#0F291E',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.1,
     shadowRadius: 14,
     elevation: 7,
   },
-  tabBtn: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 2 },
+  tabBtn: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 2 },
   tabIconWrap: { width: 42, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   tabIconActive: { backgroundColor: COLORS.foundationsSoft },
-  tabLabel: { fontSize: 10.5, lineHeight: 14, fontWeight: '600', color: COLORS.inkTertiary },
+  tabLabel: { fontSize: 10.5, lineHeight: 14, fontWeight: '600', color: COLORS.inkTertiary, textAlign: 'center' },
   tabLabelActive: { fontWeight: '800', color: COLORS.emeraldBtn },
-  badge: { position: 'absolute', top: -1, right: 2, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 4, backgroundColor: COLORS.emeraldBtn, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: COLORS.elevated },
+  badge: { position: 'absolute', top: -3, right: 0, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 4, backgroundColor: COLORS.emeraldBtn, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: COLORS.elevated },
   badgeText: { color: '#FFFFFF', fontSize: 9, fontWeight: '700' },
   menuBackdrop: { flex: 1, backgroundColor: 'rgba(15,41,30,0.42)', justifyContent: 'flex-end' },
   menuSheet: {
+    maxHeight: '85%',
     backgroundColor: COLORS.elevated,
     borderTopLeftRadius: 26,
     borderTopRightRadius: 26,

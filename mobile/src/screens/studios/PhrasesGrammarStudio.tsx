@@ -123,23 +123,23 @@ export const PhrasesStudio: React.FC<{ onPracticeInChat: (phrase?: string) => vo
             return (
               <View key={d.idiom} style={styles.vCard}>
                 <IdiomContrastSvg kind={d.visual} size={50} />
-                <View style={{ flex: 1, gap: 5 }}>
+                <View style={{ flex: 1, minWidth: 0, gap: 5 }}>
                   <View style={styles.rowBetween}>
-                    <Text style={[styles.eyebrow, { flex: 1 }]}>{pl.fixPrefix} “{d.wrong}”</Text>
+                    <Text style={[styles.eyebrow, { flex: 1, flexShrink: 1 }]}>{pl.fixPrefix} “{d.wrong}”</Text>
                     <Pressable onPress={() => speakText(`${d.idiom}. ${d.note}`)}>
                       <IconVolume size={15} color={COLORS.foundations} />
                     </Pressable>
                   </View>
                   {iGloss ? <Text style={styles.nativeQuote}>{iGloss.meaning}</Text> : null}
                   <Text style={ui.screenSub}>{iGloss?.note ?? d.note}</Text>
-                  <View style={{ flexDirection: 'row', gap: 6 }}>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                     {d.opts.map((opt) => (
                       <Pressable
                         key={opt}
                         style={[styles.btn, idiomAns[i] === opt && (opt === d.ans ? styles.ok : styles.bad)]}
                         onPress={() => { setIdiomAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === d.ans ? 'success' : 'light'); }}
                       >
-                        <Text style={styles.bold}>{opt}</Text>
+                        <Text style={[styles.bold, { textAlign: 'center', flexShrink: 1 }]}>{opt}</Text>
                       </Pressable>
                     ))}
                   </View>
@@ -153,7 +153,7 @@ export const PhrasesStudio: React.FC<{ onPracticeInChat: (phrase?: string) => vo
           {(scenario === 'Directions' || scenario === 'All') && (
             <View style={[ui.card, { gap: 9 }]}>
               <View style={styles.rowBetween}>
-                <Text style={styles.title}>{pl.directionsMapTitle}</Text>
+                <Text style={[styles.title, { flex: 1, flexShrink: 1 }]}>{pl.directionsMapTitle}</Text>
                 <Pressable
                   onPress={() => {
                     tapHaptic();
@@ -218,7 +218,7 @@ export const PhrasesStudio: React.FC<{ onPracticeInChat: (phrase?: string) => vo
               <View key={p.id} style={[ui.card, { gap: 10 }]}>
                 <View style={styles.row}>
                   <IllustratedWordSvg icon={p.icon} size={52} />
-                  <View style={{ flex: 1, gap: 2 }}>
+                  <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                     <Text style={styles.eyebrow}>{pl.scenarioEyebrowFmt(scenarioLbl)}</Text>
                     <Text style={styles.quote}>“{line}”</Text>
                     {pGloss ? (
@@ -290,7 +290,7 @@ export const GrammarStudio: React.FC = () => {
             return (
               <View key={sec.range} style={[ui.card, { gap: 8, borderLeftWidth: 4, borderLeftColor: sec.accent }]}>
                 <View style={styles.rowBetween}>
-                  <View style={{ flex: 1 }}>
+                  <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={[styles.eyebrow, { color: sec.accent }]}>
                       {sec.range} · {sec.level}
                     </Text>
@@ -327,7 +327,7 @@ export const GrammarStudio: React.FC = () => {
           {(lv === 'ALL' || lv === 'L3') && (
             <View style={[ui.card, { gap: 9 }]}>
               <View style={styles.rowBetween}>
-                <Text style={styles.title}>{gr.deductionTitle}</Text>
+                <Text style={[styles.title, { flex: 1, flexShrink: 1 }]}>{gr.deductionTitle}</Text>
                 <Pressable
                   onPress={() => {
                     tapHaptic();
@@ -392,7 +392,7 @@ export const GrammarStudio: React.FC = () => {
                 {gGloss ? <Text style={styles.nativeQuote}>{gGloss.exampleNative}</Text> : null}
                 <Text style={ui.screenSub}>{gGloss?.tip ?? g.tip}</Text>
                 <Text style={styles.bold}>{gr.checkPrefix} {g.q}</Text>
-                <View style={{ flexDirection: 'row', gap: 8 }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {g.opts.map((opt) => {
                     const ok = picked[g.id] === opt && opt === g.ans;
                     const bad = picked[g.id] === opt && opt !== g.ans;
@@ -402,7 +402,7 @@ export const GrammarStudio: React.FC = () => {
                         style={[styles.btn, ok && styles.ok, bad && styles.bad]}
                         onPress={() => { setPicked((p) => ({ ...p, [g.id]: opt })); tapHaptic(opt === g.ans ? 'success' : 'light'); }}
                       >
-                        <Text style={styles.bold}>{opt}</Text>
+                        <Text style={[styles.bold, { textAlign: 'center', flexShrink: 1 }]}>{opt}</Text>
                       </Pressable>
                     );
                   })}
@@ -546,7 +546,7 @@ export const Level2to4Studio: React.FC<{
                   }}
                 >
                   <IllustratedWordSvg icon={f.icon} size={46} />
-                  <Text style={styles.l2Lbl} numberOfLines={1}>{fLabel}</Text>
+                  <Text style={styles.l2Lbl} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.76}>{fLabel}</Text>
                 </Pressable>
               );
             })}
@@ -572,7 +572,7 @@ export const Level2to4Studio: React.FC<{
                 }}
               >
                 <IllustratedWordSvg icon={u.icon} size={40} />
-                <View style={{ flex: 1 }}>
+                <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={styles.eyebrow}>
                     {l2.unitEyebrowPrefix} {u.code} · {secLoc.toUpperCase()}{playable ? ` · ${l2.playableTag}` : ''}
                   </Text>
@@ -600,9 +600,9 @@ export const Level2to4Studio: React.FC<{
 };
 
 const styles = StyleSheet.create({
-  toggleRow: { flexDirection: 'row', gap: 7 },
+  toggleRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 11 },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.foundations, letterSpacing: 0.6 },
   quote: { fontSize: 15, fontWeight: '700', color: COLORS.ink, lineHeight: 21 },
   nativeQuote: { fontSize: 13.5, fontWeight: '600', color: COLORS.foundations, lineHeight: 20 },
@@ -612,13 +612,13 @@ const styles = StyleSheet.create({
   blk: { paddingHorizontal: 11, paddingVertical: 6, borderRadius: RADIUS.sm },
   blkTxt: { fontSize: 12.5, fontWeight: '800', color: '#FFFFFF' },
   sayBox: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
-  btn: { flex: 1, height: 37, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  btn: { flex: 1, minWidth: 96, minHeight: 37, paddingHorizontal: 10, paddingVertical: 7, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
   drillRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 6, borderTopWidth: 1, borderTopColor: COLORS.borderSubtle },
   uRow: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 9, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   backPill: { alignSelf: 'flex-start', paddingHorizontal: 13, paddingVertical: 7, borderRadius: RADIUS.pill, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderDefault },
   l2Grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  l2Tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 2, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
-  l2Lbl: { fontSize: 9.8, fontWeight: '700', color: COLORS.ink, textAlign: 'center' },
+  l2Tile: { width: '22.5%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 3, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
+  l2Lbl: { fontSize: 9.8, lineHeight: 13.5, fontWeight: '700', color: COLORS.ink, textAlign: 'center', width: '100%' },
   vCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   miniRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   compassPill: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: RADIUS.pill, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderDefault },

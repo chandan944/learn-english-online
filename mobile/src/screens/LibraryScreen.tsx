@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React from 'react';
+import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AmbientMintGlow } from '../components/BotanicalVisuals';
 import { IconChevronRight, IconVolume } from '../components/Icons';
 import { IllustratedWordSvg, type WordIconRef } from '../components/IllustratedWord';
@@ -60,21 +61,31 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
   onOpenLevel1Games,
   onPracticeInChat,
 }) => {
+  const insets = useSafeAreaInsets();
   const libLoc = useLibraryBaseLocale();
   const openBook = LIBRARY_BOOKS.find((b) => b.id === openBookId) ?? null;
 
   if (openBook) {
     const openLoc = libLoc.books[openBook.id as BookId];
     return (
-      <View style={styles.screen}>
+      <KeyboardAvoidingView
+        style={styles.screen}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={insets.top + 58}
+      >
         <AmbientMintGlow height={175} />
-        <ScrollView style={styles.scrollFlex} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          style={styles.scrollFlex}
+          contentContainerStyle={styles.scroll}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
         {!activeSubCode ? (
           <View style={styles.studioHero}>
             <Image source={BOOK_COVER_ART[openBook.id] ?? HERO_ART} style={styles.heroImg} resizeMode="cover" />
             <View style={styles.studioHeroBody}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Text style={[styles.studioTitle, { flex: 1 }]}>{openLoc?.title ?? openBook.title}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+                <Text style={[styles.studioTitle, { flex: 1, minWidth: 0 }]}>{openLoc?.title ?? openBook.title}</Text>
                 <Pressable onPress={() => speakText(openBook.title)} hitSlop={8}>
                   <IconVolume size={18} color={COLORS.foundations} />
                 </Pressable>
@@ -118,7 +129,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
           />
         )}
       </ScrollView>
-      </View>
+      </KeyboardAvoidingView>
     );
   }
 
@@ -148,7 +159,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
             />
             <View style={styles.cardBody}>
               <IllustratedWordSvg icon={BOOK_ICON[book.id] ?? 'atlas:planet'} size={44} />
-              <View style={{ flex: 1, gap: 2 }}>
+              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                 <Text style={styles.title}>{bLoc?.title ?? book.title}</Text>
                 <Text style={styles.sub}>{bLoc?.subtitle ?? book.subtitle}</Text>
               </View>

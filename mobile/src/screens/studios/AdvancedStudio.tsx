@@ -193,7 +193,7 @@ export const AdvancedStudio: React.FC<{
                 }}
               >
                 <IllustratedWordSvg icon={g.icon} size={50} />
-                <View style={{ flex: 1, gap: 2 }}>
+                <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                   <Text style={styles.eyebrow}>
                     {isDone ? adv.doneEyebrow : adv.gameEyebrow}
                   </Text>
@@ -400,7 +400,7 @@ export const AdvancedStudio: React.FC<{
             <View key={m.title} style={[ui.card, { gap: 9 }]}>
               <View style={styles.row}>
                 <IllustratedWordSvg icon={m.icon} size={48} />
-                <View style={{ flex: 1 }}>
+                <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={styles.eyebrow}>{adv.labEyebrowFmt(level)}</Text>
                   <Text style={styles.title}>{mLoc ? mLoc.title : m.title}</Text>
                   <Text style={ui.screenSub}>{mLoc ? mLoc.focus : m.focus}</Text>
@@ -410,7 +410,7 @@ export const AdvancedStudio: React.FC<{
               {sourceLang !== 'en' && showNativeHints && mLoc ? (
                 <Text style={advStyles.clueTxt}>{mLoc.clue}</Text>
               ) : null}
-              <View style={{ flexDirection: 'row', gap: 8 }}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                 {m.opts.map((o) => (
                   <Pressable
                     key={o}
@@ -420,7 +420,7 @@ export const AdvancedStudio: React.FC<{
                       tapHaptic(o === m.ans ? 'success' : 'light');
                     }}
                   >
-                    <Text style={styles.bold}>{o}</Text>
+                    <Text style={[styles.bold, { textAlign: 'center', flexShrink: 1 }]}>{o}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -448,7 +448,7 @@ export const AdvancedStudio: React.FC<{
                 onPress={() => { tapHaptic('light'); speakText(`${u.title}. ${u.focus}`); }}
               >
                 <IllustratedWordSvg icon={u.icon} size={42} />
-                <View style={{ flex: 1 }}>
+                <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={styles.eyebrow}>{u.code}</Text>
                   <Text style={styles.bold}>{uLoc ? uLoc.title : u.title}</Text>
                   <Text style={ui.screenSub}>{uLoc ? uLoc.focus : u.focus}</Text>
@@ -468,7 +468,7 @@ const styles = StyleSheet.create({
   eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.hobbies, letterSpacing: 0.6 },
   title: { fontSize: 16, fontWeight: '700', color: COLORS.ink },
   bold: { fontSize: 13, fontWeight: '700', color: COLORS.ink },
-  btn: { flex: 1, height: 37, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  btn: { flex: 1, minWidth: 104, minHeight: 37, paddingHorizontal: 10, paddingVertical: 8, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
   uRow: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 9, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   ok: { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
@@ -477,9 +477,10 @@ const styles = StyleSheet.create({
 const advStyles = StyleSheet.create({
   eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.hobbies, letterSpacing: 0.6 },
   clueTxt: { fontSize: 12, fontWeight: '600', color: COLORS.town, lineHeight: 17 },
-  blockTitle: { fontSize: 14, fontWeight: '700', color: COLORS.ink },
+  blockTitle: { flex: 1, flexShrink: 1, fontSize: 14, fontWeight: '700', color: COLORS.ink },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   listenBtn: {
+    flexShrink: 0,
     width: 30,
     height: 30,
     borderRadius: 15,
@@ -515,6 +516,7 @@ const advStyles = StyleSheet.create({
     borderColor: COLORS.borderDefault,
   },
   playPill: {
+    flexShrink: 0,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: RADIUS.pill,

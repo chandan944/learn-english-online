@@ -169,7 +169,7 @@ export const InteractiveBalloonPop: React.FC<{ onFinish: () => void }> = ({ onFi
       </View>
 
       <View style={styles.promptBanner}>
-        <View style={{ flex: 1, gap: 2 }}>
+        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
           <Text style={styles.promptSub}>{loc.balloon.tapPrompt}</Text>
           <Text style={styles.promptWord}>{target.word}</Text>
           {targetHint ? <Text style={styles.nativePromptSub}>{targetHint}</Text> : null}
@@ -218,11 +218,11 @@ export const InteractiveBalloonPop: React.FC<{ onFinish: () => void }> = ({ onFi
                 )}
               </Pressable>
               <View style={[styles.balloonString, { backgroundColor: pal.fill }]} />
-              <Text style={styles.balloonLabel} numberOfLines={1}>
+              <Text style={styles.balloonLabel} numberOfLines={2}>
                 {b.word}
               </Text>
               {bHint ? (
-                <Text style={styles.balloonNative} numberOfLines={1}>
+                <Text style={styles.balloonNative} numberOfLines={2}>
                   {bHint}
                 </Text>
               ) : null}
@@ -322,8 +322,8 @@ export const InteractiveLineConnect: React.FC<{ onFinish: () => void }> = ({ onF
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <View style={styles.rowBetween}>
-        <Text style={ui.kicker}>{loc.connect.kickerFmt(round + 1, CONNECT_ROUNDS.length)}</Text>
-        <View style={ui.badge}>
+        <Text style={[ui.kicker, { flex: 1, flexShrink: 1 }]}>{loc.connect.kickerFmt(round + 1, CONNECT_ROUNDS.length)}</Text>
+        <View style={[ui.badge, { flexShrink: 0 }]}>
           <Text style={ui.badgeText}>{loc.connect.linkedFmt(connections.length, 5)}</Text>
         </View>
       </View>
@@ -361,7 +361,7 @@ export const InteractiveLineConnect: React.FC<{ onFinish: () => void }> = ({ onF
 
         {/* Center Live Bezier Line SVG Canvas */}
         <View style={styles.connectCanvasWrap}>
-          <Svg width="100%" height={280} viewBox="0 0 100 280">
+          <Svg width="100%" height={280} viewBox="0 0 100 280" preserveAspectRatio="none">
             {connections.map((conn, idx) => {
               const y1 = ROW_CENTERS[conn.leftIdx];
               const y2 = ROW_CENTERS[conn.rightIdx];
@@ -398,12 +398,12 @@ export const InteractiveLineConnect: React.FC<{ onFinish: () => void }> = ({ onF
                   wrongFlash && selectedLeft === null && !linked && { borderColor: COLORS.abilitiesBorder },
                 ]}
               >
-                <View style={{ alignItems: 'center', justifyContent: 'center' }}>
-                  <Text style={styles.connectWordTxt} numberOfLines={1}>
+                <View style={{ alignItems: 'center', justifyContent: 'center', width: '100%' }}>
+                  <Text style={styles.connectWordTxt} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>
                     {entry.item.word}
                   </Text>
                   {wordHint ? (
-                    <Text style={styles.connectNativeTxt} numberOfLines={1}>
+                    <Text style={styles.connectNativeTxt} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>
                       {wordHint}
                     </Text>
                   ) : null}
@@ -543,15 +543,15 @@ export const InteractivePictureHunt: React.FC<{ onFinish: () => void }> = ({ onF
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <View style={styles.rowBetween}>
-        <Text style={ui.kicker}>{sceneTitle.toUpperCase()}</Text>
-        <View style={ui.badge}>
+        <Text style={[ui.kicker, { flex: 1, flexShrink: 1 }]}>{sceneTitle.toUpperCase()}</Text>
+        <View style={[ui.badge, { flexShrink: 0 }]}>
           <Text style={ui.badgeText}>{loc.hunt.foundFmt(foundIds.length, scene.targets.length)}</Text>
         </View>
       </View>
 
       {currentTarget ? (
         <View style={styles.promptBanner}>
-          <View style={{ flex: 1 }}>
+          <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={styles.promptSub}>{loc.hunt.tapObjectPrompt}</Text>
             <Text style={styles.promptWord}>{currentTarget.label}</Text>
             {targetNative ? <Text style={styles.nativePromptSub}>{targetNative}</Text> : null}
@@ -800,8 +800,8 @@ export const InteractiveSortBins: React.FC<{ onFinish: () => void }> = ({ onFini
   return (
     <View style={[ui.card, { gap: 14, alignItems: 'center' }]}>
       <View style={[styles.rowBetween, { width: '100%' }]}>
-        <Text style={ui.kicker}>{loc.sort.kickerFmt(idx + 1, SORT_DECK.length)}</Text>
-        <View style={ui.badge}>
+        <Text style={[ui.kicker, { flex: 1, flexShrink: 1 }]}>{loc.sort.kickerFmt(idx + 1, SORT_DECK.length)}</Text>
+        <View style={[ui.badge, { flexShrink: 0 }]}>
           <Text style={ui.badgeText}>{loc.sort.sortedFmt(score)}</Text>
         </View>
       </View>
@@ -899,7 +899,7 @@ export const InteractiveClockLab: React.FC<{ onFinish: () => void }> = ({ onFini
   return (
     <View style={[ui.card, { gap: 13, alignItems: 'center' }]}>
       <View style={[styles.rowBetween, { width: '100%' }]}>
-        <Text style={ui.kicker}>{loc.clock.kickerFmt(goalIdx + 1, CLOCK_GOALS.length)}</Text>
+        <Text style={[ui.kicker, { flex: 1, flexShrink: 1 }]}>{loc.clock.kickerFmt(goalIdx + 1, CLOCK_GOALS.length)}</Text>
         <Pressable style={styles.hearBtn} onPress={() => speakText(`Set the clock to ${goal.label}`)}>
           <IconVolume size={14} color={COLORS.town} />
           <Text style={styles.hearTxt}>{loc.clock.hearBtn}</Text>
@@ -1003,14 +1003,14 @@ const styles = StyleSheet.create({
   skyStage: {
     borderRadius: RADIUS.xl,
     backgroundColor: '#E0F2FE',
-    padding: 16,
+    padding: 14,
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-    gap: 12,
+    gap: 10,
   },
   balloonWrap: {
-    width: '47.5%',
+    width: '46.5%',
     alignItems: 'center',
     gap: 3,
   },
@@ -1023,12 +1023,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   balloonString: { width: 2.5, height: 12, borderRadius: 2 },
-  balloonLabel: { fontSize: 11.5, fontWeight: '800', color: '#0F172A', textAlign: 'center' },
-  balloonNative: { fontSize: 10, fontWeight: '600', color: COLORS.inkSecondary, textAlign: 'center', marginTop: 1 },
+  balloonLabel: { fontSize: 11.5, lineHeight: 16, fontWeight: '800', color: '#0F172A', textAlign: 'center' },
+  balloonNative: { fontSize: 10, lineHeight: 14, fontWeight: '600', color: COLORS.inkSecondary, textAlign: 'center', marginTop: 1 },
   helperTxt: { fontSize: 13, color: COLORS.inkSecondary, lineHeight: 18 },
   connectBoard: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  connectCol: { width: 104, gap: 10 },
-  connectCanvasWrap: { flex: 1, height: 280 },
+  connectCol: { flex: 1, minWidth: 86, maxWidth: 112, gap: 10 },
+  connectCanvasWrap: { flex: 0.75, minWidth: 40, height: 280 },
   connectNodeLeft: {
     height: 48,
     borderRadius: RADIUS.md,
@@ -1039,7 +1039,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   connectNodeRight: {
-    minHeight: 48,
+    height: 48,
     borderRadius: RADIUS.md,
     backgroundColor: COLORS.canvas,
     borderWidth: 1.8,
@@ -1051,8 +1051,8 @@ const styles = StyleSheet.create({
   },
   connectNodeSelected: { borderColor: '#6D28D9', backgroundColor: '#F2EDFD', borderWidth: 2.5 },
   connectNodeLinked: { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
-  connectWordTxt: { fontSize: 12, fontWeight: '800', color: COLORS.ink, lineHeight: 17 },
-  connectNativeTxt: { fontSize: 9.5, fontWeight: '600', color: COLORS.inkSecondary, lineHeight: 14 },
+  connectWordTxt: { fontSize: 12, fontWeight: '800', color: COLORS.ink, lineHeight: 16, textAlign: 'center' },
+  connectNativeTxt: { fontSize: 9.5, fontWeight: '600', color: COLORS.inkSecondary, lineHeight: 13, textAlign: 'center' },
   huntCanvasWrap: {
     borderRadius: RADIUS.lg,
     overflow: 'hidden',

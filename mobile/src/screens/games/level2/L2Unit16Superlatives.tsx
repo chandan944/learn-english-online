@@ -48,17 +48,17 @@ export const L2Unit16Superlatives: React.FC<{ onFinish: () => void }> = ({ onFin
           <PeaksCompareSvg highlight={hl} />
           <View style={styles.row}>
             <Pressable style={[styles.btn, hl === 'comp' && styles.ok]} onPress={() => { setHl('comp'); speakText('K2 is higher than Annapurna.'); }}>
-              <Text style={styles.bold}>{u16.compare2}</Text>
+              <Text style={styles.btnTxt}>{u16.compare2}</Text>
             </Pressable>
             <Pressable style={[styles.btn, hl === 'sup' && styles.ok]} onPress={() => { setHl('sup'); speakText('Everest is the highest mountain in the world.'); }}>
-              <Text style={styles.bold}>{u16.topExtreme}</Text>
+              <Text style={styles.btnTxt}>{u16.topExtreme}</Text>
             </Pressable>
           </View>
 
           {SUP_QS.map((q, i) => (
             <View key={q.q} style={styles.vCard}>
               <IllustratedWordSvg icon={q.icon} size={46} />
-              <View style={{ flex: 1, gap: 5 }}>
+              <View style={{ flex: 1, minWidth: 0, gap: 5 }}>
                 <Text style={styles.bold}>{q.q}</Text>
                 {sourceLang !== 'en' && showNativeHints ? (
                   <Text style={styles.clue}>{u16.supHints[i]}</Text>
@@ -66,7 +66,7 @@ export const L2Unit16Superlatives: React.FC<{ onFinish: () => void }> = ({ onFin
                 <View style={styles.row}>
                   {q.opts.map((opt) => (
                     <Pressable key={opt} style={[styles.btn, ans[i] === opt && (opt === q.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === q.ans ? 'success' : 'light'); }}>
-                      <Text style={styles.bold}>{opt}</Text>
+                      <Text style={styles.btnTxt}>{opt}</Text>
                     </Pressable>
                   ))}
                 </View>
@@ -82,7 +82,7 @@ export const L2Unit16Superlatives: React.FC<{ onFinish: () => void }> = ({ onFin
       {stage === 1 && (
         <View style={{ gap: 10 }}>
           <Pressable style={styles.blogBox} onPress={() => speakText('Compare The Rialto, The Plaza, and The Grand hotels by height, rooms, and beach distance.')}>
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.eyebrow}>{u16.blogEyebrow}</Text>
               <Text style={ui.screenSub}>Rialto: 500ft · 2mi beach · $500 · 300 rooms</Text>
               <Text style={ui.screenSub}>Plaza: 600ft · 1mi beach · $400 · 500 rooms</Text>
@@ -100,7 +100,7 @@ export const L2Unit16Superlatives: React.FC<{ onFinish: () => void }> = ({ onFin
               <View style={styles.row}>
                 {q.opts.map((opt) => (
                   <Pressable key={opt} style={[styles.btn, hAns[i] === opt && (opt === q.ans ? styles.ok : styles.bad)]} onPress={() => { setHAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === q.ans ? 'success' : 'light'); }}>
-                    <Text style={styles.bold}>{opt}</Text>
+                    <Text style={styles.btnTxt}>{opt}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -127,8 +127,9 @@ const styles = StyleSheet.create({
   clue: { fontSize: 11.5, fontWeight: '600', color: COLORS.foundations },
   vCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   blogBox: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.foundationsSoft, borderWidth: 1, borderColor: COLORS.foundationsBorder },
-  row: { flexDirection: 'row', gap: 7 },
-  btn: { flex: 1, height: 37, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  btn: { flex: 1, minWidth: 96, minHeight: 37, paddingHorizontal: 8, paddingVertical: 7, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  btnTxt: { fontSize: 12.8, fontWeight: '700', color: COLORS.ink, textAlign: 'center', flexShrink: 1 },
   ok: { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

@@ -44,7 +44,7 @@ export const L2Unit09Exceptions: React.FC<{ onFinish: () => void }> = ({ onFinis
       {stage === 0 && (
         <View style={{ gap: 10 }}>
           <Pressable style={styles.ruleBox} onPress={() => speakText('I usually drive to work, but today I am walking.')}>
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.eyebrow}>{u09.eyebrow}</Text>
               <Text style={styles.bold}>I usually drive to work, but today I'm walking.</Text>
               {sourceLang !== 'en' && showNativeHints ? (
@@ -56,7 +56,7 @@ export const L2Unit09Exceptions: React.FC<{ onFinish: () => void }> = ({ onFinis
           {EXCEPTIONS.map((e, i) => (
             <View key={e.line} style={styles.vCard}>
               <IllustratedWordSvg icon={e.icon} size={46} />
-              <View style={{ flex: 1, gap: 5 }}>
+              <View style={{ flex: 1, minWidth: 0, gap: 5 }}>
                 <Text style={styles.bold}>{e.line}</Text>
                 {sourceLang !== 'en' && showNativeHints ? (
                   <Text style={styles.clue}>{u09.exHints[i]}</Text>
@@ -64,7 +64,7 @@ export const L2Unit09Exceptions: React.FC<{ onFinish: () => void }> = ({ onFinis
                 <View style={styles.row}>
                   {e.opts.map((opt) => (
                     <Pressable key={opt} style={[styles.btn, ans[i] === opt && (opt === e.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === e.ans ? 'success' : 'light'); }}>
-                      <Text style={styles.bold}>{opt}</Text>
+                      <Text style={styles.btnTxt}>{opt}</Text>
                     </Pressable>
                   ))}
                 </View>
@@ -122,8 +122,9 @@ const styles = StyleSheet.create({
   clue: { fontSize: 11.5, fontWeight: '600', color: COLORS.routines },
   ruleBox: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 11, borderRadius: RADIUS.md, backgroundColor: COLORS.routinesSoft, borderWidth: 1, borderColor: COLORS.routinesBorder },
   vCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
-  row: { flexDirection: 'row', gap: 7 },
-  btn: { flex: 1, height: 35, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  btn: { flex: 1, minWidth: 74, minHeight: 37, paddingHorizontal: 8, paddingVertical: 7, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  btnTxt: { fontSize: 13, fontWeight: '700', color: COLORS.ink, textAlign: 'center', flexShrink: 1 },
   chatBox: { padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle, gap: 6 },
   chatMsg: { fontSize: 12.5, color: COLORS.inkSecondary },
   opt: { paddingVertical: 10, paddingHorizontal: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault },

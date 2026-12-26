@@ -141,10 +141,10 @@ const styles = StyleSheet.create({
   eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.town, letterSpacing: 0.6, textTransform: 'uppercase' },
   big: { fontSize: 22, fontWeight: '800', color: COLORS.ink },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  whBtn: { width: '31.4%', paddingVertical: 11, paddingHorizontal: 6, borderRadius: RADIUS.md, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  whTxt: { fontSize: 14, fontWeight: '700', color: COLORS.ink },
+  whBtn: { width: '30.8%', paddingVertical: 11, paddingHorizontal: 6, borderRadius: RADIUS.md, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  whTxt: { fontSize: 14, fontWeight: '700', color: COLORS.ink, textAlign: 'center' },
   whSub: { fontSize: 9.5, color: COLORS.inkTertiary, textAlign: 'center' },
-  optBtn: { paddingVertical: 13, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center' },
+  optBtn: { paddingVertical: 13, paddingHorizontal: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center' },
   ok: { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

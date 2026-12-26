@@ -109,7 +109,7 @@ export const Unit23Directions: React.FC<{ onFinish: () => void }> = ({ onFinish 
         <View style={{ gap: 11 }}>
           <Text style={styles.title}>{loc.u23.s2Title}</Text>
           <Pressable style={styles.guideCard} onPress={() => speakText("Don't turn right. Don't eat that cake.")}>
-            <Text style={[styles.bold, { flex: 1 }]}>Don't turn right!  /  Do not sit there.</Text>
+            <Text style={[styles.bold, { flex: 1, minWidth: 0 }]}>Don't turn right!  /  Do not sit there.</Text>
             <IconVolume size={17} color={COLORS.questions} />
           </Pressable>
           <Text style={styles.bold}>{loc.u23.makeNegPrompt}</Text>
@@ -143,13 +143,13 @@ const styles = StyleSheet.create({
   title: { fontSize: 18, fontWeight: '700', color: COLORS.ink },
   guideCard: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: 13, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   bold: { fontSize: 13.5, fontWeight: '700', color: COLORS.ink },
-  row: { flexDirection: 'row', gap: 6 },
-  btn: { flex: 1, minHeight: 40, paddingVertical: 8, paddingHorizontal: 6, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
-  routeBtn: { width: '48.6%', minHeight: 40, paddingVertical: 8, paddingHorizontal: 8, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
-  btnTxt: { fontSize: 12.5, fontWeight: '700', color: COLORS.ink },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  btn: { flex: 1, minWidth: 72, minHeight: 40, paddingVertical: 8, paddingHorizontal: 6, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  routeBtn: { width: '47.5%', minHeight: 40, paddingVertical: 8, paddingHorizontal: 8, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  btnTxt: { fontSize: 12.5, fontWeight: '700', color: COLORS.ink, textAlign: 'center' },
   active: { borderColor: COLORS.town, backgroundColor: COLORS.townSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
   grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  prepCard: { width: '48.6%', padding: 11, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle, gap: 2 },
+  prepCard: { width: '47.5%', padding: 11, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle, gap: 2 },
   opt: { paddingVertical: 12, paddingHorizontal: 14, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault },
 });

@@ -105,8 +105,8 @@ const styles = StyleSheet.create({
   full: { fontSize: 13.5, fontWeight: '700', color: COLORS.ink },
   short: { fontSize: 13, fontWeight: '700', color: COLORS.questions },
   note: { fontSize: 11, color: COLORS.inkTertiary, fontStyle: 'italic' },
-  row: { flexDirection: 'row', gap: 8 },
-  btn: { flex: 1, minHeight: 42, paddingVertical: 8, paddingHorizontal: 8, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  btn: { flex: 1, minWidth: 72, minHeight: 42, paddingVertical: 8, paddingHorizontal: 8, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
   ok: { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

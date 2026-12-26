@@ -58,7 +58,7 @@ const Cat01GreetingsDiagram: React.FC<{
     <Line x1={28} y1={34} x2={33} y2={39} stroke="#D97706" strokeWidth={2.2} strokeLinecap="round" />
     <Line x1={68} y1={34} x2={63} y2={39} stroke="#D97706" strokeWidth={2.2} strokeLinecap="round" />
     <Rect x={14} y={94} width={68} height={22} rx={7} fill="#FFFFFF" />
-    <SvgText x={48} y={108} textAnchor="middle" fill="#92400E" fontSize={9.5} fontWeight="800">
+    <SvgText x={48} y={108} textAnchor="middle" fill="#92400E" fontSize={8.8} fontWeight="800">
       Good morning
     </SvgText>
 
@@ -248,8 +248,8 @@ const Cat03FamilyFeelingsDiagram: React.FC<{
     </SvgText>
 
     {/* Generation 1: Grandparents */}
-    <Rect x={48} y={32} width={146} height={26} rx={8} fill="#EDE9FE" stroke="#7C3AED" strokeWidth={1.2} />
-    <SvgText x={121} y={48} textAnchor="middle" fill="#5B21B6" fontSize={9.5} fontWeight="800">
+    <Rect x={30} y={32} width={182} height={26} rx={8} fill="#EDE9FE" stroke="#7C3AED" strokeWidth={1.2} />
+    <SvgText x={121} y={48} textAnchor="middle" fill="#5B21B6" fontSize={9} fontWeight="800">
       Grandmother + Grandfather
     </SvgText>
 
@@ -440,14 +440,14 @@ const Cat05FaceSensesDiagram: React.FC<{
       Ear
     </SvgText>
 
-    <Rect x={148} y={78} width={46} height={17} rx={5} fill="#FFFFFF" stroke="#C2410C" strokeWidth={1} onPress={() => onPick('Nose')} />
-    <SvgText x={171} y={90} textAnchor="middle" fill="#9A3412" fontSize={8.5} fontWeight="800" onPress={() => onPick('Nose')}>
+    <Rect x={156} y={76} width={40} height={17} rx={5} fill="#FFFFFF" stroke="#C2410C" strokeWidth={1} onPress={() => onPick('Nose')} />
+    <SvgText x={176} y={88} textAnchor="middle" fill="#9A3412" fontSize={8.5} fontWeight="800" onPress={() => onPick('Nose')}>
       Nose
     </SvgText>
-    <Line x1={148} y1={88} x2={110} y2={98} stroke="#C2410C" strokeWidth={1.1} />
+    <Line x1={156} y1={85} x2={110} y2={98} stroke="#C2410C" strokeWidth={1.1} />
 
-    <Rect x={148} y={118} width={46} height={17} rx={5} fill="#FFFFFF" stroke="#C2410C" strokeWidth={1} onPress={() => onPick('Mouth')} />
-    <SvgText x={171} y={130} textAnchor="middle" fill="#9A3412" fontSize={8.5} fontWeight="800" onPress={() => onPick('Mouth')}>
+    <Rect x={156} y={118} width={40} height={17} rx={5} fill="#FFFFFF" stroke="#C2410C" strokeWidth={1} onPress={() => onPick('Mouth')} />
+    <SvgText x={176} y={130} textAnchor="middle" fill="#9A3412" fontSize={8.5} fontWeight="800" onPress={() => onPick('Mouth')}>
       Mouth
     </SvgText>
     <Line x1={148} y1={126} x2={121} y2={117} stroke="#C2410C" strokeWidth={1.1} />
@@ -2631,6 +2631,7 @@ const uiCardBox = StyleSheet.create({
     gap: 8,
   },
   wordChip: {
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
@@ -2640,6 +2641,7 @@ const uiCardBox = StyleSheet.create({
     borderWidth: 1,
   },
   wordChipText: {
+    flexShrink: 1,
     fontSize: 12.5,
     fontWeight: '700',
   },

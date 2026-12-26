@@ -72,7 +72,7 @@ export const L2Unit12Weather: React.FC<{ onFinish: () => void }> = ({ onFinish }
         <View style={{ gap: 11 }}>
           <View style={styles.hero}>
             <WeatherBadgeSvg id={active.id} size={70} />
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.eyebrow}>{u12.eyebrow}</Text>
               <Text style={styles.big}>{active.noun}{active.adj ? ` -> ${active.adj}` : ''}</Text>
               {sourceLang !== 'en' && showNativeHints ? (
@@ -90,9 +90,9 @@ export const L2Unit12Weather: React.FC<{ onFinish: () => void }> = ({ onFinish }
             {WEATHER_DECK.map((w) => (
               <Pressable key={w.id} style={[styles.tile, active.id === w.id && styles.ok]} onPress={() => { setActive(w); tapHaptic('light'); speakText(w.adj ?? w.noun); }}>
                 <WeatherBadgeSvg id={w.id} size={44} />
-                <Text style={styles.tileLbl} numberOfLines={1}>{w.noun}</Text>
+                <Text style={styles.tileLbl} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{w.noun}</Text>
                 {sourceLang !== 'en' && showNativeHints ? (
-                  <Text style={styles.tileNative} numberOfLines={1}>{u12.nouns[w.id].native}</Text>
+                  <Text style={styles.tileNative} numberOfLines={2}>{u12.nouns[w.id].native}</Text>
                 ) : null}
               </Pressable>
             ))}
@@ -128,7 +128,7 @@ export const L2Unit12Weather: React.FC<{ onFinish: () => void }> = ({ onFinish }
           {FORECAST_QS.map((q, i) => (
             <View key={q.prompt} style={styles.vCard}>
               <WeatherBadgeSvg id={q.id} size={46} />
-              <View style={{ flex: 1, gap: 5 }}>
+              <View style={{ flex: 1, minWidth: 0, gap: 5 }}>
                 <Text style={styles.bold}>{q.prompt}</Text>
                 {sourceLang !== 'en' && showNativeHints ? (
                   <Text style={styles.clue}>{u12.forecastHints[i]}</Text>
@@ -136,7 +136,7 @@ export const L2Unit12Weather: React.FC<{ onFinish: () => void }> = ({ onFinish }
                 <View style={styles.row}>
                   {q.opts.map((opt) => (
                     <Pressable key={opt} style={[styles.btn, ans[i] === opt && (opt === q.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === q.ans ? 'success' : 'light'); }}>
-                      <Text style={styles.bold}>{opt}</Text>
+                      <Text style={styles.btnTxt}>{opt}</Text>
                     </Pressable>
                   ))}
                 </View>
@@ -166,12 +166,13 @@ const styles = StyleSheet.create({
   clue: { fontSize: 11.5, fontWeight: '600', color: COLORS.hobbies },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.hobbiesSoft, borderWidth: 1, borderColor: COLORS.hobbiesBorder },
   grid4: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
-  tileLbl: { fontSize: 9.8, fontWeight: '600', color: COLORS.ink },
-  tileNative: { fontSize: 9, fontWeight: '600', color: COLORS.inkSecondary, textAlign: 'center' },
+  tile: { width: '22.5%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 3, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
+  tileLbl: { width: '100%', fontSize: 9.8, lineHeight: 13.5, fontWeight: '600', color: COLORS.ink, textAlign: 'center' },
+  tileNative: { width: '100%', fontSize: 9, lineHeight: 13, fontWeight: '600', color: COLORS.inkSecondary, textAlign: 'center' },
   vCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
-  row: { flexDirection: 'row', gap: 6 },
-  btn: { flex: 1, height: 37, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  btn: { flex: 1, minWidth: 74, minHeight: 37, paddingHorizontal: 8, paddingVertical: 7, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  btnTxt: { fontSize: 12.8, fontWeight: '700', color: COLORS.ink, textAlign: 'center', flexShrink: 1 },
   ok: { borderColor: COLORS.hobbies, backgroundColor: COLORS.hobbiesSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

@@ -84,7 +84,7 @@ export const Unit09Jobs: React.FC<{ onFinish: () => void }> = ({ onFinish }) => 
                 <View style={[styles.miniCircle, { backgroundColor: j.color }]}>
                   <Text style={styles.miniCode}>{j.code}</Text>
                 </View>
-                <Text style={styles.jobName} numberOfLines={1}>{j.title}</Text>
+                <Text style={styles.jobName} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{j.title}</Text>
               </Pressable>
             ))}
           </View>
@@ -174,14 +174,14 @@ const styles = StyleSheet.create({
   eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.routines, letterSpacing: 0.6, textTransform: 'uppercase' },
   title: { fontSize: 18.5, fontWeight: '700', color: COLORS.ink },
   grid3: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  jobTile: { width: '31.5%', paddingVertical: 10, paddingHorizontal: 4, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle, alignItems: 'center', gap: 6 },
+  jobTile: { width: '30.8%', paddingVertical: 10, paddingHorizontal: 4, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle, alignItems: 'center', gap: 6 },
   miniCircle: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   miniCode: { color: '#FFFFFF', fontSize: 11.5, fontWeight: '800' },
-  jobName: { fontSize: 10.5, fontWeight: '600', color: COLORS.ink },
+  jobName: { fontSize: 10.5, fontWeight: '600', color: COLORS.ink, textAlign: 'center', maxWidth: '100%' },
   ruleCard: { padding: 13, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle, gap: 2 },
   ruleMain: { fontSize: 14.5, fontWeight: '700', color: COLORS.ink },
   grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  opt: { width: '48.6%', minHeight: 48, paddingVertical: 8, paddingHorizontal: 8, borderRadius: RADIUS.md, borderWidth: 1.5, borderColor: COLORS.borderDefault, backgroundColor: COLORS.elevated, alignItems: 'center', justifyContent: 'center' },
+  opt: { width: '47.5%', minHeight: 48, paddingVertical: 8, paddingHorizontal: 8, borderRadius: RADIUS.md, borderWidth: 1.5, borderColor: COLORS.borderDefault, backgroundColor: COLORS.elevated, alignItems: 'center', justifyContent: 'center' },
   active: { borderColor: COLORS.routines, backgroundColor: COLORS.routinesSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FoodItemSvg, type FoodId } from '../../../components/HomeFoodVisuals';
 import { IconCheck, IconVolume } from '../../../components/Icons';
 import { speakText, tapHaptic } from '../../../core/adapters';
@@ -43,7 +43,7 @@ export const L2Unit48EatingOut: React.FC<{ onFinish: () => void }> = ({ onFinish
         {sourceLang !== 'en' && showNativeHints ? (
           <Text style={styles.clue}>{u48.courseSummaryFmt(starter, main, dessert)}</Text>
         ) : null}
-        <View style={{ flexDirection: 'row', gap: 8 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
           <Pressable style={ui.chip} onPress={() => setUkTerms((v) => !v)}>
             <Text style={ui.chipText}>{ukTerms ? u48.ukChip : u48.usChip}</Text>
           </Pressable>
@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
   clue: { fontSize: 11.5, fontWeight: '600', color: COLORS.questions, textAlign: 'center' },
   menuCard: { alignItems: 'center', gap: 9, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.questionsSoft, borderWidth: 1, borderColor: COLORS.questionsBorder },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 5 },
-  btn: { paddingHorizontal: 10, height: 34, borderRadius: RADIUS.sm, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  btn: { paddingHorizontal: 10, minHeight: 34, paddingVertical: 6, borderRadius: RADIUS.sm, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
   opt: { paddingVertical: 9, paddingHorizontal: 11, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault },
   ok: { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },

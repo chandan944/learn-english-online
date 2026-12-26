@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { AbilitySvg, type AbilityId } from '../../../components/Chapter7Visuals';
 import { IconCheck, IconVolume } from '../../../components/Icons';
 import { speakText, tapHaptic } from '../../../core/adapters';
@@ -37,7 +37,7 @@ export const L2Unit24PastCould: React.FC<{ onFinish: () => void }> = ({ onFinish
         {sourceLang !== 'en' && showNativeHints ? (
           <Text style={styles.clue}>{age === 'younger' ? u24.lineYoungerNative : u24.lineNowNative}</Text>
         ) : null}
-        <View style={{ flexDirection: 'row', gap: 8 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
           <Pressable style={[ui.chip, age === 'younger' && ui.chipActive]} onPress={() => { setAge('younger'); speakText(line); }}>
             <Text style={[ui.chipText, age === 'younger' && ui.chipTextActive]}>{u24.youngerPill}</Text>
           </Pressable>
@@ -50,7 +50,7 @@ export const L2Unit24PastCould: React.FC<{ onFinish: () => void }> = ({ onFinish
       {COULD_QS.map((c, i) => (
         <View key={c.q} style={styles.vCard}>
           <AbilitySvg id={c.id} size={44} />
-          <View style={{ flex: 1, gap: 5 }}>
+          <View style={{ flex: 1, minWidth: 0, gap: 5 }}>
             <Text style={styles.bold}>{c.q}</Text>
             {sourceLang !== 'en' && showNativeHints ? (
               <Text style={styles.clue}>{u24.couldHints[i]}</Text>
@@ -58,7 +58,7 @@ export const L2Unit24PastCould: React.FC<{ onFinish: () => void }> = ({ onFinish
             <View style={styles.row}>
               {c.opts.map((opt) => (
                 <Pressable key={opt} style={[styles.btn, ans[i] === opt && (opt === c.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === c.ans ? 'success' : 'light'); }}>
-                  <Text style={styles.bold}>{opt}</Text>
+                  <Text style={styles.btnTxt}>{opt}</Text>
                 </Pressable>
               ))}
             </View>
@@ -85,8 +85,9 @@ const styles = StyleSheet.create({
   clue: { fontSize: 11.5, fontWeight: '600', color: COLORS.abilities, textAlign: 'center' },
   demoBox: { alignItems: 'center', gap: 9, padding: 14, borderRadius: RADIUS.lg, backgroundColor: COLORS.abilitiesSoft, borderWidth: 1, borderColor: COLORS.abilitiesBorder },
   vCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
-  row: { flexDirection: 'row', gap: 7 },
-  btn: { flex: 1, height: 36, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  btn: { flex: 1, minWidth: 96, minHeight: 37, paddingHorizontal: 8, paddingVertical: 7, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  btnTxt: { fontSize: 12.8, fontWeight: '700', color: COLORS.ink, textAlign: 'center', flexShrink: 1 },
   ok: { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

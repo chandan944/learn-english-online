@@ -66,10 +66,10 @@ export const AnalogClockSvg: React.FC<{
           />
         );
       })}
-      <SvgText x={cx} y={28} textAnchor="middle" fontSize="9.5" fontWeight="700" fill={isNight ? '#F8FAFC' : '#171714'}>12</SvgText>
-      <SvgText x={102} y={67} textAnchor="middle" fontSize="9.5" fontWeight="700" fill={isNight ? '#F8FAFC' : '#171714'}>3</SvgText>
-      <SvgText x={cx} y={107} textAnchor="middle" fontSize="9.5" fontWeight="700" fill={isNight ? '#F8FAFC' : '#171714'}>6</SvgText>
-      <SvgText x={26} y={67} textAnchor="middle" fontSize="9.5" fontWeight="700" fill={isNight ? '#F8FAFC' : '#171714'}>9</SvgText>
+      <SvgText x={cx} y={32} textAnchor="middle" fontSize="8.5" fontWeight="700" fill={isNight ? '#F8FAFC' : '#171714'}>12</SvgText>
+      <SvgText x={97} y={67} textAnchor="middle" fontSize="8.5" fontWeight="700" fill={isNight ? '#F8FAFC' : '#171714'}>3</SvgText>
+      <SvgText x={cx} y={102} textAnchor="middle" fontSize="8.5" fontWeight="700" fill={isNight ? '#F8FAFC' : '#171714'}>6</SvgText>
+      <SvgText x={31} y={67} textAnchor="middle" fontSize="8.5" fontWeight="700" fill={isNight ? '#F8FAFC' : '#171714'}>9</SvgText>
       <Line x1={cx} y1={cy} x2={hTip.x} y2={hTip.y} stroke={isNight ? '#F8FAFC' : '#171714'} strokeWidth={4.5} strokeLinecap="round" />
       <Line x1={cx} y1={cy} x2={mTip.x} y2={mTip.y} stroke={accent} strokeWidth={3} strokeLinecap="round" />
       <Circle cx={cx} cy={cy} r={4.2} fill={accent} />

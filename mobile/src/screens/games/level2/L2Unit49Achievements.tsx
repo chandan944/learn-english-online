@@ -33,7 +33,7 @@ export const L2Unit49Achievements: React.FC<{ onFinish: () => void }> = ({ onFin
       <Text style={styles.title}>{u49.title}</Text>
       <Pressable style={styles.heroBox} onPress={() => speakText(line)}>
         <IllustratedWordSvg icon="atlas:rocket" size={56} />
-        <View style={{ flex: 1, gap: 2 }}>
+        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
           <Text style={styles.eyebrow}>{u49.eyebrow}</Text>
           <Text style={styles.bold}>{line}</Text>
           {sourceLang !== 'en' && showNativeHints ? (
@@ -45,17 +45,17 @@ export const L2Unit49Achievements: React.FC<{ onFinish: () => void }> = ({ onFin
 
       <View style={styles.row}>
         <Pressable style={[styles.btn, wishMode === 'desire' && styles.ok]} onPress={() => { setWishMode('desire'); speakText("I'd like to work in Asia."); }}>
-          <Text style={styles.bold}>{u49.wishPill}</Text>
+          <Text style={styles.btnTxt}>{u49.wishPill}</Text>
         </Pressable>
         <Pressable style={[styles.btn, wishMode === 'plan' && styles.ok]} onPress={() => { setWishMode('plan'); speakText("I'm going to work in Asia next year."); }}>
-          <Text style={styles.bold}>{u49.planPill}</Text>
+          <Text style={styles.btnTxt}>{u49.planPill}</Text>
         </Pressable>
       </View>
 
       {ACHIEVE_QS.map((q, i) => (
         <View key={q.q} style={styles.vCard}>
           <IllustratedWordSvg icon={q.icon} size={46} />
-          <View style={{ flex: 1, gap: 5 }}>
+          <View style={{ flex: 1, minWidth: 0, gap: 5 }}>
             <Text style={styles.bold}>{q.q}</Text>
             {sourceLang !== 'en' && showNativeHints ? (
               <Text style={styles.clue}>{u49.achieveHints[i]}</Text>
@@ -63,7 +63,7 @@ export const L2Unit49Achievements: React.FC<{ onFinish: () => void }> = ({ onFin
             <View style={styles.row}>
               {q.opts.map((opt) => (
                 <Pressable key={opt} style={[styles.btn, ans[i] === opt && (opt === q.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === q.ans ? 'success' : 'light'); }}>
-                  <Text style={styles.bold}>{opt}</Text>
+                  <Text style={styles.btnTxt}>{opt}</Text>
                 </Pressable>
               ))}
             </View>
@@ -90,8 +90,9 @@ const styles = StyleSheet.create({
   clue: { fontSize: 11.5, fontWeight: '600', color: COLORS.foundations },
   heroBox: { flexDirection: 'row', alignItems: 'center', gap: 11, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.foundationsSoft, borderWidth: 1, borderColor: COLORS.foundationsBorder },
   vCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
-  row: { flexDirection: 'row', gap: 7 },
-  btn: { flex: 1, height: 37, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  btn: { flex: 1, minWidth: 96, minHeight: 37, paddingHorizontal: 8, paddingVertical: 7, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  btnTxt: { fontSize: 12.8, fontWeight: '700', color: COLORS.ink, textAlign: 'center', flexShrink: 1 },
   ok: { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

@@ -2,7 +2,9 @@ import React, { useMemo, useState } from 'react';
 import {
   FlatList,
   Image,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -11,6 +13,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import {
   AmbientMintGlow,
@@ -123,6 +126,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
   onPracticeInChat,
 }) => {
   const { width: winW } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const trailWidth = Math.max(280, winW - 40);
   const trailCenterX = trailWidth / 2;
 
@@ -190,7 +194,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                   </Text>
                   <IconChevronDown size={15} color="#FFFFFF" />
                 </View>
-                <Text style={styles.chapterHeroTitle} numberOfLines={1}>
+                <Text style={styles.chapterHeroTitle} numberOfLines={2}>
                   {t('pathUnitWord')} {currentUnit.code} · {currentLoc.nativeTitle ?? currentUnit.title}
                 </Text>
               </Pressable>
@@ -218,11 +222,11 @@ export const PathScreen: React.FC<PathScreenProps> = ({
               }}
             >
               <View style={styles.simDot} />
-              <View style={{ flex: 1, gap: 1 }}>
-                <Text style={styles.simPillTitle} numberOfLines={1}>
+              <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
+                <Text style={styles.simPillTitle} numberOfLines={2}>
                   {t('interactiveSimTitle')}
                 </Text>
-                <Text style={styles.simPillSub} numberOfLines={1}>
+                <Text style={styles.simPillSub} numberOfLines={2}>
                   {t('interactiveSimSub')}
                 </Text>
               </View>
@@ -284,9 +288,9 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                             </Text>
                           )}
                         </View>
-                        <View style={{ flex: 1, gap: 2 }}>
+                        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                           <Text style={styles.unitTitle}>{unit.title}</Text>
-                          <Text style={styles.unitSub} numberOfLines={1}>
+                          <Text style={styles.unitSub} numberOfLines={2}>
                             {unitLoc.nativeTitle ?? unit.subtitle}
                           </Text>
                         </View>
@@ -318,17 +322,19 @@ export const PathScreen: React.FC<PathScreenProps> = ({
             }
           }
 
+          const nextIdxInCh = list.findIndex((u) => u.code === currentUnit.code && !doneSet.has(u.code));
+
           return (
             <View style={styles.trailChapterWrap}>
               {/* Illustrated Scenic Chapter Artwork Banner */}
               <View style={styles.chapterArtCard}>
                 {renderChapterBannerVisual(ch.id)}
                 <View style={styles.chapterArtScrim}>
-                  <View style={{ flex: 1, gap: 2 }}>
+                  <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                     <Text style={styles.chapterArtKicker}>
                       {t('pathUnitWord').toUpperCase()} {ch.index}
                     </Text>
-                    <Text style={styles.chapterArtTitle} numberOfLines={1}>
+                    <Text style={styles.chapterArtTitle} numberOfLines={2}>
                       {chLoc.title}
                     </Text>
                   </View>
@@ -367,20 +373,21 @@ export const PathScreen: React.FC<PathScreenProps> = ({
 
                 {/* Alternating Storybook Scenic Biome Props tucked into opposing whitespace */}
                 {list.map((_, idx) => {
-                  if (idx % 2 === 1) return null;
+                  if (idx % 2 === 1 || idx === nextIdxInCh) return null;
                   const pt = points[idx];
                   const propKind = BIOME_CYCLE[(ch.index + idx) % BIOME_CYCLE.length];
                   const placeLeft = pt.x > trailCenterX + 10;
+                  const propSize = 68;
                   const propLeft = placeLeft
-                    ? Math.max(4, trailCenterX - 118)
-                    : Math.min(trailWidth - 82, trailCenterX + 46);
+                    ? Math.max(4, Math.min(pt.x - 38 - propSize - 10, trailCenterX - 106))
+                    : Math.min(trailWidth - propSize - 4, Math.max(pt.x + 38 + 10, trailCenterX + 46));
                   return (
                     <View
                       key={`prop-${idx}`}
                       pointerEvents="none"
-                      style={[styles.biomeProp, { top: pt.y - 26, left: propLeft }]}
+                      style={[styles.biomeProp, { top: pt.y - 24, left: propLeft, width: propSize, height: propSize }]}
                     >
-                      <PathBiomePropSvg kind={propKind} size={76} />
+                      <PathBiomePropSvg kind={propKind} size={propSize} />
                     </View>
                   );
                 })}
@@ -460,26 +467,30 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                 })}
 
                 {/* Peeking Mascot Beside Current Active Step */}
-                {(() => {
-                  const nextIdx = list.findIndex((u) => u.code === currentUnit.code && !doneSet.has(u.code));
-                  if (nextIdx < 0) return null;
-                  const pt = points[nextIdx];
+                {nextIdxInCh >= 0 ? (() => {
+                  const pt = points[nextIdxInCh];
                   const showOnLeft = pt.x >= trailCenterX;
+                  const pipSize = 50;
+                  const pipLeft = showOnLeft
+                    ? Math.max(4, pt.x - 38 - pipSize - 10)
+                    : Math.min(trailWidth - pipSize - 4, pt.x + 38 + 10);
                   return (
                     <View
                       pointerEvents="none"
                       style={[
                         styles.guidePipSlot,
                         {
-                          top: pt.y - 30,
-                          left: showOnLeft ? Math.max(8, pt.x - 112) : Math.min(trailWidth - 68, pt.x + 48),
+                          top: pt.y - 24,
+                          left: pipLeft,
+                          width: pipSize,
+                          height: pipSize,
                         },
                       ]}
                     >
-                      <PipPeekSvg size={54} />
+                      <PipPeekSvg size={pipSize} />
                     </View>
                   );
-                })()}
+                })() : null}
 
                 {/* Centered Chapter Reward Treasure Chest */}
                 <Pressable
@@ -515,10 +526,10 @@ export const PathScreen: React.FC<PathScreenProps> = ({
       >
         <View style={styles.modalBackdrop}>
           <Pressable style={{ flex: 1 }} onPress={() => setChapterModalOpen(false)} />
-          <View style={styles.sheet}>
+          <View style={[styles.sheet, { paddingBottom: Math.max(24, insets.bottom + 12) }]}>
             <View style={styles.handle} />
             <View style={styles.sheetHead}>
-              <Text style={styles.listChapterTitle}>{t('pathLevelLabel')}</Text>
+              <Text style={[styles.listChapterTitle, { flex: 1, flexShrink: 1 }]}>{t('pathLevelLabel')}</Text>
               <Pressable onPress={() => setChapterModalOpen(false)} hitSlop={10}>
                 <IconClose size={20} color={COLORS.ink} />
               </Pressable>
@@ -532,7 +543,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                   setChapterModalOpen(false);
                 }}
               >
-                <Text style={styles.unitTitle}>{t('pathFilterAll')} (48 {t('homeLessonsWord')})</Text>
+                <Text style={[styles.unitTitle, { flex: 1, flexShrink: 1 }]}>{t('pathFilterAll')} (48 {t('homeLessonsWord')})</Text>
                 {filter === 'all' ? <IconCheck size={16} color={COLORS.emeraldBtn} /> : null}
               </Pressable>
               {LEVEL_1_CHAPTERS.map((c) => {
@@ -549,7 +560,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                       setChapterModalOpen(false);
                     }}
                   >
-                    <View style={{ flex: 1, gap: 2 }}>
+                    <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                       <Text style={styles.unitTitle}>{c.index}. {cLoc.title}</Text>
                       <Text style={styles.unitSub}>{cLoc.summary}</Text>
                     </View>
@@ -576,10 +587,10 @@ export const PathScreen: React.FC<PathScreenProps> = ({
             const isDone = doneSet.has(selected.code);
             const selLoc = getLocalizedUnit(selected, sourceLang, showNativeHints);
             return (
-              <View style={styles.sheet}>
+              <View style={[styles.sheet, { paddingBottom: Math.max(24, insets.bottom + 12) }]}>
                 <View style={styles.handle} />
                 <View style={styles.sheetHead}>
-                  <Text style={[styles.eyebrow, { color: selTheme.fg }]}>
+                  <Text style={[styles.eyebrow, { flex: 1, flexShrink: 1, color: selTheme.fg }]}>
                     {t('pathLessonBadge')} {selected.code}
                   </Text>
                   <Pressable onPress={() => setSelected(null)} hitSlop={10}>
@@ -592,7 +603,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                   contentContainerStyle={{ gap: 12, paddingBottom: 8 }}
                 >
                   <View style={styles.rowBetween}>
-                    <View style={{ flex: 1, gap: 3 }}>
+                    <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
                       <Text style={styles.sheetTitle}>{selected.title}</Text>
                       {selLoc.nativeTitle && (
                         <Text style={styles.heroNative}>{selLoc.nativeTitle}</Text>
@@ -623,12 +634,13 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                     }
                   >
                     <View style={styles.rowBetween}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, minWidth: 0 }}>
                         <IconMessage size={13} color={selTheme.fg} />
-                        <Text style={[styles.eyebrow, { color: selTheme.fg }]}>{t('pathTrySaying')}</Text>
+                        <Text style={[styles.eyebrow, { color: selTheme.fg, flexShrink: 1 }]} numberOfLines={1}>{t('pathTrySaying')}</Text>
                       </View>
                       {onPracticeInChat && (
                         <Pressable
+                          style={{ flexShrink: 0 }}
                           onPress={() => {
                             const p = selected.chatPrompt;
                             setSelected(null);
@@ -686,12 +698,15 @@ export const PathScreen: React.FC<PathScreenProps> = ({
         animationType="slide"
         onRequestClose={onCloseSearch}
       >
-        <View style={styles.modalBackdrop}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={styles.modalBackdrop}
+        >
           <Pressable style={{ flex: 0.2 }} onPress={onCloseSearch} />
-          <View style={[styles.sheet, { flex: 0.8 }]}>
+          <View style={[styles.sheet, { flex: 0.8, paddingBottom: Math.max(24, insets.bottom + 12) }]}>
             <View style={styles.handle} />
             <View style={styles.sheetHead}>
-              <Text style={styles.listChapterTitle}>{t('pathFindLesson')}</Text>
+              <Text style={[styles.listChapterTitle, { flex: 1, flexShrink: 1 }]}>{t('pathFindLesson')}</Text>
               <Pressable onPress={onCloseSearch} hitSlop={10}>
                 <IconClose size={20} color={COLORS.ink} />
               </Pressable>
@@ -699,7 +714,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
             <View style={styles.searchBar}>
               <IconSearch size={16} color={COLORS.inkTertiary} />
               <TextInput
-                style={{ flex: 1, fontSize: 14, color: COLORS.ink }}
+                style={{ flex: 1, fontSize: 14, color: COLORS.ink, paddingVertical: 0 }}
                 placeholder={t('pathSearchPlaceholder')}
                 placeholderTextColor={COLORS.inkMuted}
                 value={query}
@@ -707,7 +722,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                 autoFocus
               />
             </View>
-            <ScrollView contentContainerStyle={{ gap: 8, paddingBottom: 24 }}>
+            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 8, paddingBottom: 24 }}>
               {searchResults.map((u) => {
                 const uTheme = resolveChapterColor(u.chapterId);
                 const uLoc = getLocalizedUnit(u, sourceLang, showNativeHints);
@@ -723,9 +738,9 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                     <View style={[styles.searchCode, { backgroundColor: uTheme.bg, borderColor: uTheme.bd }]}>
                       <Text style={[styles.tileCode, { color: uTheme.fg }]}>{u.code}</Text>
                     </View>
-                    <View style={{ flex: 1 }}>
+                    <View style={{ flex: 1, minWidth: 0 }}>
                       <Text style={styles.unitTitle}>{u.title}</Text>
-                      <Text style={styles.unitSub} numberOfLines={1}>
+                      <Text style={styles.unitSub} numberOfLines={2}>
                         {uLoc.nativeTitle ?? u.subtitle}
                       </Text>
                     </View>
@@ -734,7 +749,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
               })}
             </ScrollView>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );
@@ -760,9 +775,9 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     elevation: 4,
   },
-  chapterSelectorBtn: { flex: 1, gap: 3 },
+  chapterSelectorBtn: { flex: 1, minWidth: 0, gap: 3 },
   levelBadgeRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  chapterOverline: { fontSize: 12, lineHeight: 17, fontWeight: '700', color: '#D1FAE5' },
+  chapterOverline: { flexShrink: 1, fontSize: 12, lineHeight: 17, fontWeight: '700', color: '#D1FAE5' },
   chapterHeroTitle: { fontSize: 15.5, lineHeight: 22, fontWeight: '800', color: '#FFFFFF' },
   dashedDivider: {
     width: 1,
@@ -830,6 +845,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: RADIUS.pill,
+    flexShrink: 0,
   },
   chapterProgressTxt: { fontSize: 12, fontWeight: '800', color: COLORS.emeraldBtnEdge },
 
@@ -972,7 +988,7 @@ const styles = StyleSheet.create({
   unitTitle: { fontSize: 14.5, lineHeight: 20, fontWeight: '700', color: COLORS.ink },
   unitSub: { fontSize: 12, lineHeight: 17, color: COLORS.inkSecondary },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  monoMeta: { fontSize: 12, fontWeight: '700', color: COLORS.inkTertiary },
+  monoMeta: { fontSize: 12, fontWeight: '700', color: COLORS.inkTertiary, flexShrink: 0 },
   eyebrow: { fontSize: 10.5, fontWeight: '800', letterSpacing: 0.7 },
   heroNative: { fontSize: 15, lineHeight: 22, fontWeight: '600', color: COLORS.inkSecondary },
   chapterDropItem: {
@@ -1002,7 +1018,7 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: COLORS.borderStrong, marginBottom: 4 },
-  sheetHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  sheetHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   sheetTitle: { fontSize: 21, lineHeight: 28, fontWeight: '800', color: COLORS.ink, letterSpacing: -0.3 },
   speakBtn: { width: 42, height: 42, borderRadius: 21, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   promptBox: { padding: 15, borderRadius: RADIUS.md, borderWidth: 1, gap: 6 },

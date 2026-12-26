@@ -495,12 +495,12 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
                   >
                     <CafeBannerSvg height={96} />
                     <View style={styles.simCardBody}>
-                      <View style={{ flex: 1, gap: 2 }}>
+                      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                         <Text style={styles.meta}>
                           {t('interactiveSimBadge')}{doneSet.has('SIM-CAFE') ? ` · ${t('gameDoneTag')}` : ''}
                         </Text>
                         <Text style={styles.title}>{t('interactiveSimTitle')}</Text>
-                        <Text style={styles.sub} numberOfLines={2}>
+                        <Text style={styles.sub} numberOfLines={3}>
                           {t('interactiveSimSub')}
                         </Text>
                       </View>
@@ -532,10 +532,10 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
                           ) : (
                             <ArcadeBannerSvg kind={g.kind as 'memory' | 'scramble' | 'sentence' | 'blitz'} height={72} />
                           )}
-                          <Text style={styles.arcadeTitle} numberOfLines={1}>
+                          <Text style={styles.arcadeTitle} numberOfLines={2}>
                             {cardLoc ? cardLoc.title : g.title}
                           </Text>
-                          <Text style={styles.arcadeSub} numberOfLines={2}>
+                          <Text style={styles.arcadeSub} numberOfLines={3}>
                             {cardLoc ? cardLoc.sub : g.sub}
                           </Text>
                         </Pressable>
@@ -561,13 +561,13 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
             >
               <View style={styles.coverWrap}>{renderCover(item.code, 128)}</View>
               <View style={styles.hubBody}>
-                <View style={{ flex: 1, gap: 2 }}>
+                <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                   <Text style={styles.meta}>
                     {t('gameStepPrefix')} {item.code}{isDone ? ` · ${t('gameDoneTag')}` : ''}
                   </Text>
                   <Text style={styles.title}>{item.title}</Text>
                   {ov && (
-                    <Text style={[styles.sub, { lineHeight: 19 }]} numberOfLines={1}>
+                    <Text style={[styles.sub, { lineHeight: 19 }]} numberOfLines={2}>
                       {ov.title}
                     </Text>
                   )}
@@ -705,8 +705,8 @@ const styles = StyleSheet.create({
   arcadeTitle: { fontSize: 14, lineHeight: 20, fontWeight: '800', color: COLORS.ink },
   arcadeSub: { fontSize: 11.5, color: COLORS.inkSecondary, lineHeight: 17 },
   hubCard: { borderRadius: RADIUS.xl, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderSubtle, overflow: 'hidden' },
-  coverWrap: { height: 128, width: '100%', overflow: 'hidden', backgroundColor: COLORS.subtle },
-  sceneBanner: { height: 152, borderRadius: RADIUS.xl, overflow: 'hidden', borderWidth: 1, borderColor: COLORS.borderSubtle },
+  coverWrap: { minHeight: 128, width: '100%', overflow: 'hidden', backgroundColor: COLORS.subtle },
+  sceneBanner: { minHeight: 152, borderRadius: RADIUS.xl, overflow: 'hidden', borderWidth: 1, borderColor: COLORS.borderSubtle },
   hubBody: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14 },
   meta: { fontSize: 10.5, fontWeight: '700', color: COLORS.foundations, letterSpacing: 0.5 },
   title: { fontSize: 16, lineHeight: 23, fontWeight: '700', color: COLORS.ink, letterSpacing: -0.2 },
@@ -715,5 +715,5 @@ const styles = StyleSheet.create({
   backText: { fontSize: 12.5, fontWeight: '600', color: COLORS.ink },
   doneCard: { padding: 24, borderRadius: RADIUS.xl, backgroundColor: COLORS.foundationsSoft, borderWidth: 1, borderColor: COLORS.foundationsBorder, alignItems: 'center', gap: 10 },
   doneCircle: { width: 56, height: 56, borderRadius: 28, backgroundColor: COLORS.foundations, alignItems: 'center', justifyContent: 'center' },
-  doneTitle: { fontSize: 24, fontWeight: '700', color: COLORS.ink },
+  doneTitle: { fontSize: 24, lineHeight: 32, fontWeight: '700', color: COLORS.ink, textAlign: 'center', flexShrink: 1 },
 });

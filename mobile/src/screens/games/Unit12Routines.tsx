@@ -68,7 +68,7 @@ export const Unit12Routines: React.FC<{ onFinish: () => void }> = ({ onFinish })
               const sky = loc.u12.skyLabels[s.phase];
               return (
                 <Pressable key={s.phase} style={styles.skyCard} onPress={() => { tapHaptic('light'); speakText(`${s.label}. ${s.note}.`); }}>
-                  <SkyPhaseSvg phase={s.phase} width={96} height={58} />
+                  <SkyPhaseSvg phase={s.phase} width={60} height={40} />
                   <Text style={styles.bold}>{s.label}</Text>
                   {sky?.native ? (
                     <Text style={[styles.sub, { color: COLORS.inkSecondary, fontWeight: '600', textAlign: 'center', lineHeight: 16 }]}>{sky.native}</Text>
@@ -173,13 +173,13 @@ const styles = StyleSheet.create({
   title: { fontSize: 18.5, fontWeight: '700', color: COLORS.ink },
   eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.routines, letterSpacing: 0.6, textTransform: 'uppercase' },
   skyGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  skyCard: { width: '31.4%', alignItems: 'center', gap: 3, padding: 6, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
+  skyCard: { width: '30.8%', alignItems: 'center', gap: 3, padding: 6, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 13, borderRadius: RADIUS.lg, backgroundColor: COLORS.routinesSoft, borderWidth: 1, borderColor: COLORS.routinesBorder },
   grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  rCard: { width: '48.6%', padding: 11, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
+  rCard: { width: '47.5%', padding: 11, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
   active: { borderColor: COLORS.routines, backgroundColor: COLORS.routinesSoft },
   bold: { fontSize: 13.5, fontWeight: '700', color: COLORS.ink },
   sub: { fontSize: 11, color: COLORS.inkTertiary },
   slotBox: { padding: 14, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderStyle: 'dashed', borderColor: COLORS.borderStrong },
-  opt: { width: '48.6%', minHeight: 52, paddingVertical: 8, paddingHorizontal: 8, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  opt: { width: '47.5%', minHeight: 52, paddingVertical: 8, paddingHorizontal: 8, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center', gap: 2 },
 });

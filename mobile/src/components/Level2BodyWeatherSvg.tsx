@@ -72,34 +72,34 @@ export const BodyDiagramSvg: React.FC<{
       {/* Head */}
       <G onPress={() => onSelect?.('head')}>
         <Circle cx="140" cy="34" r="18" fill={fill('head')} stroke={stroke('head')} strokeWidth="2" />
-        <SvgText x="206" y="38" fontSize="10" fontWeight="700" fill={activeZone === 'head' ? '#0F766E' : '#535048'}>HEAD / FACE</SvgText>
+        <SvgText x="194" y="38" fontSize="9" fontWeight="700" fill={activeZone === 'head' ? '#0F766E' : '#535048'}>HEAD / FACE</SvgText>
       </G>
       {/* Chest / Stomach */}
       <G onPress={() => onSelect?.('chest')}>
         <Rect x="118" y="56" width="44" height="54" rx="10" fill={fill('chest')} stroke={stroke('chest')} strokeWidth="2" />
-        <SvgText x="206" y="84" fontSize="10" fontWeight="700" fill={activeZone === 'chest' ? '#0F766E' : '#535048'}>CHEST & STOMACH</SvgText>
+        <SvgText x="194" y="84" fontSize="8.5" fontWeight="700" fill={activeZone === 'chest' ? '#0F766E' : '#535048'}>CHEST & STOMACH</SvgText>
       </G>
       {/* Arm & Hand */}
       <G onPress={() => onSelect?.('arm')}>
         <Rect x="94" y="60" width="16" height="44" rx="8" fill={fill('arm')} stroke={stroke('arm')} strokeWidth="2" />
         <Rect x="170" y="60" width="16" height="44" rx="8" fill={fill('arm')} stroke={stroke('arm')} strokeWidth="2" />
-        <SvgText x="38" y="84" fontSize="10" fontWeight="700" fill={activeZone === 'arm' ? '#0F766E' : '#535048'}>ARM</SvgText>
+        <SvgText x="38" y="84" fontSize="9.5" fontWeight="700" fill={activeZone === 'arm' ? '#0F766E' : '#535048'}>ARM</SvgText>
       </G>
       <G onPress={() => onSelect?.('hand')}>
         <Circle cx="102" cy="112" r="9" fill={fill('hand')} stroke={stroke('hand')} strokeWidth="2" />
         <Circle cx="178" cy="112" r="9" fill={fill('hand')} stroke={stroke('hand')} strokeWidth="2" />
-        <SvgText x="36" y="116" fontSize="10" fontWeight="700" fill={activeZone === 'hand' ? '#0F766E' : '#535048'}>HAND</SvgText>
+        <SvgText x="36" y="116" fontSize="9.5" fontWeight="700" fill={activeZone === 'hand' ? '#0F766E' : '#535048'}>HAND</SvgText>
       </G>
       {/* Legs & Feet */}
       <G onPress={() => onSelect?.('leg')}>
         <Rect x="120" y="114" width="17" height="48" rx="7" fill={fill('leg')} stroke={stroke('leg')} strokeWidth="2" />
         <Rect x="143" y="114" width="17" height="48" rx="7" fill={fill('leg')} stroke={stroke('leg')} strokeWidth="2" />
-        <SvgText x="206" y="140" fontSize="10" fontWeight="700" fill={activeZone === 'leg' ? '#0F766E' : '#535048'}>LEG / KNEE</SvgText>
+        <SvgText x="194" y="140" fontSize="9" fontWeight="700" fill={activeZone === 'leg' ? '#0F766E' : '#535048'}>LEG / KNEE</SvgText>
       </G>
       <G onPress={() => onSelect?.('foot')}>
         <Ellipse cx="127" cy="171" rx="12" ry="6" fill={fill('foot')} stroke={stroke('foot')} strokeWidth="2" />
         <Ellipse cx="153" cy="171" rx="12" ry="6" fill={fill('foot')} stroke={stroke('foot')} strokeWidth="2" />
-        <SvgText x="206" y="175" fontSize="10" fontWeight="700" fill={activeZone === 'foot' ? '#0F766E' : '#535048'}>FOOT / TOES</SvgText>
+        <SvgText x="194" y="175" fontSize="9" fontWeight="700" fill={activeZone === 'foot' ? '#0F766E' : '#535048'}>FOOT / TOES</SvgText>
       </G>
     </Svg>
   );
@@ -119,7 +119,7 @@ export const ThermometerSvg: React.FC<{ tempLevel: 1 | 2 | 3 | 4 | 5; label: str
       <Circle cx="36" cy="36" r="14" fill={col} />
       <Rect x="42" y="28" width="234" height="16" rx="8" fill="#FFFFFF" stroke="#DDD8CE" strokeWidth="1.5" />
       <Rect x="42" y="30" width={fillW} height="12" rx="6" fill={col} />
-      <SvgText x="155" y="67" textAnchor="middle" fontSize="13" fontWeight="800" fill="#171714">
+      <SvgText x="150" y="67" textAnchor="middle" fontSize="10.2" fontWeight="800" fill="#171714">
         {label}
       </SvgText>
     </Svg>

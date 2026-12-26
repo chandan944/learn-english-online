@@ -55,7 +55,7 @@ export const L2Unit27Tools: React.FC<{ onFinish: () => void }> = ({ onFinish }) 
         <View style={{ gap: 11 }}>
           <View style={styles.hero}>
             <ToolImplementSvg id={active.id} size={68} />
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.eyebrow}>{u27.cats[active.cat]}</Text>
               <Text style={styles.big}>{active.name}</Text>
               {sourceLang !== 'en' && showNativeHints ? (
@@ -71,9 +71,9 @@ export const L2Unit27Tools: React.FC<{ onFinish: () => void }> = ({ onFinish }) 
             {TOOLS.map((t) => (
               <Pressable key={t.id} style={[styles.tile, active.id === t.id && styles.ok]} onPress={() => { setActive(t); tapHaptic('light'); speakText(t.name); }}>
                 <ToolImplementSvg id={t.id} size={44} />
-                <Text style={styles.tileLbl} numberOfLines={1}>{t.name}</Text>
+                <Text style={styles.tileLbl} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.75}>{t.name}</Text>
                 {sourceLang !== 'en' && showNativeHints ? (
-                  <Text style={styles.tileNative} numberOfLines={1}>{u27.tools[t.id]}</Text>
+                  <Text style={styles.tileNative} numberOfLines={2}>{u27.tools[t.id]}</Text>
                 ) : null}
               </Pressable>
             ))}
@@ -137,11 +137,11 @@ const styles = StyleSheet.create({
   nativeSub: { fontSize: 13.5, fontWeight: '700', color: COLORS.questions },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.questionsSoft, borderWidth: 1, borderColor: COLORS.questionsBorder },
   grid4: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 2, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
-  tileLbl: { fontSize: 9.5, fontWeight: '600', color: COLORS.ink },
-  tileNative: { fontSize: 9, fontWeight: '600', color: COLORS.inkSecondary, textAlign: 'center' },
+  tile: { width: '22.5%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 3, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
+  tileLbl: { width: '100%', fontSize: 9.5, lineHeight: 13.5, fontWeight: '600', color: COLORS.ink, textAlign: 'center' },
+  tileNative: { width: '100%', fontSize: 9, lineHeight: 13, fontWeight: '600', color: COLORS.inkSecondary, textAlign: 'center' },
   grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
-  qTile: { width: '48%', alignItems: 'center', paddingVertical: 14, borderRadius: RADIUS.lg, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderDefault },
+  qTile: { width: '47.5%', alignItems: 'center', paddingVertical: 14, borderRadius: RADIUS.lg, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderDefault },
   ok: { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

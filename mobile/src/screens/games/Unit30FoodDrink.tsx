@@ -113,7 +113,7 @@ export const Unit30FoodDrink: React.FC<{ onFinish: () => void }> = ({ onFinish }
                 onPress={() => { setActive(f); tapHaptic('light'); speakText(f.name); }}
               >
                 <FoodItemSvg id={f.id} size={44} />
-                <Text style={styles.tileName} numberOfLines={1}>{f.name}</Text>
+                <Text style={styles.tileName} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{f.name}</Text>
                 {loc.u30.foodsNative?.[f.id] ? (
                   <Text style={[styles.tileName, { fontSize: 9, fontWeight: '500', color: COLORS.inkSecondary, lineHeight: 13 }]} numberOfLines={2}>
                     {loc.u30.foodsNative[f.id]}
@@ -133,7 +133,7 @@ export const Unit30FoodDrink: React.FC<{ onFinish: () => void }> = ({ onFinish }
         <View style={{ gap: 11 }}>
           <Text style={styles.title}>{loc.u30.s1Title}</Text>
           <View style={styles.trayBox}>
-            <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'center' }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
               <FoodItemSvg id={meal} size={58} />
               <FoodItemSvg id={mainItem} size={58} />
               <FoodItemSvg id={fruitItem} size={58} />
@@ -255,14 +255,14 @@ const styles = StyleSheet.create({
   bold: { fontSize: 13, fontWeight: '700', color: COLORS.ink, textAlign: 'center' },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.homeSoft, borderWidth: 1, borderColor: COLORS.homeBorder },
   grid4: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 3, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
-  tileName: { fontSize: 9.8, fontWeight: '600', color: COLORS.ink, textAlign: 'center' },
+  tile: { width: '22.5%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 3, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
+  tileName: { fontSize: 9.8, fontWeight: '600', color: COLORS.ink, textAlign: 'center', maxWidth: '100%' },
   trayBox: { alignItems: 'center', gap: 10, padding: 14, borderRadius: RADIUS.lg, backgroundColor: COLORS.homeSoft, borderWidth: 1, borderColor: COLORS.homeBorder },
-  row: { flexDirection: 'row', gap: 7 },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  btn: { flex: 1, minHeight: 40, paddingVertical: 6, paddingHorizontal: 4, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  btn: { flex: 1, minWidth: 72, minHeight: 40, paddingVertical: 6, paddingHorizontal: 6, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
   grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
-  qTile: { width: '48%', alignItems: 'center', gap: 5, paddingVertical: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderDefault },
+  qTile: { width: '47.5%', alignItems: 'center', gap: 5, paddingVertical: 12, paddingHorizontal: 6, borderRadius: RADIUS.lg, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderDefault },
   ok: { borderColor: COLORS.home, backgroundColor: COLORS.homeSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

@@ -49,7 +49,7 @@ export const L2Unit15Comparisons: React.FC<{ onFinish: () => void }> = ({ onFini
         <View style={{ gap: 11 }}>
           <View style={styles.hero}>
             <IllustratedWordSvg icon={active.icon} size={66} />
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.eyebrow}>{u15.eyebrow}</Text>
               <Text style={styles.big}>{active.word}</Text>
               {sourceLang !== 'en' && showNativeHints ? (
@@ -65,9 +65,9 @@ export const L2Unit15Comparisons: React.FC<{ onFinish: () => void }> = ({ onFini
             {TRAVEL_WORDS.map((t, tIdx) => (
               <Pressable key={t.word} style={[styles.tile, active.word === t.word && styles.ok]} onPress={() => { setActiveIdx(tIdx); tapHaptic('light'); speakText(t.word); }}>
                 <IllustratedWordSvg icon={t.icon} size={44} />
-                <Text style={styles.tileLbl} numberOfLines={1}>{t.word}</Text>
+                <Text style={styles.tileLbl} numberOfLines={2}>{t.word}</Text>
                 {sourceLang !== 'en' && showNativeHints ? (
-                  <Text style={styles.tileNative} numberOfLines={1}>{u15.travel[tIdx].native}</Text>
+                  <Text style={styles.tileNative} numberOfLines={2}>{u15.travel[tIdx].native}</Text>
                 ) : null}
               </Pressable>
             ))}
@@ -86,7 +86,7 @@ export const L2Unit15Comparisons: React.FC<{ onFinish: () => void }> = ({ onFini
           {COMPARE_QS.map((c, i) => (
             <View key={c.q} style={styles.vCard}>
               <IllustratedWordSvg icon={c.icon} size={46} />
-              <View style={{ flex: 1, gap: 5 }}>
+              <View style={{ flex: 1, minWidth: 0, gap: 5 }}>
                 <Text style={styles.bold}>{c.q}</Text>
                 {sourceLang !== 'en' && showNativeHints ? (
                   <Text style={styles.clue}>{u15.compareHints[i]}</Text>
@@ -94,7 +94,7 @@ export const L2Unit15Comparisons: React.FC<{ onFinish: () => void }> = ({ onFini
                 <View style={styles.row}>
                   {c.opts.map((opt) => (
                     <Pressable key={opt} style={[styles.btn, ans[i] === opt && (opt === c.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === c.ans ? 'success' : 'light'); }}>
-                      <Text style={styles.bold}>{opt}</Text>
+                      <Text style={styles.btnTxt}>{opt}</Text>
                     </Pressable>
                   ))}
                 </View>
@@ -122,14 +122,15 @@ const styles = StyleSheet.create({
   bold: { fontSize: 12.8, fontWeight: '700', color: COLORS.ink },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.hobbiesSoft, borderWidth: 1, borderColor: COLORS.hobbiesBorder },
   grid3: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  tile: { width: '31.5%', alignItems: 'center', gap: 4, paddingVertical: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
-  tileLbl: { fontSize: 10, fontWeight: '600', color: COLORS.ink },
-  tileNative: { fontSize: 9.2, fontWeight: '600', color: COLORS.inkSecondary, textAlign: 'center' },
+  tile: { width: '30.8%', alignItems: 'center', gap: 4, paddingVertical: 10, paddingHorizontal: 4, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
+  tileLbl: { width: '100%', fontSize: 10, lineHeight: 14, fontWeight: '600', color: COLORS.ink, textAlign: 'center' },
+  tileNative: { width: '100%', fontSize: 9.2, lineHeight: 13.5, fontWeight: '600', color: COLORS.inkSecondary, textAlign: 'center' },
   clue: { fontSize: 11.5, fontWeight: '600', color: COLORS.hobbies },
   ruleBox: { padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.hobbiesSoft, borderWidth: 1, borderColor: COLORS.hobbiesBorder },
   vCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
-  row: { flexDirection: 'row', gap: 7 },
-  btn: { flex: 1, height: 36, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  btn: { flex: 1, minWidth: 92, minHeight: 37, paddingHorizontal: 8, paddingVertical: 7, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  btnTxt: { fontSize: 12.8, fontWeight: '700', color: COLORS.ink, textAlign: 'center', flexShrink: 1 },
   ok: { borderColor: COLORS.hobbies, backgroundColor: COLORS.hobbiesSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

@@ -15,7 +15,7 @@ export const Unit27SceneBanner: React.FC<{ height?: number }> = ({ height = 148 
 );
 
 export const Unit28SceneBanner: React.FC<{ height?: number }> = ({ height = 148 }) => (
-  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid slice">
+  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid meet">
     <Rect width="384" height="148" fill="#F2EDFD" />
     <Rect x="32" y="38" width="96" height="72" rx="14" fill="#6D28D9" />
     <SvgText x="80" y="80" textAnchor="middle" fontSize="20" fontWeight="800" fill="#FFFFFF">HAVE</SvgText>
@@ -61,7 +61,7 @@ export const Unit31SceneBanner: React.FC<{ height?: number }> = ({ height = 148 
 );
 
 export const Unit32SceneBanner: React.FC<{ height?: number }> = ({ height = 148 }) => (
-  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid slice">
+  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid meet">
     <Rect width="384" height="148" fill="#FCF0E9" />
     <Ellipse cx="96" cy="76" rx="22" ry="30" fill="#FFFFFF" stroke="#C2410C" strokeWidth="2.5" />
     <Ellipse cx="144" cy="76" rx="22" ry="30" fill="#FDE68A" stroke="#C2410C" strokeWidth="2.5" />
@@ -82,7 +82,7 @@ export const Unit33SceneBanner: React.FC<{ height?: number }> = ({ height = 148 
 );
 
 export const Unit34SceneBanner: React.FC<{ height?: number }> = ({ height = 148 }) => (
-  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid slice">
+  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid meet">
     <Rect width="384" height="148" fill="#E7F5EF" />
     <Rect x="44" y="26" width="136" height="96" rx="12" fill="#FFFFFF" stroke="#047857" strokeWidth="2.5" />
     <Polygon points="34,34 190,34 180,14 44,14" fill="#047857" />
@@ -94,7 +94,7 @@ export const Unit34SceneBanner: React.FC<{ height?: number }> = ({ height = 148 
 );
 
 export const Unit35SceneBanner: React.FC<{ height?: number }> = ({ height = 148 }) => (
-  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid slice">
+  <Svg width="100%" height={height} viewBox="0 0 384 148" preserveAspectRatio="xMidYMid meet">
     <Rect width="384" height="148" fill="#FEF3C7" />
     <Rect x="28" y="42" width="104" height="64" rx="12" fill="#BE123C" />
     <SvgText x="80" y="79" textAnchor="middle" fontSize="14" fontWeight="800" fill="#FFFFFF">OPINION</SvgText>

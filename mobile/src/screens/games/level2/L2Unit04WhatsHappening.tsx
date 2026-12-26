@@ -49,7 +49,7 @@ export const L2Unit04WhatsHappening: React.FC<{ onFinish: () => void }> = ({ onF
         <View style={{ gap: 11 }}>
           <View style={styles.hero}>
             <IllustratedWordSvg icon={active.icon} size={68} />
-            <View style={{ flex: 1, gap: 2 }}>
+            <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
               <Text style={styles.eyebrow}>{u04.eyebrow}</Text>
               <Text style={styles.big}>{active.name}</Text>
               {sourceLang !== 'en' && showNativeHints ? (
@@ -67,9 +67,9 @@ export const L2Unit04WhatsHappening: React.FC<{ onFinish: () => void }> = ({ onF
               return (
                 <Pressable key={g.name} style={[styles.tile, active.name === g.name && styles.ok]} onPress={() => { setActiveIdx(gIdx); tapHaptic('light'); speakText(g.action); }}>
                   <IllustratedWordSvg icon={g.icon} size={46} />
-                  <Text style={styles.tileLbl}>{g.name}</Text>
+                  <Text style={styles.tileLbl} numberOfLines={2}>{g.name}</Text>
                   {sourceLang !== 'en' && showNativeHints ? (
-                    <Text style={styles.tileNative} numberOfLines={1}>{gLoc.native}</Text>
+                    <Text style={styles.tileNative} numberOfLines={2}>{gLoc.native}</Text>
                   ) : null}
                 </Pressable>
               );
@@ -92,7 +92,7 @@ export const L2Unit04WhatsHappening: React.FC<{ onFinish: () => void }> = ({ onF
           {FLIP_QS.map((q, i) => (
             <View key={q.good} style={styles.vCard}>
               <IllustratedWordSvg icon={q.icon} size={46} />
-              <View style={{ flex: 1, gap: 5 }}>
+              <View style={{ flex: 1, minWidth: 0, gap: 5 }}>
                 <Text style={styles.eyebrow}>{u04.fixPrefix} “{q.bad}”</Text>
                 {[q.good, q.alt].map((opt) => (
                   <Pressable key={opt} style={[styles.opt, ans[i] === opt && (opt === q.good ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === q.good ? 'success' : 'light'); }}>
@@ -123,9 +123,9 @@ const styles = StyleSheet.create({
   bold: { fontSize: 12.8, fontWeight: '700', color: COLORS.ink },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.hobbiesSoft, borderWidth: 1, borderColor: COLORS.hobbiesBorder },
   grid3: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  tile: { width: '31.5%', alignItems: 'center', gap: 5, paddingVertical: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
-  tileLbl: { fontSize: 10.5, fontWeight: '600', color: COLORS.ink },
-  tileNative: { fontSize: 9.5, fontWeight: '600', color: COLORS.inkSecondary },
+  tile: { width: '30.8%', alignItems: 'center', gap: 5, paddingVertical: 10, paddingHorizontal: 4, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
+  tileLbl: { width: '100%', fontSize: 10.5, lineHeight: 14.5, fontWeight: '600', color: COLORS.ink, textAlign: 'center' },
+  tileNative: { width: '100%', fontSize: 9.5, lineHeight: 13.5, fontWeight: '600', color: COLORS.inkSecondary, textAlign: 'center' },
   clue: { fontSize: 11.8, fontWeight: '600', color: COLORS.hobbies },
   ruleBox: { padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.hobbiesSoft, borderWidth: 1, borderColor: COLORS.hobbiesBorder },
   vCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },

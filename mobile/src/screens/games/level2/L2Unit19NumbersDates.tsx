@@ -72,7 +72,7 @@ export const L2Unit19NumbersDates: React.FC<{ onFinish: () => void }> = ({ onFin
       {stage === 1 && (
         <View style={{ gap: 10 }}>
           <Pressable style={styles.dateBanner} onPress={() => { setUkDate((v) => !v); speakText(ukDate ? 'His meeting is on May tenth.' : 'His meeting is on the tenth of May.'); }}>
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.eyebrow}>{ukDate ? u19.ukEyebrow : u19.usEyebrow}</Text>
               <Text style={styles.bold}>
                 {ukDate ? 'His meeting is on the 10th of May.' : 'His meeting is on May 10.'}
@@ -93,7 +93,7 @@ export const L2Unit19NumbersDates: React.FC<{ onFinish: () => void }> = ({ onFin
               <View style={styles.row}>
                 {d.opts.map((opt) => (
                   <Pressable key={opt} style={[styles.btn, ans[i] === opt && (opt === d.ans ? styles.ok : styles.bad)]} onPress={() => { setAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === d.ans ? 'success' : 'light'); }}>
-                    <Text style={styles.bold}>{opt}</Text>
+                    <Text style={styles.btnTxt}>{opt}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -123,10 +123,11 @@ const styles = StyleSheet.create({
   bold: { fontSize: 13, fontWeight: '700', color: COLORS.ink },
   numCard: { alignItems: 'center', gap: 9, padding: 16, borderRadius: RADIUS.lg, backgroundColor: COLORS.townSoft, borderWidth: 1, borderColor: COLORS.townBorder },
   grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  tile: { width: '48%', paddingVertical: 12, alignItems: 'center', borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
+  tile: { width: '47.5%', paddingVertical: 12, paddingHorizontal: 8, alignItems: 'center', borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
   dateBanner: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.questionsSoft, borderWidth: 1, borderColor: COLORS.questionsBorder },
-  row: { flexDirection: 'row', gap: 7 },
-  btn: { flex: 1, minHeight: 37, paddingHorizontal: 6, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  btn: { flex: 1, minWidth: 100, minHeight: 37, paddingHorizontal: 10, paddingVertical: 7, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  btnTxt: { fontSize: 13, fontWeight: '700', color: COLORS.ink, textAlign: 'center', flexShrink: 1 },
   ok: { borderColor: COLORS.town, backgroundColor: COLORS.townSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

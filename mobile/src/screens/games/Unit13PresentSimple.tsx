@@ -46,7 +46,7 @@ export const Unit13PresentSimple: React.FC<{ onFinish: () => void }> = ({ onFini
           {ENDINGS.map((e, idx) => (
             <Pressable key={e.verb} style={styles.card} onPress={() => { tapHaptic('light'); speakText(e.ex); }}>
               <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
                   <Text style={styles.main}>{e.verb}</Text>
                   <View style={ui.badge}><Text style={ui.badgeText}>{e.sound}</Text></View>
                 </View>
@@ -75,7 +75,7 @@ export const Unit13PresentSimple: React.FC<{ onFinish: () => void }> = ({ onFini
                     style={[styles.btn, picked[idx] === opt && (opt === item.ans ? styles.ok : styles.bad)]}
                     onPress={() => { setPicked((p) => ({ ...p, [idx]: opt })); tapHaptic(opt === item.ans ? 'success' : 'light'); }}
                   >
-                    <Text style={styles.main}>{opt}</Text>
+                    <Text style={[styles.main, { textAlign: 'center' }]}>{opt}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -102,14 +102,14 @@ export const Unit13PresentSimple: React.FC<{ onFinish: () => void }> = ({ onFini
           <View style={styles.row}>
             {['I', 'My brother', 'They'].map((s) => (
               <Pressable key={s} style={[styles.btn, flow.s === s && styles.ok]} onPress={() => { setFlow((f) => ({ ...f, s })); speakText(`${s} ${s === 'My brother' ? 'starts' : 'start'} work ${flow.t}`); }}>
-                <Text style={[styles.main, { fontSize: 12.5 }]}>{s}</Text>
+                <Text style={[styles.main, { fontSize: 12.5, textAlign: 'center' }]}>{s}</Text>
               </Pressable>
             ))}
           </View>
           <View style={styles.row}>
             {['at noon.', 'at 2:30pm.', 'at 9am.'].map((t) => (
               <Pressable key={t} style={[styles.btn, flow.t === t && styles.ok]} onPress={() => { setFlow((f) => ({ ...f, t })); speakText(`${flow.s} ${verb} work ${t}`); }}>
-                <Text style={[styles.main, { fontSize: 12.5 }]}>{t}</Text>
+                <Text style={[styles.main, { fontSize: 12.5, textAlign: 'center' }]}>{t}</Text>
               </Pressable>
             ))}
           </View>
@@ -126,10 +126,10 @@ const styles = StyleSheet.create({
   title: { fontSize: 18.5, fontWeight: '700', color: COLORS.ink },
   card: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
   main: { fontSize: 14, fontWeight: '700', color: COLORS.ink },
-  row: { flexDirection: 'row', gap: 7 },
-  btn: { flex: 1, height: 42, borderRadius: RADIUS.md, borderWidth: 1.5, borderColor: COLORS.borderDefault, backgroundColor: COLORS.elevated, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  btn: { flex: 1, minWidth: 72, minHeight: 42, paddingHorizontal: 8, paddingVertical: 6, borderRadius: RADIUS.md, borderWidth: 1.5, borderColor: COLORS.borderDefault, backgroundColor: COLORS.elevated, alignItems: 'center', justifyContent: 'center' },
   ok: { borderColor: COLORS.routines, backgroundColor: COLORS.routinesSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
-  hero: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, borderRadius: RADIUS.lg, backgroundColor: COLORS.routinesSoft, borderWidth: 1, borderColor: COLORS.routinesBorder },
-  heroLine: { fontSize: 19, fontWeight: '700', color: COLORS.ink, flex: 1 },
+  hero: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: 16, borderRadius: RADIUS.lg, backgroundColor: COLORS.routinesSoft, borderWidth: 1, borderColor: COLORS.routinesBorder },
+  heroLine: { fontSize: 19, fontWeight: '700', color: COLORS.ink, flex: 1, minWidth: 0 },
 });
