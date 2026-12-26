@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ClothingSvg, MaterialSvg, type MaterialId } from '../../components/ClothesShopVisuals';
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh05Locale } from '../../i18n/curriculum/ch05.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -25,6 +26,7 @@ const ORDER_FIX = [
 ];
 
 export const Unit35DescribingThings: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useCh05Locale();
   const [stage, setStage] = useState(0);
   const [opinion, setOpinion] = useState('lovely');
   const [fact, setFact] = useState('green');
@@ -38,8 +40,8 @@ export const Unit35DescribingThings: React.FC<{ onFinish: () => void }> = ({ onF
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['35.1 Opinion + Fact', '35.2 Materials (8)', '35.3 Word Order (4)'].map((lbl, i) => (
-          <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
+        {loc.u35.tabs.map((lbl, i) => (
+          <Pressable key={i} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
         ))}
@@ -47,7 +49,7 @@ export const Unit35DescribingThings: React.FC<{ onFinish: () => void }> = ({ onF
 
       {stage === 0 && (
         <View style={{ gap: 11 }}>
-          <Text style={styles.title}>Opinion comes BEFORE fact adjectives</Text>
+          <Text style={styles.title}>{loc.u35.s0Title}</Text>
           <View style={styles.snapCard}>
             <ClothingSvg id="hat" tint={hatColor} size={64} />
             <View style={styles.blocks}>
@@ -61,38 +63,47 @@ export const Unit35DescribingThings: React.FC<{ onFinish: () => void }> = ({ onF
             </Pressable>
           </View>
 
-          <Text style={styles.eyebrow}>1. OPINION (POSITIVE / NEGATIVE)</Text>
-          <View style={styles.row}>
+          <Text style={styles.eyebrow}>{loc.u35.opTag}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
             {['lovely', 'beautiful', 'horrible', 'ugly'].map((op) => (
-              <Pressable key={op} style={[styles.btn, opinion === op && styles.ok]} onPress={() => { setOpinion(op); tapHaptic('light'); }}>
+              <Pressable key={op} style={[styles.opBtn, opinion === op && styles.ok]} onPress={() => { setOpinion(op); tapHaptic('light'); }}>
                 <Text style={styles.bold}>{op}</Text>
+                {loc.u35.opNative?.[op] ? (
+                  <Text style={{ fontSize: 10, color: COLORS.inkSecondary, textAlign: 'center', lineHeight: 14 }}>{loc.u35.opNative[op]}</Text>
+                ) : null}
               </Pressable>
             ))}
           </View>
 
-          <Text style={styles.eyebrow}>2. FACT (COLOR)</Text>
+          <Text style={styles.eyebrow}>{loc.u35.factTag}</Text>
           <View style={styles.row}>
             {['green', 'blue', 'red'].map((fc) => (
               <Pressable key={fc} style={[styles.btn, fact === fc && styles.ok]} onPress={() => { setFact(fc); tapHaptic('light'); }}>
                 <Text style={styles.bold}>{fc}</Text>
+                {loc.u35.factNative?.[fc] ? (
+                  <Text style={{ fontSize: 10, color: COLORS.inkSecondary, textAlign: 'center', lineHeight: 14 }}>{loc.u35.factNative[fc]}</Text>
+                ) : null}
               </Pressable>
             ))}
           </View>
 
           <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: 8 Materials Deck</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u35.nextMaterials}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 1 && (
         <View style={{ gap: 11 }}>
-          <Text style={styles.title}>Materials (wood {'->'} wooden, wool {'->'} woolen)</Text>
+          <Text style={styles.title}>{loc.u35.s1Title}</Text>
           <View style={styles.hero}>
             <MaterialSvg id={mat.id} size={64} />
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.eyebrow}>{mat.noun.toUpperCase()} {'->'} {mat.adj.toUpperCase()}</Text>
               <Text style={styles.big}>{mat.phrase}</Text>
+              {loc.u35.materialsNative?.[mat.id] ? (
+                <Text style={[ui.screenSub, { fontWeight: '600', color: COLORS.home, lineHeight: 19 }]}>{loc.u35.materialsNative[mat.id]}</Text>
+              ) : null}
             </View>
             <Pressable onPress={() => speakText(mat.phrase)}>
               <IconVolume size={18} color={COLORS.home} />
@@ -107,18 +118,23 @@ export const Unit35DescribingThings: React.FC<{ onFinish: () => void }> = ({ onF
               >
                 <MaterialSvg id={m.id} size={46} />
                 <Text style={styles.tileLbl}>{m.noun}</Text>
+                {loc.u35.materialsNative?.[m.id] ? (
+                  <Text style={[styles.tileLbl, { fontSize: 9, fontWeight: '500', color: COLORS.inkSecondary, textAlign: 'center', lineHeight: 13 }]} numberOfLines={2}>
+                    {loc.u35.materialsNative[m.id]}
+                  </Text>
+                ) : null}
               </Pressable>
             ))}
           </View>
           <Pressable style={ui.btnPrimary} onPress={() => setStage(2)}>
-            <Text style={ui.btnPrimaryText}>Next: Fix Adjective Order</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u35.nextOrder}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 2 && (
         <View style={{ gap: 10 }}>
-          <Text style={styles.title}>Pick the natural English word order</Text>
+          <Text style={styles.title}>{loc.u35.s2Title}</Text>
           {ORDER_FIX.map((o, i) => (
             <View key={o.ans} style={{ gap: 5 }}>
               {o.opts.map((opt) => (
@@ -135,11 +151,11 @@ export const Unit35DescribingThings: React.FC<{ onFinish: () => void }> = ({ onF
           {allOk && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.home} />
-              <Text style={ui.feedbackTextOk}>Chapter 5 (Units 27–35) mastered!</Text>
+              <Text style={ui.feedbackTextOk}>{loc.u35.allOk}</Text>
             </View>
           )}
           <Pressable style={[ui.btnPrimary, !allOk && { opacity: 0.45 }]} disabled={!allOk} onPress={onFinish}>
-            <Text style={ui.btnPrimaryText}>Complete Unit 35</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u35.completeBtn}</Text>
           </Pressable>
         </View>
       )}
@@ -158,10 +174,11 @@ const styles = StyleSheet.create({
   blkTxt: { fontSize: 13.5, fontWeight: '800', color: '#FFFFFF' },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.homeSoft, borderWidth: 1, borderColor: COLORS.homeBorder },
   grid4: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
+  tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 2, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
   tileLbl: { fontSize: 10, fontWeight: '600', color: COLORS.ink },
   row: { flexDirection: 'row', gap: 7 },
-  btn: { flex: 1, height: 38, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  btn: { flex: 1, minHeight: 42, paddingVertical: 6, paddingHorizontal: 4, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  opBtn: { width: '48.5%', minHeight: 44, paddingVertical: 6, paddingHorizontal: 6, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
   opt: { paddingVertical: 10, paddingHorizontal: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault },
   ok: { borderColor: COLORS.home, backgroundColor: COLORS.homeSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },

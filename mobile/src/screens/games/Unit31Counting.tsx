@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ContainerSvg, FoodItemSvg, type ContainerId } from '../../components/HomeFoodVisuals';
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh05Locale } from '../../i18n/curriculum/ch05.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -33,6 +34,7 @@ const HOW_MUCH_MANY = [
 ];
 
 export const Unit31Counting: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useCh05Locale();
   const [stage, setStage] = useState(0);
   const [mode, setMode] = useState<'egg' | 'eggs' | 'rice'>('egg');
   const [nounAns, setNounAns] = useState<Record<number, string>>({});
@@ -46,8 +48,8 @@ export const Unit31Counting: React.FC<{ onFinish: () => void }> = ({ onFinish })
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['31.1 Count / Uncount (4)', '31.2 Containers (8)', '31.3 How much/many (5)'].map((lbl, i) => (
-          <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
+        {loc.u31.tabs.map((lbl, i) => (
+          <Pressable key={i} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
         ))}
@@ -55,20 +57,14 @@ export const Unit31Counting: React.FC<{ onFinish: () => void }> = ({ onFinish })
 
       {stage === 0 && (
         <View style={{ gap: 11 }}>
-          <Text style={styles.title}>Countable vs Uncountable Nouns</Text>
+          <Text style={styles.title}>{loc.u31.s0Title}</Text>
           <View style={styles.demoBox}>
             <View style={{ flexDirection: 'row', gap: 6 }}>
               {mode === 'egg' && <FoodItemSvg id="eggs" size={50} />}
               {mode === 'eggs' && [0, 1].map((k) => <FoodItemSvg key={k} id="eggs" size={48} />)}
               {mode === 'rice' && <FoodItemSvg id="rice" size={54} />}
             </View>
-            <Text style={styles.big}>
-              {mode === 'egg'
-                ? 'There is an egg. (countable singular)'
-                : mode === 'eggs'
-                ? 'There are four eggs. (countable plural)'
-                : 'There is some rice. (always singular!)'}
-            </Text>
+            <Text style={styles.big}>{loc.u31.modeNotes[mode]}</Text>
           </View>
           <View style={styles.row}>
             {[
@@ -99,20 +95,23 @@ export const Unit31Counting: React.FC<{ onFinish: () => void }> = ({ onFinish })
             </View>
           ))}
           <Pressable style={[ui.btnPrimary, !nounsOk && { opacity: 0.45 }]} disabled={!nounsOk} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: 8 Food Containers</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u31.nextContainers}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 1 && (
         <View style={{ gap: 11 }}>
-          <Text style={styles.title}>Make uncountable things countable</Text>
+          <Text style={styles.title}>{loc.u31.s1Title}</Text>
           <View style={styles.hero}>
             <ContainerSvg id={activeContainer.id} size={64} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}>{activeContainer.label.toUpperCase()}</Text>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={styles.eyebrow}>
+                {activeContainer.label.toUpperCase()}
+                {loc.u31.containersNative?.[activeContainer.id] ? ` · ${loc.u31.containersNative[activeContainer.id]}` : ''}
+              </Text>
               <Text style={styles.big}>{activeContainer.pair}</Text>
-              <Text style={ui.screenSub}>Uncountable + container = countable!</Text>
+              <Text style={ui.screenSub}>{loc.u31.containerSub}</Text>
             </View>
             <Pressable onPress={() => speakText(activeContainer.pair)}>
               <IconVolume size={18} color={COLORS.home} />
@@ -128,21 +127,26 @@ export const Unit31Counting: React.FC<{ onFinish: () => void }> = ({ onFinish })
               >
                 <ContainerSvg id={c.id} size={46} />
                 <Text style={styles.tileName}>{c.label}</Text>
+                {loc.u31.containersNative?.[c.id] ? (
+                  <Text style={[styles.tileName, { fontSize: 9, fontWeight: '500', color: COLORS.inkSecondary, textAlign: 'center', lineHeight: 13 }]}>
+                    {loc.u31.containersNative[c.id]}
+                  </Text>
+                ) : null}
               </Pressable>
             ))}
           </View>
 
           <Pressable style={ui.btnPrimary} onPress={() => setStage(2)}>
-            <Text style={ui.btnPrimaryText}>Next: How much / How many?</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u31.nextHow}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 2 && (
         <View style={{ gap: 10 }}>
-          <Text style={styles.title}>Questions about quantities</Text>
+          <Text style={styles.title}>{loc.u31.s2Title}</Text>
           <View style={styles.demoBox}>
-            <Text style={styles.bold}>How MANY eggs? (countable)  ·  How MUCH rice? (uncountable)</Text>
+            <Text style={[styles.bold, { textAlign: 'center' }]}>{loc.u31.howRule}</Text>
           </View>
           {HOW_MUCH_MANY.map((q, i) => (
             <View key={q.s} style={{ gap: 4 }}>
@@ -163,11 +167,11 @@ export const Unit31Counting: React.FC<{ onFinish: () => void }> = ({ onFinish })
           {qtyOk && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.home} />
-              <Text style={ui.feedbackTextOk}>Perfect countable & container mastery!</Text>
+              <Text style={ui.feedbackTextOk}>{loc.u31.qtyOk}</Text>
             </View>
           )}
           <Pressable style={[ui.btnPrimary, !qtyOk && { opacity: 0.45 }]} disabled={!qtyOk} onPress={onFinish}>
-            <Text style={ui.btnPrimaryText}>Complete Unit 31</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u31.completeBtn}</Text>
           </Pressable>
         </View>
       )}
@@ -183,10 +187,10 @@ const styles = StyleSheet.create({
   demoBox: { alignItems: 'center', gap: 8, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.homeSoft, borderWidth: 1, borderColor: COLORS.homeBorder },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.homeSoft, borderWidth: 1, borderColor: COLORS.homeBorder },
   grid4: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
+  tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 2, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderSubtle },
   tileName: { fontSize: 10, fontWeight: '600', color: COLORS.ink },
   row: { flexDirection: 'row', gap: 8 },
-  btn: { flex: 1, height: 38, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  btn: { flex: 1, minHeight: 40, paddingVertical: 6, paddingHorizontal: 6, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
   ok: { borderColor: COLORS.home, backgroundColor: COLORS.homeSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

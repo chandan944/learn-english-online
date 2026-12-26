@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { FoodItemSvg, type FoodId } from '../../components/HomeFoodVisuals';
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh05Locale } from '../../i18n/curriculum/ch05.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -45,6 +46,7 @@ const QUIZ: Array<{ target: FoodId; label: string; opts: FoodId[] }> = [
 ];
 
 export const Unit30FoodDrink: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useCh05Locale();
   const [stage, setStage] = useState(0);
   const [cat, setCat] = useState<Cat>('All');
   const [active, setActive] = useState(FOODS[0]);
@@ -69,8 +71,8 @@ export const Unit30FoodDrink: React.FC<{ onFinish: () => void }> = ({ onFinish }
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['30.1 Food Deck (25)', '30.2 Meal Tray', '30.3 Match Quiz (5)'].map((lbl, i) => (
-          <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
+        {loc.u30.tabs.map((lbl, i) => (
+          <Pressable key={i} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
         ))}
@@ -80,10 +82,15 @@ export const Unit30FoodDrink: React.FC<{ onFinish: () => void }> = ({ onFinish }
         <View style={{ gap: 11 }}>
           <View style={styles.hero}>
             <FoodItemSvg id={active.id} size={70} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}>{active.cat}</Text>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={styles.eyebrow}>{loc.u30.cats[active.cat]}</Text>
               <Text style={styles.big}>{active.name}</Text>
-              {active.uk && <Text style={ui.screenSub}>UK: {active.uk}</Text>}
+              {loc.u30.foodsNative?.[active.id] ? (
+                <Text style={[ui.screenSub, { fontWeight: '600', color: COLORS.home, lineHeight: 19 }]}>
+                  {loc.u30.foodsNative[active.id]}
+                </Text>
+              ) : null}
+              {active.uk && <Text style={ui.screenSub}>{loc.u30.ukPrefix} {active.uk}</Text>}
             </View>
             <Pressable onPress={() => speakText(active.name)}>
               <IconVolume size={18} color={COLORS.home} />
@@ -93,7 +100,7 @@ export const Unit30FoodDrink: React.FC<{ onFinish: () => void }> = ({ onFinish }
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
             {(['All', 'Meals & Drinks', 'Savory', 'Fruit & Sweet'] as Cat[]).map((c) => (
               <Pressable key={c} style={[ui.chip, cat === c && ui.chipActive]} onPress={() => setCat(c)}>
-                <Text style={[ui.chipText, cat === c && ui.chipTextActive]}>{c}</Text>
+                <Text style={[ui.chipText, cat === c && ui.chipTextActive]}>{loc.u30.cats[c]}</Text>
               </Pressable>
             ))}
           </ScrollView>
@@ -107,19 +114,24 @@ export const Unit30FoodDrink: React.FC<{ onFinish: () => void }> = ({ onFinish }
               >
                 <FoodItemSvg id={f.id} size={44} />
                 <Text style={styles.tileName} numberOfLines={1}>{f.name}</Text>
+                {loc.u30.foodsNative?.[f.id] ? (
+                  <Text style={[styles.tileName, { fontSize: 9, fontWeight: '500', color: COLORS.inkSecondary, lineHeight: 13 }]} numberOfLines={2}>
+                    {loc.u30.foodsNative[f.id]}
+                  </Text>
+                ) : null}
               </Pressable>
             ))}
           </View>
 
           <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: Build a Meal Tray</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u30.nextTray}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 1 && (
         <View style={{ gap: 11 }}>
-          <Text style={styles.title}>Assemble & Order Your Meal</Text>
+          <Text style={styles.title}>{loc.u30.s1Title}</Text>
           <View style={styles.trayBox}>
             <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'center' }}>
               <FoodItemSvg id={meal} size={58} />
@@ -130,24 +142,30 @@ export const Unit30FoodDrink: React.FC<{ onFinish: () => void }> = ({ onFinish }
             <Text style={styles.bold}>{trayLine}</Text>
             <Pressable style={ui.chip} onPress={() => speakText(trayLine)}>
               <IconVolume size={13} color={COLORS.home} />
-              <Text style={ui.chipText}>Order Meal Aloud</Text>
+              <Text style={ui.chipText}>{loc.u30.orderAloud}</Text>
             </Pressable>
           </View>
 
-          <Text style={styles.eyebrow}>MEAL TIME</Text>
+          <Text style={styles.eyebrow}>{loc.u30.mealTimeTag}</Text>
           <View style={styles.row}>
             {(['breakfast', 'lunch', 'dinner'] as const).map((m) => (
               <Pressable key={m} style={[styles.btn, meal === m && styles.ok]} onPress={() => { setMeal(m); tapHaptic('light'); }}>
                 <Text style={styles.bold}>{m}</Text>
+                {loc.u30.foodsNative?.[m] ? (
+                  <Text style={{ fontSize: 10, color: COLORS.inkSecondary, lineHeight: 14 }}>{loc.u30.foodsNative[m]}</Text>
+                ) : null}
               </Pressable>
             ))}
           </View>
 
-          <Text style={styles.eyebrow}>MAIN · FRUIT · DRINK</Text>
+          <Text style={styles.eyebrow}>{loc.u30.itemsTag}</Text>
           <View style={styles.row}>
             {(['sandwich', 'burger', 'pasta'] as FoodId[]).map((m) => (
               <Pressable key={m} style={[styles.btn, mainItem === m && styles.ok]} onPress={() => setMainItem(m)}>
                 <Text style={styles.bold}>{m}</Text>
+                {loc.u30.foodsNative?.[m] ? (
+                  <Text style={{ fontSize: 10, color: COLORS.inkSecondary, lineHeight: 14 }}>{loc.u30.foodsNative[m]}</Text>
+                ) : null}
               </Pressable>
             ))}
           </View>
@@ -155,6 +173,9 @@ export const Unit30FoodDrink: React.FC<{ onFinish: () => void }> = ({ onFinish }
             {(['apple', 'banana', 'mango'] as FoodId[]).map((fr) => (
               <Pressable key={fr} style={[styles.btn, fruitItem === fr && styles.ok]} onPress={() => setFruitItem(fr)}>
                 <Text style={styles.bold}>{fr}</Text>
+                {loc.u30.foodsNative?.[fr] ? (
+                  <Text style={{ fontSize: 10, color: COLORS.inkSecondary, lineHeight: 14 }}>{loc.u30.foodsNative[fr]}</Text>
+                ) : null}
               </Pressable>
             ))}
           </View>
@@ -162,12 +183,15 @@ export const Unit30FoodDrink: React.FC<{ onFinish: () => void }> = ({ onFinish }
             {(['water', 'lemonade', 'tea'] as FoodId[]).map((d) => (
               <Pressable key={d} style={[styles.btn, drinkItem === d && styles.ok]} onPress={() => setDrinkItem(d)}>
                 <Text style={styles.bold}>{d}</Text>
+                {loc.u30.foodsNative?.[d] ? (
+                  <Text style={{ fontSize: 10, color: COLORS.inkSecondary, lineHeight: 14 }}>{loc.u30.foodsNative[d]}</Text>
+                ) : null}
               </Pressable>
             ))}
           </View>
 
           <Pressable style={ui.btnPrimary} onPress={() => setStage(2)}>
-            <Text style={ui.btnPrimaryText}>Next: 5-Round Match Quiz</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u30.nextQuiz}</Text>
           </Pressable>
         </View>
       )}
@@ -175,12 +199,12 @@ export const Unit30FoodDrink: React.FC<{ onFinish: () => void }> = ({ onFinish }
       {stage === 2 && (
         <View style={{ gap: 11 }}>
           <View style={styles.rowBetween}>
-            <Text style={styles.eyebrow}>ROUND {qIdx + 1}/{QUIZ.length} · SCORE {score}</Text>
+            <Text style={styles.eyebrow}>{loc.u30.roundWord} {qIdx + 1}/{QUIZ.length} · {loc.u30.scoreWord} {score}</Text>
             <Pressable onPress={() => speakText(q.label)}>
               <IconVolume size={17} color={COLORS.home} />
             </Pressable>
           </View>
-          <Text style={styles.big}>Tap the “{q.label}”</Text>
+          <Text style={styles.big}>{loc.u30.tapPromptPrefix} “{q.label}”</Text>
           <View style={styles.grid2}>
             {q.opts.map((id) => {
               const ok = picked === id && id === q.target;
@@ -205,7 +229,7 @@ export const Unit30FoodDrink: React.FC<{ onFinish: () => void }> = ({ onFinish }
                   <FoodItemSvg id={id} size={64} />
                   {picked === id && (
                     <Text style={{ fontSize: 12, fontWeight: '700', color: ok ? COLORS.home : COLORS.questions }}>
-                      {ok ? 'Correct!' : 'Keep going'}
+                      {ok ? loc.u30.okWord : loc.u30.keepGoingWord}
                     </Text>
                   )}
                 </Pressable>
@@ -215,7 +239,7 @@ export const Unit30FoodDrink: React.FC<{ onFinish: () => void }> = ({ onFinish }
           {score >= 3 && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.home} />
-              <Text style={ui.feedbackTextOk}>Tasty vocabulary streak!</Text>
+              <Text style={ui.feedbackTextOk}>{loc.u30.streakOk}</Text>
             </View>
           )}
         </View>
@@ -236,7 +260,7 @@ const styles = StyleSheet.create({
   trayBox: { alignItems: 'center', gap: 10, padding: 14, borderRadius: RADIUS.lg, backgroundColor: COLORS.homeSoft, borderWidth: 1, borderColor: COLORS.homeBorder },
   row: { flexDirection: 'row', gap: 7 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  btn: { flex: 1, height: 36, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  btn: { flex: 1, minHeight: 40, paddingVertical: 6, paddingHorizontal: 4, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
   grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
   qTile: { width: '48%', alignItems: 'center', gap: 5, paddingVertical: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderDefault },
   ok: { borderColor: COLORS.home, backgroundColor: COLORS.homeSoft },

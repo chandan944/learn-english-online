@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { HomeItemSvg, type HomeItemId } from '../../components/HomeFoodVisuals';
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh05Locale } from '../../i18n/curriculum/ch05.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -36,6 +37,7 @@ const HAVE_GOT_QS = [
 ];
 
 export const Unit29HaveQuestions: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useCh05Locale();
   const [stage, setStage] = useState(0);
   const [active, setActive] = useState(KITCHEN_ITEMS[0]);
   const [qAns, setQAns] = useState<Record<number, string>>({});
@@ -47,8 +49,8 @@ export const Unit29HaveQuestions: React.FC<{ onFinish: () => void }> = ({ onFini
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['29.1 Kitchen (12)', '29.2 Do / Does (4)', '29.3 Have got? (4)'].map((lbl, i) => (
-          <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
+        {loc.u29.tabs.map((lbl, i) => (
+          <Pressable key={i} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
         ))}
@@ -58,10 +60,15 @@ export const Unit29HaveQuestions: React.FC<{ onFinish: () => void }> = ({ onFini
         <View style={{ gap: 11 }}>
           <View style={styles.hero}>
             <HomeItemSvg id={active.id} size={68} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}>DO YOU HAVE A ...?</Text>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={styles.eyebrow}>{loc.u29.heroTag}</Text>
               <Text style={styles.bigName}>{active.label}</Text>
-              {active.note && <Text style={ui.screenSub}>UK: {active.note}</Text>}
+              {loc.u29.kitchenNative?.[active.id as keyof NonNullable<typeof loc.u29.kitchenNative>] ? (
+                <Text style={[ui.screenSub, { fontWeight: '600', color: COLORS.hobbies, lineHeight: 19 }]}>
+                  {loc.u29.kitchenNative[active.id as keyof NonNullable<typeof loc.u29.kitchenNative>]}
+                </Text>
+              ) : null}
+              {active.note && <Text style={ui.screenSub}>{loc.u29.ukPrefix} {active.note}</Text>}
             </View>
             <Pressable onPress={() => speakText(`Do you have a ${active.label}?`)}>
               <IconVolume size={18} color={COLORS.hobbies} />
@@ -69,29 +76,37 @@ export const Unit29HaveQuestions: React.FC<{ onFinish: () => void }> = ({ onFini
           </View>
 
           <View style={styles.grid4}>
-            {KITCHEN_ITEMS.map((item) => (
-              <Pressable
-                key={item.id}
-                style={[styles.tile, active.id === item.id && styles.active]}
-                onPress={() => { setActive(item); tapHaptic('light'); speakText(item.label); }}
-              >
-                <HomeItemSvg id={item.id} size={46} />
-                <Text style={styles.tileLbl} numberOfLines={1}>{item.label}</Text>
-              </Pressable>
-            ))}
+            {KITCHEN_ITEMS.map((item) => {
+              const kn = loc.u29.kitchenNative?.[item.id as keyof NonNullable<typeof loc.u29.kitchenNative>];
+              return (
+                <Pressable
+                  key={item.id}
+                  style={[styles.tile, active.id === item.id && styles.active]}
+                  onPress={() => { setActive(item); tapHaptic('light'); speakText(item.label); }}
+                >
+                  <HomeItemSvg id={item.id} size={46} />
+                  <Text style={styles.tileLbl} numberOfLines={1}>{item.label}</Text>
+                  {kn ? (
+                    <Text style={[styles.tileLbl, { fontSize: 9, fontWeight: '500', color: COLORS.inkSecondary, lineHeight: 13 }]} numberOfLines={2}>
+                      {kn}
+                    </Text>
+                  ) : null}
+                </Pressable>
+              );
+            })}
           </View>
 
           <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: Ask "Do / Does" Questions</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u29.nextDo}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 1 && (
         <View style={{ gap: 10 }}>
-          <Text style={styles.title}>Turn into questions & short answers</Text>
+          <Text style={styles.title}>{loc.u29.s1Title}</Text>
           <View style={styles.ruleBox}>
-            <Text style={styles.bold}>She has a TV  {'->'}  Does she have a TV? (“has” becomes “have”)</Text>
+            <Text style={styles.bold}>{loc.u29.ruleBanner}</Text>
           </View>
           {DO_DOES.map((d, i) => (
             <View key={d.s} style={{ gap: 5 }}>
@@ -108,15 +123,15 @@ export const Unit29HaveQuestions: React.FC<{ onFinish: () => void }> = ({ onFini
             </View>
           ))}
           <Pressable style={[ui.btnPrimary, !doOk && { opacity: 0.45 }]} disabled={!doOk} onPress={() => setStage(2)}>
-            <Text style={ui.btnPrimaryText}>Next: UK "Have you got?"</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u29.nextGot}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 2 && (
         <View style={{ gap: 10 }}>
-          <Text style={styles.title}>Short replies with “have got”</Text>
-          <Text style={ui.screenSub}>Move Have/Has to the start. Do not move “got”.</Text>
+          <Text style={styles.title}>{loc.u29.s2Title}</Text>
+          <Text style={ui.screenSub}>{loc.u29.s2Sub}</Text>
           {HAVE_GOT_QS.map((item, i) => (
             <View key={item.q} style={{ gap: 5 }}>
               <Text style={styles.bold}>{i + 1}. {item.q}</Text>
@@ -136,11 +151,11 @@ export const Unit29HaveQuestions: React.FC<{ onFinish: () => void }> = ({ onFini
           {ukOk && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.home} />
-              <Text style={ui.feedbackTextOk}>Mastered Do/Does and Have got questions!</Text>
+              <Text style={ui.feedbackTextOk}>{loc.u29.ukOk}</Text>
             </View>
           )}
           <Pressable style={[ui.btnPrimary, !ukOk && { opacity: 0.45 }]} disabled={!ukOk} onPress={onFinish}>
-            <Text style={ui.btnPrimaryText}>Complete Unit 29</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u29.completeBtn}</Text>
           </Pressable>
         </View>
       )}

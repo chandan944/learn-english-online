@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh05Locale } from '../../i18n/curriculum/ch05.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -45,6 +46,7 @@ const AD_QS = [
 ];
 
 export const Unit28Have: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useCh05Locale();
   const [stage, setStage] = useState(0);
   const [subj, setSubj] = useState<'I' | 'You' | 'We' | 'They' | 'He' | 'She' | 'It'>('I');
   const [gaps, setGaps] = useState<Record<number, string>>({});
@@ -60,8 +62,8 @@ export const Unit28Have: React.FC<{ onFinish: () => void }> = ({ onFinish }) => 
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['28.1 have / has (5)', '28.2 Negatives & got', '28.3 Rentals (4)'].map((lbl, i) => (
-          <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
+        {loc.u28.tabs.map((lbl, i) => (
+          <Pressable key={i} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
         ))}
@@ -69,7 +71,7 @@ export const Unit28Have: React.FC<{ onFinish: () => void }> = ({ onFinish }) => 
 
       {stage === 0 && (
         <View style={{ gap: 10 }}>
-          <Text style={styles.title}>Subject + have / has</Text>
+          <Text style={styles.title}>{loc.u28.s0Title}</Text>
           <View style={styles.snapRow}>
             <View style={styles.snapBlock}><Text style={styles.snapTxt}>{subj}</Text></View>
             <View style={[styles.snapBlock, { backgroundColor: COLORS.home }]}><Text style={styles.snapTxt}>{verb}</Text></View>
@@ -103,26 +105,26 @@ export const Unit28Have: React.FC<{ onFinish: () => void }> = ({ onFinish }) => 
             </View>
           ))}
           <Pressable style={[ui.btnPrimary, !gapsOk && { opacity: 0.45 }]} disabled={!gapsOk} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: Negatives & "have got"</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u28.nextNeg}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 1 && (
         <View style={{ gap: 11 }}>
-          <Text style={styles.title}>Always use “have” in negatives</Text>
+          <Text style={styles.title}>{loc.u28.s1Title}</Text>
           <View style={styles.noteBox}>
-            <Text style={styles.eyebrow}>UK ALTERNATIVE · HAVE GOT</Text>
+            <Text style={styles.eyebrow}>{loc.u28.ukTag}</Text>
             <Text style={styles.bold}>
               {ukShort ? "I've got a dog.  /  He hasn't got a dog." : 'I have got a dog.  /  He has not got a dog.'}
             </Text>
-            <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
               <Pressable style={ui.chip} onPress={() => setUkShort((v) => !v)}>
-                <Text style={ui.chipText}>{ukShort ? 'Expand Full Form' : 'Fold Contraction'}</Text>
+                <Text style={ui.chipText}>{ukShort ? loc.u28.expandBtn : loc.u28.foldBtn}</Text>
               </Pressable>
               <Pressable style={ui.chip} onPress={() => speakText(ukShort ? "I've got a dog. He hasn't got a dog." : 'I have got a dog. He has not got a dog.')}>
                 <IconVolume size={13} color={COLORS.home} />
-                <Text style={ui.chipText}>Hear</Text>
+                <Text style={ui.chipText}>{loc.u28.hearBtn}</Text>
               </Pressable>
             </View>
           </View>
@@ -145,26 +147,32 @@ export const Unit28Have: React.FC<{ onFinish: () => void }> = ({ onFinish }) => 
           ))}
 
           <Pressable style={[ui.btnPrimary, !negOk && { opacity: 0.45 }]} disabled={!negOk} onPress={() => setStage(2)}>
-            <Text style={ui.btnPrimaryText}>Next: Properties to Rent</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u28.nextRentals}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 2 && (
         <View style={{ gap: 10 }}>
-          <Text style={styles.title}>Read rental ads: True or False?</Text>
-          {RENTALS.map((r) => (
+          <Text style={styles.title}>{loc.u28.s2Title}</Text>
+          {RENTALS.map((r, idx) => (
             <View key={r.name} style={styles.adCard}>
               <View style={styles.rowBetween}>
                 <Text style={styles.bold}>{r.name}</Text>
                 <Text style={styles.price}>{r.price}</Text>
               </View>
               <Text style={ui.screenSub}>{r.desc}</Text>
+              {loc.u28.rentalsNative?.[idx] ? (
+                <Text style={[ui.screenSub, { fontSize: 12, lineHeight: 18 }]}>{loc.u28.rentalsNative[idx]}</Text>
+              ) : null}
             </View>
           ))}
           {AD_QS.map((q, i) => (
             <View key={q.q} style={styles.tfCard}>
               <Text style={styles.bold}>{i + 1}. {q.q}</Text>
+              {loc.u28.adQsNative?.[i] ? (
+                <Text style={[ui.screenSub, { fontSize: 12, lineHeight: 18 }]}>{loc.u28.adQsNative[i]}</Text>
+              ) : null}
               <View style={styles.row}>
                 {[true, false].map((val) => (
                   <Pressable
@@ -172,23 +180,25 @@ export const Unit28Have: React.FC<{ onFinish: () => void }> = ({ onFinish }) => 
                     style={[styles.btn, tf[i] === val && (val === q.ans ? styles.ok : styles.bad)]}
                     onPress={() => { setTf((p) => ({ ...p, [i]: val })); tapHaptic(val === q.ans ? 'success' : 'light'); }}
                   >
-                    <Text style={styles.bold}>{val ? 'True' : 'False'}</Text>
+                    <Text style={styles.bold}>{val ? loc.u28.trueOpt : loc.u28.falseOpt}</Text>
                   </Pressable>
                 ))}
               </View>
               {tf[i] !== undefined && (
-                <Text style={{ fontSize: 11.5, color: tf[i] === q.ans ? COLORS.home : COLORS.questions }}>{q.note}</Text>
+                <Text style={{ fontSize: 11.5, lineHeight: 17, color: tf[i] === q.ans ? COLORS.home : COLORS.questions }}>
+                  {loc.u28.adQsNotes[i] ?? q.note}
+                </Text>
               )}
             </View>
           ))}
           {tfOk && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.home} />
-              <Text style={ui.feedbackTextOk}>All 4 property facts checked!</Text>
+              <Text style={ui.feedbackTextOk}>{loc.u28.tfOk}</Text>
             </View>
           )}
           <Pressable style={[ui.btnPrimary, !tfOk && { opacity: 0.45 }]} disabled={!tfOk} onPress={onFinish}>
-            <Text style={ui.btnPrimaryText}>Complete Unit 28</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u28.completeBtn}</Text>
           </Pressable>
         </View>
       )}
@@ -200,7 +210,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 18, fontWeight: '700', color: COLORS.ink },
   eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.home, letterSpacing: 0.6 },
   bold: { fontSize: 13.5, fontWeight: '700', color: COLORS.ink },
-  snapRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  snapRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
   snapBlock: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: RADIUS.md, backgroundColor: COLORS.town },
   snapTxt: { fontSize: 14, fontWeight: '800', color: '#FFFFFF' },
   noteBox: { padding: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.homeSoft, borderWidth: 1, borderColor: COLORS.homeBorder, gap: 4 },
@@ -209,7 +219,7 @@ const styles = StyleSheet.create({
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   price: { fontSize: 12, fontWeight: '800', color: COLORS.home },
   row: { flexDirection: 'row', gap: 8 },
-  btn: { flex: 1, height: 38, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  btn: { flex: 1, minHeight: 40, paddingVertical: 6, paddingHorizontal: 6, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
   ok: { borderColor: COLORS.home, backgroundColor: COLORS.homeSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

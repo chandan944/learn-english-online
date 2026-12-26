@@ -8,6 +8,7 @@ import {
 } from '../../components/HomeFoodVisuals';
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh05Locale } from '../../i18n/curriculum/ch05.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -45,6 +46,7 @@ const QUIZ: Array<{ target: HomeItemId; label: string; opts: HomeItemId[] }> = [
 ];
 
 export const Unit27House: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useCh05Locale();
   const [stage, setStage] = useState(0);
   const [room, setRoom] = useState<RoomKey>('living');
   const [qIdx, setQIdx] = useState(0);
@@ -64,24 +66,32 @@ export const Unit27House: React.FC<{ onFinish: () => void }> = ({ onFinish }) =>
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['27.1 Cutaway House (8)', '27.2 Furniture & Match (4)'].map((lbl, i) => (
-          <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
+        {loc.u27.tabs.map((lbl, i) => (
+          <Pressable key={i} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
         ))}
       </ScrollView>
 
-      {stage === 0 && (
+      {stage === 0 && (() => {
+        const roomLoc = loc.u27.rooms[activeRoom.id];
+        return (
         <View style={{ gap: 11 }}>
-          <Text style={styles.title}>Tap any room inside the house</Text>
+          <Text style={styles.title}>{loc.u27.s0Title}</Text>
           <HouseCutawaySvg activeRoom={room} onSelectRoom={selectRoom} />
 
           <View style={styles.infoBox}>
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={styles.eyebrow}>ACTIVE ROOM</Text>
+            <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+              <Text style={styles.eyebrow}>{loc.u27.activeRoomWord}</Text>
               <Text style={styles.roomName}>{activeRoom.name}</Text>
-              <Text style={ui.screenSub}>Items: {activeRoom.items}</Text>
-              {activeRoom.uk && <Text style={styles.ukTag}>UK: {activeRoom.uk}</Text>}
+              {roomLoc?.native ? (
+                <Text style={[ui.screenSub, { fontWeight: '600', color: COLORS.home, lineHeight: 20 }]}>{roomLoc.native}</Text>
+              ) : null}
+              <Text style={ui.screenSub}>{loc.u27.itemsPrefix} {activeRoom.items}</Text>
+              {roomLoc?.itemsNote ? (
+                <Text style={[ui.screenSub, { fontSize: 11.5, lineHeight: 17 }]}>{roomLoc.itemsNote}</Text>
+              ) : null}
+              {activeRoom.uk && <Text style={styles.ukTag}>{loc.u27.ukPrefix} {activeRoom.uk}</Text>}
             </View>
             <Pressable onPress={() => speakText(activeRoom.name)}>
               <IconVolume size={18} color={COLORS.home} />
@@ -97,35 +107,44 @@ export const Unit27House: React.FC<{ onFinish: () => void }> = ({ onFinish }) =>
           </ScrollView>
 
           <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: Furniture & Match Quiz</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u27.nextFurniture}</Text>
           </Pressable>
         </View>
-      )}
+        );
+      })()}
 
       {stage === 1 && (
         <View style={{ gap: 12 }}>
-          <Text style={styles.title}>Home Vocabulary (tap to hear)</Text>
+          <Text style={styles.title}>{loc.u27.s1Title}</Text>
           <View style={styles.grid4}>
-            {FURNITURE.map((f) => (
-              <Pressable
-                key={f.id}
-                style={styles.tile}
-                onPress={() => { tapHaptic('light'); speakText(f.label); }}
-              >
-                <HomeItemSvg id={f.id} size={46} />
-                <Text style={styles.tileLbl} numberOfLines={1}>{f.label}</Text>
-              </Pressable>
-            ))}
+            {FURNITURE.map((f) => {
+              const furnNative = loc.u27.furnitureNative?.[f.id as keyof NonNullable<typeof loc.u27.furnitureNative>];
+              return (
+                <Pressable
+                  key={f.id}
+                  style={styles.tile}
+                  onPress={() => { tapHaptic('light'); speakText(f.label); }}
+                >
+                  <HomeItemSvg id={f.id} size={46} />
+                  <Text style={styles.tileLbl} numberOfLines={1}>{f.label}</Text>
+                  {furnNative ? (
+                    <Text style={[styles.tileLbl, { fontSize: 9, fontWeight: '500', color: COLORS.inkSecondary, lineHeight: 13 }]} numberOfLines={2}>
+                      {furnNative}
+                    </Text>
+                  ) : null}
+                </Pressable>
+              );
+            })}
           </View>
 
           <View style={styles.quizBox}>
             <View style={styles.rowBetween}>
-              <Text style={styles.eyebrow}>ROUND {qIdx + 1}/{QUIZ.length} · SCORE {score}</Text>
+              <Text style={styles.eyebrow}>{loc.u27.roundWord} {qIdx + 1}/{QUIZ.length} · {loc.u27.scoreWord} {score}</Text>
               <Pressable onPress={() => speakText(q.label)}>
                 <IconVolume size={16} color={COLORS.home} />
               </Pressable>
             </View>
-            <Text style={styles.roomName}>Tap the “{q.label}”</Text>
+            <Text style={styles.roomName}>{loc.u27.tapPromptPrefix} “{q.label}”</Text>
             <View style={styles.grid2}>
               {q.opts.map((id) => {
                 const ok = picked === id && id === q.target;
@@ -150,7 +169,7 @@ export const Unit27House: React.FC<{ onFinish: () => void }> = ({ onFinish }) =>
                     <HomeItemSvg id={id} size={60} />
                     {picked === id && (
                       <Text style={{ fontSize: 11.5, fontWeight: '700', color: ok ? COLORS.home : COLORS.questions }}>
-                        {ok ? 'Correct!' : 'Try next'}
+                        {ok ? loc.u27.okWord : loc.u27.tryNextWord}
                       </Text>
                     )}
                   </Pressable>
@@ -162,7 +181,7 @@ export const Unit27House: React.FC<{ onFinish: () => void }> = ({ onFinish }) =>
           {score >= 2 && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.home} />
-              <Text style={ui.feedbackTextOk}>Great house vocabulary progress!</Text>
+              <Text style={ui.feedbackTextOk}>{loc.u27.progressOk}</Text>
             </View>
           )}
         </View>

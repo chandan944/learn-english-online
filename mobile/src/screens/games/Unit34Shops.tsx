@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { FitCheckSvg } from '../../components/ClothesShopVisuals';
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh05Locale } from '../../i18n/curriculum/ch05.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -27,6 +28,7 @@ const CHAT_Q = [
 ];
 
 export const Unit34Shops: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useCh05Locale();
   const [stage, setStage] = useState(0);
   const [verbs, setVerbs] = useState<Record<number, string>>({});
   const [fitMode, setFitMode] = useState<'small' | 'good' | 'big'>('good');
@@ -40,8 +42,8 @@ export const Unit34Shops: React.FC<{ onFinish: () => void }> = ({ onFinish }) =>
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['34.1 Shopping Verbs (5)', '34.2 Fit Lab (4)', '34.3 Chat & Order'].map((lbl, i) => (
-          <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
+        {loc.u34.tabs.map((lbl, i) => (
+          <Pressable key={i} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
         ))}
@@ -49,7 +51,7 @@ export const Unit34Shops: React.FC<{ onFinish: () => void }> = ({ onFinish }) =>
 
       {stage === 0 && (
         <View style={{ gap: 10 }}>
-          <Text style={styles.title}>6 Key Shopping Verbs</Text>
+          <Text style={styles.title}>{loc.u34.s0Title}</Text>
           <View style={styles.tagWrap}>
             {[
               'Ana owns a red hat.',
@@ -61,7 +63,9 @@ export const Unit34Shops: React.FC<{ onFinish: () => void }> = ({ onFinish }) =>
             ].map((line) => (
               <Pressable key={line} style={ui.chip} onPress={() => speakText(line)}>
                 <IconVolume size={12} color={COLORS.home} />
-                <Text style={ui.chipText}>{line}</Text>
+                <Text style={ui.chipText}>
+                  {line}{loc.u34.verbLineNative?.[line] ? ` — ${loc.u34.verbLineNative[line]}` : ''}
+                </Text>
               </Pressable>
             ))}
           </View>
@@ -83,35 +87,41 @@ export const Unit34Shops: React.FC<{ onFinish: () => void }> = ({ onFinish }) =>
             </View>
           ))}
           <Pressable style={[ui.btnPrimary, !verbsOk && { opacity: 0.45 }]} disabled={!verbsOk} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: Live Fit Lab ("too" & "enough")</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u34.nextFit}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 1 && (
         <View style={{ gap: 10 }}>
-          <Text style={styles.title}>Does the sweater fit?</Text>
+          <Text style={styles.title}>{loc.u34.s1Title}</Text>
           <FitCheckSvg mode={fitMode} />
           <View style={styles.row}>
-            {[
+            {([
               ['small', 'not big enough'],
               ['good', 'big enough'],
               ['big', 'too big'],
-            ].map(([m, lbl]) => (
+            ] as const).map(([m, lbl]) => (
               <Pressable
                 key={m}
                 style={[styles.btn, fitMode === m && styles.ok]}
-                onPress={() => { setFitMode(m as 'small' | 'good' | 'big'); tapHaptic('light'); speakText(lbl); }}
+                onPress={() => { setFitMode(m); tapHaptic('light'); speakText(lbl); }}
               >
-                <Text style={[styles.bold, { fontSize: 11.5 }]}>{lbl}</Text>
+                <Text style={[styles.bold, { fontSize: 11.5, textAlign: 'center' }]}>{lbl}</Text>
+                {loc.u34.fitNotes?.[m] ? (
+                  <Text style={{ fontSize: 9.5, color: COLORS.inkSecondary, textAlign: 'center', lineHeight: 13 }}>{loc.u34.fitNotes[m]}</Text>
+                ) : null}
               </Pressable>
             ))}
           </View>
 
-          <Text style={styles.eyebrow}>MATCH EQUIVALENT MEANINGS</Text>
+          <Text style={styles.eyebrow}>{loc.u34.matchTag}</Text>
           {OPP_MATCH.map((m, i) => (
             <View key={m.left} style={{ gap: 4 }}>
               <Text style={styles.bold}>{m.left}  {'<->'}  ?</Text>
+              {loc.u34.oppNative?.[m.left] ? (
+                <Text style={[ui.screenSub, { fontSize: 12, lineHeight: 17 }]}>{loc.u34.oppNative[m.left]}</Text>
+              ) : null}
               <View style={styles.row}>
                 {m.opts.map((opt) => (
                   <Pressable
@@ -126,22 +136,28 @@ export const Unit34Shops: React.FC<{ onFinish: () => void }> = ({ onFinish }) =>
             </View>
           ))}
           <Pressable style={[ui.btnPrimary, !pairsOk && { opacity: 0.45 }]} disabled={!pairsOk} onPress={() => setStage(2)}>
-            <Text style={ui.btnPrimaryText}>Next: Group Chat Reading</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u34.nextChat}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 2 && (
         <View style={{ gap: 10 }}>
-          <Text style={styles.title}>Wood Sibling Group Chat</Text>
+          <Text style={styles.title}>{loc.u34.s2Title}</Text>
           <View style={styles.chatBox}>
             <Text style={styles.chatMsg}><Text style={styles.bold}>Selma: </Text>Hi Jack. They have cheap white sneakers here!</Text>
             <Text style={styles.chatMsg}><Text style={styles.bold}>Jack: </Text>There is a long black skirt in Benedict's. Mom's is old.</Text>
             <Text style={styles.chatMsg}><Text style={styles.bold}>Helena: </Text>Cheap red sweaters on Park Street. Come now!</Text>
+            {loc.u34.chatNative ? (
+              <Text style={[ui.screenSub, { fontSize: 12, lineHeight: 18, marginTop: 4 }]}>{loc.u34.chatNative}</Text>
+            ) : null}
           </View>
           {CHAT_Q.map((c, i) => (
             <View key={c.q} style={{ gap: 5 }}>
               <Text style={styles.bold}>{i + 1}. {c.q}</Text>
+              {loc.u34.chatQNative?.[i] ? (
+                <Text style={[ui.screenSub, { fontSize: 12, lineHeight: 18 }]}>{loc.u34.chatQNative[i]}</Text>
+              ) : null}
               {c.opts.map((opt) => (
                 <Pressable
                   key={opt}
@@ -156,11 +172,11 @@ export const Unit34Shops: React.FC<{ onFinish: () => void }> = ({ onFinish }) =>
           {chatOk && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.home} />
-              <Text style={ui.feedbackTextOk}>Shopping dialogue & fit rules complete!</Text>
+              <Text style={ui.feedbackTextOk}>{loc.u34.chatOk}</Text>
             </View>
           )}
           <Pressable style={[ui.btnPrimary, !chatOk && { opacity: 0.45 }]} disabled={!chatOk} onPress={onFinish}>
-            <Text style={ui.btnPrimaryText}>Complete Unit 34</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u34.completeBtn}</Text>
           </Pressable>
         </View>
       )}
@@ -174,7 +190,7 @@ const styles = StyleSheet.create({
   bold: { fontSize: 13, fontWeight: '700', color: COLORS.ink },
   tagWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   row: { flexDirection: 'row', gap: 8 },
-  btn: { flex: 1, height: 38, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  btn: { flex: 1, minHeight: 42, paddingVertical: 6, paddingHorizontal: 4, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
   opt: { paddingVertical: 10, paddingHorizontal: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault },
   chatBox: { padding: 12, borderRadius: RADIUS.lg, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle, gap: 6 },
   chatMsg: { fontSize: 12.8, color: COLORS.inkSecondary, lineHeight: 18 },

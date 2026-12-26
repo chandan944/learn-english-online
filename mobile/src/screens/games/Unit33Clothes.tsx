@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ClothingSvg, type ClothingId } from '../../components/ClothesShopVisuals';
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh05Locale } from '../../i18n/curriculum/ch05.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -58,6 +59,7 @@ const QUIZ: Array<{ id: ClothingId; color: string; hex: string; opts: ClothingId
 ];
 
 export const Unit33Clothes: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useCh05Locale();
   const [stage, setStage] = useState(0);
   const [swatch, setSwatch] = useState(SWATCHES[4]);
   const [item, setItem] = useState(ITEMS[0]);
@@ -74,8 +76,8 @@ export const Unit33Clothes: React.FC<{ onFinish: () => void }> = ({ onFinish }) 
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['33.1 Wardrobe & Colors (20)', '33.2 Sizes & Styles', '33.3 Quiz (4)'].map((lbl, i) => (
-          <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
+        {loc.u33.tabs.map((lbl, i) => (
+          <Pressable key={i} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
         ))}
@@ -85,11 +87,16 @@ export const Unit33Clothes: React.FC<{ onFinish: () => void }> = ({ onFinish }) 
         <View style={{ gap: 10 }}>
           <View style={styles.hero}>
             <ClothingSvg id={item.id} tint={swatch.hex} size={74} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}>LIVE TINT STUDIO</Text>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={styles.eyebrow}>{loc.u33.studioTag}</Text>
               <Text style={styles.big}>{phrase}</Text>
-              {item.uk && <Text style={ui.screenSub}>UK: {item.uk}</Text>}
-              {swatch.note && <Text style={ui.screenSub}>Color: {swatch.name} / {swatch.note}</Text>}
+              {(loc.u33.colorsNative?.[swatch.name] || loc.u33.clothesNative?.[item.id]) ? (
+                <Text style={[ui.screenSub, { fontWeight: '600', color: COLORS.abilities, lineHeight: 19 }]}>
+                  {[loc.u33.colorsNative?.[swatch.name], loc.u33.clothesNative?.[item.id]].filter(Boolean).join(' ')}
+                </Text>
+              ) : null}
+              {item.uk && <Text style={ui.screenSub}>{loc.u33.ukPrefix} {item.uk}</Text>}
+              {swatch.note && <Text style={ui.screenSub}>{loc.u33.colorPrefix} {swatch.name} / {swatch.note}</Text>}
             </View>
             <Pressable onPress={() => speakText(phrase)}>
               <IconVolume size={18} color={COLORS.abilities} />
@@ -117,22 +124,30 @@ export const Unit33Clothes: React.FC<{ onFinish: () => void }> = ({ onFinish }) 
               >
                 <ClothingSvg id={c.id} tint={item.id === c.id ? swatch.hex : undefined} size={44} />
                 <Text style={styles.tileLbl} numberOfLines={1}>{c.label}</Text>
+                {loc.u33.clothesNative?.[c.id] ? (
+                  <Text style={[styles.tileLbl, { fontSize: 9, fontWeight: '500', color: COLORS.inkSecondary, textAlign: 'center', lineHeight: 13 }]} numberOfLines={2}>
+                    {loc.u33.clothesNative[c.id]}
+                  </Text>
+                ) : null}
               </Pressable>
             ))}
           </View>
 
           <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: Clothing Sizes & Styles</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u33.nextSizes}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 1 && (
         <View style={{ gap: 11 }}>
-          <Text style={styles.title}>Clothing Sizes (XS {'->'} XL)</Text>
+          <Text style={styles.title}>{loc.u33.s1Title}</Text>
           <View style={styles.sizeBox}>
             <ClothingSvg id="tshirt" tint="#0369A1" size={SIZES[sizeIdx].px + 12} />
             <Text style={styles.big}>{SIZES[sizeIdx].tag} · {SIZES[sizeIdx].name}</Text>
+            {loc.u33.sizesNative?.[SIZES[sizeIdx].tag] ? (
+              <Text style={[ui.screenSub, { textAlign: 'center', lineHeight: 19 }]}>{loc.u33.sizesNative[SIZES[sizeIdx].tag]}</Text>
+            ) : null}
           </View>
           <View style={styles.row}>
             {SIZES.map((s, idx) => (
@@ -145,26 +160,28 @@ export const Unit33Clothes: React.FC<{ onFinish: () => void }> = ({ onFinish }) 
               </Pressable>
             ))}
           </View>
-          <Text style={styles.eyebrow}>DESCRIBING CLOTHES (TAP TO HEAR)</Text>
+          <Text style={styles.eyebrow}>{loc.u33.stylesTag}</Text>
           <View style={styles.tagWrap}>
             {['smart', 'casual', 'suit', 'uniform', 'short sleeves', 'long sleeves', 'cheap', 'expensive'].map((w) => (
               <Pressable key={w} style={ui.chip} onPress={() => speakText(w)}>
                 <IconVolume size={12} color={COLORS.abilities} />
-                <Text style={ui.chipText}>{w}</Text>
+                <Text style={ui.chipText}>
+                  {w}{loc.u33.styleNative?.[w] ? ` (${loc.u33.styleNative[w]})` : ''}
+                </Text>
               </Pressable>
             ))}
           </View>
           <Pressable style={ui.btnPrimary} onPress={() => setStage(2)}>
-            <Text style={ui.btnPrimaryText}>Next: 4-Round Outfit Quiz</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u33.nextQuiz}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 2 && (
         <View style={{ gap: 11 }}>
-          <Text style={styles.eyebrow}>ROUND {qIdx + 1}/{QUIZ.length} · SCORE {score}</Text>
+          <Text style={styles.eyebrow}>{loc.u33.roundWord} {qIdx + 1}/{QUIZ.length} · {loc.u33.scoreWord} {score}</Text>
           <View style={styles.rowBetween}>
-            <Text style={styles.big}>Tap the {q.color} {q.id}</Text>
+            <Text style={[styles.big, { flex: 1, minWidth: 0 }]}>{loc.u33.tapPromptPrefix} {q.color} {q.id}</Text>
             <Pressable onPress={() => speakText(`${q.color} ${q.id}`)}>
               <IconVolume size={17} color={COLORS.abilities} />
             </Pressable>
@@ -198,7 +215,7 @@ export const Unit33Clothes: React.FC<{ onFinish: () => void }> = ({ onFinish }) 
           {score >= 2 && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.home} />
-              <Text style={ui.feedbackTextOk}>Sharp wardrobe & color recall!</Text>
+              <Text style={ui.feedbackTextOk}>{loc.u33.quizOk}</Text>
             </View>
           )}
         </View>
@@ -222,7 +239,7 @@ const styles = StyleSheet.create({
   sizeBox: { alignItems: 'center', justifyContent: 'center', gap: 8, padding: 16, minHeight: 112, borderRadius: RADIUS.lg, backgroundColor: COLORS.hobbiesSoft, borderWidth: 1, borderColor: COLORS.hobbiesBorder },
   row: { flexDirection: 'row', gap: 7 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  btn: { flex: 1, height: 38, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  btn: { flex: 1, minHeight: 40, paddingVertical: 6, paddingHorizontal: 4, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
   tagWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
   qTile: { width: '48%', alignItems: 'center', paddingVertical: 14, borderRadius: RADIUS.lg, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderColor: COLORS.borderDefault },
