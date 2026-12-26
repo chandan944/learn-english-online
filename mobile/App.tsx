@@ -521,7 +521,7 @@ export default function App() {
   } | null = null;
   if (tab === 'kids' && kidsView) {
     subHeader = {
-      title: getKidsTitle(kidsView),
+      title: getKidsTitle(kidsView, activeLang, showHints),
       onBack: () => setKidsView(null),
     };
   } else if (tab === 'vocabs' && vocabView) {

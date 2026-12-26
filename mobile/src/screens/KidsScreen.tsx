@@ -26,6 +26,9 @@ import {
   KidsTrophyStarSvg,
 } from '../components/kids/KidsVisuals';
 import { speakText, tapHaptic } from '../core/adapters';
+import { resolveKidsBaseLocale, useKidsBaseLocale } from '../i18n/curriculum/kids.base';
+import { useKidsLessonsLocale } from '../i18n/curriculum/kids.lessons';
+import type { SourceLanguage } from '../i18n/types';
 import {
   KIDS_ABC,
   KIDS_ANIMALS,
@@ -82,14 +85,20 @@ export type KidsView =
   | { mode: 'lesson'; lessonId: KidsLessonId }
   | { mode: 'game'; gameId: KidsGameId };
 
-export function getKidsTitle(view: KidsView): string {
-  if (!view) return 'Kids Zone';
+export function getKidsTitle(
+  view: KidsView,
+  lang: SourceLanguage = 'en',
+  showNativeHints = true
+): string {
+  const loc = resolveKidsBaseLocale(lang, showNativeHints);
+  if (!view) return loc.titleZone;
   if (view.mode === 'lesson') {
     const step = KIDS_STEPS.find((s) => s.id === view.lessonId);
-    return step ? `${step.num} ${step.title}` : 'Kids Lesson';
+    const title = loc.steps[view.lessonId]?.title ?? step?.title;
+    return step && title ? `${step.num} ${title}` : loc.titleLessonFallback;
   }
   const game = KIDS_GAMES.find((g) => g.id === view.gameId);
-  return game ? game.title : 'Kids Game';
+  return loc.games[view.gameId]?.title ?? game?.title ?? loc.titleGameFallback;
 }
 
 const KID_SCRAMBLE_WORDS = [
@@ -107,6 +116,8 @@ const KidsMemoryGame: React.FC<{ onReward: () => void; onBack: () => void }> = (
   onReward,
   onBack,
 }) => {
+  const loc = useKidsBaseLocale();
+  const lessons = useKidsLessonsLocale();
   const [seed, setSeed] = useState(1);
   const [openIdx, setOpenIdx] = useState<number[]>([]);
   const [matched, setMatched] = useState<string[]>([]);
@@ -160,8 +171,8 @@ const KidsMemoryGame: React.FC<{ onReward: () => void; onBack: () => void }> = (
     return (
       <View style={styles.rewardCard}>
         <KidsTrophyStarSvg size={78} />
-        <Text style={ui.kicker}>MEMORY CHAMPION!</Text>
-        <Text style={styles.rewardTitle}>All 4 animal pairs matched!</Text>
+        <Text style={ui.kicker}>{loc.memory.championKicker}</Text>
+        <Text style={styles.rewardTitle}>{loc.memory.matchedAllTitle}</Text>
         <Pressable
           style={[ui.btnPrimary, { width: '100%' }]}
           onPress={() => {
@@ -171,10 +182,10 @@ const KidsMemoryGame: React.FC<{ onReward: () => void; onBack: () => void }> = (
             setOpenIdx([]);
           }}
         >
-          <Text style={ui.btnPrimaryText}>Play New Animals</Text>
+          <Text style={ui.btnPrimaryText}>{loc.memory.playNewAnimals}</Text>
         </Pressable>
         <Pressable style={[ui.btnSecondary, { width: '100%' }]} onPress={onBack}>
-          <Text style={ui.btnSecondaryText}>Back to Kids Path</Text>
+          <Text style={ui.btnSecondaryText}>{loc.memory.backToPath}</Text>
         </Pressable>
       </View>
     );
@@ -183,15 +194,16 @@ const KidsMemoryGame: React.FC<{ onReward: () => void; onBack: () => void }> = (
   return (
     <View style={[ui.card, { gap: 14 }]}>
       <View style={styles.rowBetween}>
-        <Text style={ui.kicker}>TAP TO FLIP ANIMALS</Text>
+        <Text style={ui.kicker}>{loc.memory.tapToFlip}</Text>
         <View style={ui.badge}>
-          <Text style={ui.badgeText}>Pairs: {matched.length} / 4</Text>
+          <Text style={ui.badgeText}>{loc.memory.pairsPrefix} {matched.length} / 4</Text>
         </View>
       </View>
       <View style={styles.grid2x2}>
         {cards.map((c, idx) => {
           const isMatch = matched.includes(c.id);
           const isOpen = isMatch || openIdx.includes(idx);
+          const animalNative = lessons?.animals[c.id]?.name;
           return (
             <Pressable
               key={c.uid}
@@ -206,6 +218,9 @@ const KidsMemoryGame: React.FC<{ onReward: () => void; onBack: () => void }> = (
                 <>
                   <KidsAnimalSvg animalId={c.id} size={52} />
                   <Text style={styles.gameChoiceTxt}>{c.name}</Text>
+                  {animalNative ? (
+                    <Text style={styles.nativeHintSub}>{animalNative}</Text>
+                  ) : null}
                 </>
               ) : (
                 <Text style={styles.kidFlipQ}>?</Text>
@@ -222,6 +237,8 @@ const KidsScrambleGame: React.FC<{ onReward: () => void; onBack: () => void }> =
   onReward,
   onBack,
 }) => {
+  const loc = useKidsBaseLocale();
+  const lessons = useKidsLessonsLocale();
   const [round, setRound] = useState(0);
   const [picked, setPicked] = useState<number[]>([]);
   const [done, setDone] = useState(false);
@@ -264,8 +281,8 @@ const KidsScrambleGame: React.FC<{ onReward: () => void; onBack: () => void }> =
     return (
       <View style={styles.rewardCard}>
         <KidsTrophyStarSvg size={78} />
-        <Text style={ui.kicker}>WORD BUILDER STAR!</Text>
-        <Text style={styles.rewardTitle}>You spelled all 8 words!</Text>
+        <Text style={ui.kicker}>{loc.scramble.starKicker}</Text>
+        <Text style={styles.rewardTitle}>{loc.scramble.spelledAllTitle}</Text>
         <Pressable
           style={[ui.btnPrimary, { width: '100%' }]}
           onPress={() => {
@@ -274,10 +291,10 @@ const KidsScrambleGame: React.FC<{ onReward: () => void; onBack: () => void }> =
             setDone(false);
           }}
         >
-          <Text style={ui.btnPrimaryText}>Play Again</Text>
+          <Text style={ui.btnPrimaryText}>{loc.scramble.playAgain}</Text>
         </Pressable>
         <Pressable style={[ui.btnSecondary, { width: '100%' }]} onPress={onBack}>
-          <Text style={ui.btnSecondaryText}>Back to Kids Path</Text>
+          <Text style={ui.btnSecondaryText}>{loc.scramble.backToPath}</Text>
         </Pressable>
       </View>
     );
@@ -286,14 +303,19 @@ const KidsScrambleGame: React.FC<{ onReward: () => void; onBack: () => void }> =
   return (
     <View style={[ui.card, { gap: 14, alignItems: 'center' }]}>
       <View style={[styles.rowBetween, { width: '100%' }]}>
-        <Text style={ui.kicker}>WORD {round + 1} OF {KID_SCRAMBLE_WORDS.length}</Text>
+        <Text style={ui.kicker}>
+          {loc.scramble.wordWord} {round + 1} {loc.scramble.ofWord} {KID_SCRAMBLE_WORDS.length}
+        </Text>
         <Pressable style={styles.hearPill} onPress={() => speakText(cur.word)}>
           <IconVolume size={14} color={COLORS.town} />
-          <Text style={styles.hearPillTxt}>Hear</Text>
+          <Text style={styles.hearPillTxt}>{loc.scramble.hearBtn}</Text>
         </Pressable>
       </View>
 
       <KidsAbcPictureSvg letter={cur.letter} size={76} />
+      {lessons?.scrambleWords[cur.word] ? (
+        <Text style={styles.nativeHintSub}>{lessons.scrambleWords[cur.word]}</Text>
+      ) : null}
 
       <View style={styles.scrambleRow}>
         {letters.map((_, pos) => {
@@ -347,12 +369,12 @@ const KidsScrambleGame: React.FC<{ onReward: () => void; onBack: () => void }> =
           }}
         >
           <Text style={ui.btnPrimaryText}>
-            {round + 1 >= KID_SCRAMBLE_WORDS.length ? 'See Reward' : 'Next Word'}
+            {round + 1 >= KID_SCRAMBLE_WORDS.length ? loc.scramble.seeReward : loc.scramble.nextWord}
           </Text>
         </Pressable>
       ) : (
         <Pressable style={[ui.btnSecondary, { width: '100%' }]} onPress={() => setPicked([])}>
-          <Text style={ui.btnSecondaryText}>Clear Letters</Text>
+          <Text style={ui.btnSecondaryText}>{loc.scramble.clearLetters}</Text>
         </Pressable>
       )}
     </View>
@@ -374,6 +396,8 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
   onCompleteStep,
   onEarnXp,
 }) => {
+  const loc = useKidsBaseLocale();
+  const lessons = useKidsLessonsLocale();
   const doneSet = useMemo(() => new Set(completedCodes), [completedCodes]);
 
   const [abcSelectedIdx, setAbcSelectedIdx] = useState(0);
@@ -550,22 +574,22 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
         <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
           <View style={styles.rewardCard}>
             <KidsTrophyStarSvg size={78} />
-            <Text style={ui.kicker}>SUPER STAR!</Text>
+            <Text style={ui.kicker}>{loc.quiz.superStarKicker}</Text>
             <Text style={styles.rewardTitle}>
-              You scored {gameScore} / {TOTAL_ROUNDS}!
+              {loc.quiz.youScoredPrefix} {gameScore} / {TOTAL_ROUNDS}!
             </Text>
-            <Text style={ui.screenSub}>Awesome visual English practice!</Text>
+            <Text style={ui.screenSub}>{loc.quiz.awesomeSub}</Text>
             <Pressable
               style={[ui.btnPrimary, { width: '100%' }]}
               onPress={() => openGame(view.gameId)}
             >
-              <Text style={ui.btnPrimaryText}>Play Again</Text>
+              <Text style={ui.btnPrimaryText}>{loc.quiz.playAgain}</Text>
             </Pressable>
             <Pressable
               style={[ui.btnSecondary, { width: '100%' }]}
               onPress={() => onChangeView(null)}
             >
-              <Text style={ui.btnSecondaryText}>Back to Kids Path</Text>
+              <Text style={ui.btnSecondaryText}>{loc.quiz.backToPath}</Text>
             </Pressable>
           </View>
         </ScrollView>
@@ -598,7 +622,7 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
     let promptTitle = '';
     let promptSpeak = '';
     let correctKey = '';
-    let choices: Array<{ key: string; label: string; visual: React.ReactNode }> = [];
+    let choices: Array<{ key: string; label: string; nativeSub?: string; speakLabel?: string; visual: React.ReactNode }> = [];
     let heroVisual: React.ReactNode = null;
 
     if (gameId === 'pop_letter') {
@@ -609,7 +633,8 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
         KIDS_ABC[(round * 3 + 13) % KIDS_ABC.length],
         KIDS_ABC[(round * 3 + 20) % KIDS_ABC.length],
       ].sort((a, b) => a.letter.localeCompare(b.letter));
-      promptTitle = `Tap letter ${target.letter} (${target.word})`;
+      const targetNative = lessons?.abc[target.letter]?.word;
+      promptTitle = loc.quiz.tapLetterFmt(target.letter, targetNative ? `${target.word} · ${targetNative}` : target.word);
       promptSpeak = `${target.letter} is for ${target.word}`;
       correctKey = target.letter;
       heroVisual = (
@@ -620,22 +645,27 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
       choices = pool.map((p) => ({
         key: p.letter,
         label: `${p.letter} · ${p.word}`,
+        nativeSub: lessons?.abc[p.letter]?.word,
+        speakLabel: `${p.letter}. ${p.word}`,
         visual: <KidsAbcPictureSvg letter={p.letter} size={56} />,
       }));
     } else if (gameId === 'spell_word') {
       const puzzle = KIDS_SPELL_PUZZLES[round % KIDS_SPELL_PUZZLES.length];
-      promptTitle = `Spell the word: ${puzzle.prefix}_${puzzle.suffix}`;
+      promptTitle = loc.quiz.spellWordFmt(`${puzzle.prefix}_${puzzle.suffix}`);
       promptSpeak = `Spell ${puzzle.word}`;
       correctKey = puzzle.missing;
+      const hintWord = lessons?.scrambleWords[puzzle.word];
       heroVisual = (
         <View style={styles.oppHeroWrap}>
           <KidsAbcPictureSvg letter={puzzle.abcLetter} size={64} />
           <Text style={styles.oppHeroWord}>{`${puzzle.prefix} _ ${puzzle.suffix}`}</Text>
+          {hintWord ? <Text style={styles.nativeHintSub}>{hintWord}</Text> : null}
         </View>
       );
       choices = puzzle.options.map((ltr) => ({
         key: ltr,
-        label: `Letter ${ltr}`,
+        label: loc.quiz.letterOptionFmt(ltr),
+        speakLabel: `Letter ${ltr}`,
         visual: <Text style={[styles.choiceBigNum, { color: '#9333EA' }]}>{ltr}</Text>,
       }));
     } else if (gameId === 'count_stars') {
@@ -648,13 +678,15 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
         targetNum + 2,
         targetNum + 4,
       ].sort((a, b) => a - b);
-      promptTitle = 'How many bright dots do you see?';
+      promptTitle = loc.quiz.howManyDots;
       promptSpeak = `Count the dots. Pick ${numEntry.word}.`;
       correctKey = String(targetNum);
       heroVisual = <KidsCountingVisualSvg count={targetNum} color={numEntry.color} width={220} height={86} />;
       choices = poolNums.map((n) => ({
         key: String(n),
         label: `${n} (${KIDS_NUMBERS[n - 1].word})`,
+        nativeSub: lessons?.numbers[n]?.word,
+        speakLabel: `${n} ${KIDS_NUMBERS[n - 1].word}`,
         visual: (
           <Text style={[styles.choiceBigNum, { color: KIDS_NUMBERS[n - 1].color }]}>
             {n}
@@ -669,12 +701,14 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
         KIDS_COLORS_SHAPES[(round * 3 + 11) % KIDS_COLORS_SHAPES.length],
         KIDS_COLORS_SHAPES[(round * 3 + 16) % KIDS_COLORS_SHAPES.length],
       ].sort((a, b) => a.name.localeCompare(b.name));
-      promptTitle = `Find the ${target.name}!`;
+      const targetNative = lessons?.colorsShapes[target.id]?.name;
+      promptTitle = loc.quiz.findColorShapeFmt(targetNative ? `${target.name} (${targetNative})` : target.name);
       promptSpeak = `Tap the ${target.name}`;
       correctKey = target.id;
       choices = pool.map((p) => ({
         key: p.id,
         label: p.name,
+        nativeSub: lessons?.colorsShapes[p.id]?.name,
         visual: <KidsColorShapeSvg entryId={p.id} hex={p.hex} size={56} />,
       }));
     } else if (gameId === 'animal_sound') {
@@ -685,12 +719,13 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
         KIDS_ANIMALS[(round * 2 + 9) % KIDS_ANIMALS.length],
         KIDS_ANIMALS[(round * 2 + 13) % KIDS_ANIMALS.length],
       ].sort((a, b) => a.name.localeCompare(b.name));
-      promptTitle = `Who says "${target.sound}"?`;
+      promptTitle = loc.quiz.whoSaysFmt(target.sound);
       promptSpeak = `Who says ${target.sound}?`;
       correctKey = target.id;
       choices = pool.map((p) => ({
         key: p.id,
         label: p.name,
+        nativeSub: lessons?.animals[p.id]?.name,
         visual: <KidsAnimalSvg animalId={p.id} size={58} />,
       }));
     } else if (gameId === 'vehicle_ride') {
@@ -701,22 +736,27 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
         KIDS_VEHICLES[(round + 5) % KIDS_VEHICLES.length],
         KIDS_VEHICLES[(round + 7) % KIDS_VEHICLES.length],
       ].sort((a, b) => a.name.localeCompare(b.name));
-      promptTitle = `Which ride goes "${target.tag}"?`;
+      const tagLoc = lessons?.vehicles[target.id]?.tag;
+      promptTitle = loc.quiz.whichRideFmt(tagLoc ? `${target.tag} / ${tagLoc}` : target.tag);
       promptSpeak = `Which ride says ${target.tag}?`;
       correctKey = target.id;
       choices = pool.map((p) => ({
         key: p.id,
         label: p.name,
+        nativeSub: lessons?.vehicles[p.id]?.name,
         visual: <KidsThemedVisualSvg kind="vehicle" itemId={p.id} size={58} />,
       }));
     } else if (gameId === 'weather_pick') {
-      const scenario = KIDS_WEATHER_SCENARIOS[round % KIDS_WEATHER_SCENARIOS.length];
-      promptTitle = scenario.prompt;
+      const scenarioIdx = round % KIDS_WEATHER_SCENARIOS.length;
+      const scenario = KIDS_WEATHER_SCENARIOS[scenarioIdx];
+      const scLoc = lessons?.weatherScenarios[scenarioIdx];
+      promptTitle = scLoc ? scLoc.prompt : scenario.prompt;
       promptSpeak = scenario.prompt;
       correctKey = scenario.correctId;
       choices = scenario.choices.map((c) => ({
         key: c.id,
         label: c.label,
+        nativeSub: scLoc?.choices[c.id],
         visual: <KidsThemedVisualSvg kind={c.kind} itemId={c.id} size={56} />,
       }));
     } else {
@@ -724,20 +764,22 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
       const wrong1 = KIDS_OPPOSITES[(round + 3) % KIDS_OPPOSITES.length];
       const wrong2 = KIDS_OPPOSITES[(round + 6) % KIDS_OPPOSITES.length];
       const wrong3 = KIDS_OPPOSITES[(round + 9) % KIDS_OPPOSITES.length];
-      promptTitle = `Opposite of "${target.leftWord}" is...`;
+      const leftLoc = lessons?.opposites[target.id]?.leftWord;
+      promptTitle = loc.quiz.oppositeOfFmt(leftLoc ? `${target.leftWord} (${leftLoc})` : target.leftWord);
       promptSpeak = `What is the opposite of ${target.leftWord}?`;
       correctKey = target.id;
       heroVisual = (
         <View style={styles.oppHeroWrap}>
           <KidsOppositeVisualSvg oppositeId={target.id} side="left" size={64} />
           <Text style={styles.oppHeroWord}>{target.leftWord}</Text>
+          {leftLoc ? <Text style={styles.nativeHintSub}>{leftLoc}</Text> : null}
         </View>
       );
       choices = [
-        { key: target.id, label: target.rightWord, visual: <KidsOppositeVisualSvg oppositeId={target.id} side="right" size={52} /> },
-        { key: wrong1.id, label: wrong1.rightWord, visual: <KidsOppositeVisualSvg oppositeId={wrong1.id} side="right" size={52} /> },
-        { key: wrong2.id, label: wrong2.rightWord, visual: <KidsOppositeVisualSvg oppositeId={wrong2.id} side="right" size={52} /> },
-        { key: wrong3.id, label: wrong3.rightWord, visual: <KidsOppositeVisualSvg oppositeId={wrong3.id} side="right" size={52} /> },
+        { key: target.id, label: target.rightWord, nativeSub: lessons?.opposites[target.id]?.rightWord, visual: <KidsOppositeVisualSvg oppositeId={target.id} side="right" size={52} /> },
+        { key: wrong1.id, label: wrong1.rightWord, nativeSub: lessons?.opposites[wrong1.id]?.rightWord, visual: <KidsOppositeVisualSvg oppositeId={wrong1.id} side="right" size={52} /> },
+        { key: wrong2.id, label: wrong2.rightWord, nativeSub: lessons?.opposites[wrong2.id]?.rightWord, visual: <KidsOppositeVisualSvg oppositeId={wrong2.id} side="right" size={52} /> },
+        { key: wrong3.id, label: wrong3.rightWord, nativeSub: lessons?.opposites[wrong3.id]?.rightWord, visual: <KidsOppositeVisualSvg oppositeId={wrong3.id} side="right" size={52} /> },
       ].sort((a, b) => a.label.localeCompare(b.label));
     }
 
@@ -745,9 +787,9 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
       <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
         <View style={[ui.card, styles.gameCard]}>
           <View style={styles.rowBetween}>
-            <Text style={ui.kicker}>ROUND {round + 1} OF {TOTAL_ROUNDS}</Text>
+            <Text style={ui.kicker}>{loc.quiz.roundWord} {round + 1} {loc.quiz.ofWord} {TOTAL_ROUNDS}</Text>
             <View style={ui.badge}>
-              <Text style={ui.badgeText}>Stars: {gameScore}</Text>
+              <Text style={ui.badgeText}>{loc.quiz.starsPrefix} {gameScore}</Text>
             </View>
           </View>
 
@@ -762,7 +804,7 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
             style={styles.hearPill}
           >
             <IconVolume size={15} color={COLORS.town} />
-            <Text style={styles.hearPillTxt}>Hear Question</Text>
+            <Text style={styles.hearPillTxt}>{loc.quiz.hearQuestion}</Text>
           </Pressable>
 
           <View style={styles.grid2x2}>
@@ -782,11 +824,14 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
               return (
                 <Pressable
                   key={c.key}
-                  onPress={() => handlePick(c.key, correctKey, c.label)}
+                  onPress={() => handlePick(c.key, correctKey, c.speakLabel ?? c.label)}
                   style={[styles.gameChoiceTile, { backgroundColor: bg, borderColor: bd }]}
                 >
                   {c.visual}
                   <Text style={styles.gameChoiceTxt}>{c.label}</Text>
+                  {c.nativeSub ? (
+                    <Text style={styles.nativeHintSub}>{c.nativeSub}</Text>
+                  ) : null}
                 </Pressable>
               );
             })}
@@ -795,7 +840,7 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
           {pickedKey !== null ? (
             <Pressable style={[ui.btnPrimary, { width: '100%' }]} onPress={nextRound}>
               <Text style={ui.btnPrimaryText}>
-                {round + 1 >= TOTAL_ROUNDS ? 'See Reward' : 'Next'}
+                {round + 1 >= TOTAL_ROUNDS ? loc.quiz.seeReward : loc.quiz.nextBtn}
               </Text>
             </Pressable>
           ) : null}
@@ -818,7 +863,9 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
       >
-        {step.id === 'abc' && (
+        {step.id === 'abc' && (() => {
+          const abcLoc = lessons?.abc[currentAbc.letter];
+          return (
           <View style={{ gap: 12 }}>
             <View style={[ui.card, { borderColor: currentAbc.color, backgroundColor: currentAbc.bg, gap: 10 }]}>
               <View style={styles.spotlightRow}>
@@ -828,32 +875,41 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
                   </Text>
                 </View>
                 <KidsAbcPictureSvg letter={currentAbc.letter} size={74} />
-                <View style={{ flex: 1, gap: 2 }}>
+                <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                   <View style={styles.rowBetween}>
                     <Text style={styles.abcWord}>{currentAbc.word}</Text>
                     {currentAbc.isVowel ? (
-                      <View style={ui.badge}><Text style={ui.badgeText}>VOWEL</Text></View>
+                      <View style={ui.badge}><Text style={ui.badgeText}>{loc.lessonUi.vowelTag}</Text></View>
                     ) : null}
                   </View>
-                  <Text style={styles.subText}>{currentAbc.soundCue}</Text>
+                  {abcLoc ? (
+                    <Text style={[styles.nativeHintSub, { textAlign: 'left', color: currentAbc.color }]}>{abcLoc.word}</Text>
+                  ) : null}
+                  <Text style={styles.subText}>{abcLoc?.soundCue ?? currentAbc.soundCue}</Text>
                 </View>
               </View>
-              <Text style={styles.sentenceBox}>{currentAbc.sentence}</Text>
+              <View style={styles.sentenceBox}>
+                <Text style={styles.sentenceTxt}>{currentAbc.sentence}</Text>
+                {abcLoc ? (
+                  <Text style={[styles.nativeHintSub, { textAlign: 'left', marginTop: 3 }]}>{abcLoc.sentence}</Text>
+                ) : null}
+              </View>
               <Pressable
-                style={[ui.btnPrimary, { height: 40 }]}
+                style={[ui.btnPrimary, { minHeight: 42 }]}
                 onPress={() => {
                   tapHaptic('light');
                   speakText(`${currentAbc.letter}. ${currentAbc.soundCue}. ${currentAbc.sentence}`);
                 }}
               >
                 <IconVolume size={16} color="#FFFFFF" />
-                <Text style={ui.btnPrimaryText}>Hear Letter {currentAbc.letter}</Text>
+                <Text style={ui.btnPrimaryText}>{loc.lessonUi.hearLetterPrefix} {currentAbc.letter}</Text>
               </Pressable>
             </View>
 
             <View style={styles.abcGrid}>
               {KIDS_ABC.map((item, idx) => {
                 const active = idx === abcSelectedIdx;
+                const itemLoc = lessons?.abc[item.letter];
                 return (
                   <Pressable
                     key={item.letter}
@@ -870,20 +926,31 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
                     <KidsAbcPictureSvg letter={item.letter} size={42} />
                     <Text style={[styles.abcTileLetter, { color: item.color }]}>{item.letter}</Text>
                     <Text style={styles.abcTileWord} numberOfLines={1}>{item.word}</Text>
+                    {itemLoc ? (
+                      <Text style={styles.nativeTinySub} numberOfLines={1}>{itemLoc.word}</Text>
+                    ) : null}
                   </Pressable>
                 );
               })}
             </View>
           </View>
-        )}
+          );
+        })()}
 
         {step.id === 'phonics' && (
           <View style={{ gap: 11 }}>
             {KIDS_PHONICS.map((grp) => (
               <View key={grp.pattern} style={[ui.card, { borderColor: grp.color, gap: 9 }]}>
                 <View style={styles.rowBetween}>
-                  <View style={[styles.phonicsPill, { backgroundColor: grp.bg }]}>
-                    <Text style={[styles.phonicsPillTxt, { color: grp.color }]}>{grp.pattern}</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, minWidth: 0 }}>
+                    <View style={[styles.phonicsPill, { backgroundColor: grp.bg }]}>
+                      <Text style={[styles.phonicsPillTxt, { color: grp.color }]}>{grp.pattern}</Text>
+                    </View>
+                    {lessons?.phonicsGroups[grp.pattern] ? (
+                      <Text style={[styles.nativeHintSub, { textAlign: 'left', flexShrink: 1 }]}>
+                        {lessons.phonicsGroups[grp.pattern]}
+                      </Text>
+                    ) : null}
                   </View>
                   <Pressable
                     style={styles.hearPill}
@@ -893,7 +960,7 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
                     }}
                   >
                     <IconVolume size={14} color={grp.color} />
-                    <Text style={[styles.hearPillTxt, { color: grp.color }]}>Hear All</Text>
+                    <Text style={[styles.hearPillTxt, { color: grp.color }]}>{loc.lessonUi.hearAll}</Text>
                   </Pressable>
                 </View>
 
@@ -908,8 +975,13 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
                       }}
                     >
                       <KidsAbcPictureSvg letter={w.iconKey} size={40} />
-                      <View style={{ flex: 1 }}>
+                      <View style={{ flex: 1, minWidth: 0 }}>
                         <Text style={styles.phonicsWordTxt}>{w.word}</Text>
+                        {lessons?.phonicsWords[w.word] ? (
+                          <Text style={[styles.nativeHintSub, { textAlign: 'left' }]} numberOfLines={1}>
+                            {lessons.phonicsWords[w.word]}
+                          </Text>
+                        ) : null}
                         <Text style={styles.phonicsClueTxt}>{w.clue}</Text>
                       </View>
                     </Pressable>
@@ -922,205 +994,263 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
 
         {step.id === 'numbers' && (
           <View style={{ gap: 10 }}>
-            {KIDS_NUMBERS.map((num) => (
-              <Pressable
-                key={num.value}
-                style={[ui.card, styles.numCard]}
-                onPress={() => {
-                  tapHaptic('light');
-                  speakText(`${num.word}. ${num.objectLabel}`);
-                }}
-              >
-                <View style={[styles.numBigCircle, { backgroundColor: num.color }]}>
-                  <Text style={[styles.numBigDigit, num.value >= 100 && { fontSize: 16 }]}>
-                    {num.value}
-                  </Text>
-                </View>
-                <View style={{ flex: 1, gap: 4 }}>
-                  <View style={styles.rowBetween}>
-                    <Text style={styles.cardTitle}>{num.word}</Text>
-                    <IconVolume size={16} color={num.color} />
+            {KIDS_NUMBERS.map((num) => {
+              const nLoc = lessons?.numbers[num.value];
+              return (
+                <Pressable
+                  key={num.value}
+                  style={[ui.card, styles.numCard]}
+                  onPress={() => {
+                    tapHaptic('light');
+                    speakText(`${num.word}. ${num.objectLabel}`);
+                  }}
+                >
+                  <View style={[styles.numBigCircle, { backgroundColor: num.color }]}>
+                    <Text style={[styles.numBigDigit, num.value >= 100 && { fontSize: 16 }]}>
+                      {num.value}
+                    </Text>
                   </View>
-                  <KidsCountingVisualSvg count={num.value} color={num.color} width={180} height={54} />
-                </View>
-              </Pressable>
-            ))}
+                  <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+                    <View style={styles.rowBetween}>
+                      <View style={{ flex: 1, minWidth: 0 }}>
+                        <Text style={styles.cardTitle}>
+                          {num.word}{nLoc ? ` · ${nLoc.word}` : ''}
+                        </Text>
+                        {nLoc ? (
+                          <Text style={[styles.nativeHintSub, { textAlign: 'left' }]}>{nLoc.objectLabel}</Text>
+                        ) : null}
+                      </View>
+                      <IconVolume size={16} color={num.color} />
+                    </View>
+                    <KidsCountingVisualSvg count={num.value} color={num.color} width={180} height={54} />
+                  </View>
+                </Pressable>
+              );
+            })}
           </View>
         )}
 
         {step.id === 'colors_shapes' && (
           <View style={styles.grid2Col}>
-            {KIDS_COLORS_SHAPES.map((cs) => (
-              <Pressable
-                key={cs.id}
-                style={[styles.csTile, { borderColor: cs.hex, backgroundColor: cs.soft }]}
-                onPress={() => {
-                  tapHaptic('light');
-                  speakText(`${cs.name}. ${cs.sentence}`);
-                }}
-              >
-                <KidsColorShapeSvg entryId={cs.id} hex={cs.hex} size={58} />
-                <Text style={styles.cardTitle}>{cs.name}</Text>
-                <Text style={styles.csSub}>{cs.kind === 'color' ? 'Color' : 'Shape'}</Text>
-              </Pressable>
-            ))}
+            {KIDS_COLORS_SHAPES.map((cs) => {
+              const csLoc = lessons?.colorsShapes[cs.id];
+              return (
+                <Pressable
+                  key={cs.id}
+                  style={[styles.csTile, { borderColor: cs.hex, backgroundColor: cs.soft }]}
+                  onPress={() => {
+                    tapHaptic('light');
+                    speakText(`${cs.name}. ${cs.sentence}`);
+                  }}
+                >
+                  <KidsColorShapeSvg entryId={cs.id} hex={cs.hex} size={58} />
+                  <Text style={styles.cardTitle}>{cs.name}</Text>
+                  {csLoc ? (
+                    <Text style={[styles.nativeHintSub, { color: cs.hex }]}>{csLoc.name}</Text>
+                  ) : null}
+                  <Text style={styles.csSub}>{cs.kind === 'color' ? loc.lessonUi.colorKind : loc.lessonUi.shapeKind}</Text>
+                  {csLoc ? <Text style={styles.nativeTinySub}>{csLoc.sentence}</Text> : null}
+                </Pressable>
+              );
+            })}
           </View>
         )}
 
         {step.id === 'animals' && (
           <View style={{ gap: 10 }}>
-            {KIDS_ANIMALS.map((a) => (
-              <Pressable
-                key={a.id}
-                style={[ui.card, styles.animalCard, { backgroundColor: a.bg, borderColor: a.color }]}
-                onPress={() => {
-                  tapHaptic('light');
-                  speakText(`${a.name} says ${a.sound}. ${a.fact}`);
-                }}
-              >
-                <KidsAnimalSvg animalId={a.id} size={64} />
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={styles.cardTitle}>{a.name}</Text>
-                  <Text style={[styles.soundQuote, { color: a.color }]}>{a.sound}</Text>
-                  <Text style={styles.subText}>{a.fact}</Text>
-                </View>
-                <IconVolume size={18} color={a.color} />
-              </Pressable>
-            ))}
+            {KIDS_ANIMALS.map((a) => {
+              const aLoc = lessons?.animals[a.id];
+              return (
+                <Pressable
+                  key={a.id}
+                  style={[ui.card, styles.animalCard, { backgroundColor: a.bg, borderColor: a.color }]}
+                  onPress={() => {
+                    tapHaptic('light');
+                    speakText(`${a.name} says ${a.sound}. ${a.fact}`);
+                  }}
+                >
+                  <KidsAnimalSvg animalId={a.id} size={64} />
+                  <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                    <Text style={styles.cardTitle}>
+                      {a.name}{aLoc ? ` · ${aLoc.name}` : ''}
+                    </Text>
+                    <Text style={[styles.soundQuote, { color: a.color }]}>{a.sound}</Text>
+                    <Text style={styles.subText}>{a.fact}</Text>
+                    {aLoc ? (
+                      <Text style={[styles.nativeHintSub, { textAlign: 'left' }]}>{aLoc.fact}</Text>
+                    ) : null}
+                  </View>
+                  <IconVolume size={18} color={a.color} />
+                </Pressable>
+              );
+            })}
           </View>
         )}
 
         {step.id === 'food' && (
           <View style={styles.grid2Col}>
-            {KIDS_FOOD.map((f) => (
-              <Pressable
-                key={f.id}
-                style={[styles.csTile, { borderColor: f.color, backgroundColor: f.bg }]}
-                onPress={() => {
-                  tapHaptic('light');
-                  speakText(`${f.name}. ${f.sentence}`);
-                }}
-              >
-                <KidsFoodSvg foodId={f.id} size={58} />
-                <Text style={styles.cardTitle}>{f.name}</Text>
-                <Text style={styles.csSub}>{f.taste}</Text>
-              </Pressable>
-            ))}
+            {KIDS_FOOD.map((f) => {
+              const fLoc = lessons?.food[f.id];
+              return (
+                <Pressable
+                  key={f.id}
+                  style={[styles.csTile, { borderColor: f.color, backgroundColor: f.bg }]}
+                  onPress={() => {
+                    tapHaptic('light');
+                    speakText(`${f.name}. ${f.sentence}`);
+                  }}
+                >
+                  <KidsFoodSvg foodId={f.id} size={58} />
+                  <Text style={styles.cardTitle}>{f.name}</Text>
+                  {fLoc ? (
+                    <Text style={[styles.nativeHintSub, { color: f.color }]}>{fLoc.name}</Text>
+                  ) : null}
+                  <Text style={styles.csSub}>{fLoc ? fLoc.taste : f.taste}</Text>
+                </Pressable>
+              );
+            })}
           </View>
         )}
 
         {step.id === 'opposites' && (
           <View style={{ gap: 10 }}>
-            {KIDS_OPPOSITES.map((op) => (
-              <Pressable
-                key={op.id}
-                style={[ui.card, { borderColor: op.color, gap: 8 }]}
-                onPress={() => {
-                  tapHaptic('light');
-                  speakText(`${op.leftWord} and ${op.rightWord}. ${op.leftHint}, ${op.rightHint}`);
-                }}
-              >
-                <View style={styles.oppRow}>
-                  <View style={styles.oppCol}>
-                    <KidsOppositeVisualSvg oppositeId={op.id} side="left" size={56} />
-                    <Text style={[styles.oppWord, { color: op.color }]}>{op.leftWord}</Text>
-                    <Text style={styles.csSub}>{op.leftHint}</Text>
+            {KIDS_OPPOSITES.map((op) => {
+              const opLoc = lessons?.opposites[op.id];
+              return (
+                <Pressable
+                  key={op.id}
+                  style={[ui.card, { borderColor: op.color, gap: 8 }]}
+                  onPress={() => {
+                    tapHaptic('light');
+                    speakText(`${op.leftWord} and ${op.rightWord}. ${op.leftHint}, ${op.rightHint}`);
+                  }}
+                >
+                  <View style={styles.oppRow}>
+                    <View style={styles.oppCol}>
+                      <KidsOppositeVisualSvg oppositeId={op.id} side="left" size={56} />
+                      <Text style={[styles.oppWord, { color: op.color }]}>{op.leftWord}</Text>
+                      {opLoc ? <Text style={styles.nativeHintSub}>{opLoc.leftWord}</Text> : null}
+                      <Text style={styles.csSub}>{opLoc ? opLoc.leftHint : op.leftHint}</Text>
+                    </View>
+                    <Text style={styles.vsText}>VS</Text>
+                    <View style={styles.oppCol}>
+                      <KidsOppositeVisualSvg oppositeId={op.id} side="right" size={56} />
+                      <Text style={[styles.oppWord, { color: op.color }]}>{op.rightWord}</Text>
+                      {opLoc ? <Text style={styles.nativeHintSub}>{opLoc.rightWord}</Text> : null}
+                      <Text style={styles.csSub}>{opLoc ? opLoc.rightHint : op.rightHint}</Text>
+                    </View>
                   </View>
-                  <Text style={styles.vsText}>VS</Text>
-                  <View style={styles.oppCol}>
-                    <KidsOppositeVisualSvg oppositeId={op.id} side="right" size={56} />
-                    <Text style={[styles.oppWord, { color: op.color }]}>{op.rightWord}</Text>
-                    <Text style={styles.csSub}>{op.rightHint}</Text>
-                  </View>
-                </View>
-              </Pressable>
-            ))}
+                </Pressable>
+              );
+            })}
           </View>
         )}
 
         {step.id === 'body_clothes' && (
           <View style={styles.grid2Col}>
-            {KIDS_BODY_CLOTHES.map((item) => (
-              <Pressable
-                key={item.id}
-                style={[styles.csTile, { borderColor: item.color, backgroundColor: item.bg }]}
-                onPress={() => {
-                  tapHaptic('light');
-                  speakText(`${item.name}. ${item.sentence}`);
-                }}
-              >
-                <KidsThemedVisualSvg kind="body" itemId={item.id} size={58} />
-                <Text style={styles.cardTitle}>{item.name}</Text>
-                <Text style={styles.csSub}>{item.tag}</Text>
-              </Pressable>
-            ))}
+            {KIDS_BODY_CLOTHES.map((item) => {
+              const bLoc = lessons?.bodyClothes[item.id];
+              return (
+                <Pressable
+                  key={item.id}
+                  style={[styles.csTile, { borderColor: item.color, backgroundColor: item.bg }]}
+                  onPress={() => {
+                    tapHaptic('light');
+                    speakText(`${item.name}. ${item.sentence}`);
+                  }}
+                >
+                  <KidsThemedVisualSvg kind="body" itemId={item.id} size={58} />
+                  <Text style={styles.cardTitle}>{item.name}</Text>
+                  {bLoc ? <Text style={[styles.nativeHintSub, { color: item.color }]}>{bLoc.name}</Text> : null}
+                  <Text style={styles.csSub}>{bLoc ? bLoc.tag : item.tag}</Text>
+                </Pressable>
+              );
+            })}
           </View>
         )}
 
         {step.id === 'weather_nature' && (
           <View style={styles.grid2Col}>
-            {KIDS_WEATHER_NATURE.map((item) => (
-              <Pressable
-                key={item.id}
-                style={[styles.csTile, { borderColor: item.color, backgroundColor: item.bg }]}
-                onPress={() => {
-                  tapHaptic('light');
-                  speakText(`${item.name}. ${item.sentence}`);
-                }}
-              >
-                <KidsThemedVisualSvg kind="weather" itemId={item.id} size={58} />
-                <Text style={styles.cardTitle}>{item.name}</Text>
-                <Text style={styles.csSub}>{item.tag}</Text>
-              </Pressable>
-            ))}
+            {KIDS_WEATHER_NATURE.map((item) => {
+              const wLoc = lessons?.weatherNature[item.id];
+              return (
+                <Pressable
+                  key={item.id}
+                  style={[styles.csTile, { borderColor: item.color, backgroundColor: item.bg }]}
+                  onPress={() => {
+                    tapHaptic('light');
+                    speakText(`${item.name}. ${item.sentence}`);
+                  }}
+                >
+                  <KidsThemedVisualSvg kind="weather" itemId={item.id} size={58} />
+                  <Text style={styles.cardTitle}>{item.name}</Text>
+                  {wLoc ? <Text style={[styles.nativeHintSub, { color: item.color }]}>{wLoc.name}</Text> : null}
+                  <Text style={styles.csSub}>{wLoc ? wLoc.tag : item.tag}</Text>
+                </Pressable>
+              );
+            })}
           </View>
         )}
 
         {step.id === 'vehicles' && (
           <View style={{ gap: 10 }}>
-            {KIDS_VEHICLES.map((v) => (
-              <Pressable
-                key={v.id}
-                style={[ui.card, styles.animalCard, { backgroundColor: v.bg, borderColor: v.color }]}
-                onPress={() => {
-                  tapHaptic('light');
-                  speakText(`${v.name} says ${v.tag}. ${v.sentence}`);
-                }}
-              >
-                <KidsThemedVisualSvg kind="vehicle" itemId={v.id} size={64} />
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={styles.cardTitle}>{v.name}</Text>
-                  <Text style={[styles.soundQuote, { color: v.color }]}>{v.tag}</Text>
-                  <Text style={styles.subText}>{v.sentence}</Text>
-                </View>
-                <IconVolume size={18} color={v.color} />
-              </Pressable>
-            ))}
+            {KIDS_VEHICLES.map((v) => {
+              const vLoc = lessons?.vehicles[v.id];
+              return (
+                <Pressable
+                  key={v.id}
+                  style={[ui.card, styles.animalCard, { backgroundColor: v.bg, borderColor: v.color }]}
+                  onPress={() => {
+                    tapHaptic('light');
+                    speakText(`${v.name} says ${v.tag}. ${v.sentence}`);
+                  }}
+                >
+                  <KidsThemedVisualSvg kind="vehicle" itemId={v.id} size={64} />
+                  <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                    <Text style={styles.cardTitle}>
+                      {v.name}{vLoc ? ` · ${vLoc.name}` : ''}
+                    </Text>
+                    <Text style={[styles.soundQuote, { color: v.color }]}>
+                      {v.tag}{vLoc ? ` · ${vLoc.tag}` : ''}
+                    </Text>
+                    <Text style={styles.subText}>{v.sentence}</Text>
+                    {vLoc ? <Text style={[styles.nativeHintSub, { textAlign: 'left' }]}>{vLoc.sentence}</Text> : null}
+                  </View>
+                  <IconVolume size={18} color={v.color} />
+                </Pressable>
+              );
+            })}
           </View>
         )}
 
         {step.id === 'sight_words' && (
           <View style={{ gap: 10 }}>
-            {KIDS_SIGHT_WORDS.map((sw) => (
-              <Pressable
-                key={sw.word}
-                style={[ui.card, styles.animalCard, { backgroundColor: sw.bg, borderColor: sw.color }]}
-                onPress={() => {
-                  tapHaptic('light');
-                  speakText(`${sw.word}. ${sw.sentence}`);
-                }}
-              >
-                <KidsThemedVisualSvg kind="body" itemId={sw.iconId} size={56} />
-                <View style={{ flex: 1, gap: 2 }}>
-                  <View style={styles.rowBetween}>
-                    <Text style={[styles.abcWord, { color: sw.color }]}>{sw.word}</Text>
-                    <Text style={styles.csSub}>{sw.category}</Text>
+            {KIDS_SIGHT_WORDS.map((sw) => {
+              const swLoc = lessons?.sightWords[sw.word];
+              return (
+                <Pressable
+                  key={sw.word}
+                  style={[ui.card, styles.animalCard, { backgroundColor: sw.bg, borderColor: sw.color }]}
+                  onPress={() => {
+                    tapHaptic('light');
+                    speakText(`${sw.word}. ${sw.sentence}`);
+                  }}
+                >
+                  <KidsThemedVisualSvg kind="body" itemId={sw.iconId} size={56} />
+                  <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                    <View style={styles.rowBetween}>
+                      <Text style={[styles.abcWord, { color: sw.color }]}>
+                        {sw.word}{swLoc ? ` · ${swLoc.word}` : ''}
+                      </Text>
+                      <Text style={styles.csSub}>{swLoc ? swLoc.category : sw.category}</Text>
+                    </View>
+                    <Text style={styles.subText}>{sw.sentence}</Text>
+                    {swLoc ? <Text style={[styles.nativeHintSub, { textAlign: 'left' }]}>{swLoc.sentence}</Text> : null}
                   </View>
-                  <Text style={styles.subText}>{sw.sentence}</Text>
-                </View>
-                <IconVolume size={18} color={sw.color} />
-              </Pressable>
-            ))}
+                  <IconVolume size={18} color={sw.color} />
+                </Pressable>
+              );
+            })}
           </View>
         )}
 
@@ -1128,11 +1258,15 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
           <View style={{ gap: 14 }}>
             {KIDS_STORIES.map((st) => {
               const picked = storyAnswers[st.id];
+              const stLoc = lessons?.stories[st.id];
               return (
                 <View key={st.id} style={[ui.card, { borderColor: st.themeColor, gap: 10 }]}>
                   <KidsStoryBannerSvg storyId={st.id} />
                   <View style={styles.rowBetween}>
-                    <Text style={styles.storyTitle}>{st.title}</Text>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text style={styles.storyTitle}>{st.title}</Text>
+                      {stLoc ? <Text style={[styles.nativeHintSub, { textAlign: 'left', color: st.themeColor }]}>{stLoc.title}</Text> : null}
+                    </View>
                     <Pressable
                       style={[styles.hearPill, { backgroundColor: st.themeSoft, borderColor: st.themeColor }]}
                       onPress={() => {
@@ -1141,20 +1275,28 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
                       }}
                     >
                       <IconVolume size={14} color={st.themeColor} />
-                      <Text style={[styles.hearPillTxt, { color: st.themeColor }]}>Read Aloud</Text>
+                      <Text style={[styles.hearPillTxt, { color: st.themeColor }]}>{loc.lessonUi.readAloud}</Text>
                     </Pressable>
                   </View>
                   <View style={styles.storyLinesBox}>
                     {st.lines.map((line, i) => (
-                      <Text key={i} style={styles.storyLineText}>{line}</Text>
+                      <View key={i} style={{ gap: 2 }}>
+                        <Text style={styles.storyLineText}>{line}</Text>
+                        {stLoc?.lines[i] ? (
+                          <Text style={[styles.nativeHintSub, { textAlign: 'left' }]}>{stLoc.lines[i]}</Text>
+                        ) : null}
+                      </View>
                     ))}
                   </View>
-                  <Text style={styles.storyQuestion}>{st.question}</Text>
+                  <Text style={styles.storyQuestion}>
+                    {st.question}{stLoc ? `\n${stLoc.question}` : ''}
+                  </Text>
                   <View style={styles.rowThree}>
-                    {st.options.map((opt) => {
+                    {st.options.map((opt, optIdx) => {
                       const active = picked === opt;
                       const ok = active && opt === st.answer;
                       const bad = active && opt !== st.answer;
+                      const optLoc = stLoc?.options[optIdx];
                       return (
                         <Pressable
                           key={opt}
@@ -1170,6 +1312,7 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
                           ]}
                         >
                           <Text style={styles.storyChoiceTxt}>{opt}</Text>
+                          {optLoc ? <Text style={styles.nativeTinySub}>{optLoc}</Text> : null}
                         </Pressable>
                       );
                     })}
@@ -1182,88 +1325,108 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
 
         {step.id === 'emotions' && (
           <View style={styles.grid2Col}>
-            {KIDS_EMOTIONS.map((item) => (
-              <Pressable
-                key={item.id}
-                style={[styles.csTile, { borderColor: item.color, backgroundColor: item.bg }]}
-                onPress={() => {
-                  tapHaptic('light');
-                  speakText(`${item.name}. ${item.sentence}`);
-                }}
-              >
-                <KidsThemedVisualSvg kind="feeling" itemId={item.id} size={58} />
-                <Text style={styles.cardTitle}>{item.name}</Text>
-                <Text style={styles.csSub}>{item.tag}</Text>
-              </Pressable>
-            ))}
+            {KIDS_EMOTIONS.map((item) => {
+              const eLoc = lessons?.emotions[item.id];
+              return (
+                <Pressable
+                  key={item.id}
+                  style={[styles.csTile, { borderColor: item.color, backgroundColor: item.bg }]}
+                  onPress={() => {
+                    tapHaptic('light');
+                    speakText(`${item.name}. ${item.sentence}`);
+                  }}
+                >
+                  <KidsThemedVisualSvg kind="feeling" itemId={item.id} size={58} />
+                  <Text style={styles.cardTitle}>{item.name}</Text>
+                  {eLoc ? <Text style={[styles.nativeHintSub, { color: item.color }]}>{eLoc.name}</Text> : null}
+                  <Text style={styles.csSub}>{eLoc ? eLoc.tag : item.tag}</Text>
+                </Pressable>
+              );
+            })}
           </View>
         )}
 
         {step.id === 'days_seasons' && (
           <View style={{ gap: 10 }}>
-            {KIDS_DAYS_SEASONS.map((item) => (
-              <Pressable
-                key={item.id}
-                style={[ui.card, styles.animalCard, { backgroundColor: item.bg, borderColor: item.color }]}
-                onPress={() => {
-                  tapHaptic('light');
-                  speakText(`${item.name}. ${item.sentence}`);
-                }}
-              >
-                <KidsThemedVisualSvg kind="season" itemId={item.id} size={58} />
-                <View style={{ flex: 1, gap: 2 }}>
-                  <View style={styles.rowBetween}>
-                    <Text style={styles.cardTitle}>{item.name}</Text>
-                    <Text style={[styles.soundQuote, { color: item.color }]}>{item.tag}</Text>
+            {KIDS_DAYS_SEASONS.map((item) => {
+              const dLoc = lessons?.daysSeasons[item.id];
+              return (
+                <Pressable
+                  key={item.id}
+                  style={[ui.card, styles.animalCard, { backgroundColor: item.bg, borderColor: item.color }]}
+                  onPress={() => {
+                    tapHaptic('light');
+                    speakText(`${item.name}. ${item.sentence}`);
+                  }}
+                >
+                  <KidsThemedVisualSvg kind="season" itemId={item.id} size={58} />
+                  <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                    <View style={styles.rowBetween}>
+                      <Text style={styles.cardTitle}>
+                        {item.name}{dLoc ? ` · ${dLoc.name}` : ''}
+                      </Text>
+                      <Text style={[styles.soundQuote, { color: item.color }]}>
+                        {dLoc ? dLoc.tag : item.tag}
+                      </Text>
+                    </View>
+                    <Text style={styles.subText}>{item.sentence}</Text>
+                    {dLoc ? <Text style={[styles.nativeHintSub, { textAlign: 'left' }]}>{dLoc.sentence}</Text> : null}
                   </View>
-                  <Text style={styles.subText}>{item.sentence}</Text>
-                </View>
-                <IconVolume size={18} color={item.color} />
-              </Pressable>
-            ))}
+                  <IconVolume size={18} color={item.color} />
+                </Pressable>
+              );
+            })}
           </View>
         )}
 
         {step.id === 'jobs_helpers' && (
           <View style={{ gap: 10 }}>
-            {KIDS_HELPERS.map((item) => (
-              <Pressable
-                key={item.id}
-                style={[ui.card, styles.animalCard, { backgroundColor: item.bg, borderColor: item.color }]}
-                onPress={() => {
-                  tapHaptic('light');
-                  speakText(`${item.name}. ${item.sentence}`);
-                }}
-              >
-                <KidsThemedVisualSvg kind="helper" itemId={item.id} size={62} />
-                <View style={{ flex: 1, gap: 2 }}>
-                  <View style={styles.rowBetween}>
-                    <Text style={styles.cardTitle}>{item.name}</Text>
-                    <Text style={[styles.soundQuote, { color: item.color }]}>{item.tag}</Text>
+            {KIDS_HELPERS.map((item) => {
+              const hLoc = lessons?.helpers[item.id];
+              return (
+                <Pressable
+                  key={item.id}
+                  style={[ui.card, styles.animalCard, { backgroundColor: item.bg, borderColor: item.color }]}
+                  onPress={() => {
+                    tapHaptic('light');
+                    speakText(`${item.name}. ${item.sentence}`);
+                  }}
+                >
+                  <KidsThemedVisualSvg kind="helper" itemId={item.id} size={62} />
+                  <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                    <View style={styles.rowBetween}>
+                      <Text style={styles.cardTitle}>
+                        {item.name}{hLoc ? ` · ${hLoc.name}` : ''}
+                      </Text>
+                      <Text style={[styles.soundQuote, { color: item.color }]}>
+                        {hLoc ? hLoc.tag : item.tag}
+                      </Text>
+                    </View>
+                    <Text style={styles.subText}>{item.sentence}</Text>
+                    {hLoc ? <Text style={[styles.nativeHintSub, { textAlign: 'left' }]}>{hLoc.sentence}</Text> : null}
                   </View>
-                  <Text style={styles.subText}>{item.sentence}</Text>
-                </View>
-                <IconVolume size={18} color={item.color} />
-              </Pressable>
-            ))}
+                  <IconVolume size={18} color={item.color} />
+                </Pressable>
+              );
+            })}
           </View>
         )}
 
         <View style={styles.lessonFooter}>
           <Pressable
-            style={[ui.btnSecondary, { flex: 1 }]}
+            style={[ui.btnSecondary, { flex: 1, minHeight: 46, paddingHorizontal: 8 }]}
             onPress={() => openGame(step.gameId)}
           >
             <IconPlay size={13} color={COLORS.ink} />
-            <Text style={ui.btnSecondaryText}>Play Step Game</Text>
+            <Text style={[ui.btnSecondaryText, { flexShrink: 1, textAlign: 'center' }]}>{loc.lessonUi.playStepGame}</Text>
           </Pressable>
           <Pressable
-            style={[ui.btnPrimary, { flex: 1 }]}
+            style={[ui.btnPrimary, { flex: 1, minHeight: 46, paddingHorizontal: 8 }]}
             onPress={() => completeAndAdvance(step.id)}
           >
             <IconCheck size={15} color="#FFFFFF" />
-            <Text style={ui.btnPrimaryText}>
-              {isStepDone ? 'Next Step' : 'Finish & Next'}
+            <Text style={[ui.btnPrimaryText, { flexShrink: 1, textAlign: 'center' }]}>
+              {isStepDone ? loc.lessonUi.nextStep : loc.lessonUi.finishNext}
             </Text>
           </Pressable>
         </View>
@@ -1272,11 +1435,12 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
   }
 
   // ============================================================
-  // MAIN KIDS TAB: 12-STEP LEARNING PATH + 8 VISUAL GAMES
+  // MAIN KIDS TAB: 15-STEP LEARNING PATH + 19 VISUAL GAMES
   // ============================================================
   const completedStepsCount = KIDS_STEPS.filter((s) => doneSet.has(`K-${s.id}`)).length;
   const nextStep = KIDS_STEPS.find((s) => !doneSet.has(`K-${s.id}`)) ?? KIDS_STEPS[0];
   const progressPct = Math.round((completedStepsCount / KIDS_STEPS.length) * 100);
+  const nextStepLoc = loc.steps[nextStep.id];
 
   return (
     <FlatList
@@ -1294,17 +1458,17 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
           <View style={[ui.card, { borderColor: nextStep.color, backgroundColor: nextStep.soft, gap: 10 }]}>
             <View style={styles.rowBetween}>
               <Text style={[ui.kicker, { color: nextStep.color }]}>
-                KIDS STEP {nextStep.num} OF {KIDS_STEPS.length}
+                {loc.hub.stepWord} {nextStep.num} {loc.hub.ofWord} {KIDS_STEPS.length}
               </Text>
               <Text style={[styles.countLabel, { color: nextStep.color }]}>
-                {completedStepsCount} / {KIDS_STEPS.length} stars
+                {completedStepsCount} / {KIDS_STEPS.length} {loc.hub.starsWord}
               </Text>
             </View>
             <View style={styles.spotlightRow}>
               <KidsStepBannerSvg lessonId={nextStep.id} size={56} />
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text style={styles.heroTitle}>{nextStep.title}</Text>
-                <Text style={styles.subText}>{nextStep.shortDesc}</Text>
+              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                <Text style={styles.heroTitle}>{nextStepLoc.title}</Text>
+                <Text style={styles.subText}>{nextStepLoc.shortDesc}</Text>
               </View>
             </View>
             <View style={styles.track}>
@@ -1320,12 +1484,12 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
             </View>
             <Pressable style={ui.btnPrimary} onPress={() => openLesson(nextStep.id)}>
               <IconPlay size={13} color="#FFFFFF" />
-              <Text style={ui.btnPrimaryText}>Start {nextStep.title}</Text>
+              <Text style={ui.btnPrimaryText}>{loc.hub.startPrefix} {nextStepLoc.title}</Text>
             </Pressable>
           </View>
 
           <View style={{ gap: 8 }}>
-            <Text style={styles.sectionLabel}>PLAY & LEARN GAMES ({KIDS_GAMES.length})</Text>
+            <Text style={styles.sectionLabel}>{loc.hub.playGamesPrefix} ({KIDS_GAMES.length})</Text>
             <FlatList
               horizontal
               data={KIDS_GAMES}
@@ -1337,6 +1501,7 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
               windowSize={5}
               renderItem={({ item: g }) => {
                 const toyKind = TOY_BANNER_KIND[g.id];
+                const gLoc = loc.games[g.id];
                 return (
                   <Pressable
                     onPress={() => openGame(g.id)}
@@ -1349,21 +1514,22 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
                     ) : (
                       <KidsTrophyStarSvg size={38} />
                     )}
-                    <Text style={styles.gameHubTitle}>{g.title}</Text>
-                    <Text style={styles.gameHubSub} numberOfLines={2}>{g.shortDesc}</Text>
+                    <Text style={styles.gameHubTitle}>{gLoc.title}</Text>
+                    <Text style={styles.gameHubSub} numberOfLines={3}>{gLoc.shortDesc}</Text>
                   </Pressable>
                 );
               }}
             />
           </View>
 
-          <Text style={styles.sectionLabel}>15-STEP KIDS LEARNING PATH</Text>
+          <Text style={styles.sectionLabel}>{loc.hub.pathTitle}</Text>
         </View>
       }
       renderItem={({ item: step, index: idx }) => {
         const isDone = doneSet.has(`K-${step.id}`);
         const isNext = step.id === nextStep.id && !isDone;
         const isLast = idx === KIDS_STEPS.length - 1;
+        const stepLoc = loc.steps[step.id];
         return (
           <View style={styles.railRowWrap}>
             <View style={styles.railCol}>
@@ -1393,9 +1559,9 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
               ]}
             >
               <KidsStepBannerSvg lessonId={step.id} size={46} />
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text style={styles.cardTitle}>{step.title}</Text>
-                <Text style={styles.subText} numberOfLines={1}>{step.shortDesc}</Text>
+              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                <Text style={styles.cardTitle}>{stepLoc.title}</Text>
+                <Text style={styles.subText} numberOfLines={2}>{stepLoc.shortDesc}</Text>
               </View>
               <IconChevronRight size={17} color={COLORS.inkMuted} />
             </Pressable>
@@ -1419,7 +1585,7 @@ const styles = StyleSheet.create({
   trackFill: { height: '100%', borderRadius: RADIUS.pill },
   sectionLabel: { fontSize: 11.5, fontWeight: '800', letterSpacing: 0.7, color: COLORS.inkTertiary },
   gameHubCard: {
-    width: 144,
+    width: 158,
     borderRadius: RADIUS.lg,
     borderWidth: 1.5,
     padding: 12,
@@ -1427,7 +1593,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   gameHubTitle: { fontSize: 14.5, fontWeight: '800', color: COLORS.ink },
-  gameHubSub: { fontSize: 11.5, color: COLORS.inkSecondary, lineHeight: 15 },
+  gameHubSub: { fontSize: 11.5, color: COLORS.inkSecondary, lineHeight: 16 },
   pathRail: { gap: 0 },
   railRowWrap: { flexDirection: 'row', alignItems: 'stretch', gap: 10 },
   railCol: { width: 36, alignItems: 'center' },
@@ -1456,7 +1622,7 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 10,
   },
-  cardTitle: { fontSize: 15.5, fontWeight: '800', color: COLORS.ink },
+  cardTitle: { fontSize: 15.5, fontWeight: '800', color: COLORS.ink, lineHeight: 22 },
   abcBigBox: {
     width: 68,
     height: 68,
@@ -1468,12 +1634,15 @@ const styles = StyleSheet.create({
   abcBigLetter: { fontSize: 28, fontWeight: '800' },
   abcWord: { fontSize: 22, fontWeight: '800', color: COLORS.ink },
   sentenceBox: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: COLORS.ink,
     backgroundColor: 'rgba(255,255,255,0.75)',
     padding: 10,
     borderRadius: RADIUS.md,
+  },
+  sentenceTxt: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.ink,
+    lineHeight: 20,
   },
   abcGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   abcTile: {
@@ -1541,13 +1710,18 @@ const styles = StyleSheet.create({
   storyChoiceBtn: {
     flex: 1,
     paddingVertical: 10,
+    paddingHorizontal: 6,
     borderRadius: RADIUS.md,
     borderWidth: 1.5,
     borderColor: COLORS.borderDefault,
     backgroundColor: COLORS.canvas,
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
   },
-  storyChoiceTxt: { fontSize: 13, fontWeight: '700', color: COLORS.ink },
+  storyChoiceTxt: { fontSize: 13, fontWeight: '700', color: COLORS.ink, textAlign: 'center' },
+  nativeHintSub: { fontSize: 12, fontWeight: '600', color: COLORS.inkSecondary, textAlign: 'center', lineHeight: 18 },
+  nativeTinySub: { fontSize: 10.5, fontWeight: '500', color: COLORS.inkSecondary, textAlign: 'center', lineHeight: 15 },
   lessonFooter: { flexDirection: 'row', gap: 10, marginTop: 4 },
   gameCard: { gap: 14, alignItems: 'center' },
   gamePromptTitle: { fontSize: 19, fontWeight: '800', color: COLORS.ink, textAlign: 'center' },
@@ -1595,7 +1769,9 @@ const styles = StyleSheet.create({
   rewardTitle: { fontSize: 22, fontWeight: '800', color: COLORS.ink },
   kidFlipCard: {
     width: '48.2%',
-    height: 92,
+    minHeight: 96,
+    paddingVertical: 8,
+    paddingHorizontal: 4,
     borderRadius: RADIUS.lg,
     backgroundColor: '#6D28D9',
     borderWidth: 2,
