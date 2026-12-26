@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh03Locale } from '../../i18n/curriculum/ch03.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -25,6 +26,7 @@ const MATCHES = [
 ];
 
 export const Unit19OpenQuestions: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useCh03Locale();
   const [stage, setStage] = useState(0);
   const [active, setActive] = useState(WH_WORDS[0]);
   const [qIdx, setQIdx] = useState(0);
@@ -36,19 +38,24 @@ export const Unit19OpenQuestions: React.FC<{ onFinish: () => void }> = ({ onFini
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['19.1 Question Words (7)', '19.2 Match Replies (6)'].map((lbl, i) => (
-          <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
+        {loc.u19.tabs.map((lbl, i) => (
+          <Pressable key={i} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
         ))}
       </ScrollView>
 
-      {stage === 0 && (
+      {stage === 0 && (() => {
+        const activeWh = loc.u19.whWords[active.word as keyof typeof loc.u19.whWords];
+        return (
         <View style={{ gap: 10 }}>
           <View style={[styles.hero, { borderColor: active.c }]}>
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.eyebrow, { color: active.c }]}>{active.use}</Text>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={[styles.eyebrow, { color: active.c }]}>{activeWh?.use ?? active.use}</Text>
               <Text style={styles.big}>{active.word}</Text>
+              {activeWh?.native ? (
+                <Text style={{ fontSize: 13.5, fontWeight: '600', color: active.c, lineHeight: 20 }}>{activeWh.native}</Text>
+              ) : null}
               <Text style={ui.screenSub}>{active.ex}</Text>
             </View>
             <Pressable onPress={() => speakText(active.ex)}>
@@ -56,27 +63,40 @@ export const Unit19OpenQuestions: React.FC<{ onFinish: () => void }> = ({ onFini
             </Pressable>
           </View>
           <View style={styles.grid}>
-            {WH_WORDS.map((w) => (
-              <Pressable
-                key={w.word}
-                style={[styles.whBtn, { backgroundColor: active.word === w.word ? w.c : COLORS.canvas, borderColor: w.c }]}
-                onPress={() => { setActive(w); tapHaptic('light'); speakText(`${w.word}. ${w.ex}`); }}
-              >
-                <Text style={[styles.whTxt, active.word === w.word && { color: '#FFFFFF' }]}>{w.word}</Text>
-                <Text style={[styles.whSub, active.word === w.word && { color: 'rgba(255,255,255,0.85)' }]}>{w.use}</Text>
-              </Pressable>
-            ))}
+            {WH_WORDS.map((w) => {
+              const wLoc = loc.u19.whWords[w.word as keyof typeof loc.u19.whWords];
+              const isActive = active.word === w.word;
+              return (
+                <Pressable
+                  key={w.word}
+                  style={[styles.whBtn, { backgroundColor: isActive ? w.c : COLORS.canvas, borderColor: w.c }]}
+                  onPress={() => { setActive(w); tapHaptic('light'); speakText(`${w.word}. ${w.ex}`); }}
+                >
+                  <Text style={[styles.whTxt, isActive && { color: '#FFFFFF' }]}>{w.word}</Text>
+                  {wLoc?.native ? (
+                    <Text style={[styles.whSub, { fontSize: 10.5, fontWeight: '600', lineHeight: 15, color: isActive ? 'rgba(255,255,255,0.95)' : COLORS.inkSecondary }]}>
+                      {wLoc.native}
+                    </Text>
+                  ) : null}
+                  <Text style={[styles.whSub, { lineHeight: 14 }, isActive && { color: 'rgba(255,255,255,0.85)' }]}>{wLoc?.use ?? w.use}</Text>
+                </Pressable>
+              );
+            })}
           </View>
           <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: Match Replies</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u19.nextMatch}</Text>
           </Pressable>
         </View>
-      )}
+        );
+      })()}
 
       {stage === 1 && (
         <View style={{ gap: 10 }}>
-          <Text style={styles.eyebrow}>MATCH {qIdx + 1}/{MATCHES.length}</Text>
+          <Text style={styles.eyebrow}>{loc.u19.matchWord} {qIdx + 1}/{MATCHES.length}</Text>
           <Text style={styles.big}>{m.q}</Text>
+          {loc.u19.matchesNative?.[m.q] ? (
+            <Text style={[ui.screenSub, { lineHeight: 20 }]}>{loc.u19.matchesNative[m.q]}</Text>
+          ) : null}
           <View style={{ gap: 7 }}>
             {opts.map((opt) => (
               <Pressable
@@ -91,7 +111,7 @@ export const Unit19OpenQuestions: React.FC<{ onFinish: () => void }> = ({ onFini
           {picked === m.a && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.foundations} />
-              <Text style={ui.feedbackTextOk}>Exact match!</Text>
+              <Text style={ui.feedbackTextOk}>{loc.u19.exactMatch}</Text>
             </View>
           )}
           <Pressable
@@ -107,7 +127,7 @@ export const Unit19OpenQuestions: React.FC<{ onFinish: () => void }> = ({ onFini
             }}
           >
             <Text style={ui.btnPrimaryText}>
-              {qIdx < MATCHES.length - 1 ? 'Next Match' : 'Complete Unit 19 (All of Ch. 3!)'}
+              {qIdx < MATCHES.length - 1 ? loc.u19.nextMatchItem : loc.u19.completeBtn}
             </Text>
           </Pressable>
         </View>
@@ -121,7 +141,7 @@ const styles = StyleSheet.create({
   eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.town, letterSpacing: 0.6, textTransform: 'uppercase' },
   big: { fontSize: 22, fontWeight: '800', color: COLORS.ink },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  whBtn: { width: '31.4%', paddingVertical: 11, paddingHorizontal: 6, borderRadius: RADIUS.md, borderWidth: 1.5, alignItems: 'center', gap: 2 },
+  whBtn: { width: '31.4%', paddingVertical: 11, paddingHorizontal: 6, borderRadius: RADIUS.md, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', gap: 2 },
   whTxt: { fontSize: 14, fontWeight: '700', color: COLORS.ink },
   whSub: { fontSize: 9.5, color: COLORS.inkTertiary, textAlign: 'center' },
   optBtn: { paddingVertical: 13, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center' },

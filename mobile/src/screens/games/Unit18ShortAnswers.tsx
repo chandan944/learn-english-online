@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh03Locale } from '../../i18n/curriculum/ch03.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -14,6 +15,7 @@ const REPLIES = [
 ];
 
 export const Unit18ShortAnswers: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useCh03Locale();
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [score, setScore] = useState(0);
@@ -21,14 +23,17 @@ export const Unit18ShortAnswers: React.FC<{ onFinish: () => void }> = ({ onFinis
 
   return (
     <View style={[ui.card, { gap: 12 }]}>
-      <Text style={ui.kicker}>Echo Match · {idx + 1}/{REPLIES.length} · Score {score}</Text>
-      <Text style={styles.title}>Pick the matching short reply</Text>
-      <Text style={ui.screenSub}>
-        Rule: If the question uses “to be”, answer with “to be”. If it uses “do / does”, echo “do / does”.
-      </Text>
+      <Text style={ui.kicker}>{loc.u18.kickerPrefix} · {idx + 1}/{REPLIES.length} · {loc.u18.scoreWord} {score}</Text>
+      <Text style={styles.title}>{loc.u18.title}</Text>
+      <Text style={ui.screenSub}>{loc.u18.rule}</Text>
 
       <Pressable style={styles.qBubble} onPress={() => speakText(item.q)}>
-        <Text style={styles.qText}>{item.q}</Text>
+        <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+          <Text style={styles.qText}>{item.q}</Text>
+          {loc.u18.qNative?.[item.q] ? (
+            <Text style={[ui.screenSub, { lineHeight: 20 }]}>{loc.u18.qNative[item.q]}</Text>
+          ) : null}
+        </View>
         <IconVolume size={17} color={COLORS.foundations} />
       </Pressable>
 
@@ -61,7 +66,7 @@ export const Unit18ShortAnswers: React.FC<{ onFinish: () => void }> = ({ onFinis
         <View style={picked === item.ans ? ui.feedbackOk : ui.feedbackWarn}>
           <IconCheck size={14} color={picked === item.ans ? COLORS.foundations : COLORS.questions} />
           <Text style={picked === item.ans ? ui.feedbackTextOk : ui.feedbackTextWarn}>
-            Correct echo: “{item.ans}”
+            {loc.u18.correctEchoPrefix} “{item.ans}”
           </Text>
         </View>
       )}
@@ -79,7 +84,7 @@ export const Unit18ShortAnswers: React.FC<{ onFinish: () => void }> = ({ onFinis
         }}
       >
         <Text style={ui.btnPrimaryText}>
-          {idx < REPLIES.length - 1 ? 'Next Question' : `Complete Unit 18 (${score}/${REPLIES.length})`}
+          {idx < REPLIES.length - 1 ? loc.u18.nextBtn : `${loc.u18.completePrefix} (${score}/${REPLIES.length})`}
         </Text>
       </Pressable>
     </View>
@@ -88,7 +93,7 @@ export const Unit18ShortAnswers: React.FC<{ onFinish: () => void }> = ({ onFinis
 
 const styles = StyleSheet.create({
   title: { fontSize: 19, fontWeight: '700', color: COLORS.ink },
-  qBubble: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, borderRadius: RADIUS.lg, backgroundColor: COLORS.foundationsSoft, borderWidth: 1, borderColor: COLORS.foundationsBorder },
+  qBubble: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: 16, borderRadius: RADIUS.lg, backgroundColor: COLORS.foundationsSoft, borderWidth: 1, borderColor: COLORS.foundationsBorder },
   qText: { fontSize: 19, fontWeight: '800', color: COLORS.ink },
   optBtn: { paddingVertical: 14, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center' },
   ok: { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },

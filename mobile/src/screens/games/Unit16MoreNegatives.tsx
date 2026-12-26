@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh03Locale } from '../../i18n/curriculum/ch03.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -21,6 +22,7 @@ const WORKERS = [
 ];
 
 export const Unit16MoreNegatives: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useCh03Locale();
   const [stage, setStage] = useState(0);
   const [ans, setAns] = useState<Record<number, string>>({});
   const [readAns, setReadAns] = useState<string | null>(null);
@@ -30,8 +32,8 @@ export const Unit16MoreNegatives: React.FC<{ onFinish: () => void }> = ({ onFini
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['16.1 don\'t / doesn\'t', '16.2 Gap-Fill (6)', '16.3 Reading Check'].map((lbl, i) => (
-          <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
+        {loc.u16.tabs.map((lbl, i) => (
+          <Pressable key={i} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
         ))}
@@ -39,26 +41,30 @@ export const Unit16MoreNegatives: React.FC<{ onFinish: () => void }> = ({ onFini
 
       {stage === 0 && (
         <View style={{ gap: 10 }}>
-          <Text style={styles.title}>Present simple negatives</Text>
+          <Text style={styles.title}>{loc.u16.s0Title}</Text>
           {[
             { top: 'I / You / We / They', mid: "do not  ->  don't", ex: 'I do not work outside. / I don\'t work outside.' },
-            { top: 'He / She / It', mid: "does not  ->  doesn't", ex: "He doesn't work outside. (Main verb drops -s!)" },
-          ].map((r) => (
+            { top: 'He / She / It', mid: "does not  ->  doesn't", ex: "He doesn't work outside." },
+          ].map((r, idx) => (
             <Pressable key={r.top} style={styles.ruleCard} onPress={() => { tapHaptic('light'); speakText(r.ex); }}>
               <Text style={styles.eyebrow}>{r.top}</Text>
               <Text style={styles.big}>{r.mid}</Text>
               <Text style={ui.screenSub}>{r.ex}</Text>
+              <Text style={[ui.screenSub, { fontSize: 12, lineHeight: 18 }]}>{loc.u16.ruleNotes[idx]}</Text>
+              {loc.u16.ruleNative?.[idx] ? (
+                <Text style={[ui.screenSub, { fontSize: 12, fontWeight: '600', lineHeight: 18 }]}>{loc.u16.ruleNative[idx]}</Text>
+              ) : null}
             </Pressable>
           ))}
           <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: 6-Item Gap-Fill</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u16.nextGaps}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 1 && (
         <View style={{ gap: 10 }}>
-          <Text style={styles.title}>Pick “don't” or “doesn't”</Text>
+          <Text style={styles.title}>{loc.u16.s1Title}</Text>
           {GAPS.map((g, i) => (
             <View key={g.s} style={{ gap: 5 }}>
               <Text style={styles.txt}>{i + 1}. {g.s}</Text>
@@ -78,28 +84,34 @@ export const Unit16MoreNegatives: React.FC<{ onFinish: () => void }> = ({ onFini
           {allOk && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.foundations} />
-              <Text style={ui.feedbackTextOk}>All 6 negatives correct!</Text>
+              <Text style={ui.feedbackTextOk}>{loc.u16.all6Ok}</Text>
             </View>
           )}
           <Pressable style={[ui.btnPrimary, !allOk && { opacity: 0.45 }]} disabled={!allOk} onPress={() => setStage(2)}>
-            <Text style={ui.btnPrimaryText}>Next: Workers Reading Check</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u16.nextRead}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 2 && (
         <View style={{ gap: 10 }}>
-          <Text style={styles.title}>Workers Around the World</Text>
-          {WORKERS.map((w) => (
-            <Pressable key={w.name} style={styles.ruleCard} onPress={() => speakText(`${w.name}. ${w.clue}`)}>
-              <View style={styles.rowBetween}>
-                <Text style={styles.txt}>{w.name} — {w.role}</Text>
-                <IconVolume size={15} color={COLORS.questions} />
-              </View>
-              <Text style={ui.screenSub}>{w.clue}</Text>
-            </Pressable>
-          ))}
-          <Text style={styles.txt}>Who doesn't eat lunch?</Text>
+          <Text style={styles.title}>{loc.u16.s2Title}</Text>
+          {WORKERS.map((w) => {
+            const wLoc = loc.u16.workers[w.name as keyof typeof loc.u16.workers];
+            return (
+              <Pressable key={w.name} style={styles.ruleCard} onPress={() => speakText(`${w.name}. ${w.clue}`)}>
+                <View style={styles.rowBetween}>
+                  <Text style={[styles.txt, { flex: 1, minWidth: 0 }]}>{w.name} — {wLoc?.role ?? w.role}</Text>
+                  <IconVolume size={15} color={COLORS.questions} />
+                </View>
+                <Text style={ui.screenSub}>{w.clue}</Text>
+                {wLoc?.clueNote ? (
+                  <Text style={[ui.screenSub, { fontSize: 12, lineHeight: 18 }]}>{wLoc.clueNote}</Text>
+                ) : null}
+              </Pressable>
+            );
+          })}
+          <Text style={styles.txt}>{loc.u16.readQ}</Text>
           <View style={styles.row}>
             {WORKERS.map((w) => (
               <Pressable key={w.name} style={[styles.btn, readAns === w.name && (w.name === 'Selma' ? styles.ok : styles.bad)]} onPress={() => { setReadAns(w.name); tapHaptic(w.name === 'Selma' ? 'success' : 'light'); }}>
@@ -108,7 +120,7 @@ export const Unit16MoreNegatives: React.FC<{ onFinish: () => void }> = ({ onFini
             ))}
           </View>
           <Pressable style={[ui.btnPrimary, readAns !== 'Selma' && { opacity: 0.45 }]} disabled={readAns !== 'Selma'} onPress={onFinish}>
-            <Text style={ui.btnPrimaryText}>Complete Unit 16</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u16.completeBtn}</Text>
           </Pressable>
         </View>
       )}
@@ -123,8 +135,8 @@ const styles = StyleSheet.create({
   big: { fontSize: 18, fontWeight: '800', color: COLORS.ink },
   txt: { fontSize: 13.5, fontWeight: '700', color: COLORS.ink },
   row: { flexDirection: 'row', gap: 7 },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  btn: { flex: 1, height: 42, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  btn: { flex: 1, minHeight: 42, paddingVertical: 8, paddingHorizontal: 6, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
   ok: { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });
