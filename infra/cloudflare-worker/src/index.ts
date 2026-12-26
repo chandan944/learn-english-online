@@ -34,7 +34,7 @@ const getChatHubStub = (env: Env): DurableObjectStub =>
   env.CHAT_HUB.get(env.CHAT_HUB.idFromName(CHAT_HUB_SINGLETON_NAME));
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
     const origin = env.ALLOWED_ORIGIN || '*';
     if (request.method === 'OPTIONS') {
       return json(null, 204, origin);
@@ -337,6 +337,7 @@ export default {
       }
       const threadId = makeThreadId(uid, body.recipientId);
       const now = Date.now();
+      const cleanBody = body.body.trim().slice(0, 800);
       await env.DB.prepare(
         `INSERT OR IGNORE INTO messages (id, thread_id, sender_id, recipient_id, body, unit_prompt_code, created_at)
          VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)`
@@ -346,11 +347,26 @@ export default {
           threadId,
           uid,
           body.recipientId,
-          body.body.trim().slice(0, 800),
+          cleanBody,
           body.unitPromptCode || null,
           now
         )
         .run();
+      if (env.CHAT_V2_ENABLED !== 'false') {
+        const relayPromise = getChatHubStub(env)
+          .fetch('https://chat-hub.internal/relay-v1', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Verified-Uid': uid },
+            body: JSON.stringify({
+              id: body.id,
+              to: body.recipientId,
+              b: cleanBody,
+              ts: now,
+            }),
+          })
+          .catch(() => {});
+        if (ctx) ctx.waitUntil(relayPromise);
+      }
       return json({ ok: true, id: body.id, threadId, createdAt: now }, 201, origin);
     }
 

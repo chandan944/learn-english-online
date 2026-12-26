@@ -31,7 +31,7 @@ export interface ChatSocketHandlers {
   onIncomingMessages: (msgs: ChatMsg[]) => void;
   onStatusUpdates: (updates: Array<{ id: string; status: 'sent' | 'delivered' }>) => void;
   onSessionUpdated: (session: CloudSession) => void;
-  onFallbackNeeded?: () => void;
+  onFallbackNeeded?: (reason?: 'server_rejected' | 'handshake_failed') => void;
 }
 
 /** Exchanges a verified Firebase ID token once for a 14-day Edge HMAC JWT. */
@@ -99,6 +99,8 @@ export class ChatSocketClient {
   private appStateSub: ReturnType<typeof AppState.addEventListener> | null = null;
   private appState: AppStateStatus = (AppState.currentState ?? 'active') as AppStateStatus;
   private inFlight = new Map<string, { to: string; b: string; sentAt: number }>();
+  private openedInAttempt = false;
+  private consecutiveFailures = 0;
 
   constructor(session: CloudSession, handlers: ChatSocketHandlers) {
     this.session = session;
@@ -150,13 +152,30 @@ export class ChatSocketClient {
     return this.ws?.readyState === WebSocket.OPEN;
   }
 
+  ensureConnected(): void {
+    if (this.closedManually || this.appState === 'background') return;
+    if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) {
+      return;
+    }
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+    this.retryAttempt = 0;
+    void this.connect();
+  }
+
   sendMessage(msg: ChatMsg): boolean {
     if (msg.peerId === DEMO_PEER_ID) return false;
     const rawBody = msg.body.trim();
     if (!rawBody) return false;
     const truncated = rawBody.slice(0, MAX_CLIENT_BYTES);
     this.inFlight.set(msg.id, { to: msg.peerId, b: truncated, sentAt: Date.now() });
-    return this.tryDispatchFrame(msg.id, msg.peerId, truncated);
+    const sent = this.tryDispatchFrame(msg.id, msg.peerId, truncated);
+    if (!sent) {
+      this.ensureConnected();
+    }
+    return sent;
   }
 
   private tryDispatchFrame(id: string, to: string, body: string): boolean {
@@ -244,11 +263,14 @@ export class ChatSocketClient {
     const wsBase = base.replace(/^https:/i, 'wss:').replace(/^http:/i, 'ws:');
 
     try {
+      this.openedInAttempt = false;
       const ws = new WebSocket(`${wsBase}/ws/chat`, [`bearer.${token}`]);
       this.ws = ws;
 
       ws.onopen = () => {
         if (this.ws !== ws) return;
+        this.openedInAttempt = true;
+        this.consecutiveFailures = 0;
         this.retryAttempt = 0;
 
         if (this.pingTimer) clearInterval(this.pingTimer);
@@ -301,14 +323,37 @@ export class ChatSocketClient {
           this.retryTimer = null;
         }
         if (ev.code === 1008) {
-          this.handlers.onFallbackNeeded?.();
+          this.handlers.onFallbackNeeded?.('server_rejected');
           return;
         }
-        if (ev.reason !== 'background' && ev.reason !== 'client_stop') {
-          this.scheduleReconnect();
+        if (ev.reason === 'background' || ev.reason === 'client_stop') {
+          return;
         }
+        if (!this.openedInAttempt) {
+          this.consecutiveFailures += 1;
+          if (this.session.edgeToken) {
+            const cleared: CloudSession = {
+              ...this.session,
+              edgeToken: undefined,
+              edgeTokenExpiresAt: undefined,
+            };
+            this.session = cleared;
+            void saveCloudSession(cleared);
+            this.handlers.onSessionUpdated(cleared);
+          }
+          if (this.consecutiveFailures >= 2) {
+            this.handlers.onFallbackNeeded?.('handshake_failed');
+            return;
+          }
+        }
+        this.scheduleReconnect();
       };
     } catch {
+      this.consecutiveFailures += 1;
+      if (this.consecutiveFailures >= 2) {
+        this.handlers.onFallbackNeeded?.('handshake_failed');
+        return;
+      }
       this.scheduleReconnect();
     }
   }

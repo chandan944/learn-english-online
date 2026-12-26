@@ -10,6 +10,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AvatarSvg } from '../components/AvatarSvg';
 import { AmbientMintGlow } from '../components/BotanicalVisuals';
 import {
@@ -104,6 +105,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   onSend,
 }) => {
   const soc = useSocialChatLocale();
+  const insets = useSafeAreaInsets();
   const { sourceLang, showNativeHints, speakNative } = useI18n();
   const [draft, setDraft] = useState('');
   const [search, setSearch] = useState('');
@@ -203,8 +205,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     return (
       <KeyboardAvoidingView
         style={styles.roomWrap}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 92 : 76}
+        behavior="padding"
+        keyboardVerticalOffset={insets.top + 58}
       >
         <AmbientMintGlow height={150} />
         {activePrompt ? (
@@ -254,6 +256,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
               keyExtractor={(row) => row.id}
               contentContainerStyle={styles.bubblesList}
               showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
               initialNumToRender={18}
               maxToRenderPerBatch={12}
               windowSize={7}
@@ -361,6 +364,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
             contentContainerStyle={styles.helperRow}
           >
             {soc.quickStarters.map((h) => (
@@ -412,6 +416,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         keyExtractor={(p) => p.id}
         contentContainerStyle={styles.inboxContent}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
         initialNumToRender={12}
         maxToRenderPerBatch={10}
         windowSize={6}

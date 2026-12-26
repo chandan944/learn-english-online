@@ -279,6 +279,36 @@ export class ChatHub extends DurableObject<Env> {
       });
     }
 
+    if (request.method === 'POST' && url.pathname === '/relay-v1') {
+      const from = request.headers.get('X-Verified-Uid') || '';
+      if (!from) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+      const body = (await request.json().catch(() => ({}))) as {
+        id?: string;
+        to?: string;
+        b?: string;
+        ts?: number;
+      };
+      const id = typeof body.id === 'string' ? body.id.trim().slice(0, 64) : '';
+      const to = typeof body.to === 'string' ? body.to.trim().slice(0, 128) : '';
+      const text = typeof body.b === 'string' ? body.b.trim() : '';
+      const ts = typeof body.ts === 'number' ? body.ts : Date.now();
+      if (!id || !to || to === from || !text) {
+        return Response.json({ relayed: false }, { status: 400 });
+      }
+      const targetSockets = this.ctx.getWebSockets(to);
+      let relayed = false;
+      const frame: ChatServerFrame = { t: 'msg', id, from, b: text, ts };
+      for (const sock of targetSockets) {
+        try {
+          this.sendFrame(sock, frame);
+          relayed = true;
+        } catch {
+          // ignore stale socket
+        }
+      }
+      return Response.json({ ok: true, relayed });
+    }
+
     if (request.method === 'POST' && url.pathname === '/admin/purge') {
       const body = (await request.json().catch(() => ({}))) as { cutoffMs?: number };
       const cutoff = typeof body.cutoffMs === 'number' ? body.cutoffMs : Date.now() - RETENTION_MS;

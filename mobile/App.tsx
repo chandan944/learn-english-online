@@ -24,6 +24,7 @@ import {
 } from './src/components/Icons';
 import { loadJson, saveJson, tapHaptic } from './src/core/adapters';
 import {
+  getPendingCloudOutbox,
   initChatDatabase,
   loadMessagesFromDb,
   saveIncomingMessageIdempotent,
@@ -194,6 +195,17 @@ export default function App() {
       }
       const mergedPeers = remotePeers ? ensureDemoPeer(remotePeers) : prev.peers;
       const samePeers = !remotePeers || peersEqual(prev.peers, mergedPeers);
+      const needsFriendRefresh =
+        !remotePeers &&
+        added.some((m) => {
+          const p = mergedPeers.find((x) => x.id === m.peerId);
+          return !p || p.relation !== 'friend';
+        });
+      if (needsFriendRefresh) {
+        setTimeout(() => {
+          void runLightweightPull();
+        }, 50);
+      }
       if (added.length === 0 && samePeers && !nextUnread) {
         return prev;
       }
@@ -225,6 +237,7 @@ export default function App() {
         completedArg ?? completed
       );
       setCloudSession(res.session);
+      socketRef.current?.updateSession(res.session);
       setCloudLeaderRows(res.leaderboard);
       setCloudSearchPeers(res.directoryPeers);
       applyDeltaMerge(res.remotePeers, res.newMessages);
@@ -241,6 +254,7 @@ export default function App() {
     try {
       const res = await pullCloudDeltaOnly(cloudSession);
       setCloudSession(res.session);
+      socketRef.current?.updateSession(res.session);
       applyDeltaMerge(res.remotePeers, res.newMessages);
     } catch {
       // ignore transient poll failures
@@ -313,6 +327,32 @@ export default function App() {
     })();
   }, []);
 
+  const flushPendingViaHttp = async (session: CloudSession) => {
+    const outbox = await getPendingCloudOutbox(DEMO_PEER_ID);
+    let activeSession = session;
+    for (const msg of outbox) {
+      try {
+        const res = await sendCloudChat(activeSession, msg.id, msg.peerId, msg.body);
+        activeSession = res.session;
+        if (sqliteReadyRef.current) {
+          await upgradeMessagesStatusInDb([msg.id], 'sent');
+        }
+        setSocial((prev) => ({
+          ...prev,
+          messages: prev.messages.map((m) =>
+            m.id === msg.id && m.status === 'pending' ? { ...m, status: 'sent' } : m
+          ),
+        }));
+      } catch {
+        break;
+      }
+    }
+    if (activeSession !== session) {
+      setCloudSession(activeSession);
+      void saveCloudSession(activeSession);
+    }
+  };
+
   useEffect(() => {
     if (!cloudSession?.edgeUrl || !chatV2Active) {
       socketRef.current?.stop();
@@ -337,7 +377,10 @@ export default function App() {
       onSessionUpdated: (updated) => {
         setCloudSession(updated);
       },
-      onFallbackNeeded: () => setV2Fallback(true),
+      onFallbackNeeded: () => {
+        setV2Fallback(true);
+        void flushPendingViaHttp(cloudSession);
+      },
     });
     socketRef.current = client;
     client.start();
@@ -398,7 +441,8 @@ export default function App() {
           lastStudyDate: today,
         },
       };
-      void saveJson(SOCIAL_KEY, next);
+      const stored: SocialData = sqliteReadyRef.current ? { ...next, messages: [] } : next;
+      void saveJson(SOCIAL_KEY, stored);
       return next;
     });
   };
@@ -411,7 +455,12 @@ export default function App() {
   };
 
   const saveProfile = (profile: MyProfile) => {
-    persistSocial({ ...social, profile });
+    setSocial((prev) => {
+      const next = { ...prev, profile };
+      const stored: SocialData = sqliteReadyRef.current ? { ...next, messages: [] } : next;
+      void saveJson(SOCIAL_KEY, stored);
+      return next;
+    });
     if (cloudSession?.edgeUrl) {
       void runCloudSync(cloudSession, profile, completed);
     }
@@ -427,7 +476,8 @@ export default function App() {
         ? [...prev.peers, { ...candidate, relation }]
         : prev.peers;
       const next: SocialData = { ...prev, peers: nextPeers };
-      void saveJson(SOCIAL_KEY, next);
+      const stored: SocialData = sqliteReadyRef.current ? { ...next, messages: [] } : next;
+      void saveJson(SOCIAL_KEY, stored);
       return next;
     });
     if (cloudSession?.edgeUrl && peerId !== DEMO_PEER_ID) {
@@ -518,8 +568,14 @@ export default function App() {
     setTab('chat');
     setChatPeerId(peerId);
     if (prompt) setChatPrompt(prompt);
-    if (peerId && social.unread[peerId]) {
-      persistSocial({ ...social, unread: { ...social.unread, [peerId]: 0 } });
+    if (peerId) {
+      setSocial((prev) => {
+        if (!prev.unread[peerId]) return prev;
+        const next: SocialData = { ...prev, unread: { ...prev.unread, [peerId]: 0 } };
+        const stored: SocialData = sqliteReadyRef.current ? { ...next, messages: [] } : next;
+        void saveJson(SOCIAL_KEY, stored);
+        return next;
+      });
     }
   };
 
@@ -527,15 +583,6 @@ export default function App() {
     const now = Date.now();
     const msgId = `m-${now}-${Math.random().toString(36).slice(2, 6)}`;
     const today = new Date().toISOString().slice(0, 10);
-    const nextProfile: MyProfile = {
-      ...social.profile,
-      xp: (social.profile.xp ?? completed.length * 50) + 10,
-      streakDays:
-        social.profile.lastStudyDate === today
-          ? social.profile.streakDays ?? 1
-          : (social.profile.streakDays ?? 0) + 1,
-      lastStudyDate: today,
-    };
     const isDemoMsg = peerId === DEMO_PEER_ID;
     const outMsg: SocialData['messages'][number] = {
       id: msgId,
@@ -548,12 +595,25 @@ export default function App() {
     if (sqliteReadyRef.current) {
       void saveOutgoingMessageLocal(outMsg);
     }
-    const withMine: SocialData = {
-      ...social,
-      profile: nextProfile,
-      messages: [...social.messages, outMsg],
-    };
-    persistSocial(withMine);
+    setSocial((prev) => {
+      const nextProfile: MyProfile = {
+        ...prev.profile,
+        xp: (prev.profile.xp ?? completed.length * 50) + 10,
+        streakDays:
+          prev.profile.lastStudyDate === today
+            ? prev.profile.streakDays ?? 1
+            : (prev.profile.streakDays ?? 0) + 1,
+        lastStudyDate: today,
+      };
+      const updated: SocialData = {
+        ...prev,
+        profile: nextProfile,
+        messages: [...prev.messages, outMsg],
+      };
+      const stored: SocialData = sqliteReadyRef.current ? { ...updated, messages: [] } : updated;
+      void saveJson(SOCIAL_KEY, stored);
+      return updated;
+    });
 
     if (isDemoMsg) {
       const replyText = generateDemoReply(body, demoTurnRef.current);
@@ -689,7 +749,17 @@ export default function App() {
       avatarId: peer?.avatarId,
       online: Boolean(isDemo || peer?.isCloud),
       onBack: () => setChatPeerId(null),
-      onRefresh: cloudSession?.edgeUrl && !isDemo ? () => { void runLightweightPull(); } : undefined,
+      onRefresh:
+        cloudSession?.edgeUrl && !isDemo
+          ? () => {
+              if (v2Fallback && isChatV2Enabled()) {
+                setV2Fallback(false);
+              } else {
+                socketRef.current?.ensureConnected();
+              }
+              void runLightweightPull();
+            }
+          : undefined,
     };
   } else if (tab === 'books' && openBookId) {
     if (bookSub) {
@@ -997,7 +1067,14 @@ export default function App() {
               activePrompt={chatPrompt}
               isPeerTyping={typingPeerId === chatPeerId}
               cloudActive={Boolean(cloudSession?.edgeUrl)}
-              onSyncNow={() => { void runLightweightPull(); }}
+              onSyncNow={() => {
+                if (v2Fallback && isChatV2Enabled()) {
+                  setV2Fallback(false);
+                } else {
+                  socketRef.current?.ensureConnected();
+                }
+                void runLightweightPull();
+              }}
               onClearPrompt={() => setChatPrompt(null)}
               onOpenFriends={() => setTab('friends')}
               onSelectPeer={openChat}
