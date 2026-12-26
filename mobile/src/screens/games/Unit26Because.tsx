@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh04Locale } from '../../i18n/curriculum/ch04.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -14,6 +15,7 @@ const REASONS = [
 ];
 
 export const Unit26Because: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useCh04Locale();
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [score, setScore] = useState(0);
@@ -21,12 +23,17 @@ export const Unit26Because: React.FC<{ onFinish: () => void }> = ({ onFinish }) 
 
   return (
     <View style={[ui.card, { gap: 12 }]}>
-      <Text style={ui.kicker}>Cause & Reason · {idx + 1}/{REASONS.length} · Score {score}</Text>
-      <Text style={styles.title}>Connect the reason using “because”</Text>
-      <Text style={ui.screenSub}>Use “because” to answer Why? and join a result to its reason.</Text>
+      <Text style={ui.kicker}>{loc.u26.kickerPrefix} · {idx + 1}/{REASONS.length} · {loc.u26.scoreWord} {score}</Text>
+      <Text style={styles.title}>{loc.u26.title}</Text>
+      <Text style={ui.screenSub}>{loc.u26.rule}</Text>
 
       <Pressable style={styles.hero} onPress={() => speakText(`${item.main} ${picked ?? ''}`)}>
-        <Text style={styles.main}>{item.main} {picked ?? '___'}</Text>
+        <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+          <Text style={styles.main}>{item.main} {picked ?? '___'}</Text>
+          {loc.u26.mainNative?.[item.main] ? (
+            <Text style={[ui.screenSub, { lineHeight: 19 }]}>{loc.u26.mainNative[item.main]}</Text>
+          ) : null}
+        </View>
         <IconVolume size={17} color={COLORS.town} />
       </Pressable>
 
@@ -77,7 +84,7 @@ export const Unit26Because: React.FC<{ onFinish: () => void }> = ({ onFinish }) 
         }}
       >
         <Text style={ui.btnPrimaryText}>
-          {idx < REASONS.length - 1 ? 'Next Reason' : `Complete Unit 26 (All of Ch. 4! · ${score}/${REASONS.length})`}
+          {idx < REASONS.length - 1 ? loc.u26.nextReason : `${loc.u26.completePrefix} (${loc.u26.chDoneTag} · ${score}/${REASONS.length})`}
         </Text>
       </Pressable>
     </View>
@@ -87,7 +94,7 @@ export const Unit26Because: React.FC<{ onFinish: () => void }> = ({ onFinish }) 
 const styles = StyleSheet.create({
   title: { fontSize: 18.5, fontWeight: '700', color: COLORS.ink },
   hero: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: 15, borderRadius: RADIUS.lg, backgroundColor: COLORS.townSoft, borderWidth: 1, borderColor: COLORS.townBorder },
-  main: { fontSize: 16.5, fontWeight: '700', color: COLORS.ink, flex: 1 },
+  main: { fontSize: 16.5, fontWeight: '700', color: COLORS.ink },
   optBtn: { paddingVertical: 13, paddingHorizontal: 14, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault },
   ok: { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },

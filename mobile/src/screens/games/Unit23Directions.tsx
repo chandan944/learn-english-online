@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { DirectionsMapSvg } from '../../components/TownVisuals';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh04Locale } from '../../i18n/curriculum/ch04.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -25,6 +26,7 @@ const PREPS = [
 ];
 
 export const Unit23Directions: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useCh04Locale();
   const [stage, setStage] = useState(0);
   const [route, setRoute] = useState<RouteKey>('cafe');
   const [quizAns, setQuizAns] = useState<string | null>(null);
@@ -35,8 +37,8 @@ export const Unit23Directions: React.FC<{ onFinish: () => void }> = ({ onFinish 
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['23.1 Live Street Map', '23.2 Positions (6)', '23.3 Don\'t!'].map((lbl, i) => (
-          <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
+        {loc.u23.tabs.map((lbl, i) => (
+          <Pressable key={i} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
         ))}
@@ -44,43 +46,48 @@ export const Unit23Directions: React.FC<{ onFinish: () => void }> = ({ onFinish 
 
       {stage === 0 && (
         <View style={{ gap: 11 }}>
-          <Text style={styles.title}>Tap a destination to trace directions</Text>
+          <Text style={styles.title}>{loc.u23.s0Title}</Text>
           <DirectionsMapSvg route={route} />
           <View style={styles.guideCard}>
-            <Text style={styles.bold}>{active.guide}</Text>
+            <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+              <Text style={styles.bold}>{active.guide}</Text>
+              {loc.u23.routes[route].guideNative ? (
+                <Text style={[ui.screenSub, { lineHeight: 19 }]}>{loc.u23.routes[route].guideNative}</Text>
+              ) : null}
+            </View>
             <Pressable onPress={() => speakText(active.guide)}>
               <IconVolume size={17} color={COLORS.town} />
             </Pressable>
           </View>
-          <View style={styles.row}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {ROUTES.map((r) => (
               <Pressable
                 key={r.id}
-                style={[styles.btn, route === r.id && styles.active]}
+                style={[styles.routeBtn, route === r.id && styles.active]}
                 onPress={() => { setRoute(r.id); tapHaptic('light'); speakText(r.guide); }}
               >
-                <Text style={styles.btnTxt}>{r.label}</Text>
+                <Text style={styles.btnTxt}>{loc.u23.routes[r.id].label}</Text>
               </Pressable>
             ))}
           </View>
           <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: Direction Words</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u23.nextDirs}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 1 && (
         <View style={{ gap: 10 }}>
-          <Text style={styles.title}>Where is it?</Text>
+          <Text style={styles.title}>{loc.u23.s1Title}</Text>
           <View style={styles.grid2}>
             {PREPS.map((p) => (
               <Pressable key={p.word} style={styles.prepCard} onPress={() => { tapHaptic('light'); speakText(p.word); }}>
                 <Text style={styles.bold}>{p.word}</Text>
-                <Text style={ui.screenSub}>{p.note}</Text>
+                <Text style={ui.screenSub}>{loc.u23.preps[p.word as keyof typeof loc.u23.preps]?.note ?? p.note}</Text>
               </Pressable>
             ))}
           </View>
-          <Text style={styles.bold}>Quiz: The post office is ___ the cafe and supermarket.</Text>
+          <Text style={styles.bold}>{loc.u23.quizPrompt}</Text>
           <View style={styles.row}>
             {['opposite', 'between', 'behind'].map((opt) => (
               <Pressable
@@ -93,19 +100,19 @@ export const Unit23Directions: React.FC<{ onFinish: () => void }> = ({ onFinish 
             ))}
           </View>
           <Pressable style={[ui.btnPrimary, quizAns !== 'between' && { opacity: 0.45 }]} disabled={quizAns !== 'between'} onPress={() => setStage(2)}>
-            <Text style={ui.btnPrimaryText}>Next: Negative Imperatives</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u23.nextNeg}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 2 && (
         <View style={{ gap: 11 }}>
-          <Text style={styles.title}>Add “Do not / Don't” before a base verb</Text>
+          <Text style={styles.title}>{loc.u23.s2Title}</Text>
           <Pressable style={styles.guideCard} onPress={() => speakText("Don't turn right. Don't eat that cake.")}>
-            <Text style={styles.bold}>Don't turn right!  /  Do not sit there.</Text>
+            <Text style={[styles.bold, { flex: 1 }]}>Don't turn right!  /  Do not sit there.</Text>
             <IconVolume size={17} color={COLORS.questions} />
           </Pressable>
-          <Text style={styles.bold}>Make negative: “Take the first left.”</Text>
+          <Text style={styles.bold}>{loc.u23.makeNegPrompt}</Text>
           <View style={{ gap: 7 }}>
             {["Not take the first left.", "Don't take the first left.", "Doesn't take the first left."].map((opt) => (
               <Pressable
@@ -120,11 +127,11 @@ export const Unit23Directions: React.FC<{ onFinish: () => void }> = ({ onFinish 
           {negAns === "Don't take the first left." && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.foundations} />
-              <Text style={ui.feedbackTextOk}>Exact negative imperative!</Text>
+              <Text style={ui.feedbackTextOk}>{loc.u23.negOk}</Text>
             </View>
           )}
           <Pressable style={[ui.btnPrimary, negAns !== "Don't take the first left." && { opacity: 0.45 }]} disabled={negAns !== "Don't take the first left."} onPress={onFinish}>
-            <Text style={ui.btnPrimaryText}>Complete Unit 23</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u23.completeBtn}</Text>
           </Pressable>
         </View>
       )}
@@ -135,9 +142,10 @@ export const Unit23Directions: React.FC<{ onFinish: () => void }> = ({ onFinish 
 const styles = StyleSheet.create({
   title: { fontSize: 18, fontWeight: '700', color: COLORS.ink },
   guideCard: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: 13, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle },
-  bold: { fontSize: 13.5, fontWeight: '700', color: COLORS.ink, flex: 1 },
+  bold: { fontSize: 13.5, fontWeight: '700', color: COLORS.ink },
   row: { flexDirection: 'row', gap: 6 },
-  btn: { flex: 1, height: 40, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  btn: { flex: 1, minHeight: 40, paddingVertical: 8, paddingHorizontal: 6, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  routeBtn: { width: '48.6%', minHeight: 40, paddingVertical: 8, paddingHorizontal: 8, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
   btnTxt: { fontSize: 12.5, fontWeight: '700', color: COLORS.ink },
   active: { borderColor: COLORS.town, backgroundColor: COLORS.townSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },

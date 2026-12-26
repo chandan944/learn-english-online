@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh04Locale } from '../../i18n/curriculum/ch04.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -20,6 +21,7 @@ const COMMA_CHECK = [
 ];
 
 export const Unit24AndBut: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useCh04Locale();
   const [stage, setStage] = useState(0);
   const [ans, setAns] = useState<Record<number, string>>({});
   const [commas, setCommas] = useState<Record<number, string>>({});
@@ -30,8 +32,8 @@ export const Unit24AndBut: React.FC<{ onFinish: () => void }> = ({ onFinish }) =
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['24.1 and / but (5)', '24.2 Commas in Lists (3)'].map((lbl, i) => (
-          <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
+        {loc.u24.tabs.map((lbl, i) => (
+          <Pressable key={i} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
         ))}
@@ -40,9 +42,12 @@ export const Unit24AndBut: React.FC<{ onFinish: () => void }> = ({ onFinish }) =
       {stage === 0 && (
         <View style={{ gap: 10 }}>
           <Pressable style={styles.ruleBox} onPress={() => speakText("There's a hotel, but there isn't a store.")}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}>ADD WITH “AND” · CONTRAST WITH “BUT”</Text>
+            <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+              <Text style={styles.eyebrow}>{loc.u24.ruleTag}</Text>
               <Text style={styles.bold}>There's a library and a cafe, but there isn't a bank.</Text>
+              {loc.u24.ruleExNative ? (
+                <Text style={[ui.screenSub, { lineHeight: 19 }]}>{loc.u24.ruleExNative}</Text>
+              ) : null}
             </View>
             <IconVolume size={17} color={COLORS.questions} />
           </Pressable>
@@ -65,19 +70,19 @@ export const Unit24AndBut: React.FC<{ onFinish: () => void }> = ({ onFinish }) =
           {allChoicesOk && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.foundations} />
-              <Text style={ui.feedbackTextOk}>All 5 conjunctions spot on!</Text>
+              <Text style={ui.feedbackTextOk}>{loc.u24.all5Ok}</Text>
             </View>
           )}
           <Pressable style={[ui.btnPrimary, !allChoicesOk && { opacity: 0.45 }]} disabled={!allChoicesOk} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: Commas in Lists</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u24.nextCommas}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 1 && (
         <View style={{ gap: 10 }}>
-          <Text style={styles.title}>Pick the sentence with clean commas</Text>
-          <Text style={ui.screenSub}>Use commas between items, keeping “and” before the final item.</Text>
+          <Text style={styles.title}>{loc.u24.s1Title}</Text>
+          <Text style={ui.screenSub}>{loc.u24.s1Rule}</Text>
           {COMMA_CHECK.map((c, i) => (
             <View key={c.a} style={{ gap: 6 }}>
               {[
@@ -95,7 +100,7 @@ export const Unit24AndBut: React.FC<{ onFinish: () => void }> = ({ onFinish }) =
             </View>
           ))}
           <Pressable style={[ui.btnPrimary, !allCommasOk && { opacity: 0.45 }]} disabled={!allCommasOk} onPress={onFinish}>
-            <Text style={ui.btnPrimaryText}>Complete Unit 24</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u24.completeBtn}</Text>
           </Pressable>
         </View>
       )}
@@ -109,7 +114,7 @@ const styles = StyleSheet.create({
   ruleBox: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 13, borderRadius: RADIUS.md, backgroundColor: COLORS.questionsSoft, borderWidth: 1, borderColor: COLORS.questionsBorder },
   bold: { fontSize: 13.5, fontWeight: '700', color: COLORS.ink },
   row: { flexDirection: 'row', gap: 8 },
-  btn: { flex: 1, height: 40, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  btn: { flex: 1, minHeight: 40, paddingVertical: 8, paddingHorizontal: 6, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
   opt: { paddingVertical: 11, paddingHorizontal: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault },
   ok: { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
