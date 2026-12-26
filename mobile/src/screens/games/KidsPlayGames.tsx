@@ -26,6 +26,7 @@ import {
 } from '../../core/adapters';
 import { ALL_VOCAB_WORDS } from '../../data/vocabs/allWords';
 import type { ModularVocabEntry } from '../../data/vocabs/types';
+import { useKidsPlayLocale } from '../../i18n/curriculum/kids.playgames';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -155,12 +156,15 @@ const MONSTER_TRAY = ['apple', 'banana', 'cookie', 'strawberry'];
 const BITE_NOTES = [329.63, 392.0, 440.0, 523.25];
 
 export const FeedMonsterGame: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useKidsPlayLocale();
   const [round, setRound] = useState(0);
   const [eatenCount, setEatenCount] = useState(0);
-  const [msg, setMsg] = useState<string>('Tap the food Monster asks for!');
+  const [msg, setMsg] = useState<string | null>(null);
   const bounceAnim = useRef(new Animated.Value(1)).current;
 
   const mission = MONSTER_MISSIONS[round];
+  const localizedPrompt = loc.monster.prompts[round] ?? mission.prompt;
+  const localizedFoodPlural = loc.monster.foodNames[mission.foodId as keyof typeof loc.monster.foodNames] ?? mission.plural;
   const full = eatenCount >= mission.count;
 
   const feedFood = (foodId: string) => {
@@ -177,16 +181,16 @@ export const FeedMonsterGame: React.FC<{ onFinish: () => void }> = ({ onFinish }
       if (next >= mission.count) {
         playSuccessChime();
         speakText(`Yum! ${mission.count} ${mission.plural}!`);
-        setMsg(`Yay! Tummy full of ${mission.plural}!`);
+        setMsg(loc.monster.fullFmt(localizedFoodPlural));
       } else {
         playNoteTone(BITE_NOTES[(next - 1) % BITE_NOTES.length]);
-        setMsg(`Yum! ${next} of ${mission.count}!`);
+        setMsg(loc.monster.yumCountFmt(next, mission.count));
       }
       setEatenCount(next);
     } else {
       tapHaptic('light');
       playGentleBoop();
-      setMsg(`Monster wants ${mission.plural}!`);
+      setMsg(loc.monster.wantsFmt(localizedFoodPlural));
     }
   };
 
@@ -197,7 +201,7 @@ export const FeedMonsterGame: React.FC<{ onFinish: () => void }> = ({ onFinish }
       const nextM = MONSTER_MISSIONS[round + 1];
       setRound((r) => r + 1);
       setEatenCount(0);
-      setMsg('Tap the food below!');
+      setMsg(loc.monster.nextOrderMsg);
       speakText(nextM.prompt);
     }
   };
@@ -205,7 +209,7 @@ export const FeedMonsterGame: React.FC<{ onFinish: () => void }> = ({ onFinish }
   return (
     <View style={[ui.card, { gap: 12, alignItems: 'center' }]}>
       <View style={[styles.rowBetween, { width: '100%' }]}>
-        <Text style={ui.kicker}>MONSTER CAFE {round + 1} / {MONSTER_MISSIONS.length}</Text>
+        <Text style={ui.kicker}>{loc.monster.kicker} {round + 1} / {MONSTER_MISSIONS.length}</Text>
         <Pressable
           style={styles.hearBtn}
           onPress={() => {
@@ -214,12 +218,12 @@ export const FeedMonsterGame: React.FC<{ onFinish: () => void }> = ({ onFinish }
           }}
         >
           <IconVolume size={14} color={COLORS.town} />
-          <Text style={styles.hearTxt}>Hear</Text>
+          <Text style={styles.hearTxt}>{loc.monster.hearBtn}</Text>
         </Pressable>
       </View>
 
       <View style={styles.speechBubble}>
-        <Text style={styles.monsterSpeech}>{mission.prompt}</Text>
+        <Text style={styles.monsterSpeech}>{localizedPrompt}</Text>
       </View>
 
       <Animated.View style={{ transform: [{ scale: bounceAnim }] }}>
@@ -237,13 +241,13 @@ export const FeedMonsterGame: React.FC<{ onFinish: () => void }> = ({ onFinish }
           <Polygon points="60,82 70,82 65,92" fill="#FFFFFF" />
           <Polygon points="90,82 100,82 95,92" fill="#FFFFFF" />
           <Rect x="44" y="118" width="72" height="16" rx="8" fill="#F3E8FF" />
-          <SvgText x="80" y="130" fontSize="10.5" fontWeight="bold" fill="#581C87" textAnchor="middle">
-            Fed: {eatenCount} / {mission.count}
+          <SvgText x="80" y="130" fontSize="11" fontWeight="bold" fill="#581C87" textAnchor="middle">
+            {eatenCount} / {mission.count}
           </SvgText>
         </Svg>
       </Animated.View>
 
-      <Text style={styles.statusTxt}>{msg}</Text>
+      <Text style={styles.statusTxt}>{msg ?? loc.monster.initialMsg}</Text>
 
       <View style={styles.grid2x2}>
         {MONSTER_TRAY.map((fId) => (
@@ -256,7 +260,9 @@ export const FeedMonsterGame: React.FC<{ onFinish: () => void }> = ({ onFinish }
             ]}
           >
             <KidsFoodSvg foodId={fId} size={52} />
-            <Text style={styles.foodName}>{fId.charAt(0).toUpperCase() + fId.slice(1)}</Text>
+            <Text style={styles.foodName}>
+              {loc.monster.foodNames[fId as keyof typeof loc.monster.foodNames] ?? (fId.charAt(0).toUpperCase() + fId.slice(1))}
+            </Text>
           </Pressable>
         ))}
       </View>
@@ -265,7 +271,7 @@ export const FeedMonsterGame: React.FC<{ onFinish: () => void }> = ({ onFinish }
         <Pressable style={[ui.btnPrimary, { width: '100%' }]} onPress={nextMission}>
           <IconCheck size={16} color="#FFFFFF" />
           <Text style={ui.btnPrimaryText}>
-            {round + 1 >= MONSTER_MISSIONS.length ? 'Finish & Earn Star!' : 'Next Hungry Order'}
+            {round + 1 >= MONSTER_MISSIONS.length ? loc.monster.finishBtn : loc.monster.nextOrderBtn}
           </Text>
         </Pressable>
       ) : null}
@@ -313,18 +319,28 @@ const SPLASH_SCENES: Array<{ title: string; goals: SplashGoal[] }> = [
 ];
 
 export const PaintTraceGame: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useKidsPlayLocale();
   const [sceneIdx, setSceneIdx] = useState(0);
   const [selectedColor, setSelectedColor] = useState<string>('yellow');
   const [painted, setPainted] = useState<Record<string, string>>({});
-  const [tip, setTip] = useState<string>('Pick a color pot, then tap the matching shape!');
+  const [tip, setTip] = useState<string | null>(null);
 
   const scene = SPLASH_SCENES[sceneIdx];
   const nextGoal = scene.goals.find((g) => !painted[g.partId]) ?? null;
+
+  const getPartLabel = (partId: string, fallback: string) =>
+    loc.paint.parts[partId as keyof typeof loc.paint.parts] ?? fallback;
+  const getColorLabel = (colorId: string, fallback: string) =>
+    loc.paint.colors[colorId as keyof typeof loc.paint.colors] ?? fallback;
 
   const tapPart = (partId: string) => {
     if (!nextGoal) return;
     const goal = scene.goals.find((g) => g.partId === partId);
     if (!goal || painted[partId]) return;
+
+    const partLbl = getPartLabel(goal.partId, goal.label);
+    const colorLbl = getColorLabel(goal.colorId, goal.colorName);
+    const sceneLbl = loc.paint.scenes[sceneIdx] ?? scene.title;
 
     const chosenHex = PAINT_PALETTE.find((p) => p.id === selectedColor)?.hex ?? '#FACC15';
     if (selectedColor === goal.colorId) {
@@ -335,15 +351,15 @@ export const PaintTraceGame: React.FC<{ onFinish: () => void }> = ({ onFinish })
       if (allColored) {
         playSuccessChime();
         speakText(`Beautiful ${scene.title}!`);
-        setTip(`Yay! You painted the ${scene.title}!`);
+        setTip(loc.paint.doneFmt(sceneLbl));
       } else {
         playNoteTone(523.25);
-        setTip(`Lovely! ${goal.colorName} ${goal.label}!`);
+        setTip(loc.paint.stepFmt(colorLbl, partLbl));
       }
     } else {
       tapHaptic('light');
       playGentleBoop();
-      setTip(`Pick ${goal.colorName} paint for the ${goal.label}!`);
+      setTip(loc.paint.wrongColorFmt(colorLbl, partLbl));
       speakText(`Tap ${goal.colorName} for the ${goal.label}`);
     }
   };
@@ -355,24 +371,29 @@ export const PaintTraceGame: React.FC<{ onFinish: () => void }> = ({ onFinish })
       setSceneIdx((i) => i + 1);
       setPainted({});
       setSelectedColor('blue');
-      setTip('Pick a color pot, then tap the shape!');
+      setTip(loc.paint.nextSceneTip);
     }
   };
 
   return (
     <View style={[ui.card, { gap: 12, alignItems: 'center' }]}>
       <View style={[styles.rowBetween, { width: '100%' }]}>
-        <Text style={ui.kicker}>COLOR SPLASH {sceneIdx + 1} / {SPLASH_SCENES.length}</Text>
+        <Text style={ui.kicker}>{loc.paint.kicker} {sceneIdx + 1} / {SPLASH_SCENES.length}</Text>
         <View style={ui.badge}>
           <Text style={ui.badgeText}>
-            {Object.keys(painted).length} / {scene.goals.length} colored
+            {Object.keys(painted).length} / {scene.goals.length} {loc.paint.coloredSuffix}
           </Text>
         </View>
       </View>
 
       <View style={styles.speechBubble}>
         <Text style={styles.monsterSpeech}>
-          {nextGoal ? `Color the ${nextGoal.label} ${nextGoal.colorName}!` : 'Picture Colored!'}
+          {nextGoal
+            ? loc.paint.promptFmt(
+                getPartLabel(nextGoal.partId, nextGoal.label),
+                getColorLabel(nextGoal.colorId, nextGoal.colorName)
+              )
+            : loc.paint.doneSpeechBubble}
         </Text>
       </View>
 
@@ -493,19 +514,21 @@ export const PaintTraceGame: React.FC<{ onFinish: () => void }> = ({ onFinish })
               style={[styles.paintTile, active && styles.paintTileActive]}
             >
               <View style={[styles.paintDot, { backgroundColor: c.hex }]} />
-              <Text style={styles.paintLbl}>{c.label}</Text>
+              <Text style={styles.paintLbl} numberOfLines={1}>
+                {loc.paint.colors[c.id as keyof typeof loc.paint.colors] ?? c.label}
+              </Text>
             </Pressable>
           );
         })}
       </View>
 
-      <Text style={styles.helperTxt}>{tip}</Text>
+      <Text style={styles.helperTxt}>{tip ?? loc.paint.initialTip}</Text>
 
       {!nextGoal ? (
         <Pressable style={[ui.btnPrimary, { width: '100%' }]} onPress={nextScene}>
           <IconCheck size={15} color="#FFFFFF" />
           <Text style={ui.btnPrimaryText}>
-            {sceneIdx + 1 >= SPLASH_SCENES.length ? 'Finish & Earn Star!' : 'Next Coloring Scene'}
+            {sceneIdx + 1 >= SPLASH_SCENES.length ? loc.paint.finishBtn : loc.paint.nextBtn}
           </Text>
         </Pressable>
       ) : null}
@@ -524,6 +547,7 @@ const CONE_COLORS = [
 const FUEL_NOTES = [261.63, 329.63, 392.0];
 
 export const RocketLaunchGame: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useKidsPlayLocale();
   const [stage, setStage] = useState<'cone' | 'pilot' | 'fuel' | 'launched'>('cone');
   const [coneColor, setConeColor] = useState<string>('#CBD5E1');
   const [pilotId, setPilotId] = useState<string | null>(null);
@@ -572,9 +596,9 @@ export const RocketLaunchGame: React.FC<{ onFinish: () => void }> = ({ onFinish 
   return (
     <View style={[ui.card, { gap: 13, alignItems: 'center' }]}>
       <View style={[styles.rowBetween, { width: '100%' }]}>
-        <Text style={ui.kicker}>BUILD & LAUNCH ROCKET</Text>
+        <Text style={ui.kicker}>{loc.rocket.kicker}</Text>
         <View style={ui.badge}>
-          <Text style={ui.badgeText}>Fuel: {fuelTicks}/3</Text>
+          <Text style={ui.badgeText}>{loc.rocket.fuelPrefix} {fuelTicks}/3</Text>
         </View>
       </View>
 
@@ -610,7 +634,7 @@ export const RocketLaunchGame: React.FC<{ onFinish: () => void }> = ({ onFinish 
 
       {stage === 'cone' ? (
         <View style={{ width: '100%', gap: 8 }}>
-          <Text style={styles.statusTxt}>1. Pick a color for the rocket top!</Text>
+          <Text style={styles.statusTxt}>{loc.rocket.step1}</Text>
           <View style={styles.binRow}>
             {CONE_COLORS.map((c) => (
               <Pressable
@@ -619,7 +643,9 @@ export const RocketLaunchGame: React.FC<{ onFinish: () => void }> = ({ onFinish 
                 style={[styles.choiceBox, { borderColor: c.fill, backgroundColor: '#FFFFFF' }]}
               >
                 <View style={[styles.swatchDot, { backgroundColor: c.fill }]} />
-                <Text style={styles.choiceLbl}>{c.label}</Text>
+                <Text style={styles.choiceLbl}>
+                  {loc.rocket.colors[c.id as keyof typeof loc.rocket.colors] ?? c.label}
+                </Text>
               </Pressable>
             ))}
           </View>
@@ -628,7 +654,7 @@ export const RocketLaunchGame: React.FC<{ onFinish: () => void }> = ({ onFinish 
 
       {stage === 'pilot' ? (
         <View style={{ width: '100%', gap: 8 }}>
-          <Text style={styles.statusTxt}>2. Pick a cute Animal Pilot!</Text>
+          <Text style={styles.statusTxt}>{loc.rocket.step2}</Text>
           <View style={styles.binRow}>
             {[
               { id: 'monkey', label: 'Monkey' },
@@ -637,7 +663,9 @@ export const RocketLaunchGame: React.FC<{ onFinish: () => void }> = ({ onFinish 
             ].map((p) => (
               <Pressable key={p.id} onPress={() => pickPilot(p.id, p.label)} style={styles.choiceBox}>
                 <KidsAnimalSvg animalId={p.id} size={42} />
-                <Text style={styles.choiceLbl}>{p.label}</Text>
+                <Text style={styles.choiceLbl}>
+                  {loc.rocket.pilots[p.id as keyof typeof loc.rocket.pilots] ?? p.label}
+                </Text>
               </Pressable>
             ))}
           </View>
@@ -646,7 +674,7 @@ export const RocketLaunchGame: React.FC<{ onFinish: () => void }> = ({ onFinish 
 
       {stage === 'fuel' ? (
         <View style={{ width: '100%', gap: 8 }}>
-          <Text style={styles.statusTxt}>3. Tap 1, 2, 3 to load fuel!</Text>
+          <Text style={styles.statusTxt}>{loc.rocket.step3}</Text>
           <View style={styles.binRow}>
             {[1, 2, 3].map((n) => (
               <Pressable
@@ -658,14 +686,14 @@ export const RocketLaunchGame: React.FC<{ onFinish: () => void }> = ({ onFinish 
                 ]}
               >
                 <Text style={styles.bigCountTxt}>{n}</Text>
-                <Text style={styles.choiceLbl}>{n === 1 ? 'One' : n === 2 ? 'Two' : 'Three'}</Text>
+                <Text style={styles.choiceLbl}>{loc.rocket.numbers[n - 1]}</Text>
               </Pressable>
             ))}
           </View>
           {fuelTicks === 3 ? (
             <Pressable style={ui.btnPrimary} onPress={blastOff}>
               <IconPlay size={15} color="#FFFFFF" />
-              <Text style={ui.btnPrimaryText}>BLAST OFF!</Text>
+              <Text style={ui.btnPrimaryText}>{loc.rocket.blastOffBtn}</Text>
             </Pressable>
           ) : null}
         </View>
@@ -674,9 +702,9 @@ export const RocketLaunchGame: React.FC<{ onFinish: () => void }> = ({ onFinish 
       {stage === 'launched' ? (
         <View style={{ width: '100%', gap: 8, alignItems: 'center' }}>
           <KidsTrophyStarSvg size={52} />
-          <Text style={styles.statusTxt}>Zoom! Your rocket is in space!</Text>
+          <Text style={styles.statusTxt}>{loc.rocket.launchedMsg}</Text>
           <Pressable style={[ui.btnPrimary, { width: '100%' }]} onPress={onFinish}>
-            <Text style={ui.btnPrimaryText}>Collect Star Reward!</Text>
+            <Text style={ui.btnPrimaryText}>{loc.rocket.collectBtn}</Text>
           </Pressable>
         </View>
       ) : null}
@@ -695,6 +723,7 @@ const GARDEN_CHALLENGES = [
 ];
 
 export const MagicGardenGame: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useKidsPlayLocale();
   const [growths, setGrowths] = useState<[number, number, number, number]>([0, 0, 0, 0]);
   const [targetPot, setTargetPot] = useState(0);
 
@@ -725,14 +754,16 @@ export const MagicGardenGame: React.FC<{ onFinish: () => void }> = ({ onFinish }
   return (
     <View style={[ui.card, { gap: 13, alignItems: 'center' }]}>
       <View style={[styles.rowBetween, { width: '100%' }]}>
-        <Text style={ui.kicker}>MAGIC GARDEN GROW</Text>
+        <Text style={ui.kicker}>{loc.garden.kicker}</Text>
         <View style={ui.badge}>
-          <Text style={ui.badgeText}>Blooms: {growths.filter((g) => g >= 2).length} / 4</Text>
+          <Text style={ui.badgeText}>{loc.garden.bloomsPrefix} {growths.filter((g) => g >= 2).length} / 4</Text>
         </View>
       </View>
 
       <View style={styles.speechBubble}>
-        <Text style={styles.monsterSpeech}>{allBloomed ? 'Every magic flower bloomed!' : cur.clue}</Text>
+        <Text style={styles.monsterSpeech}>
+          {allBloomed ? loc.garden.allBloomed : (loc.garden.clues[targetPot] ?? cur.clue)}
+        </Text>
       </View>
 
       <Svg width="100%" height={154} viewBox="0 0 320 154">
@@ -785,14 +816,14 @@ export const MagicGardenGame: React.FC<{ onFinish: () => void }> = ({ onFinish }
               ]}
             >
               <View style={[styles.swatchDot, { backgroundColor: c.hex }]} />
-              <Text style={styles.choiceLbl}>{c.word}</Text>
+              <Text style={styles.choiceLbl}>{loc.garden.colors[idx] ?? c.word}</Text>
             </Pressable>
           ))}
         </View>
       ) : (
         <Pressable style={[ui.btnPrimary, { width: '100%' }]} onPress={onFinish}>
           <IconCheck size={16} color="#FFFFFF" />
-          <Text style={ui.btnPrimaryText}>Garden Complete! Earn Star</Text>
+          <Text style={ui.btnPrimaryText}>{loc.garden.completeBtn}</Text>
         </Pressable>
       )}
     </View>
@@ -813,6 +844,7 @@ const XYLOPHONE_KEYS = [
 const MELODY_TARGET = [0, 2, 3, 4, 2, 0];
 
 export const MusicalXylophoneGame: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useKidsPlayLocale();
   const [stepIdx, setStepIdx] = useState(0);
   const [activeKeyIdx, setActiveKeyIdx] = useState(0);
   const songDone = stepIdx >= MELODY_TARGET.length;
@@ -842,9 +874,9 @@ export const MusicalXylophoneGame: React.FC<{ onFinish: () => void }> = ({ onFin
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <View style={styles.rowBetween}>
-        <Text style={ui.kicker}>RAINBOW XYLOPHONE</Text>
+        <Text style={ui.kicker}>{loc.xylophone.kicker}</Text>
         <View style={ui.badge}>
-          <Text style={ui.badgeText}>Notes: {Math.min(stepIdx, MELODY_TARGET.length)} / {MELODY_TARGET.length}</Text>
+          <Text style={ui.badgeText}>{loc.xylophone.notesPrefix} {Math.min(stepIdx, MELODY_TARGET.length)} / {MELODY_TARGET.length}</Text>
         </View>
       </View>
 
@@ -856,17 +888,28 @@ export const MusicalXylophoneGame: React.FC<{ onFinish: () => void }> = ({ onFin
         }}
       >
         <VocabWordSvg svgKey={spotlightEntry.svg} size={50} />
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.choiceLbl}>{activeKey.label} · {activeKey.word}</Text>
-          <Text style={styles.helperTxt}>Tap keys below cleanly — tap here to hear</Text>
+          {loc.xylophone.keys[activeKeyIdx] &&
+          loc.xylophone.keys[activeKeyIdx].color !== activeKey.label ? (
+            <Text style={styles.nativeSub}>
+              {loc.xylophone.keys[activeKeyIdx].color} · {loc.xylophone.keys[activeKeyIdx].word}
+            </Text>
+          ) : null}
+          <Text style={styles.helperTxt}>{loc.xylophone.spotlightHint}</Text>
         </View>
         <IconVolume size={18} color={COLORS.town} />
       </Pressable>
 
       <Text style={styles.helperTxt}>
         {songDone
-          ? 'Awesome melody! Keep playing notes or collect your star!'
-          : `Tap the highlighted "${XYLOPHONE_KEYS[glowingIdx].label}" key!`}
+          ? loc.xylophone.songDoneMsg
+          : loc.xylophone.tapKeyFmt(
+              loc.xylophone.keys[glowingIdx]?.color &&
+                loc.xylophone.keys[glowingIdx].color !== XYLOPHONE_KEYS[glowingIdx].label
+                ? `${XYLOPHONE_KEYS[glowingIdx].label} (${loc.xylophone.keys[glowingIdx].color})`
+                : XYLOPHONE_KEYS[glowingIdx].label
+            )}
       </Text>
 
       <View style={styles.xyloFrame}>
@@ -896,7 +939,7 @@ export const MusicalXylophoneGame: React.FC<{ onFinish: () => void }> = ({ onFin
       {songDone ? (
         <Pressable style={ui.btnPrimary} onPress={onFinish}>
           <IconCheck size={16} color="#FFFFFF" />
-          <Text style={ui.btnPrimaryText}>Song Complete! Collect Star</Text>
+          <Text style={ui.btnPrimaryText}>{loc.xylophone.completeBtn}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -919,6 +962,7 @@ const ODD_ROUNDS: Array<{
 ];
 
 export const OddOneOutGame: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useKidsPlayLocale();
   const [round, setRound] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const cur = ODD_ROUNDS[round];
@@ -949,13 +993,13 @@ export const OddOneOutGame: React.FC<{ onFinish: () => void }> = ({ onFinish }) 
   return (
     <View style={[ui.card, { gap: 13 }]}>
       <View style={styles.rowBetween}>
-        <Text style={ui.kicker}>ODD ONE OUT {round + 1} / {ODD_ROUNDS.length}</Text>
+        <Text style={ui.kicker}>{loc.oddOneOut.kicker} {round + 1} / {ODD_ROUNDS.length}</Text>
         <View style={ui.badge}>
-          <Text style={ui.badgeText}>1-Tap Quiz</Text>
+          <Text style={ui.badgeText}>{loc.oddOneOut.badge}</Text>
         </View>
       </View>
 
-      <Text style={styles.statusTxt}>Which picture does NOT belong with the others?</Text>
+      <Text style={styles.statusTxt}>{loc.oddOneOut.question}</Text>
 
       <View style={styles.grid2x2}>
         {cur.words.map((word, idx) => {
@@ -963,6 +1007,7 @@ export const OddOneOutGame: React.FC<{ onFinish: () => void }> = ({ onFinish }) 
           const isPicked = picked === idx;
           const isRight = isPicked && idx === cur.oddIdx;
           const isWrong = isPicked && idx !== cur.oddIdx;
+          const nativeWord = loc.oddOneOut.wordsNative?.[word];
           return (
             <Pressable
               key={word}
@@ -975,6 +1020,7 @@ export const OddOneOutGame: React.FC<{ onFinish: () => void }> = ({ onFinish }) 
             >
               <VocabWordSvg svgKey={entry.svg} size={58} />
               <Text style={styles.foodName}>{entry.word}</Text>
+              {nativeWord ? <Text style={styles.nativeSub}>{nativeWord}</Text> : null}
             </Pressable>
           );
         })}
@@ -984,17 +1030,17 @@ export const OddOneOutGame: React.FC<{ onFinish: () => void }> = ({ onFinish }) 
         <View style={{ gap: 9 }}>
           <View style={ui.feedbackOk}>
             <IconCheck size={15} color={COLORS.foundations} />
-            <Text style={ui.feedbackTextOk}>{cur.why}</Text>
+            <Text style={ui.feedbackTextOk}>{loc.oddOneOut.whyList[round] ?? cur.why}</Text>
           </View>
           <Pressable style={ui.btnPrimary} onPress={next}>
             <Text style={ui.btnPrimaryText}>
-              {round + 1 >= ODD_ROUNDS.length ? 'Finish & Collect Star!' : 'Next Puzzle'}
+              {round + 1 >= ODD_ROUNDS.length ? loc.oddOneOut.finishBtn : loc.oddOneOut.nextBtn}
             </Text>
           </Pressable>
         </View>
       ) : picked !== null ? (
         <View style={ui.feedbackWarn}>
-          <Text style={ui.feedbackTextWarn}>That one fits the group! Try another card.</Text>
+          <Text style={ui.feedbackTextWarn}>{loc.oddOneOut.wrongMsg}</Text>
         </View>
       ) : null}
     </View>
@@ -1013,9 +1059,10 @@ const PEEKABOO_ROUNDS = [
 ];
 
 export const AnimalPeekabooGame: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useKidsPlayLocale();
   const [round, setRound] = useState(0);
   const [revealed, setRevealed] = useState(false);
-  const [hintMsg, setHintMsg] = useState('Tap an animal below to open the box!');
+  const [hintMsg, setHintMsg] = useState<string | null>(null);
   const cur = PEEKABOO_ROUNDS[round];
 
   const pickAnimal = (id: string) => {
@@ -1024,12 +1071,14 @@ export const AnimalPeekabooGame: React.FC<{ onFinish: () => void }> = ({ onFinis
       tapHaptic('success');
       playSuccessChime();
       setRevealed(true);
-      setHintMsg(`Peekaboo! It is the cute ${cur.name}!`);
+      const nativeName =
+        loc.peekaboo.animalsNative[id as keyof typeof loc.peekaboo.animalsNative] ?? cur.name;
+      setHintMsg(loc.peekaboo.revealedFmt(nativeName));
       speakText(`Peekaboo! It is a ${cur.name}!`);
     } else {
       tapHaptic('light');
       playGentleBoop();
-      setHintMsg('Not quite! Listen to the clue and try again!');
+      setHintMsg(loc.peekaboo.wrongHint);
     }
   };
 
@@ -1039,22 +1088,22 @@ export const AnimalPeekabooGame: React.FC<{ onFinish: () => void }> = ({ onFinis
     } else {
       setRound((r) => r + 1);
       setRevealed(false);
-      setHintMsg('Tap an animal below to open the box!');
+      setHintMsg(loc.peekaboo.initialHint);
     }
   };
 
   return (
     <View style={[ui.card, { gap: 13, alignItems: 'center' }]}>
       <View style={[styles.rowBetween, { width: '100%' }]}>
-        <Text style={ui.kicker}>PEEKABOO BOX {round + 1} / {PEEKABOO_ROUNDS.length}</Text>
+        <Text style={ui.kicker}>{loc.peekaboo.kicker} {round + 1} / {PEEKABOO_ROUNDS.length}</Text>
         <Pressable style={styles.hearBtn} onPress={() => speakText(cur.clue)}>
           <IconVolume size={14} color={COLORS.town} />
-          <Text style={styles.hearTxt}>Hear Clue</Text>
+          <Text style={styles.hearTxt}>{loc.peekaboo.hearClue}</Text>
         </Pressable>
       </View>
 
       <View style={styles.speechBubble}>
-        <Text style={styles.monsterSpeech}>{cur.clue}</Text>
+        <Text style={styles.monsterSpeech}>{loc.peekaboo.clues[round] ?? cur.clue}</Text>
       </View>
 
       <View style={[styles.peekBox, revealed && { backgroundColor: '#DCFCE7', borderColor: '#16A34A' }]}>
@@ -1069,29 +1118,36 @@ export const AnimalPeekabooGame: React.FC<{ onFinish: () => void }> = ({ onFinis
         )}
       </View>
 
-      <Text style={styles.statusTxt}>{hintMsg}</Text>
+      <Text style={styles.statusTxt}>{hintMsg ?? loc.peekaboo.initialHint}</Text>
 
       <View style={[styles.binRow, { width: '100%' }]}>
-        {cur.choices.map((id) => (
-          <Pressable
-            key={id}
-            onPress={() => pickAnimal(id)}
-            style={[
-              styles.choiceBox,
-              revealed && id === cur.target && { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
-            ]}
-          >
-            <KidsAnimalSvg animalId={id} size={46} />
-            <Text style={styles.choiceLbl}>{id.charAt(0).toUpperCase() + id.slice(1)}</Text>
-          </Pressable>
-        ))}
+        {cur.choices.map((id) => {
+          const enName = id.charAt(0).toUpperCase() + id.slice(1);
+          const nativeName = loc.peekaboo.animalsNative[id as keyof typeof loc.peekaboo.animalsNative];
+          return (
+            <Pressable
+              key={id}
+              onPress={() => pickAnimal(id)}
+              style={[
+                styles.choiceBox,
+                revealed && id === cur.target && { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
+              ]}
+            >
+              <KidsAnimalSvg animalId={id} size={46} />
+              <Text style={styles.choiceLbl}>{enName}</Text>
+              {nativeName && nativeName !== enName ? (
+                <Text style={styles.nativeSub}>{nativeName}</Text>
+              ) : null}
+            </Pressable>
+          );
+        })}
       </View>
 
       {revealed ? (
         <Pressable style={[ui.btnPrimary, { width: '100%' }]} onPress={next}>
           <IconCheck size={15} color="#FFFFFF" />
           <Text style={ui.btnPrimaryText}>
-            {round + 1 >= PEEKABOO_ROUNDS.length ? 'Finish & Collect Star!' : 'Next Peekaboo Box'}
+            {round + 1 >= PEEKABOO_ROUNDS.length ? loc.peekaboo.finishBtn : loc.peekaboo.nextBtn}
           </Text>
         </Pressable>
       ) : null}
@@ -1136,8 +1192,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 5,
   },
-  foodName: { fontSize: 13.5, fontWeight: '800', color: COLORS.ink },
-  helperTxt: { fontSize: 12.5, color: COLORS.inkSecondary, textAlign: 'center' },
+  foodName: { fontSize: 13.5, fontWeight: '800', color: COLORS.ink, textAlign: 'center', lineHeight: 19 },
+  nativeSub: { fontSize: 11.5, fontWeight: '600', color: COLORS.inkSecondary, textAlign: 'center', lineHeight: 16 },
+  helperTxt: { fontSize: 12.5, color: COLORS.inkSecondary, textAlign: 'center', lineHeight: 18 },
   paintCanvasWrap: { borderRadius: 16, overflow: 'hidden' },
   paletteRow: { width: '100%', flexDirection: 'row', justifyContent: 'space-between', gap: 6 },
   paintTile: {
