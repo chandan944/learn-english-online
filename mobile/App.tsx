@@ -51,6 +51,7 @@ import { OnboardingScreen } from './src/screens/OnboardingScreen';
 import { PathScreen } from './src/screens/PathScreen';
 import { VocabsScreen, type VocabView } from './src/screens/VocabsScreen';
 import { getUiBundle, I18nProvider } from './src/i18n/I18nContext';
+import { resolveSocialChatLocale } from './src/i18n/social.localized';
 import { CATEGORY_TITLES_LOCALIZED } from './src/i18n/vocabs/registry.localized';
 import { COLORS, RADIUS } from './src/theme/tokens';
 
@@ -546,14 +547,16 @@ export default function App() {
   } else if (tab === 'chat' && chatPeerId) {
     const peer = social.peers.find((p) => p.id === chatPeerId);
     const isDemo = peer?.id === DEMO_PEER_ID;
+    const socialLoc = resolveSocialChatLocale(activeLang);
+    const peerTitle = isDemo ? socialLoc.demoPeerName : peer ? peer.displayName : socialLoc.chatFallbackTitle;
     subHeader = {
-      title: peer ? peer.displayName : 'Chat',
+      title: peerTitle,
       subtitle:
         typingPeerId === chatPeerId
-          ? 'Typing...'
+          ? socialLoc.typingStatus
           : peer
           ? isDemo || peer.isCloud
-            ? `Online · ${peer.handle}`
+            ? `${socialLoc.onlineStatus} · ${peer.handle}`
             : peer.handle
           : undefined,
       avatarId: peer?.avatarId,

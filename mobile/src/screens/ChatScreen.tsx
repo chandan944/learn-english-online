@@ -23,16 +23,14 @@ import {
 } from '../components/Icons';
 import { speakText, tapHaptic } from '../core/adapters';
 import { DEMO_PEER_ID, type ChatMsg, type PeerProfile } from '../data/social';
+import { useI18n } from '../i18n/I18nContext';
+import {
+  getDemoCoachingTip,
+  useSocialChatLocale,
+  type SocialChatLocale,
+} from '../i18n/social.localized';
 import { COLORS, RADIUS } from '../theme/tokens';
 import { ui } from '../theme/ui';
-
-const QUICK_STARTERS = [
-  { label: 'Say Hi', text: 'Hi! How is your day going?' },
-  { label: 'Doing well', text: 'I am doing great, thank you!' },
-  { label: 'Cafe talk', text: 'I would like to practice ordering coffee.' },
-  { label: 'Ask hobby', text: 'What hobbies do you enjoy on weekends?' },
-  { label: 'Practice?', text: 'Want to practice English together?' },
-];
 
 const formatClock = (epochMs: number): string => {
   try {
@@ -48,26 +46,25 @@ const getDayKey = (epochMs: number): string => {
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 };
 
-const formatDayLabel = (epochMs: number): string => {
+const formatDayLabel = (epochMs: number, soc: SocialChatLocale): string => {
   const now = new Date();
   const d = new Date(epochMs);
   const todayKey = getDayKey(now.getTime());
   const targetKey = getDayKey(epochMs);
-  if (todayKey === targetKey) return 'Today';
+  if (todayKey === targetKey) return soc.todayLabel;
 
   const yesterday = new Date(now);
   yesterday.setDate(now.getDate() - 1);
-  if (getDayKey(yesterday.getTime()) === targetKey) return 'Yesterday';
+  if (getDayKey(yesterday.getTime()) === targetKey) return soc.yesterdayLabel;
 
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  return `${months[d.getMonth()]} ${d.getDate()}`;
+  return `${soc.monthsShort[d.getMonth()]} ${d.getDate()}`;
 };
 
-const formatInboxStamp = (epochMs: number): string => {
+const formatInboxStamp = (epochMs: number, soc: SocialChatLocale): string => {
   if (getDayKey(epochMs) === getDayKey(Date.now())) {
     return formatClock(epochMs);
   }
-  return formatDayLabel(epochMs);
+  return formatDayLabel(epochMs, soc);
 };
 
 type TimelineRow =
@@ -103,6 +100,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   onSelectPeer,
   onSend,
 }) => {
+  const soc = useSocialChatLocale();
+  const { sourceLang, showNativeHints, speakNative } = useI18n();
   const [draft, setDraft] = useState('');
   const [search, setSearch] = useState('');
   const listRef = useRef<FlatList<TimelineRow> | null>(null);
@@ -157,7 +156,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         rows.push({
           type: 'day',
           id: `day-${dayKey}`,
-          label: formatDayLabel(m.createdAt),
+          label: formatDayLabel(m.createdAt, soc),
         });
         prevDay = dayKey;
       }
@@ -174,8 +173,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         showAvatar: isLastInPeerRun,
       });
     }
-    return rows;
-  }, [peer, messages]);
+      return rows;
+    }, [peer, messages, soc]);
 
   const handleSendText = (textToSend?: string) => {
     if (!peer) return;
@@ -187,6 +186,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       setDraft('');
     }
   };
+
+  const peerDisplayName = peer ? (peer.id === DEMO_PEER_ID ? soc.demoPeerName : peer.displayName) : '';
 
   // ============================================================
   // 1-ON-1 CONVERSATION ROOM
@@ -202,7 +203,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         {activePrompt ? (
           <View style={styles.promptBanner}>
             <View style={{ flex: 1, gap: 2 }}>
-              <Text style={styles.promptKicker}>PRACTICE PHRASE READY</Text>
+              <Text style={styles.promptKicker}>{soc.practicePhraseReady}</Text>
               <Text style={styles.promptText} numberOfLines={2}>
                 "{activePrompt}"
               </Text>
@@ -214,7 +215,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                 onClearPrompt?.();
               }}
             >
-              <Text style={[ui.btnPrimaryText, { fontSize: 12 }]}>Send</Text>
+              <Text style={[ui.btnPrimaryText, { fontSize: 12 }]}>{soc.sendBtn}</Text>
             </Pressable>
             <Pressable
               style={[ui.btnSecondary, ui.btnSmall, { paddingHorizontal: 9 }]}
@@ -223,7 +224,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                 onClearPrompt?.();
               }}
             >
-              <Text style={[ui.btnSecondaryText, { fontSize: 12 }]}>Edit</Text>
+              <Text style={[ui.btnSecondaryText, { fontSize: 12 }]}>{soc.editBtn}</Text>
             </Pressable>
             <Pressable onPress={onClearPrompt} hitSlop={8}>
               <IconClose size={16} color={COLORS.inkTertiary} />
@@ -236,9 +237,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           {timelineRows.length === 0 ? (
             <View style={styles.emptyThreadCard}>
               <AvatarSvg id={peer.avatarId} size={58} />
-              <Text style={styles.emptyTitle}>Start chatting with {peer.displayName}</Text>
+              <Text style={styles.emptyTitle}>{soc.emptyThreadTitleFmt(peerDisplayName)}</Text>
               <Text style={styles.emptySub}>
-                Say hello in English or tap a starter phrase below. Press Listen on any reply to hear it spoken clearly.
+                {soc.emptyThreadSub}
               </Text>
             </View>
           ) : (
@@ -262,7 +263,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                       <View style={styles.typingDot} />
                       <View style={[styles.typingDot, { opacity: 0.7 }]} />
                       <View style={[styles.typingDot, { opacity: 0.45 }]} />
-                      <Text style={styles.typingLabel}>Typing...</Text>
+                      <Text style={styles.typingLabel}>{soc.typingStatus}</Text>
                     </View>
                   </View>
                 ) : undefined
@@ -295,6 +296,11 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                   );
                 }
 
+                const coachTip =
+                  msg.peerId === DEMO_PEER_ID
+                    ? getDemoCoachingTip(msg.body, sourceLang, showNativeHints)
+                    : null;
+
                 return (
                   <View style={styles.incomingGroup}>
                     <View style={styles.avatarSlot}>
@@ -302,6 +308,22 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                     </View>
                     <View style={styles.bubblePeer}>
                       <Text style={styles.bubblePeerText}>{msg.body}</Text>
+                      {coachTip ? (
+                        <View style={styles.coachTipBox}>
+                          <Text style={styles.coachTipText}>{coachTip}</Text>
+                          <Pressable
+                            onPress={() => {
+                              tapHaptic('light');
+                              speakNative(coachTip);
+                            }}
+                            style={styles.coachTipBtn}
+                            hitSlop={6}
+                          >
+                            <IconVolume size={11} color={COLORS.town} />
+                            <Text style={styles.coachTipBtnText}>{soc.hearTipBtn}</Text>
+                          </Pressable>
+                        </View>
+                      ) : null}
                       <View style={styles.peerFooter}>
                         <Text style={styles.peerTime}>{formatClock(msg.createdAt)}</Text>
                         <Pressable
@@ -313,7 +335,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                           hitSlop={6}
                         >
                           <IconVolume size={12} color={COLORS.foundations} />
-                          <Text style={styles.hearChipText}>Listen</Text>
+                          <Text style={styles.hearChipText}>{soc.listenBtn}</Text>
                         </Pressable>
                       </View>
                     </View>
@@ -331,9 +353,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.helperRow}
           >
-            {QUICK_STARTERS.map((h) => (
+            {soc.quickStarters.map((h) => (
               <Pressable
-                key={h.label}
+                key={h.id}
                 style={styles.starterChip}
                 onPress={() => {
                   tapHaptic('light');
@@ -348,7 +370,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           <View style={styles.composerBar}>
             <TextInput
               style={styles.composerInput}
-              placeholder={`Message ${peer.displayName.split(' ')[0]}...`}
+              placeholder={soc.composerPlaceholderFmt(peerDisplayName.split(' ')[0])}
               placeholderTextColor={COLORS.inkMuted}
               value={draft}
               onChangeText={setDraft}
@@ -392,7 +414,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
               <IconSearch size={16} color={COLORS.inkTertiary} />
               <TextInput
                 style={styles.searchInput}
-                placeholder="Search chats..."
+                placeholder={soc.searchPlaceholder}
                 placeholderTextColor={COLORS.inkMuted}
                 value={search}
                 onChangeText={setSearch}
@@ -419,7 +441,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           {activePrompt ? (
             <View style={styles.promptBanner}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.promptKicker}>PICK A FRIEND TO SEND</Text>
+                <Text style={styles.promptKicker}>{soc.pickFriendToSend}</Text>
                 <Text style={styles.promptText}>"{activePrompt}"</Text>
               </View>
               <Pressable onPress={onClearPrompt} hitSlop={8}>
@@ -431,7 +453,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           {/* Horizontal Quick Active Strip */}
           {friends.length > 0 && !search.trim() ? (
             <View style={{ gap: 7 }}>
-              <Text style={styles.sectionLabel}>ONLINE & READY</Text>
+              <Text style={styles.sectionLabel}>{soc.onlineReadyHeader}</Text>
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -439,6 +461,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
               >
                 {friends.map((p) => {
                   const isDemo = p.id === DEMO_PEER_ID;
+                  const labelName = isDemo ? soc.demoPeerName.split(' ')[0] : p.displayName.split(' ')[0];
                   return (
                     <Pressable
                       key={`quick-${p.id}`}
@@ -458,7 +481,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                         />
                       </View>
                       <Text style={styles.quickName} numberOfLines={1}>
-                        {p.displayName.split(' ')[0]}
+                        {labelName}
                       </Text>
                     </Pressable>
                   );
@@ -467,7 +490,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             </View>
           ) : null}
 
-          <Text style={styles.sectionLabel}>MESSAGES ({visibleFriends.length})</Text>
+          <Text style={styles.sectionLabel}>{soc.messagesHeaderFmt(visibleFriends.length)}</Text>
         </View>
       }
       ItemSeparatorComponent={() => <View style={styles.threadDivider} />}
@@ -475,12 +498,12 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         <View style={[ui.card, styles.emptyCard]}>
           <IconUsers size={28} color={COLORS.foundations} />
           <Text style={styles.emptyTitle}>
-            {search.trim() ? 'No matching chats' : 'No friend chats yet'}
+            {search.trim() ? soc.noMatchingChats : soc.noFriendChatsYet}
           </Text>
           <Text style={styles.emptySub}>
             {search.trim()
-              ? 'Try another friend name or handle.'
-              : 'Browse learners in the Friends tab to start a 1-on-1 chat.'}
+              ? soc.tryAnotherFriend
+              : soc.browseFriendsHint}
           </Text>
           {!search.trim() ? (
             <Pressable
@@ -490,7 +513,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                 onOpenFriends();
               }}
             >
-              <Text style={ui.btnPrimaryText}>Find Friends</Text>
+              <Text style={ui.btnPrimaryText}>{soc.findFriendsBtn}</Text>
             </Pressable>
           ) : null}
         </View>
@@ -505,7 +528,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             }}
           >
             <IconUsers size={16} color={COLORS.foundations} />
-            <Text style={styles.findMoreText}>Add more friends to practice English</Text>
+            <Text style={styles.findMoreText}>{soc.addMoreFriendsText}</Text>
             <IconChevronRight size={16} color={COLORS.inkMuted} />
           </Pressable>
         ) : undefined
@@ -514,6 +537,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         const last = lastMsgByPeer.get(p.id);
         const count = unread[p.id] || 0;
         const isDemo = p.id === DEMO_PEER_ID;
+        const threadTitle = isDemo ? soc.demoPeerName : p.displayName;
         return (
           <Pressable
             style={({ pressed }) => [styles.threadRow, pressed && { backgroundColor: COLORS.subtle }]}
@@ -535,17 +559,17 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
               <View style={styles.threadTopRow}>
                 <View style={styles.nameBadgeRow}>
                   <Text style={styles.threadName} numberOfLines={1}>
-                    {p.displayName}
+                    {threadTitle}
                   </Text>
                   {isDemo ? (
                     <View style={styles.demoTag}>
-                      <Text style={styles.demoTagText}>Practice</Text>
+                      <Text style={styles.demoTagText}>{soc.practiceTag}</Text>
                     </View>
                   ) : null}
                 </View>
                 {last ? (
                   <Text style={[styles.stampText, count > 0 && { color: COLORS.foundations, fontWeight: '700' }]}>
-                    {formatInboxStamp(last.createdAt)}
+                    {formatInboxStamp(last.createdAt, soc)}
                   </Text>
                 ) : null}
               </View>
@@ -555,8 +579,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                   numberOfLines={1}
                 >
                   {last
-                    ? `${last.sender === 'me' ? 'You: ' : ''}${last.body}`
-                    : `${p.handle} · Tap to say hello`}
+                    ? `${last.sender === 'me' ? soc.youPrefix : ''}${last.body}`
+                    : soc.tapSayHelloFmt(p.handle)}
                 </Text>
                 {count > 0 ? (
                   <View style={styles.unreadPill}>
@@ -740,6 +764,28 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   bubblePeerText: { fontSize: 15, color: COLORS.ink, lineHeight: 21 },
+  coachTipBox: {
+    marginTop: 2,
+    paddingHorizontal: 9,
+    paddingVertical: 6,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.townSoft,
+    borderWidth: 1,
+    borderColor: '#BAE6FD',
+    gap: 4,
+  },
+  coachTipText: { fontSize: 12.5, lineHeight: 18, color: COLORS.ink, fontWeight: '500' },
+  coachTipBtn: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: RADIUS.pill,
+    backgroundColor: '#FFFFFF',
+  },
+  coachTipBtnText: { fontSize: 10.5, fontWeight: '700', color: COLORS.town },
   peerFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   peerTime: { fontSize: 10.5, color: COLORS.inkMuted },
   hearChip: {

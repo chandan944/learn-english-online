@@ -13,8 +13,9 @@ import { AchievementBadgeSvg, StreakFlameSvg, type BadgeId } from '../components
 import { IconCheck, IconClose, IconCloud, IconMessage, IconPlus, IconRefresh, IconSearch, IconVolume } from '../components/Icons';
 import { cyclePreferredVoice, getSelectedVoiceLabel, refreshEnglishVoices, speakText, tapHaptic } from '../core/adapters';
 import { useI18n } from '../i18n/I18nContext';
+import { useSocialChatLocale } from '../i18n/social.localized';
 import { LANGUAGE_TRACKS, type SourceLanguage } from '../i18n/types';
-import type { CloudSession, MyProfile, PeerProfile } from '../data/social';
+import { DEMO_PEER_ID, type CloudSession, type MyProfile, type PeerProfile } from '../data/social';
 import { COLORS, RADIUS } from '../theme/tokens';
 import { ui } from '../theme/ui';
 
@@ -64,6 +65,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
     setShowTranslit,
     t,
   } = useI18n();
+  const soc = useSocialChatLocale();
   const [query, setQuery] = useState('');
   const [voiceLabel, setVoiceLabel] = useState(() => getSelectedVoiceLabel());
 
@@ -402,9 +404,12 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                 <AvatarSvg id={p.avatarId} size={42} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.peerName}>
-                    {p.displayName} <Text style={styles.unitPill}>{p.handle} · U{p.unitCode}</Text>
+                    {p.id === DEMO_PEER_ID ? soc.demoPeerName : p.displayName}{' '}
+                    <Text style={styles.unitPill}>{p.handle} · U{p.unitCode}</Text>
                   </Text>
-                  <Text style={styles.peerSub} numberOfLines={1}>{p.focus}</Text>
+                  <Text style={styles.peerSub} numberOfLines={1}>
+                    {p.id === DEMO_PEER_ID ? soc.demoPeerFocus : p.focus}
+                  </Text>
                 </View>
                 <Pressable
                   style={[ui.btnSecondary, ui.btnSmall]}
@@ -414,7 +419,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                   }}
                 >
                   <IconMessage size={14} color={COLORS.ink} />
-                  <Text style={[ui.btnSecondaryText, { fontSize: 12 }]}>Chat</Text>
+                  <Text style={[ui.btnSecondaryText, { fontSize: 12 }]}>{t('chatBtn')}</Text>
                 </Pressable>
               </View>
             ))

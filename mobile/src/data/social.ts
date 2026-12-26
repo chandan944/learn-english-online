@@ -99,6 +99,15 @@ export function generateDemoReply(userText: string, turnIndex: number): string {
   if (/coffee|tea|juice|cafe|croissant|muffin|order/.test(lower)) {
     return 'That sounds delicious! At Sunny Cafe, I always order a large iced tea and a warm croissant.';
   }
+  if (/family|mother|father|sister|brother|cousin|pet|dog|cat/.test(lower)) {
+    return 'That is lovely! I have a friendly dog named Max. Do you have any pets or a big family?';
+  }
+  if (/weather|rain|sunny|cold|warm|travel|trip|vacation|visit/.test(lower)) {
+    return 'It is sunny here today! Travel and weather are fun topics. Where would you like to visit?';
+  }
+  if (/hobby|hobbies|weekend|music|read|book|sport|cook/.test(lower)) {
+    return 'Nice! I enjoy reading books and listening to calm music. What do you enjoy on weekends?';
+  }
   if (/practice english|want to practice/.test(lower)) {
     return 'Yes, let us practice! Tell me one thing you did this morning in simple English.';
   }

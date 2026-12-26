@@ -6,6 +6,9 @@ import { VocabWordSvg } from '../../components/vocabs/VocabWordSvg';
 import { speakText, tapHaptic } from '../../core/adapters';
 import { ALL_VOCAB_WORDS } from '../../data/vocabs/allWords';
 import type { ModularVocabEntry } from '../../data/vocabs/types';
+import { useI18n } from '../../i18n/I18nContext';
+import { useArcadeLocale } from '../../i18n/curriculum/arcade.localized';
+import { formatGlossTitle, getVocabGloss } from '../../i18n/vocabs/resolveVocab';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -96,6 +99,8 @@ interface FlipTile {
 }
 
 export const ArcadeMemoryMatch: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const arc = useArcadeLocale();
+  const { sourceLang, showNativeHints } = useI18n();
   const [theme, setTheme] = useState<DeckTheme>('animals');
   const [seed, setSeed] = useState(1);
   const [openIdx, setOpenIdx] = useState<number[]>([]);
@@ -176,10 +181,10 @@ export const ArcadeMemoryMatch: React.FC<{ onFinish: () => void }> = ({ onFinish
       <View style={styles.chipRow}>
         {(
           [
-            ['animals', 'Nature & Animals'],
-            ['food', 'Food'],
-            ['travel', 'Travel'],
-            ['work', 'Tech & Jobs'],
+            ['animals', arc.memory.themes.animals],
+            ['food', arc.memory.themes.food],
+            ['travel', arc.memory.themes.travel],
+            ['work', arc.memory.themes.work],
           ] as const
         ).map(([id, label]) => (
           <Pressable
@@ -194,9 +199,9 @@ export const ArcadeMemoryMatch: React.FC<{ onFinish: () => void }> = ({ onFinish
 
       <View style={[ui.card, { gap: 12 }]}>
         <View style={styles.rowBetween}>
-          <Text style={ui.kicker}>MATCH PICTURE TO WORD</Text>
+          <Text style={ui.kicker}>{arc.memory.kicker}</Text>
           <Text style={styles.statText}>
-            Pairs: {matchedIds.length}/6 · Moves: {moves}
+            {arc.memory.statsFmt(matchedIds.length, moves)}
           </Text>
         </View>
 
@@ -204,6 +209,8 @@ export const ArcadeMemoryMatch: React.FC<{ onFinish: () => void }> = ({ onFinish
           {cards.map((c, idx) => {
             const matched = matchedIds.includes(c.wordId);
             const open = matched || openIdx.includes(idx);
+            const gloss =
+              sourceLang !== 'en' && showNativeHints ? getVocabGloss(c.wordId, sourceLang) : null;
             return (
               <Pressable
                 key={c.uid}
@@ -218,9 +225,16 @@ export const ArcadeMemoryMatch: React.FC<{ onFinish: () => void }> = ({ onFinish
                   c.kind === 'pic' ? (
                     <VocabWordSvg svgKey={c.svg} size={50} />
                   ) : (
-                    <Text style={styles.memoryWordTxt} numberOfLines={2}>
-                      {c.word}
-                    </Text>
+                    <View style={{ alignItems: 'center' }}>
+                      <Text style={styles.memoryWordTxt} numberOfLines={2}>
+                        {c.word}
+                      </Text>
+                      {gloss ? (
+                        <Text style={styles.memoryNativeTxt} numberOfLines={1}>
+                          {gloss.native}
+                        </Text>
+                      ) : null}
+                    </View>
                   )
                 ) : (
                   <View style={styles.cardBackCircle}>
@@ -235,12 +249,12 @@ export const ArcadeMemoryMatch: React.FC<{ onFinish: () => void }> = ({ onFinish
         <View style={styles.rowBetween}>
           <Pressable style={ui.btnSecondary} onPress={() => resetDeck()}>
             <IconRefresh size={14} color={COLORS.ink} />
-            <Text style={ui.btnSecondaryText}>New Cards</Text>
+            <Text style={ui.btnSecondaryText}>{arc.memory.newCardsBtn}</Text>
           </Pressable>
           {allMatched ? (
             <Pressable style={[ui.btnPrimary, { flex: 1 }]} onPress={onFinish}>
               <IconCheck size={15} color="#FFFFFF" />
-              <Text style={ui.btnPrimaryText}>Collect +50 XP</Text>
+              <Text style={ui.btnPrimaryText}>{arc.memory.collectXpBtn}</Text>
             </Pressable>
           ) : null}
         </View>
@@ -253,6 +267,8 @@ export const ArcadeMemoryMatch: React.FC<{ onFinish: () => void }> = ({ onFinish
 // 2. WORD SCRAMBLE BUILDER (Tap Jumbled Letters to Spell)
 // ============================================================
 export const ArcadeSpellScratch: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const arc = useArcadeLocale();
+  const { sourceLang, showNativeHints, showTranslit } = useI18n();
   const rounds = useMemo<ModularVocabEntry[]>(() => {
     const candidates = ALL_VOCAB_WORDS.filter((w) => /^[A-Za-z]{4,7}$/.test(w.word));
     const picked: ModularVocabEntry[] = [];
@@ -314,12 +330,16 @@ export const ArcadeSpellScratch: React.FC<{ onFinish: () => void }> = ({ onFinis
     }
   };
 
+  const itemGloss =
+    sourceLang !== 'en' && showNativeHints ? getVocabGloss(item.id, sourceLang) : null;
+  const itemNativeLabel = formatGlossTitle(itemGloss, sourceLang, showTranslit);
+
   return (
     <View style={[ui.card, { gap: 14, alignItems: 'center' }]}>
       <View style={[styles.rowBetween, { width: '100%' }]}>
-        <Text style={ui.kicker}>WORD {idx + 1} OF {rounds.length}</Text>
+        <Text style={ui.kicker}>{arc.scramble.wordFmt(idx + 1, rounds.length)}</Text>
         <View style={ui.badge}>
-          <Text style={ui.badgeText}>Solved: {score}</Text>
+          <Text style={ui.badgeText}>{arc.scramble.solvedFmt(score)}</Text>
         </View>
       </View>
 
@@ -327,7 +347,14 @@ export const ArcadeSpellScratch: React.FC<{ onFinish: () => void }> = ({ onFinis
         <VocabWordSvg svgKey={item.svg} size={88} />
       </View>
 
-      <Text style={styles.clueTxt}>{item.hint}</Text>
+      {itemNativeLabel ? (
+        <View style={{ alignItems: 'center', gap: 3 }}>
+          <Text style={styles.nativeBadgeTxt}>{itemNativeLabel}</Text>
+          <Text style={styles.clueTxt}>{itemGloss?.hint ?? item.hint}</Text>
+        </View>
+      ) : (
+        <Text style={styles.clueTxt}>{item.hint}</Text>
+      )}
 
       <Pressable
         style={styles.hearBtn}
@@ -337,7 +364,7 @@ export const ArcadeSpellScratch: React.FC<{ onFinish: () => void }> = ({ onFinis
         }}
       >
         <IconVolume size={15} color={COLORS.town} />
-        <Text style={styles.hearTxt}>Hear Word</Text>
+        <Text style={styles.hearTxt}>{arc.scramble.hearWordBtn}</Text>
       </Pressable>
 
       {/* Target Spelling Slots */}
@@ -389,12 +416,12 @@ export const ArcadeSpellScratch: React.FC<{ onFinish: () => void }> = ({ onFinis
             style={[ui.btnSecondary, { flex: 1 }]}
             onPress={() => setChosenTileIndices([])}
           >
-            <Text style={ui.btnSecondaryText}>Clear Letters</Text>
+            <Text style={ui.btnSecondaryText}>{arc.scramble.clearLettersBtn}</Text>
           </Pressable>
         ) : (
           <Pressable style={[ui.btnPrimary, { flex: 1 }]} onPress={handleNext}>
             <Text style={ui.btnPrimaryText}>
-              {idx + 1 >= rounds.length ? 'Finish & Collect XP' : 'Next Word'}
+              {idx + 1 >= rounds.length ? arc.scramble.finishXpBtn : arc.scramble.nextWordBtn}
             </Text>
           </Pressable>
         )}
@@ -418,6 +445,8 @@ const SENTENCE_ROUNDS = [
 ];
 
 export const ArcadeSentenceBuilder: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const arc = useArcadeLocale();
+  const { sourceLang, showNativeHints } = useI18n();
   const [round, setRound] = useState(0);
   const [placed, setPlaced] = useState<number[]>([]);
   const [checked, setChecked] = useState(false);
@@ -473,10 +502,15 @@ export const ArcadeSentenceBuilder: React.FC<{ onFinish: () => void }> = ({ onFi
     }
   };
 
+  const sentenceNative =
+    sourceLang !== 'en' && showNativeHints
+      ? arc.sentence.sentenceHints[round % arc.sentence.sentenceHints.length]
+      : null;
+
   return (
     <View style={[ui.card, { gap: 13 }]}>
       <View style={styles.rowBetween}>
-        <Text style={ui.kicker}>SENTENCE {round + 1} OF {SENTENCE_ROUNDS.length}</Text>
+        <Text style={ui.kicker}>{arc.sentence.kickerFmt(round + 1, SENTENCE_ROUNDS.length)}</Text>
         <Pressable
           style={styles.hearBtn}
           onPress={() => {
@@ -485,14 +519,15 @@ export const ArcadeSentenceBuilder: React.FC<{ onFinish: () => void }> = ({ onFi
           }}
         >
           <IconVolume size={14} color={COLORS.town} />
-          <Text style={styles.hearTxt}>Listen</Text>
+          <Text style={styles.hearTxt}>{arc.sentence.listenBtn}</Text>
         </Pressable>
       </View>
 
-      <View style={{ alignItems: 'center' }}>
+      <View style={{ alignItems: 'center', gap: 6 }}>
         <View style={styles.bigSvgBox}>
           <VocabWordSvg svgKey={vocabItem.svg} size={82} />
         </View>
+        {sentenceNative ? <Text style={styles.sentenceHintTxt}>{sentenceNative}</Text> : null}
       </View>
 
       {/* Sentence Answer Tray */}
@@ -503,7 +538,7 @@ export const ArcadeSentenceBuilder: React.FC<{ onFinish: () => void }> = ({ onFi
         ]}
       >
         {placed.length === 0 ? (
-          <Text style={styles.trayHint}>Tap words below in order...</Text>
+          <Text style={styles.trayHint}>{arc.sentence.trayHint}</Text>
         ) : (
           placed.map((bi) => (
             <Pressable
@@ -536,7 +571,7 @@ export const ArcadeSentenceBuilder: React.FC<{ onFinish: () => void }> = ({ onFi
 
       {checked && !isRight ? (
         <View style={ui.feedbackWarn}>
-          <Text style={ui.feedbackTextWarn}>Almost! Check the word order and try again.</Text>
+          <Text style={ui.feedbackTextWarn}>{arc.sentence.wrongMsg}</Text>
         </View>
       ) : null}
 
@@ -548,7 +583,7 @@ export const ArcadeSentenceBuilder: React.FC<{ onFinish: () => void }> = ({ onFi
           </View>
           <Pressable style={ui.btnPrimary} onPress={handleNext}>
             <Text style={ui.btnPrimaryText}>
-              {round + 1 >= SENTENCE_ROUNDS.length ? 'Finish & Collect XP' : 'Next Sentence'}
+              {round + 1 >= SENTENCE_ROUNDS.length ? arc.sentence.finishXpBtn : arc.sentence.nextSentenceBtn}
             </Text>
           </Pressable>
         </View>
@@ -561,14 +596,14 @@ export const ArcadeSentenceBuilder: React.FC<{ onFinish: () => void }> = ({ onFi
               setChecked(false);
             }}
           >
-            <Text style={ui.btnSecondaryText}>Reset</Text>
+            <Text style={ui.btnSecondaryText}>{arc.sentence.resetBtn}</Text>
           </Pressable>
           <Pressable
             style={[ui.btnPrimary, { flex: 0.62, opacity: placed.length === cur.words.length ? 1 : 0.45 }]}
             disabled={placed.length !== cur.words.length}
             onPress={handleCheck}
           >
-            <Text style={ui.btnPrimaryText}>Check</Text>
+            <Text style={ui.btnPrimaryText}>{arc.sentence.checkBtn}</Text>
           </Pressable>
         </View>
       )}
@@ -580,6 +615,8 @@ export const ArcadeSentenceBuilder: React.FC<{ onFinish: () => void }> = ({ onFi
 // 4. SPEED PICTURE BLITZ (True or False + Streak Combo)
 // ============================================================
 export const ArcadeTrueFalseBlitz: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const arc = useArcadeLocale();
+  const { sourceLang, showNativeHints, showTranslit } = useI18n();
   const deck = useMemo(() => {
     const out: Array<{ shown: ModularVocabEntry; label: string; isTrue: boolean }> = [];
     for (let i = 0; i < 10; i += 1) {
@@ -628,13 +665,18 @@ export const ArcadeTrueFalseBlitz: React.FC<{ onFinish: () => void }> = ({ onFin
     }
   };
 
+  const claimVocab = findVocab(card.label);
+  const claimGloss =
+    sourceLang !== 'en' && showNativeHints ? getVocabGloss(claimVocab.id, sourceLang) : null;
+  const claimHint = formatGlossTitle(claimGloss, sourceLang, showTranslit);
+
   return (
     <View style={[ui.card, { gap: 14, alignItems: 'center' }]}>
       <View style={[styles.rowBetween, { width: '100%' }]}>
-        <Text style={ui.kicker}>CHECK {round + 1} OF {deck.length}</Text>
+        <Text style={ui.kicker}>{arc.blitz.kickerFmt(round + 1, deck.length)}</Text>
         <View style={ui.badge}>
           <Text style={ui.badgeText}>
-            Score {hits} · Streak {streak}x
+            {arc.blitz.statsFmt(hits, streak)}
           </Text>
         </View>
       </View>
@@ -644,8 +686,9 @@ export const ArcadeTrueFalseBlitz: React.FC<{ onFinish: () => void }> = ({ onFin
       </View>
 
       <View style={styles.claimBox}>
-        <Text style={styles.claimPrompt}>Does this picture show:</Text>
+        <Text style={styles.claimPrompt}>{arc.blitz.claimPrompt}</Text>
         <Text style={styles.claimWord}>{card.label}</Text>
+        {claimHint ? <Text style={styles.nativeBadgeTxt}>{claimHint}</Text> : null}
       </View>
 
       <View style={[styles.rowBetween, { width: '100%' }]}>
@@ -658,7 +701,7 @@ export const ArcadeTrueFalseBlitz: React.FC<{ onFinish: () => void }> = ({ onFin
           ]}
         >
           <IconCheck size={20} color={COLORS.foundations} strokeWidth={2.8} />
-          <Text style={[styles.tfText, { color: COLORS.foundations }]}>YES</Text>
+          <Text style={[styles.tfText, { color: COLORS.foundations }]}>{arc.blitz.yesBtn}</Text>
         </Pressable>
 
         <Pressable
@@ -670,7 +713,7 @@ export const ArcadeTrueFalseBlitz: React.FC<{ onFinish: () => void }> = ({ onFin
           ]}
         >
           <IconClose size={20} color={COLORS.abilities} strokeWidth={2.6} />
-          <Text style={[styles.tfText, { color: COLORS.abilities }]}>NO</Text>
+          <Text style={[styles.tfText, { color: COLORS.abilities }]}>{arc.blitz.noBtn}</Text>
         </Pressable>
       </View>
 
@@ -678,12 +721,12 @@ export const ArcadeTrueFalseBlitz: React.FC<{ onFinish: () => void }> = ({ onFin
         <View style={{ width: '100%', gap: 8 }}>
           <Text style={styles.blitzResult}>
             {isCorrect
-              ? `Great! Picture is "${card.shown.word}".`
-              : `Oops — picture shows "${card.shown.word}".`}
+              ? arc.blitz.correctFmt(card.shown.word)
+              : arc.blitz.wrongFmt(card.shown.word)}
           </Text>
           <Pressable style={ui.btnPrimary} onPress={next}>
             <Text style={ui.btnPrimaryText}>
-              {round + 1 >= deck.length ? 'Finish & Collect XP' : 'Next Picture'}
+              {round + 1 >= deck.length ? arc.blitz.finishXpBtn : arc.blitz.nextPictureBtn}
             </Text>
           </Pressable>
         </View>
@@ -725,7 +768,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cardBackQ: { fontSize: 18, fontWeight: '800', color: '#FDE047' },
-  memoryWordTxt: { fontSize: 12.5, fontWeight: '800', color: COLORS.ink, textAlign: 'center' },
+  memoryWordTxt: { fontSize: 12, fontWeight: '800', color: COLORS.ink, textAlign: 'center' },
+  memoryNativeTxt: { fontSize: 10, fontWeight: '600', color: COLORS.inkSecondary, textAlign: 'center', marginTop: 1 },
+  nativeBadgeTxt: { fontSize: 13.5, fontWeight: '700', color: COLORS.town, textAlign: 'center' },
+  sentenceHintTxt: { fontSize: 13, fontWeight: '600', color: COLORS.town, textAlign: 'center', lineHeight: 19 },
   bigSvgBox: {
     width: 112,
     height: 112,

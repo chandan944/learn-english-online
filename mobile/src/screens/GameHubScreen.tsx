@@ -163,6 +163,7 @@ import {
 } from './games/KidsPlayGames';
 import { CafeBannerSvg, CafeSimulation } from './games/CafeSimulation';
 import { UnitBridgeCard } from '../components/UnitBridgeCard';
+import { resolveArcadeLocale, type ArcadeCode } from '../i18n/curriculum/arcade.localized';
 import { getLocalizedUnitOverlay } from '../i18n/curriculum/resolveLevel1';
 import { getUiBundle, useI18n } from '../i18n/I18nContext';
 import type { SourceLanguage } from '../i18n/types';
@@ -339,9 +340,10 @@ export function getGameTitle(
   showNativeHints = true,
 ): string {
   const uiTxt = getUiBundle(lang);
+  const arcadeLoc = resolveArcadeLocale(lang);
   if (code === 'SIM-CAFE') return uiTxt.interactiveSimTitle;
   const arcade = ARCADE_GAMES.find((a) => a.code === code);
-  if (arcade) return arcade.title;
+  if (arcade) return arcadeLoc.cards[arcade.code as ArcadeCode]?.title ?? arcade.title;
   const item = HUB_ITEMS.find((x) => x.code === code);
   if (!item) return `${uiTxt.gameWordFallbackPrefix} ${code}`;
   const ov = getLocalizedUnitOverlay(item.code, lang, showNativeHints);
@@ -364,6 +366,7 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
   onPracticeInChat,
 }) => {
   const { t, sourceLang, showNativeHints } = useI18n();
+  const arcadeLoc = resolveArcadeLocale(sourceLang);
   const [doneCode, setDoneCode] = useState<string | null>(null);
   const [chFilter, setChFilter] = useState<'ALL' | 'INTERACTIVE' | 'BEGINNER' | 'L3 B1' | 'L4 C1'>('INTERACTIVE');
   const doneSet = new Set(completedCodes);
@@ -485,7 +488,7 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
                     <View style={styles.simCardBody}>
                       <View style={{ flex: 1, gap: 2 }}>
                         <Text style={styles.meta}>
-                          {t('interactiveSimBadge')}{doneSet.has('SIM-CAFE') ? ' · DONE' : ''}
+                          {t('interactiveSimBadge')}{doneSet.has('SIM-CAFE') ? ` · ${t('gameDoneTag')}` : ''}
                         </Text>
                         <Text style={styles.title}>{t('interactiveSimTitle')}</Text>
                         <Text style={styles.sub} numberOfLines={2}>
@@ -498,10 +501,11 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
                 </View>
 
                 <View style={{ gap: 10 }}>
-                  <Text style={ui.kicker}>JOYFUL PLAYGROUND ({ARCADE_GAMES.length} GAMES)</Text>
+                  <Text style={ui.kicker}>{arcadeLoc.playgroundHeaderFmt(ARCADE_GAMES.length)}</Text>
                   <View style={styles.arcadeGrid}>
                     {ARCADE_GAMES.map((g) => {
                       const isDone = doneSet.has(g.code);
+                      const cardLoc = arcadeLoc.cards[g.code as ArcadeCode];
                       return (
                         <Pressable
                           key={g.code}
@@ -519,8 +523,12 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
                           ) : (
                             <ArcadeBannerSvg kind={g.kind as 'memory' | 'scramble' | 'sentence' | 'blitz'} height={72} />
                           )}
-                          <Text style={styles.arcadeTitle} numberOfLines={1}>{g.title}</Text>
-                          <Text style={styles.arcadeSub} numberOfLines={2}>{g.sub}</Text>
+                          <Text style={styles.arcadeTitle} numberOfLines={1}>
+                            {cardLoc ? cardLoc.title : g.title}
+                          </Text>
+                          <Text style={styles.arcadeSub} numberOfLines={2}>
+                            {cardLoc ? cardLoc.sub : g.sub}
+                          </Text>
                         </Pressable>
                       );
                     })}
