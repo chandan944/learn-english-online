@@ -127,6 +127,9 @@ export const sendOfflineFcmPush = async (
               },
               android: {
                 priority: 'high',
+                notification: {
+                  channel_id: 'chat-messages',
+                },
               },
             },
           }),

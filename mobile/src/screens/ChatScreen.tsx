@@ -214,7 +214,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={styles.promptKicker}>{soc.practicePhraseReady}</Text>
               <Text style={styles.promptText} numberOfLines={2}>
-                "{activePrompt}"
+                {`"${activePrompt}"`}
               </Text>
             </View>
             <Pressable
@@ -464,7 +464,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
               <View style={styles.promptBanner}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.promptKicker}>{soc.pickFriendToSend}</Text>
-                  <Text style={styles.promptText}>"{activePrompt}"</Text>
+                  <Text style={styles.promptText}>{`"${activePrompt}"`}</Text>
                 </View>
                 <Pressable onPress={onClearPrompt} hitSlop={8}>
                   <IconClose size={16} color={COLORS.inkTertiary} />

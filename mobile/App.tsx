@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, BackHandler, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Modal, BackHandler, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { AvatarSvg, type AvatarId } from './src/components/AvatarSvg';
 import {
@@ -31,7 +31,13 @@ import {
   saveOutgoingMessageLocal,
   upgradeMessagesStatusInDb,
 } from './src/core/chatDb';
-import { ChatSocketClient, isChatV2Enabled } from './src/core/chatSocket';
+import { ChatSocketClient, isChatV2Enabled, registerEdgePushToken } from './src/core/chatSocket';
+import {
+  attachNotificationListeners,
+  registerForChatPushNotifications,
+  setActiveNotificationPeerId,
+  unregisterChatPushToken,
+} from './src/core/notifications';
 import {
   authenticateFirebase,
   loadCloudSession,
@@ -148,7 +154,8 @@ export default function App() {
   const [hasOnboarded, setHasOnboarded] = useState(false);
   const [onboardingStep, setOnboardingStep] = useState<number | null>(null);
   const activeChatRef = useRef<string | null>(null);
-  activeChatRef.current = tab === 'chat' ? chatPeerId : null;
+  const cloudSessionRef = useRef<CloudSession | null>(null);
+  const openChatRef = useRef<(peerId: string | null, prompt?: string) => void>(() => {});
   const demoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const demoTurnRef = useRef(0);
   const [typingPeerId, setTypingPeerId] = useState<string | null>(null);
@@ -401,7 +408,7 @@ export default function App() {
       return () => clearInterval(id);
     }
     if (tab === 'friends') {
-      void runCloudSync();
+      void Promise.resolve().then(() => runCloudSync());
       const id = setInterval(() => {
         void runCloudSync();
       }, 30000);
@@ -409,6 +416,44 @@ export default function App() {
     }
     return undefined;
   }, [tab, cloudSession?.uid, cloudSession?.edgeUrl, chatV2Active]);
+
+  useEffect(() => {
+    if (!bootReady) return undefined;
+    return attachNotificationListeners({
+      onOpenSender: (senderId) => {
+        openChatRef.current(senderId);
+        socketRef.current?.ensureConnected();
+        void runLightweightPull();
+      },
+      onTokenRotated: (nextToken) => {
+        const cur = cloudSessionRef.current;
+        if (!cur?.edgeUrl || cur.pushToken === nextToken) return;
+        const platform = Platform.OS === 'ios' ? 'ios' : 'android';
+        void registerEdgePushToken(cur, nextToken, platform)
+          .then(() => {
+            const updated: CloudSession = { ...cur, pushToken: nextToken };
+            setCloudSession(updated);
+            return saveCloudSession(updated);
+          })
+          .catch(() => {});
+      },
+    });
+  }, [bootReady]);
+
+  useEffect(() => {
+    if (!bootReady || !hasOnboarded || onboardingStep !== null || !cloudSession?.edgeUrl) {
+      return;
+    }
+    let cancelled = false;
+    void registerForChatPushNotifications(cloudSession).then((updated) => {
+      if (!cancelled && updated.pushToken && updated.pushToken !== cloudSession.pushToken) {
+        setCloudSession(updated);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [bootReady, hasOnboarded, onboardingStep, cloudSession?.uid, cloudSession?.edgeUrl]);
 
   const persistCompleted = (next: string[]) => {
     setCompleted(next);
@@ -546,11 +591,13 @@ export default function App() {
   };
 
   const signOutCloud = () => {
+    const prev = cloudSession;
     setCloudSession(null);
     setCloudLeaderRows([]);
     setCloudSearchPeers([]);
     setCloudStatus('offline');
     setCloudError(null);
+    void unregisterChatPushToken(prev);
     void saveCloudSession(null);
   };
 
@@ -578,6 +625,14 @@ export default function App() {
       });
     }
   };
+
+  useEffect(() => {
+    const activePeer = tab === 'chat' ? chatPeerId : null;
+    activeChatRef.current = activePeer;
+    setActiveNotificationPeerId(activePeer);
+    cloudSessionRef.current = cloudSession;
+    openChatRef.current = openChat;
+  });
 
   const sendMessage = (peerId: string, body: string) => {
     const now = Date.now();
@@ -700,13 +755,22 @@ export default function App() {
   const myStreak = social.profile.streakDays ?? 1;
   const isSecondaryRoot = tab === 'games' || tab === 'books' || tab === 'friends';
 
+  const handleChatSyncNow = () => {
+    if (v2Fallback && isChatV2Enabled()) {
+      setV2Fallback(false);
+    } else {
+      socketRef.current?.ensureConnected();
+    }
+    void runLightweightPull();
+  };
+
   let subHeader: {
     title: string;
     subtitle?: string;
     avatarId?: AvatarId;
     online?: boolean;
     onBack: () => void;
-    onRefresh?: () => void;
+    canRefresh?: boolean;
   } | null = null;
   if (tab === 'kids' && kidsView) {
     subHeader = {
@@ -749,17 +813,7 @@ export default function App() {
       avatarId: peer?.avatarId,
       online: Boolean(isDemo || peer?.isCloud),
       onBack: () => setChatPeerId(null),
-      onRefresh:
-        cloudSession?.edgeUrl && !isDemo
-          ? () => {
-              if (v2Fallback && isChatV2Enabled()) {
-                setV2Fallback(false);
-              } else {
-                socketRef.current?.ensureConnected();
-              }
-              void runLightweightPull();
-            }
-          : undefined,
+      canRefresh: Boolean(cloudSession?.edgeUrl && !isDemo),
     };
   } else if (tab === 'books' && openBookId) {
     if (bookSub) {
@@ -911,12 +965,12 @@ export default function App() {
             )}
 
             <View style={styles.headerRight}>
-              {subHeader?.onRefresh ? (
+              {subHeader?.canRefresh ? (
                 <Pressable
                   style={styles.circleUtilityBtn}
                   onPress={() => {
                     tapHaptic('light');
-                    subHeader?.onRefresh?.();
+                    handleChatSyncNow();
                   }}
                   hitSlop={6}
                 >
