@@ -193,7 +193,7 @@ export default function App() {
           }
         }
       }
-      const mergedPeers = remotePeers ?? prev.peers;
+      const mergedPeers = (remotePeers ?? prev.peers).filter((p) => !LEGACY_BOT_IDS.has(p.id));
       const samePeers = !remotePeers || peersEqual(prev.peers, mergedPeers);
       const needsFriendRefresh =
         !remotePeers &&
@@ -719,15 +719,27 @@ export default function App() {
     }
   };
 
-  const firstFriendId = social.peers.find((p) => p.relation === 'friend')?.id ?? null;
+  const visiblePeers = useMemo(
+    () => social.peers.filter((p) => !LEGACY_BOT_IDS.has(p.id)),
+    [social.peers]
+  );
+  const visibleMessages = useMemo(
+    () => social.messages.filter((m) => !LEGACY_BOT_IDS.has(m.peerId)),
+    [social.messages]
+  );
+  const firstFriendId = visiblePeers.find((p) => p.relation === 'friend')?.id ?? null;
 
   const unreadCount = useMemo(
-    () => Object.values(social.unread).reduce((a, b) => a + b, 0),
+    () =>
+      Object.entries(social.unread).reduce(
+        (a, [k, v]) => (LEGACY_BOT_IDS.has(k) ? a : a + v),
+        0
+      ),
     [social.unread]
   );
   const reqCount = useMemo(
-    () => social.peers.filter((p) => p.relation === 'incoming').length,
-    [social.peers]
+    () => visiblePeers.filter((p) => p.relation === 'incoming').length,
+    [visiblePeers]
   );
   const activeLang = social.profile.sourceLang ?? 'en';
   const showHints = social.profile.showNativeHints ?? true;
@@ -1078,7 +1090,7 @@ export default function App() {
           {tab === 'friends' && (
             <FriendsScreen
               profile={social.profile}
-              peers={social.peers}
+              peers={visiblePeers}
               completedCount={completed.length}
               cloudSession={cloudSession}
               cloudLeaderRows={cloudLeaderRows}
@@ -1097,10 +1109,10 @@ export default function App() {
           )}
           {tab === 'chat' && (
             <ChatScreen
-              peers={social.peers}
-              messages={social.messages}
+              peers={visiblePeers}
+              messages={visibleMessages}
               unread={social.unread}
-              activePeerId={chatPeerId}
+              activePeerId={LEGACY_BOT_IDS.has(chatPeerId ?? '') ? null : chatPeerId}
               activePrompt={chatPrompt}
               cloudActive={Boolean(cloudSession?.edgeUrl)}
               onSyncNow={() => {

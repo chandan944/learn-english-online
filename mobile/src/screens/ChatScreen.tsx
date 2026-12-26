@@ -26,7 +26,7 @@ import {
   IconVolume,
 } from '../components/Icons';
 import { speakText, tapHaptic } from '../core/adapters';
-import { type ChatMsg, type PeerProfile } from '../data/social';
+import { LEGACY_BOT_IDS, type ChatMsg, type PeerProfile } from '../data/social';
 import {
   useSocialChatLocale,
   type SocialChatLocale,
@@ -120,7 +120,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   }, [messages]);
 
   const friends = useMemo(() => {
-    const list = peers.filter((p) => p.relation === 'friend');
+    const list = peers.filter((p) => p.relation === 'friend' && !LEGACY_BOT_IDS.has(p.id));
     return [...list].sort((a, b) => {
       const la = lastMsgByPeer.get(a.id)?.createdAt ?? 0;
       const lb = lastMsgByPeer.get(b.id)?.createdAt ?? 0;

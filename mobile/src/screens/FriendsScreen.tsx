@@ -17,7 +17,7 @@ import { cyclePreferredVoice, getSelectedVoiceLabel, refreshEnglishVoices, speak
 import { useI18n } from '../i18n/I18nContext';
 import { useFriendsLocale } from '../i18n/social.localized';
 import { LANGUAGE_TRACKS, type SourceLanguage } from '../i18n/types';
-import { type CloudSession, type MyProfile, type PeerProfile } from '../data/social';
+import { LEGACY_BOT_IDS, type CloudSession, type MyProfile, type PeerProfile } from '../data/social';
 import { COLORS, RADIUS } from '../theme/tokens';
 import { ui } from '../theme/ui';
 
@@ -88,8 +88,14 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
   const myXp = profile.xp ?? completedCount * 50;
   const myStreak = profile.streakDays ?? 1;
 
-  const friends = useMemo(() => peers.filter((p) => p.relation === 'friend'), [peers]);
-  const incoming = useMemo(() => peers.filter((p) => p.relation === 'incoming'), [peers]);
+  const friends = useMemo(
+    () => peers.filter((p) => p.relation === 'friend' && !LEGACY_BOT_IDS.has(p.id)),
+    [peers]
+  );
+  const incoming = useMemo(
+    () => peers.filter((p) => p.relation === 'incoming' && !LEGACY_BOT_IDS.has(p.id)),
+    [peers]
+  );
   const leaderboard = useMemo(() => {
     const map = new Map<string, { id: string; name: string; avatarId: AvatarId; xp: number; isMe: boolean }>();
     const meKey = cloudSession?.uid ?? 'me';
