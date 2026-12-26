@@ -19,6 +19,14 @@ import {
 } from './src/components/Icons';
 import { loadJson, saveJson, tapHaptic } from './src/core/adapters';
 import {
+  initChatDatabase,
+  loadMessagesFromDb,
+  saveIncomingMessageIdempotent,
+  saveOutgoingMessageLocal,
+  upgradeMessagesStatusInDb,
+} from './src/core/chatDb';
+import { ChatSocketClient, isChatV2Enabled } from './src/core/chatSocket';
+import {
   authenticateFirebase,
   loadCloudSession,
   pullCloudDeltaOnly,
@@ -123,17 +131,33 @@ export default function App() {
   const demoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const demoTurnRef = useRef(0);
   const [typingPeerId, setTypingPeerId] = useState<string | null>(null);
+  const sqliteReadyRef = useRef(false);
+  const socketRef = useRef<ChatSocketClient | null>(null);
+  const [v2Fallback, setV2Fallback] = useState(false);
+  const chatV2Active = isChatV2Enabled() && !v2Fallback;
 
   useEffect(() => {
     return () => {
       if (demoTimerRef.current) clearTimeout(demoTimerRef.current);
+      socketRef.current?.stop();
     };
   }, []);
 
+  const persistSocialState = (next: SocialData) => {
+    setSocial(next);
+    const stored: SocialData = sqliteReadyRef.current ? { ...next, messages: [] } : next;
+    void saveJson(SOCIAL_KEY, stored);
+  };
+
   const applyDeltaMerge = (
-    remotePeers: PeerProfile[],
+    remotePeers: PeerProfile[] | null,
     newMessages: SocialData['messages']
   ) => {
+    for (const m of newMessages) {
+      if (sqliteReadyRef.current) {
+        void saveIncomingMessageIdempotent(m);
+      }
+    }
     setSocial((prev) => {
       const seenMsgIds = new Set(prev.messages.map((m) => m.id));
       let nextUnread: Record<string, number> | null = null;
@@ -148,8 +172,8 @@ export default function App() {
           }
         }
       }
-      const mergedPeers = ensureDemoPeer(remotePeers);
-      const samePeers = peersEqual(prev.peers, mergedPeers);
+      const mergedPeers = remotePeers ? ensureDemoPeer(remotePeers) : prev.peers;
+      const samePeers = !remotePeers || peersEqual(prev.peers, mergedPeers);
       if (added.length === 0 && samePeers && !nextUnread) {
         return prev;
       }
@@ -159,7 +183,8 @@ export default function App() {
         messages: added.length > 0 ? [...prev.messages, ...added] : prev.messages,
         unread: nextUnread ?? prev.unread,
       };
-      void saveJson(SOCIAL_KEY, next);
+      const stored: SocialData = sqliteReadyRef.current ? { ...next, messages: [] } : next;
+      void saveJson(SOCIAL_KEY, stored);
       return next;
     });
   };
@@ -228,6 +253,16 @@ export default function App() {
         unreadDirty ||
         s.profile.xp === undefined ||
         s.profile.streakDays === undefined;
+      const sqliteOk = await initChatDatabase(cleanMsgs);
+      sqliteReadyRef.current = sqliteOk;
+      let resolvedMsgs = cleanMsgs;
+      if (sqliteOk) {
+        const dbMsgs = await loadMessagesFromDb();
+        resolvedMsgs = dbMsgs.some((m) => m.peerId === DEMO_PEER_ID)
+          ? dbMsgs
+          : [INITIAL_DEMO_MESSAGE, ...dbMsgs];
+      }
+
       const nextSocial: SocialData = {
         profile: {
           ...INITIAL_SOCIAL.profile,
@@ -236,12 +271,13 @@ export default function App() {
           streakDays: s.profile.streakDays ?? 1,
         },
         peers: cleanPeers,
-        messages: cleanMsgs,
+        messages: resolvedMsgs,
         unread: cleanUnread,
       };
       setSocial(nextSocial);
-      if (needsInitWrite) {
-        void saveJson(SOCIAL_KEY, nextSocial);
+      if (needsInitWrite || (sqliteOk && s.messages.length > 0)) {
+        const stored: SocialData = sqliteOk ? { ...nextSocial, messages: [] } : nextSocial;
+        void saveJson(SOCIAL_KEY, stored);
       }
       setHasOnboarded(onboarded);
       if (!onboarded) {
@@ -258,9 +294,44 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (!cloudSession?.edgeUrl || !chatV2Active) {
+      socketRef.current?.stop();
+      socketRef.current = null;
+      return undefined;
+    }
+    const client = new ChatSocketClient(cloudSession, {
+      onIncomingMessages: (msgs) => applyDeltaMerge(null, msgs),
+      onStatusUpdates: (updates) => {
+        const map = new Map(updates.map((u) => [u.id, u.status]));
+        setSocial((prev) => {
+          let changed = false;
+          const nextMsgs = prev.messages.map((m) => {
+            const target = map.get(m.id);
+            if (!target || m.status === 'delivered' || m.status === target) return m;
+            changed = true;
+            return { ...m, status: target };
+          });
+          return changed ? { ...prev, messages: nextMsgs } : prev;
+        });
+      },
+      onSessionUpdated: (updated) => {
+        setCloudSession(updated);
+      },
+      onFallbackNeeded: () => setV2Fallback(true),
+    });
+    socketRef.current = client;
+    client.start();
+    return () => {
+      client.stop();
+      if (socketRef.current === client) socketRef.current = null;
+    };
+  }, [cloudSession?.uid, cloudSession?.edgeUrl, chatV2Active]);
+
+  useEffect(() => {
     if (!cloudSession?.edgeUrl) return;
     if (tab === 'chat') {
       void runLightweightPull();
+      if (chatV2Active) return undefined;
       const id = setInterval(() => {
         void runLightweightPull();
       }, 4000);
@@ -270,11 +341,11 @@ export default function App() {
       void runCloudSync();
       const id = setInterval(() => {
         void runCloudSync();
-      }, 10000);
+      }, 30000);
       return () => clearInterval(id);
     }
     return undefined;
-  }, [tab, cloudSession?.uid, cloudSession?.edgeUrl]);
+  }, [tab, cloudSession?.uid, cloudSession?.edgeUrl, chatV2Active]);
 
   const persistCompleted = (next: string[]) => {
     setCompleted(next);
@@ -282,8 +353,7 @@ export default function App() {
   };
 
   const persistSocial = (next: SocialData) => {
-    setSocial(next);
-    void saveJson(SOCIAL_KEY, next);
+    persistSocialState(next);
   };
 
   const toggleComplete = (code: string) => {
@@ -446,14 +516,26 @@ export default function App() {
           : (social.profile.streakDays ?? 0) + 1,
       lastStudyDate: today,
     };
+    const isDemoMsg = peerId === DEMO_PEER_ID;
+    const outMsg: SocialData['messages'][number] = {
+      id: msgId,
+      peerId,
+      sender: 'me',
+      body,
+      createdAt: now,
+      status: isDemoMsg ? 'delivered' : 'pending',
+    };
+    if (sqliteReadyRef.current) {
+      void saveOutgoingMessageLocal(outMsg);
+    }
     const withMine: SocialData = {
       ...social,
       profile: nextProfile,
-      messages: [...social.messages, { id: msgId, peerId, sender: 'me', body, createdAt: now }],
+      messages: [...social.messages, outMsg],
     };
     persistSocial(withMine);
 
-    if (peerId === DEMO_PEER_ID) {
+    if (isDemoMsg) {
       const replyText = generateDemoReply(body, demoTurnRef.current);
       demoTurnRef.current += 1;
       setTypingPeerId(DEMO_PEER_ID);
@@ -461,14 +543,18 @@ export default function App() {
       demoTimerRef.current = setTimeout(() => {
         const replyAt = Date.now();
         setTypingPeerId((curr) => (curr === DEMO_PEER_ID ? null : curr));
+        const replyMsg = {
+          id: `m-demo-${replyAt}`,
+          peerId: DEMO_PEER_ID,
+          sender: 'peer' as const,
+          body: replyText,
+          createdAt: replyAt,
+          status: 'delivered' as const,
+        };
+        if (sqliteReadyRef.current) {
+          void saveIncomingMessageIdempotent(replyMsg);
+        }
         setSocial((prev) => {
-          const replyMsg = {
-            id: `m-demo-${replyAt}`,
-            peerId: DEMO_PEER_ID,
-            sender: 'peer' as const,
-            body: replyText,
-            createdAt: replyAt,
-          };
           const nextUnread =
             activeChatRef.current === DEMO_PEER_ID
               ? prev.unread
@@ -478,10 +564,16 @@ export default function App() {
             messages: [...prev.messages, replyMsg],
             unread: nextUnread,
           };
-          void saveJson(SOCIAL_KEY, updated);
+          const stored: SocialData = sqliteReadyRef.current ? { ...updated, messages: [] } : updated;
+          void saveJson(SOCIAL_KEY, stored);
           return updated;
         });
       }, 620);
+      return;
+    }
+
+    if (cloudSession?.edgeUrl && chatV2Active && socketRef.current) {
+      socketRef.current.sendMessage(outMsg);
       return;
     }
 
@@ -490,6 +582,15 @@ export default function App() {
         .then((res) => {
           setCloudSession(res.session);
           void saveCloudSession(res.session);
+          if (sqliteReadyRef.current) {
+            void upgradeMessagesStatusInDb([msgId], 'sent');
+          }
+          setSocial((prev) => ({
+            ...prev,
+            messages: prev.messages.map((m) =>
+              m.id === msgId && m.status === 'pending' ? { ...m, status: 'sent' } : m
+            ),
+          }));
         })
         .catch(() => {
           setCloudError(resolveFriendsLocale(social.profile.sourceLang ?? 'en').msgSavedOffline);

@@ -1,41 +1,18 @@
 /**
- * Learn English online — Edge API Worker (Cloudflare Free Tier, no card).
- * Uses D1 SQLite directly for low-latency profiles, friends, leaderboard, and delta chat.
- * Verifies Firebase Auth ID tokens cryptographically at the edge via Google public JWKs.
+ * Learn English online — Edge API Worker & ChatHub Coordinator (Cloudflare Free Tier, $0).
+ * - D1 SQLite: learner profiles, friend graph, leaderboard, and legacy v1 HTTP chat fallback.
+ * - ChatHub Durable Object (SQLite-backed WebSocket Hibernation): real-time routing + offline mailbox.
+ * - Verifies Firebase Auth tokens (JWKs) and mints 14-day HMAC Edge Session JWTs (/auth/session)
+ *   so 4,000 DAU reconnects never hit Firebase Auth Spark's 3,000 DAU cap.
  */
 
-interface D1PreparedStatement {
-  bind(...values: unknown[]): D1PreparedStatement;
-  all<T = Record<string, unknown>>(): Promise<{ results: T[] }>;
-  first<T = Record<string, unknown>>(): Promise<T | null>;
-  run(): Promise<{ success: boolean }>;
-}
+import { signEdgeSessionJwt, verifyRequestToken } from './auth';
+import { ChatHub } from './chatHub';
+import type { Env } from './types';
 
-interface D1Database {
-  prepare(query: string): D1PreparedStatement;
-}
+export { ChatHub };
 
-export interface Env {
-  DB: D1Database;
-  ALLOWED_ORIGIN: string;
-  FIREBASE_PROJECT_ID: string;
-}
-
-interface FirebaseClaims {
-  uid: string;
-  email: string | null;
-}
-
-interface JwkKey {
-  kid: string;
-  kty: string;
-  n: string;
-  e: string;
-  alg?: string;
-  use?: string;
-}
-
-let cachedJwks: { keys: JwkKey[]; expiresAt: number } | null = null;
+const CHAT_HUB_SINGLETON_NAME = 'global-v1';
 
 const json = (data: unknown, status = 200, origin = '*', cacheSeconds = 0) =>
   new Response(JSON.stringify(data), {
@@ -53,91 +30,8 @@ const json = (data: unknown, status = 200, origin = '*', cacheSeconds = 0) =>
 
 const makeThreadId = (a: string, b: string) => [a, b].sort().join('__');
 
-const b64UrlToUint8 = (input: string): Uint8Array<ArrayBuffer> => {
-  const norm = input.replace(/-/g, '+').replace(/_/g, '/');
-  const pad = norm.length % 4 === 0 ? '' : '='.repeat(4 - (norm.length % 4));
-  const raw = atob(norm + pad);
-  const out = new Uint8Array(new ArrayBuffer(raw.length));
-  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
-  return out;
-};
-
-const decodeJsonPart = <T>(part: string): T =>
-  JSON.parse(new TextDecoder().decode(b64UrlToUint8(part))) as T;
-
-const getGoogleJwks = async (): Promise<JwkKey[]> => {
-  const now = Date.now();
-  if (cachedJwks && cachedJwks.expiresAt > now) {
-    return cachedJwks.keys;
-  }
-  const res = await fetch(
-    'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'
-  );
-  if (!res.ok) {
-    throw new Error('Failed to load Google public JWKs');
-  }
-  const body = (await res.json()) as { keys?: JwkKey[] };
-  const keys = body.keys ?? [];
-  cachedJwks = { keys, expiresAt: now + 30 * 60 * 1000 };
-  return keys;
-};
-
-const verifyFirebaseBearer = async (
-  request: Request,
-  projectId: string
-): Promise<FirebaseClaims | null> => {
-  const authHeader = request.headers.get('Authorization') || '';
-  if (!authHeader.startsWith('Bearer ')) return null;
-  const token = authHeader.slice(7).trim();
-  const parts = token.split('.');
-  if (parts.length !== 3) return null;
-
-  try {
-    const [headB64, payloadB64, sigB64] = parts;
-    const header = decodeJsonPart<{ alg?: string; kid?: string }>(headB64);
-    const payload = decodeJsonPart<{
-      aud?: string;
-      iss?: string;
-      sub?: string;
-      email?: string;
-      exp?: number;
-      iat?: number;
-    }>(payloadB64);
-
-    const nowSec = Math.floor(Date.now() / 1000);
-    if (header.alg !== 'RS256' || !header.kid) return null;
-    if (payload.aud !== projectId) return null;
-    if (payload.iss !== `https://securetoken.google.com/${projectId}`) return null;
-    if (!payload.sub || typeof payload.sub !== 'string') return null;
-    if (!payload.exp || payload.exp <= nowSec) return null;
-
-    const jwks = await getGoogleJwks();
-    const jwk = jwks.find((k) => k.kid === header.kid);
-    if (!jwk) return null;
-
-    const cryptoKey = await crypto.subtle.importKey(
-      'jwk',
-      jwk,
-      { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
-      false,
-      ['verify']
-    );
-
-    const sigBytes = b64UrlToUint8(sigB64);
-    const signedData = new TextEncoder().encode(`${headB64}.${payloadB64}`);
-    const valid = await crypto.subtle.verify(
-      'RSASSA-PKCS1-v1_5',
-      cryptoKey,
-      sigBytes,
-      signedData
-    );
-    if (!valid) return null;
-
-    return { uid: payload.sub, email: payload.email ?? null };
-  } catch {
-    return null;
-  }
-};
+const getChatHubStub = (env: Env): DurableObjectStub =>
+  env.CHAT_HUB.get(env.CHAT_HUB.idFromName(CHAT_HUB_SINGLETON_NAME));
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -151,14 +45,19 @@ export default {
 
     if (pathname === '/health') {
       return json(
-        { ok: true, service: 'learn-english-online-edge', project: env.FIREBASE_PROJECT_ID },
+        {
+          ok: true,
+          service: 'learn-english-online-edge',
+          project: env.FIREBASE_PROJECT_ID,
+          chatV2: env.CHAT_V2_ENABLED !== 'false',
+        },
         200,
         origin,
         60
       );
     }
 
-    // Edge-cached Top 20 Leaderboard (absorbs 10k DAU traffic without D1 exhaustion)
+    // Edge-cached Top 20 Leaderboard
     if (request.method === 'GET' && pathname === '/leaderboard') {
       const { results } = await env.DB.prepare(
         `SELECT id, handle, display_name, avatar_id, level, unit_code, xp, streak_days
@@ -169,7 +68,7 @@ export default {
       return json({ items: results }, 200, origin, 60);
     }
 
-    // Search public learner cards (live directory lookup)
+    // Search public learner cards
     if (request.method === 'GET' && pathname === '/profiles/search') {
       const q = (url.searchParams.get('q') || '').trim().toLowerCase();
       const pattern = `%${q}%`;
@@ -185,14 +84,76 @@ export default {
       return json({ items: results }, 200, origin, 0);
     }
 
-    // All routes below require a cryptographically verified Firebase Auth ID token
-    const claims = await verifyFirebaseBearer(request, env.FIREBASE_PROJECT_ID);
-    if (!claims) {
-      return json({ error: 'Unauthorized: valid Firebase Bearer token required' }, 401, origin);
+    // WebSocket upgrade for v2 realtime chat -> forwards strictly verified uid to singleton ChatHub DO
+    if (pathname === '/ws/chat') {
+      if (env.CHAT_V2_ENABLED === 'false') {
+        return json({ error: 'Chat v2 disabled by feature flag' }, 503, origin);
+      }
+      if (request.headers.get('Upgrade') !== 'websocket') {
+        return json({ error: 'Expected WebSocket upgrade' }, 426, origin);
+      }
+      const verified = await verifyRequestToken(request, env);
+      if (!verified) {
+        return json({ error: 'Unauthorized: valid Firebase or Edge session token required' }, 401, origin);
+      }
+      const headers = new Headers(request.headers);
+      headers.set('X-Verified-Uid', verified.claims.uid);
+      if (verified.negotiatedProto) {
+        headers.set('X-Negotiated-Proto', verified.negotiatedProto);
+      }
+      const stub = getChatHubStub(env);
+      return stub.fetch('https://chat-hub.internal/ws', { headers });
     }
-    const uid = claims.uid;
 
-    // Upsert authenticated learner profile
+    // Internal/test diagnostics endpoint for DO metrics & retention purge verification
+    if (pathname === '/ws/stats' || pathname === '/ws/purge') {
+      const verified = await verifyRequestToken(request, env);
+      if (!verified) {
+        return json({ error: 'Unauthorized' }, 401, origin);
+      }
+      const stub = getChatHubStub(env);
+      if (pathname === '/ws/stats') {
+        const res = await stub.fetch('https://chat-hub.internal/stats');
+        return json(await res.json(), res.status, origin);
+      }
+      const bodyText = await request.text();
+      const res = await stub.fetch('https://chat-hub.internal/admin/purge', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: bodyText || '{}',
+      });
+      return json(await res.json(), res.status, origin);
+    }
+
+    // All routes below require a cryptographically verified Firebase or Edge token
+    const verified = await verifyRequestToken(request, env);
+    if (!verified) {
+      return json({ error: 'Unauthorized: valid Bearer token required' }, 401, origin);
+    }
+    const uid = verified.claims.uid;
+
+    // Exchange verified Firebase ID token once for a 14-day HMAC Edge Session JWT
+    if (request.method === 'POST' && pathname === '/auth/session') {
+      if (!env.SESSION_SECRET) {
+        return json({ error: 'Edge session secret not configured' }, 501, origin);
+      }
+      const signed = await signEdgeSessionJwt(uid, verified.claims.email, env.SESSION_SECRET);
+      return json({ ok: true, uid, edgeToken: signed.token, expiresAt: signed.expiresAt }, 200, origin);
+    }
+
+    // Register or remove an FCM device token inside ChatHub push_tokens table
+    if (request.method === 'POST' && pathname === '/push/register') {
+      const bodyText = await request.text();
+      const stub = getChatHubStub(env);
+      const res = await stub.fetch('https://chat-hub.internal/push-token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Verified-Uid': uid },
+        body: bodyText,
+      });
+      return json(await res.json(), res.status, origin);
+    }
+
+    // Upsert authenticated learner profile in D1
     if (request.method === 'POST' && pathname === '/profiles/upsert') {
       const body = (await request.json()) as {
         handle: string;
@@ -208,15 +169,13 @@ export default {
       if (!body.handle || !body.displayName) {
         return json({ error: 'Missing handle or displayName' }, 400, origin);
       }
-      const cleanHandle = (body.handle.startsWith('@') ? body.handle : `@${body.handle}`)
-        .toLowerCase()
-        .replace(/[^a-z0-9_@]/g, '')
-        .slice(0, 24) || `@learner_${uid.slice(0, 5)}`;
+      const cleanHandle =
+        (body.handle.startsWith('@') ? body.handle : `@${body.handle}`)
+          .toLowerCase()
+          .replace(/[^a-z0-9_@]/g, '')
+          .slice(0, 24) || `@learner_${uid.slice(0, 5)}`;
 
-      // Disambiguate handle cleanly if another user owns it
-      const existing = await env.DB.prepare(
-        `SELECT id FROM learners WHERE handle = ?1`
-      )
+      const existing = await env.DB.prepare(`SELECT id FROM learners WHERE handle = ?1`)
         .bind(cleanHandle)
         .first<{ id: string }>();
       const finalHandle =
@@ -350,7 +309,7 @@ export default {
       return json({ ok: true, status: nextStatus }, 200, origin);
     }
 
-    // Delta-only message pull (phone stores full thread history forever locally)
+    // Legacy v1 HTTP fallback routes (preserved for backward compatibility during mobile rollout)
     if (request.method === 'GET' && pathname === '/chat/pull') {
       const since = Number(url.searchParams.get('since') || '0');
       const windowStart = Math.max(0, since - 1000);
@@ -366,7 +325,6 @@ export default {
       return json({ messages: results }, 200, origin);
     }
 
-    // Send a single message into D1 mailbox as the authenticated sender
     if (request.method === 'POST' && pathname === '/chat/send') {
       const body = (await request.json()) as {
         id: string;

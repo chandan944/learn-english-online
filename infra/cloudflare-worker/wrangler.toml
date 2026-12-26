@@ -7,6 +7,16 @@ binding = "DB"
 database_name = "learn-english-online-db"
 database_id = "273c4090-5dd5-4767-b47b-f56cf194331b"
 
+[durable_objects]
+bindings = [
+  { name = "CHAT_HUB", class_name = "ChatHub" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ChatHub"]
+
 [vars]
 ALLOWED_ORIGIN = "*"
 FIREBASE_PROJECT_ID = "learn-english-online-c409f"
+CHAT_V2_ENABLED = "true"

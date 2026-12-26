@@ -27,12 +27,15 @@ export interface PeerProfile {
   isCloud?: boolean;
 }
 
+export type ChatMsgStatus = 'pending' | 'sent' | 'delivered';
+
 export interface ChatMsg {
   id: string;
   peerId: string;
   sender: 'me' | 'peer';
   body: string;
   createdAt: number;
+  status?: ChatMsgStatus;
 }
 
 export interface CloudSession {
@@ -45,6 +48,9 @@ export interface CloudSession {
   edgeUrl: string;
   firebaseApiKey: string;
   lastSyncedAt: number;
+  edgeToken?: string;
+  edgeTokenExpiresAt?: number;
+  pushToken?: string;
 }
 
 export interface SocialData {

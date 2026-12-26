@@ -76,6 +76,20 @@ export const IconCheck: React.FC<IconProps> = ({ size = 14, color = '#0F766E', s
   </Svg>
 );
 
+export const IconDoubleCheck: React.FC<IconProps> = ({ size = 14, color = '#0F766E', strokeWidth = 2.2 }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+    <Path d="m2.5 13 4 4L15 8.5" />
+    <Path d="m9.5 15 2 2L21 7.5" />
+  </Svg>
+);
+
+export const IconClock: React.FC<IconProps> = ({ size = 12, color = '#0F766E', strokeWidth = 2.1 }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+    <Circle cx="12" cy="12" r="8.5" />
+    <Path d="M12 7.5v4.8l3 1.8" />
+  </Svg>
+);
+
 export const IconChevronRight: React.FC<IconProps> = ({ size = 16, color = '#989388', strokeWidth = 2 }) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
     <Path d="m9 6 6 6-6 6" />

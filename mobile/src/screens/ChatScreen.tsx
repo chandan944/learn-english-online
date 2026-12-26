@@ -14,7 +14,9 @@ import { AvatarSvg } from '../components/AvatarSvg';
 import {
   IconCheck,
   IconChevronRight,
+  IconClock,
   IconClose,
+  IconDoubleCheck,
   IconRefresh,
   IconSearch,
   IconSend,
@@ -283,13 +285,20 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                 const mine = msg.sender === 'me';
 
                 if (mine) {
+                  const st = msg.status ?? 'delivered';
                   return (
                     <View style={styles.outgoingWrap}>
                       <View style={styles.bubbleMe}>
                         <Text style={styles.bubbleMeText}>{msg.body}</Text>
                         <View style={styles.meMeta}>
                           <Text style={styles.meTime}>{formatClock(msg.createdAt)}</Text>
-                          <IconCheck size={12} color="rgba(255,255,255,0.85)" strokeWidth={2.4} />
+                          {st === 'pending' ? (
+                            <IconClock size={11} color="rgba(255,255,255,0.72)" strokeWidth={2.2} />
+                          ) : st === 'sent' ? (
+                            <IconCheck size={12} color="rgba(255,255,255,0.8)" strokeWidth={2.3} />
+                          ) : (
+                            <IconDoubleCheck size={13} color="#FFFFFF" strokeWidth={2.3} />
+                          )}
                         </View>
                       </View>
                     </View>
