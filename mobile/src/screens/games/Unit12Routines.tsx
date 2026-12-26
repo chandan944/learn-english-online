@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SkyPhaseSvg, type SkyPhase } from '../../components/Chapter3Visuals';
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh02Locale } from '../../i18n/curriculum/ch02.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -40,6 +41,7 @@ const SKY_ITEMS: Array<{ phase: SkyPhase; label: string; note: string }> = [
 const ORDER_ANS = ['Wake up', 'Have breakfast', 'Start work', 'Go to bed'];
 
 export const Unit12Routines: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useCh02Locale();
   const [stage, setStage] = useState(0);
   const [part, setPart] = useState<TimePart>('All');
   const [active, setActive] = useState(ROUTINES[0]);
@@ -51,7 +53,7 @@ export const Unit12Routines: React.FC<{ onFinish: () => void }> = ({ onFinish })
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['12.1 Sky Phases (7)', '12.2 Routines (16)', '12.3 Sequence'].map((lbl, i) => (
+        {loc.u12.tabs.map((lbl, i) => (
           <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
@@ -60,18 +62,24 @@ export const Unit12Routines: React.FC<{ onFinish: () => void }> = ({ onFinish })
 
       {stage === 0 && (
         <View style={{ gap: 10 }}>
-          <Text style={styles.title}>Times of the day (Sky gradients)</Text>
+          <Text style={styles.title}>{loc.u12.s0Title}</Text>
           <View style={styles.skyGrid}>
-            {SKY_ITEMS.map((s) => (
-              <Pressable key={s.phase} style={styles.skyCard} onPress={() => { tapHaptic('light'); speakText(`${s.label}. ${s.note}.`); }}>
-                <SkyPhaseSvg phase={s.phase} width={96} height={58} />
-                <Text style={styles.bold}>{s.label}</Text>
-                <Text style={styles.sub}>{s.note}</Text>
-              </Pressable>
-            ))}
+            {SKY_ITEMS.map((s) => {
+              const sky = loc.u12.skyLabels[s.phase];
+              return (
+                <Pressable key={s.phase} style={styles.skyCard} onPress={() => { tapHaptic('light'); speakText(`${s.label}. ${s.note}.`); }}>
+                  <SkyPhaseSvg phase={s.phase} width={96} height={58} />
+                  <Text style={styles.bold}>{s.label}</Text>
+                  {sky?.native ? (
+                    <Text style={[styles.sub, { color: COLORS.inkSecondary, fontWeight: '600', textAlign: 'center', lineHeight: 16 }]}>{sky.native}</Text>
+                  ) : null}
+                  <Text style={[styles.sub, { textAlign: 'center', lineHeight: 16 }]}>{sky?.note ?? s.note}</Text>
+                </Pressable>
+              );
+            })}
           </View>
           <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: 16 Daily Routines</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u12.nextRoutines}</Text>
           </Pressable>
         </View>
       )}
@@ -79,19 +87,22 @@ export const Unit12Routines: React.FC<{ onFinish: () => void }> = ({ onFinish })
       {stage === 1 && (
         <View style={{ gap: 10 }}>
           <View style={styles.hero}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}>{active.part} · {active.time}</Text>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={styles.eyebrow}>{loc.u12.parts[active.part]} · {active.time}</Text>
               <Text style={styles.title}>{active.phrase}</Text>
-              {active.uk && <Text style={ui.screenSub}>UK: {active.uk}</Text>}
+              {loc.u12.routineNative?.[active.phrase] ? (
+                <Text style={[ui.screenSub, { fontWeight: '600', lineHeight: 20 }]}>{loc.u12.routineNative[active.phrase]}</Text>
+              ) : null}
+              {active.uk && <Text style={ui.screenSub}>{loc.u12.ukPrefix} {active.uk}</Text>}
             </View>
             <Pressable onPress={() => speakText(active.phrase)}>
               <IconVolume size={18} color={COLORS.routines} />
             </Pressable>
           </View>
-          <View style={{ flexDirection: 'row', gap: 6 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {(['All', 'Morning', 'Work', 'Evening'] as TimePart[]).map((p) => (
               <Pressable key={p} style={[ui.chip, part === p && ui.chipActive]} onPress={() => setPart(p)}>
-                <Text style={[ui.chipText, part === p && ui.chipTextActive]}>{p}</Text>
+                <Text style={[ui.chipText, part === p && ui.chipTextActive]}>{loc.u12.parts[p]}</Text>
               </Pressable>
             ))}
           </View>
@@ -103,25 +114,29 @@ export const Unit12Routines: React.FC<{ onFinish: () => void }> = ({ onFinish })
                 onPress={() => { setActive(r); tapHaptic('light'); speakText(r.phrase); }}
               >
                 <Text style={styles.bold}>{r.phrase}</Text>
+                {loc.u12.routineNative?.[r.phrase] ? (
+                  <Text style={[styles.sub, { color: COLORS.inkSecondary, lineHeight: 17, marginTop: 1 }]}>{loc.u12.routineNative[r.phrase]}</Text>
+                ) : null}
                 <Text style={styles.sub}>{r.time}</Text>
               </Pressable>
             ))}
           </View>
           <Pressable style={ui.btnPrimary} onPress={() => setStage(2)}>
-            <Text style={ui.btnPrimaryText}>Next: Order a Day</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u12.nextSeq}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 2 && (
         <View style={{ gap: 12 }}>
-          <Text style={styles.title}>Tap in order from morning to night</Text>
+          <Text style={styles.title}>{loc.u12.s2Title}</Text>
           <View style={styles.slotBox}>
-            <Text style={styles.bold}>{order.length > 0 ? order.join('  ->  ') : 'Choose 4 steps below...'}</Text>
+            <Text style={styles.bold}>{order.length > 0 ? order.join('  ->  ') : loc.u12.choose4Hint}</Text>
           </View>
           <View style={styles.grid2}>
             {['Go to bed', 'Start work', 'Wake up', 'Have breakfast'].map((item) => {
               const idx = order.indexOf(item);
+              const nativeStep = loc.u12.routineNative?.[item];
               return (
                 <Pressable
                   key={item}
@@ -132,6 +147,9 @@ export const Unit12Routines: React.FC<{ onFinish: () => void }> = ({ onFinish })
                   }}
                 >
                   <Text style={styles.bold}>{idx !== -1 ? `${idx + 1}. ` : ''}{item}</Text>
+                  {nativeStep ? (
+                    <Text style={[styles.sub, { color: COLORS.inkSecondary, textAlign: 'center', lineHeight: 16 }]}>{nativeStep}</Text>
+                  ) : null}
                 </Pressable>
               );
             })}
@@ -139,11 +157,11 @@ export const Unit12Routines: React.FC<{ onFinish: () => void }> = ({ onFinish })
           {orderOk && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.foundations} />
-              <Text style={ui.feedbackTextOk}>Clean daily timeline!</Text>
+              <Text style={ui.feedbackTextOk}>{loc.u12.timelineOk}</Text>
             </View>
           )}
           <Pressable style={[ui.btnPrimary, !orderOk && { opacity: 0.45 }]} disabled={!orderOk} onPress={onFinish}>
-            <Text style={ui.btnPrimaryText}>Complete Unit 12</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u12.completeBtn}</Text>
           </Pressable>
         </View>
       )}
@@ -163,5 +181,5 @@ const styles = StyleSheet.create({
   bold: { fontSize: 13.5, fontWeight: '700', color: COLORS.ink },
   sub: { fontSize: 11, color: COLORS.inkTertiary },
   slotBox: { padding: 14, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1.5, borderStyle: 'dashed', borderColor: COLORS.borderStrong },
-  opt: { width: '48.6%', height: 48, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center' },
+  opt: { width: '48.6%', minHeight: 52, paddingVertical: 8, paddingHorizontal: 8, borderRadius: RADIUS.md, backgroundColor: COLORS.elevated, borderWidth: 1.5, borderColor: COLORS.borderDefault, alignItems: 'center', justifyContent: 'center', gap: 2 },
 });

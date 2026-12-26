@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { AnalogClockSvg } from '../../components/Chapter2Visuals';
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh02Locale } from '../../i18n/curriculum/ch02.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -34,6 +35,7 @@ const CLOCK_QUIZ = [
 ];
 
 export const Unit11TellingTime: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useCh02Locale();
   const [stage, setStage] = useState(0);
   const [hours, setHours] = useState(5);
   const [minutes, setMinutes] = useState(15);
@@ -58,7 +60,7 @@ export const Unit11TellingTime: React.FC<{ onFinish: () => void }> = ({ onFinish
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['11.1 Live Clock', '11.2 Day & Night', '11.3 Clock Quiz (4)'].map((lbl, i) => (
+        {loc.u11.tabs.map((lbl, i) => (
           <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
@@ -73,14 +75,14 @@ export const Unit11TellingTime: React.FC<{ onFinish: () => void }> = ({ onFinish
             <Text style={[styles.phrase, isNight && { color: '#E2E8F0' }]}>{livePhrase}</Text>
             <Pressable style={ui.chip} onPress={() => speakText(livePhrase)}>
               <IconVolume size={13} color={COLORS.town} />
-              <Text style={ui.chipText}>Speak time</Text>
+              <Text style={ui.chipText}>{loc.u11.speakTime}</Text>
             </Pressable>
           </View>
 
           <View style={styles.row}>
             <Pressable style={styles.ctrlBtn} onPress={() => adjust(-15)}><Text style={styles.ctrlTxt}>-15m</Text></Pressable>
             <Pressable style={styles.ctrlBtn} onPress={() => adjust(15)}><Text style={styles.ctrlTxt}>+15m</Text></Pressable>
-            <Pressable style={styles.ctrlBtn} onPress={() => adjust(60)}><Text style={styles.ctrlTxt}>+1 hr</Text></Pressable>
+            <Pressable style={styles.ctrlBtn} onPress={() => adjust(60)}><Text style={styles.ctrlTxt}>{loc.u11.hrBtn}</Text></Pressable>
           </View>
 
           <View style={styles.row}>
@@ -106,41 +108,47 @@ export const Unit11TellingTime: React.FC<{ onFinish: () => void }> = ({ onFinish
           </View>
 
           <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: Times of Day</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u11.nextDayNight}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 1 && (
         <View style={{ gap: 10 }}>
-          <Text style={styles.title}>Times of day</Text>
+          <Text style={styles.title}>{loc.u11.s1Title}</Text>
           <View style={styles.grid2}>
             {[
               { label: 'Midnight', sub: '12:00 am', h: 0, m: 0, night: true },
               { label: '3 am', sub: 'Early night', h: 3, m: 0, night: true },
               { label: 'Noon', sub: '12:00 pm', h: 12, m: 0, night: false },
               { label: '3 pm', sub: 'Afternoon', h: 15, m: 0, night: false },
-            ].map((t) => (
-              <Pressable
-                key={t.label}
-                style={styles.todCard}
-                onPress={() => { tapHaptic('light'); speakText(`${t.label}. ${t.sub}.`); }}
-              >
-                <AnalogClockSvg hours={t.h} minutes={t.m} size={78} isNight={t.night} accent={t.night ? '#818CF8' : COLORS.town} />
-                <Text style={styles.ctrlTxt}>{t.label}</Text>
-                <Text style={ui.screenSub}>{t.sub}</Text>
-              </Pressable>
-            ))}
+            ].map((t) => {
+              const tod = loc.u11.todLabels[t.label as keyof typeof loc.u11.todLabels];
+              return (
+                <Pressable
+                  key={t.label}
+                  style={styles.todCard}
+                  onPress={() => { tapHaptic('light'); speakText(`${t.label}. ${t.sub}.`); }}
+                >
+                  <AnalogClockSvg hours={t.h} minutes={t.m} size={78} isNight={t.night} accent={t.night ? '#818CF8' : COLORS.town} />
+                  <Text style={styles.ctrlTxt}>{t.label}</Text>
+                  {tod?.native ? (
+                    <Text style={[ui.screenSub, { fontWeight: '600', textAlign: 'center', lineHeight: 19 }]}>{tod.native}</Text>
+                  ) : null}
+                  <Text style={[ui.screenSub, { textAlign: 'center', lineHeight: 18 }]}>{tod?.sub ?? t.sub}</Text>
+                </Pressable>
+              );
+            })}
           </View>
           <Pressable style={ui.btnPrimary} onPress={() => setStage(2)}>
-            <Text style={ui.btnPrimaryText}>Next: Clock Match Quiz</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u11.nextQuiz}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 2 && (
         <View style={{ gap: 12 }}>
-          <Text style={styles.eyebrow}>CLOCK {qIdx + 1}/{CLOCK_QUIZ.length} · SCORE {score}</Text>
+          <Text style={styles.eyebrow}>{loc.u11.clockWord} {qIdx + 1}/{CLOCK_QUIZ.length} · {loc.u11.scoreWord} {score}</Text>
           <View style={styles.clockStage}>
             <AnalogClockSvg hours={q.h} minutes={q.m} size={138} accent={COLORS.town} />
           </View>
@@ -184,7 +192,7 @@ export const Unit11TellingTime: React.FC<{ onFinish: () => void }> = ({ onFinish
             }}
           >
             <Text style={ui.btnPrimaryText}>
-              {qIdx < CLOCK_QUIZ.length - 1 ? 'Next Clock' : `Complete Unit 11 (${score}/${CLOCK_QUIZ.length})`}
+              {qIdx < CLOCK_QUIZ.length - 1 ? loc.u11.nextClock : `${loc.u11.completePrefix} (${score}/${CLOCK_QUIZ.length})`}
             </Text>
           </Pressable>
         </View>

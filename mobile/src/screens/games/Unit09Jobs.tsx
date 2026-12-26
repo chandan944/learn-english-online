@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh02Locale } from '../../i18n/curriculum/ch02.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -28,6 +29,7 @@ const QUIZ = [
 ];
 
 export const Unit09Jobs: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useCh02Locale();
   const [stage, setStage] = useState(0);
   const [active, setActive] = useState(JOBS[0]);
   const [qIdx, setQIdx] = useState(0);
@@ -39,23 +41,30 @@ export const Unit09Jobs: React.FC<{ onFinish: () => void }> = ({ onFinish }) => 
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['9.1 Jobs (12)', '9.2 Plurals', '9.3 Clue Quiz (4)'].map((lbl, i) => (
-          <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
+        {loc.u09.tabs.map((lbl, i) => (
+          <Pressable key={i} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
         ))}
       </ScrollView>
 
-      {stage === 0 && (
+      {stage === 0 && (() => {
+        const jobLoc = loc.u09.jobs[active.title as keyof typeof loc.u09.jobs];
+        return (
         <View style={{ gap: 12 }}>
           <View style={styles.hero}>
             <View style={[styles.badgeCircle, { backgroundColor: active.color }]}>
               <Text style={styles.badgeCode}>{active.code}</Text>
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}>{active.place}</Text>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={styles.eyebrow}>{jobLoc?.place ?? active.place}</Text>
               <Text style={styles.title}>{active.title}</Text>
-              <Text style={ui.screenSub}>{active.clue}</Text>
+              {jobLoc?.native ? (
+                <Text style={{ fontSize: 13.5, fontWeight: '600', lineHeight: 20, color: active.color }}>
+                  {jobLoc.native}
+                </Text>
+              ) : null}
+              <Text style={ui.screenSub}>{jobLoc?.clue ?? active.clue}</Text>
             </View>
             <Pressable onPress={() => speakText(`${active.title}. ${active.clue}.`)}>
               <IconVolume size={17} color={COLORS.routines} />
@@ -80,36 +89,37 @@ export const Unit09Jobs: React.FC<{ onFinish: () => void }> = ({ onFinish }) => 
             ))}
           </View>
           <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: Job Plurals</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u09.nextPlurals}</Text>
           </Pressable>
         </View>
-      )}
+        );
+      })()}
 
       {stage === 1 && (
         <View style={{ gap: 10 }}>
-          <Text style={styles.title}>Irregular & two-word plurals</Text>
+          <Text style={styles.title}>{loc.u09.s1Title}</Text>
           {[
             ['driver -> drivers', 'Add -s for most jobs'],
             ['waitress -> waitresses', 'Add -es after -s / -ss'],
             ['businessman -> businessmen', '"-man" becomes "-men"'],
             ['businesswoman -> businesswomen', '"-woman" becomes "-women"'],
             ['police officer -> police officers', 'Pluralize the second word'],
-          ].map(([ex, note]) => (
+          ].map(([ex, note], idx) => (
             <Pressable key={ex} style={styles.ruleCard} onPress={() => speakText(ex.replace('->', ' '))}>
               <Text style={styles.ruleMain}>{ex}</Text>
-              <Text style={ui.screenSub}>{note}</Text>
+              <Text style={ui.screenSub}>{loc.u09.pluralNotes[idx] ?? note}</Text>
             </Pressable>
           ))}
           <Pressable style={ui.btnPrimary} onPress={() => setStage(2)}>
-            <Text style={ui.btnPrimaryText}>Next: Who Does This?</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u09.nextQuiz}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 2 && (
         <View style={{ gap: 12 }}>
-          <Text style={styles.eyebrow}>CLUE {qIdx + 1}/{QUIZ.length} · SCORE {score}</Text>
-          <Text style={styles.title}>{q.clue}</Text>
+          <Text style={styles.eyebrow}>{loc.u09.clueWord} {qIdx + 1}/{QUIZ.length} · {loc.u09.scoreWord} {score}</Text>
+          <Text style={styles.title}>{loc.u09.quizClues[qIdx] ?? q.clue}</Text>
           <View style={styles.grid2}>
             {q.opts.map((opt) => (
               <Pressable
@@ -134,7 +144,7 @@ export const Unit09Jobs: React.FC<{ onFinish: () => void }> = ({ onFinish }) => 
           {picked && (
             <View style={picked === q.ans ? ui.feedbackOk : ui.feedbackWarn}>
               <IconCheck size={14} color={picked === q.ans ? COLORS.foundations : COLORS.questions} />
-              <Text style={picked === q.ans ? ui.feedbackTextOk : ui.feedbackTextWarn}>Answer: {q.ans}</Text>
+              <Text style={picked === q.ans ? ui.feedbackTextOk : ui.feedbackTextWarn}>{loc.u09.answerPrefix} {q.ans}</Text>
             </View>
           )}
           <Pressable
@@ -149,7 +159,7 @@ export const Unit09Jobs: React.FC<{ onFinish: () => void }> = ({ onFinish }) => 
               }
             }}
           >
-            <Text style={ui.btnPrimaryText}>{qIdx < QUIZ.length - 1 ? 'Next Clue' : `Complete Unit 09 (${score}/${QUIZ.length})`}</Text>
+            <Text style={ui.btnPrimaryText}>{qIdx < QUIZ.length - 1 ? loc.u09.nextClue : `${loc.u09.completePrefix} (${score}/${QUIZ.length})`}</Text>
           </Pressable>
         </View>
       )}
@@ -171,7 +181,7 @@ const styles = StyleSheet.create({
   ruleCard: { padding: 13, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderSubtle, gap: 2 },
   ruleMain: { fontSize: 14.5, fontWeight: '700', color: COLORS.ink },
   grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  opt: { width: '48.6%', height: 48, borderRadius: RADIUS.md, borderWidth: 1.5, borderColor: COLORS.borderDefault, backgroundColor: COLORS.elevated, alignItems: 'center', justifyContent: 'center' },
+  opt: { width: '48.6%', minHeight: 48, paddingVertical: 8, paddingHorizontal: 8, borderRadius: RADIUS.md, borderWidth: 1.5, borderColor: COLORS.borderDefault, backgroundColor: COLORS.elevated, alignItems: 'center', justifyContent: 'center' },
   active: { borderColor: COLORS.routines, backgroundColor: COLORS.routinesSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
 });

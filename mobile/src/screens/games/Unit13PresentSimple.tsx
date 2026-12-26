@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { IconCheck, IconVolume } from '../../components/Icons';
 import { speakText, tapHaptic } from '../../core/adapters';
+import { useCh02Locale } from '../../i18n/curriculum/ch02.localized';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
@@ -20,6 +21,7 @@ const FIX_ITEMS = [
 ];
 
 export const Unit13PresentSimple: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const loc = useCh02Locale();
   const [stage, setStage] = useState(0);
   const [picked, setPicked] = useState<Record<number, string>>({});
   const [flow, setFlow] = useState({ s: 'I', t: 'at noon.' });
@@ -31,7 +33,7 @@ export const Unit13PresentSimple: React.FC<{ onFinish: () => void }> = ({ onFini
   return (
     <View style={[ui.card, { gap: 12 }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['13.1 -s / -es Sound', '13.2 Fix Drill (4)', '13.3 Flowchart'].map((lbl, i) => (
+        {loc.u13.tabs.map((lbl, i) => (
           <Pressable key={lbl} style={[ui.chip, stage === i && ui.chipActive]} onPress={() => setStage(i)}>
             <Text style={[ui.chipText, stage === i && ui.chipTextActive]}>{lbl}</Text>
           </Pressable>
@@ -40,28 +42,29 @@ export const Unit13PresentSimple: React.FC<{ onFinish: () => void }> = ({ onFini
 
       {stage === 0 && (
         <View style={{ gap: 10 }}>
-          <Text style={styles.title}>Present simple: add -s / -es for he, she, it</Text>
-          {ENDINGS.map((e) => (
+          <Text style={styles.title}>{loc.u13.s0Title}</Text>
+          {ENDINGS.map((e, idx) => (
             <Pressable key={e.verb} style={styles.card} onPress={() => { tapHaptic('light'); speakText(e.ex); }}>
-              <View style={{ flex: 1, gap: 2 }}>
+              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   <Text style={styles.main}>{e.verb}</Text>
                   <View style={ui.badge}><Text style={ui.badgeText}>{e.sound}</Text></View>
                 </View>
                 <Text style={ui.screenSub}>{e.ex}</Text>
+                <Text style={[ui.screenSub, { fontSize: 12, lineHeight: 18 }]}>{loc.u13.soundNotes[idx]}</Text>
               </View>
               <IconVolume size={16} color={COLORS.routines} />
             </Pressable>
           ))}
           <Pressable style={ui.btnPrimary} onPress={() => setStage(1)}>
-            <Text style={ui.btnPrimaryText}>Next: Fix 4 Sentences</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u13.nextFix}</Text>
           </Pressable>
         </View>
       )}
 
       {stage === 1 && (
         <View style={{ gap: 10 }}>
-          <Text style={styles.title}>Choose the matching verb form</Text>
+          <Text style={styles.title}>{loc.u13.s1Title}</Text>
           {FIX_ITEMS.map((item, idx) => (
             <View key={item.prompt} style={{ gap: 6 }}>
               <Text style={styles.main}>{idx + 1}. {item.prompt}</Text>
@@ -81,11 +84,11 @@ export const Unit13PresentSimple: React.FC<{ onFinish: () => void }> = ({ onFini
           {allOk && (
             <View style={ui.feedbackOk}>
               <IconCheck size={14} color={COLORS.foundations} />
-              <Text style={ui.feedbackTextOk}>All 4 verb endings match!</Text>
+              <Text style={ui.feedbackTextOk}>{loc.u13.all4Ok}</Text>
             </View>
           )}
           <Pressable style={[ui.btnPrimary, !allOk && { opacity: 0.45 }]} disabled={!allOk} onPress={() => setStage(2)}>
-            <Text style={ui.btnPrimaryText}>Next: Routine Flowchart</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u13.nextFlow}</Text>
           </Pressable>
         </View>
       )}
@@ -111,7 +114,7 @@ export const Unit13PresentSimple: React.FC<{ onFinish: () => void }> = ({ onFini
             ))}
           </View>
           <Pressable style={ui.btnPrimary} onPress={onFinish}>
-            <Text style={ui.btnPrimaryText}>Complete Unit 13</Text>
+            <Text style={ui.btnPrimaryText}>{loc.u13.completeBtn}</Text>
           </Pressable>
         </View>
       )}
@@ -128,5 +131,5 @@ const styles = StyleSheet.create({
   ok: { borderColor: COLORS.routines, backgroundColor: COLORS.routinesSoft },
   bad: { borderColor: COLORS.questions, backgroundColor: COLORS.questionsSoft },
   hero: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, borderRadius: RADIUS.lg, backgroundColor: COLORS.routinesSoft, borderWidth: 1, borderColor: COLORS.routinesBorder },
-  heroLine: { fontSize: 19, fontWeight: '700', color: COLORS.ink },
+  heroLine: { fontSize: 19, fontWeight: '700', color: COLORS.ink, flex: 1 },
 });
