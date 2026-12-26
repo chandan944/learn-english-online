@@ -18,6 +18,17 @@ import {
   WORK_IDIOM_DRILLS,
   type PhraseCard,
 } from '../../data/multiBooks';
+import { useI18n } from '../../i18n/I18nContext';
+import {
+  getGrammarBlueprintGloss,
+  getGrammarSectionGloss,
+  useGrammarStudioLocale,
+} from '../../i18n/curriculum/library.grammar';
+import {
+  getIdiomGloss,
+  getPhraseGloss,
+  usePhrasesStudioLocale,
+} from '../../i18n/curriculum/library.phrases';
 import { COLORS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 import { AdvancedStudio } from './AdvancedStudio';
@@ -65,6 +76,8 @@ const SCENARIOS: ScenarioFilter[] = [
 export const PhrasesStudio: React.FC<{ onPracticeInChat: (phrase?: string) => void }> = ({
   onPracticeInChat,
 }) => {
+  const pl = usePhrasesStudioLocale();
+  const { sourceLang, showNativeHints } = useI18n();
   const [tone, setTone] = useState<'polite' | 'casual'>('polite');
   const [scenario, setScenario] = useState<ScenarioFilter>('All');
   const [idiomAns, setIdiomAns] = useState<Record<number, string>>({});
@@ -82,7 +95,7 @@ export const PhrasesStudio: React.FC<{ onPracticeInChat: (phrase?: string) => vo
         {(['polite', 'casual'] as const).map((t) => (
           <Pressable key={t} style={[ui.chip, tone === t && ui.chipActive]} onPress={() => setTone(t)}>
             <Text style={[ui.chipText, tone === t && ui.chipTextActive]}>
-              {t === 'polite' ? 'Polite' : 'Casual'}
+              {t === 'polite' ? pl.polite : pl.casual}
             </Text>
           </Pressable>
         ))}
@@ -92,7 +105,7 @@ export const PhrasesStudio: React.FC<{ onPracticeInChat: (phrase?: string) => vo
         {SCENARIOS.map((s) => (
           <Pressable key={s} style={[ui.chip, scenario === s && ui.chipActive]} onPress={() => { tapHaptic('light'); setScenario(s); }}>
             <Text style={[ui.chipText, scenario === s && ui.chipTextActive]}>
-              {s === 'All' ? `All (${EVERYDAY_PHRASES.length})` : s === 'Idioms' ? 'Idioms' : s}
+              {s === 'All' ? pl.allCountFmt(EVERYDAY_PHRASES.length) : pl.scenarios[s]}
             </Text>
           </Pressable>
         ))}
@@ -101,40 +114,45 @@ export const PhrasesStudio: React.FC<{ onPracticeInChat: (phrase?: string) => vo
       {scenario === 'Idioms' ? (
         <View style={[ui.card, { gap: 10 }]}>
           <Text style={styles.title}>
-            Everyday & Workplace Idioms ({WORK_IDIOM_DRILLS.length} Visual Fixes)
+            {pl.idiomsHeadingFmt(WORK_IDIOM_DRILLS.length)}
           </Text>
-          {WORK_IDIOM_DRILLS.map((d, i) => (
-            <View key={d.idiom} style={styles.vCard}>
-              <IdiomContrastSvg kind={d.visual} size={50} />
-              <View style={{ flex: 1, gap: 5 }}>
-                <View style={styles.rowBetween}>
-                  <Text style={[styles.eyebrow, { flex: 1 }]}>FIX: “{d.wrong}”</Text>
-                  <Pressable onPress={() => speakText(`${d.idiom}. ${d.note}`)}>
-                    <IconVolume size={15} color={COLORS.foundations} />
-                  </Pressable>
-                </View>
-                <Text style={ui.screenSub}>{d.note}</Text>
-                <View style={{ flexDirection: 'row', gap: 6 }}>
-                  {d.opts.map((opt) => (
-                    <Pressable
-                      key={opt}
-                      style={[styles.btn, idiomAns[i] === opt && (opt === d.ans ? styles.ok : styles.bad)]}
-                      onPress={() => { setIdiomAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === d.ans ? 'success' : 'light'); }}
-                    >
-                      <Text style={styles.bold}>{opt}</Text>
+          {WORK_IDIOM_DRILLS.map((d, i) => {
+            const iGloss =
+              sourceLang !== 'en' && showNativeHints ? getIdiomGloss(i, sourceLang) : null;
+            return (
+              <View key={d.idiom} style={styles.vCard}>
+                <IdiomContrastSvg kind={d.visual} size={50} />
+                <View style={{ flex: 1, gap: 5 }}>
+                  <View style={styles.rowBetween}>
+                    <Text style={[styles.eyebrow, { flex: 1 }]}>{pl.fixPrefix} “{d.wrong}”</Text>
+                    <Pressable onPress={() => speakText(`${d.idiom}. ${d.note}`)}>
+                      <IconVolume size={15} color={COLORS.foundations} />
                     </Pressable>
-                  ))}
+                  </View>
+                  {iGloss ? <Text style={styles.nativeQuote}>{iGloss.meaning}</Text> : null}
+                  <Text style={ui.screenSub}>{iGloss?.note ?? d.note}</Text>
+                  <View style={{ flexDirection: 'row', gap: 6 }}>
+                    {d.opts.map((opt) => (
+                      <Pressable
+                        key={opt}
+                        style={[styles.btn, idiomAns[i] === opt && (opt === d.ans ? styles.ok : styles.bad)]}
+                        onPress={() => { setIdiomAns((p) => ({ ...p, [i]: opt })); tapHaptic(opt === d.ans ? 'success' : 'light'); }}
+                      >
+                        <Text style={styles.bold}>{opt}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
                 </View>
               </View>
-            </View>
-          ))}
+            );
+          })}
         </View>
       ) : (
         <>
           {(scenario === 'Directions' || scenario === 'All') && (
             <View style={[ui.card, { gap: 9 }]}>
               <View style={styles.rowBetween}>
-                <Text style={styles.title}>Directions Map</Text>
+                <Text style={styles.title}>{pl.directionsMapTitle}</Text>
                 <Pressable
                   onPress={() => {
                     tapHaptic();
@@ -153,13 +171,16 @@ export const PhrasesStudio: React.FC<{ onPracticeInChat: (phrase?: string) => vo
                 </Pressable>
               </View>
               <DirectionsCompassSvg route={route} heading={heading} />
+              {sourceLang !== 'en' && showNativeHints ? (
+                <Text style={styles.nativeSub}>{pl.routeHints[route]}</Text>
+              ) : null}
               <View style={styles.miniRow}>
                 {(
                   [
-                    ['straight', 'Straight On'],
-                    ['left', 'Turn Left'],
-                    ['right', 'Turn Right'],
-                    ['second_right', '2nd Right'],
+                    ['straight', pl.routes.straight],
+                    ['left', pl.routes.left],
+                    ['right', pl.routes.right],
+                    ['second_right', pl.routes.second_right],
                   ] as const
                 ).map(([rKey, rLabel]) => (
                   <Pressable
@@ -189,24 +210,32 @@ export const PhrasesStudio: React.FC<{ onPracticeInChat: (phrase?: string) => vo
 
           {visible.map((p) => {
             const line = tone === 'polite' ? p.polite : p.casual;
+            const pGloss =
+              sourceLang !== 'en' && showNativeHints ? getPhraseGloss(p.id, sourceLang) : null;
+            const scenarioLbl = pl.scenarios[p.scenario] ?? p.scenario;
             return (
               <View key={p.id} style={[ui.card, { gap: 10 }]}>
                 <View style={styles.row}>
                   <IllustratedWordSvg icon={p.icon} size={52} />
                   <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={styles.eyebrow}>{p.scenario.toUpperCase()} SCENARIO</Text>
+                    <Text style={styles.eyebrow}>{pl.scenarioEyebrowFmt(scenarioLbl)}</Text>
                     <Text style={styles.quote}>“{line}”</Text>
-                    <Text style={ui.screenSub}>{p.note}</Text>
+                    {pGloss ? (
+                      <Text style={styles.nativeQuote}>
+                        {tone === 'polite' ? pGloss.polite : pGloss.casual}
+                      </Text>
+                    ) : null}
+                    <Text style={ui.screenSub}>{pGloss?.note ?? p.note}</Text>
                   </View>
                 </View>
                 <View style={{ flexDirection: 'row', gap: 8 }}>
                   <Pressable style={[ui.btnSecondary, ui.btnSmall, { flex: 1 }]} onPress={() => speakText(line)}>
                     <IconVolume size={14} color={COLORS.foundations} />
-                    <Text style={ui.btnSecondaryText}>Speak</Text>
+                    <Text style={ui.btnSecondaryText}>{pl.speakBtn}</Text>
                   </Pressable>
                   <Pressable style={[ui.btnPrimary, ui.btnSmall, { flex: 1 }]} onPress={() => onPracticeInChat(line)}>
                     <IconMessage size={14} color={COLORS.inkInverse} />
-                    <Text style={ui.btnPrimaryText}>Send to Friend</Text>
+                    <Text style={ui.btnPrimaryText}>{pl.sendToFriendBtn}</Text>
                   </Pressable>
                 </View>
               </View>
@@ -219,6 +248,8 @@ export const PhrasesStudio: React.FC<{ onPracticeInChat: (phrase?: string) => vo
 };
 
 export const GrammarStudio: React.FC = () => {
+  const gr = useGrammarStudioLocale();
+  const { sourceLang, showNativeHints } = useI18n();
   const [picked, setPicked] = useState<Record<string, string>>({});
   const [lv, setLv] = useState<'ALL' | 'L2' | 'L3' | 'L4'>('ALL');
   const [viewMode, setViewMode] = useState<'blueprints' | 'map'>('blueprints');
@@ -235,7 +266,7 @@ export const GrammarStudio: React.FC = () => {
           onPress={() => { tapHaptic('light'); setViewMode('blueprints'); }}
         >
           <Text style={[ui.chipText, viewMode === 'blueprints' && ui.chipTextActive]}>
-            Grammar Cards ({solvedCount}/{GRAMMAR_BLUEPRINTS.length})
+            {gr.cardsTabFmt(solvedCount, GRAMMAR_BLUEPRINTS.length)}
           </Text>
         </Pressable>
         <Pressable
@@ -243,35 +274,42 @@ export const GrammarStudio: React.FC = () => {
           onPress={() => { tapHaptic('light'); setViewMode('map'); }}
         >
           <Text style={[ui.chipText, viewMode === 'map' && ui.chipTextActive]}>
-            All Topics (120)
+            {gr.mapTabFmt(120)}
           </Text>
         </Pressable>
       </View>
 
       {viewMode === 'map' ? (
         <View style={{ gap: 10 }}>
-          {GRAMMAR_GUIDE_SECTIONS.map((sec) => (
-            <View key={sec.range} style={[ui.card, { gap: 8, borderLeftWidth: 4, borderLeftColor: sec.accent }]}>
-              <View style={styles.rowBetween}>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.eyebrow, { color: sec.accent }]}>
-                    {sec.range} · {sec.level}
-                  </Text>
-                  <Text style={styles.title}>{sec.title}</Text>
-                </View>
-                <Pressable onPress={() => speakText(`${sec.title}. Topics include ${sec.units.join(', ')}`)}>
-                  <IconVolume size={16} color={sec.accent} />
-                </Pressable>
-              </View>
-              <View style={styles.miniRow}>
-                {sec.units.map((u) => (
-                  <View key={u} style={styles.unitTag}>
-                    <Text style={styles.unitTagTxt}>{u}</Text>
+          {GRAMMAR_GUIDE_SECTIONS.map((sec, sIdx) => {
+            const sGloss =
+              sourceLang !== 'en' && showNativeHints
+                ? getGrammarSectionGloss(sIdx, sourceLang)
+                : null;
+            return (
+              <View key={sec.range} style={[ui.card, { gap: 8, borderLeftWidth: 4, borderLeftColor: sec.accent }]}>
+                <View style={styles.rowBetween}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.eyebrow, { color: sec.accent }]}>
+                      {sec.range} · {sec.level}
+                    </Text>
+                    <Text style={styles.title}>{sGloss?.title ?? sec.title}</Text>
+                    {sGloss ? <Text style={ui.screenSub}>{sGloss.summary}</Text> : null}
                   </View>
-                ))}
+                  <Pressable onPress={() => speakText(`${sec.title}. Topics include ${sec.units.join(', ')}`)}>
+                    <IconVolume size={16} color={sec.accent} />
+                  </Pressable>
+                </View>
+                <View style={styles.miniRow}>
+                  {sec.units.map((u) => (
+                    <View key={u} style={styles.unitTag}>
+                      <Text style={styles.unitTagTxt}>{u}</Text>
+                    </View>
+                  ))}
+                </View>
               </View>
-            </View>
-          ))}
+            );
+          })}
         </View>
       ) : (
         <>
@@ -279,7 +317,7 @@ export const GrammarStudio: React.FC = () => {
             {(['ALL', 'L2', 'L3', 'L4'] as const).map((f) => (
               <Pressable key={f} style={[ui.chip, lv === f && ui.chipActive]} onPress={() => setLv(f)}>
                 <Text style={[ui.chipText, lv === f && ui.chipTextActive]}>
-                  {f === 'ALL' ? `All Blueprints (${GRAMMAR_BLUEPRINTS.length})` : f}
+                  {f === 'ALL' ? gr.allBlueprintsFmt(GRAMMAR_BLUEPRINTS.length) : f}
                 </Text>
               </Pressable>
             ))}
@@ -288,7 +326,7 @@ export const GrammarStudio: React.FC = () => {
           {(lv === 'ALL' || lv === 'L3') && (
             <View style={[ui.card, { gap: 9 }]}>
               <View style={styles.rowBetween}>
-                <Text style={styles.title}>How Sure Are You?</Text>
+                <Text style={styles.title}>{gr.deductionTitle}</Text>
                 <Pressable
                   onPress={() => {
                     tapHaptic();
@@ -305,12 +343,15 @@ export const GrammarStudio: React.FC = () => {
                 </Pressable>
               </View>
               <GrammarModalScaleSvg mode={deduction} />
+              {sourceLang !== 'en' && showNativeHints ? (
+                <Text style={styles.nativeSub}>{gr.deductionHints[deduction]}</Text>
+              ) : null}
               <View style={styles.miniRow}>
                 {(
                   [
-                    ['cant', "0% Can't be"],
-                    ['might', '50% Might be'],
-                    ['must', '99% Must be'],
+                    ['cant', gr.deductionModes.cant],
+                    ['might', gr.deductionModes.might],
+                    ['must', gr.deductionModes.must],
                   ] as const
                 ).map(([mKey, mLbl]) => (
                   <Pressable
@@ -325,42 +366,49 @@ export const GrammarStudio: React.FC = () => {
             </View>
           )}
 
-          {visible.map((g) => (
-            <View key={g.id} style={[ui.card, { gap: 10 }]}>
-              <View style={styles.rowBetween}>
-                <Text style={styles.title}>{g.title}</Text>
-                <View style={ui.badge}><Text style={ui.badgeText}>{g.level}</Text></View>
+          {visible.map((g) => {
+            const gGloss =
+              sourceLang !== 'en' && showNativeHints
+                ? getGrammarBlueprintGloss(g.id, sourceLang)
+                : null;
+            return (
+              <View key={g.id} style={[ui.card, { gap: 10 }]}>
+                <View style={styles.rowBetween}>
+                  <Text style={[styles.title, { flex: 1 }]}>{gGloss?.title ?? g.title}</Text>
+                  <View style={ui.badge}><Text style={ui.badgeText}>{g.level}</Text></View>
+                </View>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+                  {g.blocks.map((b) => (
+                    <View key={b.label} style={[styles.blk, { backgroundColor: b.bg }]}>
+                      <Text style={styles.blkTxt}>{b.label}</Text>
+                    </View>
+                  ))}
+                </ScrollView>
+                <Pressable style={styles.sayBox} onPress={() => speakText(g.example)}>
+                  <Text style={[styles.bold, { flex: 1 }]}>{g.example}</Text>
+                  <IconVolume size={16} color={COLORS.abilities} />
+                </Pressable>
+                {gGloss ? <Text style={styles.nativeQuote}>{gGloss.exampleNative}</Text> : null}
+                <Text style={ui.screenSub}>{gGloss?.tip ?? g.tip}</Text>
+                <Text style={styles.bold}>{gr.checkPrefix} {g.q}</Text>
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  {g.opts.map((opt) => {
+                    const ok = picked[g.id] === opt && opt === g.ans;
+                    const bad = picked[g.id] === opt && opt !== g.ans;
+                    return (
+                      <Pressable
+                        key={opt}
+                        style={[styles.btn, ok && styles.ok, bad && styles.bad]}
+                        onPress={() => { setPicked((p) => ({ ...p, [g.id]: opt })); tapHaptic(opt === g.ans ? 'success' : 'light'); }}
+                      >
+                        <Text style={styles.bold}>{opt}</Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
               </View>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-                {g.blocks.map((b) => (
-                  <View key={b.label} style={[styles.blk, { backgroundColor: b.bg }]}>
-                    <Text style={styles.blkTxt}>{b.label}</Text>
-                  </View>
-                ))}
-              </ScrollView>
-              <Pressable style={styles.sayBox} onPress={() => speakText(g.example)}>
-                <Text style={[styles.bold, { flex: 1 }]}>{g.example}</Text>
-                <IconVolume size={16} color={COLORS.abilities} />
-              </Pressable>
-              <Text style={ui.screenSub}>{g.tip}</Text>
-              <Text style={styles.bold}>Check: {g.q}</Text>
-              <View style={{ flexDirection: 'row', gap: 8 }}>
-                {g.opts.map((opt) => {
-                  const ok = picked[g.id] === opt && opt === g.ans;
-                  const bad = picked[g.id] === opt && opt !== g.ans;
-                  return (
-                    <Pressable
-                      key={opt}
-                      style={[styles.btn, ok && styles.ok, bad && styles.bad]}
-                      onPress={() => { setPicked((p) => ({ ...p, [g.id]: opt })); tapHaptic(opt === g.ans ? 'success' : 'light'); }}
-                    >
-                      <Text style={styles.bold}>{opt}</Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </View>
-          ))}
+            );
+          })}
         </>
       )}
     </View>
@@ -546,6 +594,8 @@ const styles = StyleSheet.create({
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   eyebrow: { fontSize: 10, fontWeight: '700', color: COLORS.foundations, letterSpacing: 0.6 },
   quote: { fontSize: 15, fontWeight: '700', color: COLORS.ink, lineHeight: 21 },
+  nativeQuote: { fontSize: 13.5, fontWeight: '600', color: COLORS.foundations, lineHeight: 20 },
+  nativeSub: { fontSize: 12.5, fontWeight: '600', color: COLORS.town, lineHeight: 18 },
   title: { fontSize: 16, fontWeight: '700', color: COLORS.ink },
   bold: { fontSize: 13, fontWeight: '700', color: COLORS.ink },
   blk: { paddingHorizontal: 11, paddingVertical: 6, borderRadius: RADIUS.sm },
