@@ -627,7 +627,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.canvas },
-  inboxContent: { padding: 16, paddingBottom: 24, gap: 9 },
+  inboxContent: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 32, gap: 12 },
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   searchBox: {
     flex: 1,
@@ -773,17 +773,19 @@ const styles = StyleSheet.create({
   promptBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
+    marginHorizontal: 20,
+    marginTop: 10,
     paddingHorizontal: 14,
     paddingVertical: 10,
     backgroundColor: COLORS.foundationsSoft,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.foundationsBorder,
+    borderWidth: 1,
+    borderColor: COLORS.foundationsBorder,
     borderRadius: RADIUS.md,
   },
   promptKicker: { fontSize: 9.5, fontWeight: '800', color: COLORS.emeraldBtnEdge, letterSpacing: 0.6 },
   promptText: { fontSize: 12.5, fontWeight: '600', color: COLORS.ink },
-  bubblesList: { paddingHorizontal: 14, paddingVertical: 14, gap: 6 },
+  bubblesList: { paddingHorizontal: 20, paddingVertical: 18, gap: 12 },
   dayPillWrap: { alignItems: 'center', marginVertical: 6 },
   dayPill: {
     paddingHorizontal: 12,
@@ -889,10 +891,10 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.elevated,
     borderTopWidth: 1,
     borderTopColor: COLORS.borderSubtle,
-    paddingTop: 8,
-    paddingBottom: 10,
-    paddingHorizontal: 12,
-    gap: 8,
+    paddingTop: 10,
+    paddingBottom: 12,
+    paddingHorizontal: 18,
+    gap: 10,
   },
   helperRow: { gap: 6, paddingRight: 6 },
   starterChip: {

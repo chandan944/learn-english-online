@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -54,6 +55,8 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
   onCompleteEmailAuth,
   onCancel,
 }) => {
+  const { width: winW } = useWindowDimensions();
+  const trackTileW = Math.floor((winW - 40 - 12) / 2);
   const { sourceLang, setSourceLang, trackMeta, t } = useI18n();
   const loc = useOnboardingLocale();
   const [step, setStep] = useState(initialStep);
@@ -306,7 +309,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                 {loc.levelOptions.map(({ lvl, label, desc }) => (
                   <Pressable
                     key={lvl}
-                    style={[styles.trackTile, track === lvl && styles.choiceCardActive]}
+                    style={[styles.trackTile, { width: trackTileW }, track === lvl && styles.choiceCardActive]}
                     onPress={() => {
                       tapHaptic('light');
                       setTrack(lvl);
@@ -579,12 +582,12 @@ const styles = StyleSheet.create({
   splashDeck: {
     flex: 1,
     backgroundColor: COLORS.forestDark,
-    paddingHorizontal: 22,
-    paddingTop: 12,
-    paddingBottom: 24,
+    paddingHorizontal: 24,
+    paddingTop: 14,
+    paddingBottom: 28,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 14,
+    gap: 16,
   },
   splashTitle: {
     fontSize: 27,
@@ -659,11 +662,11 @@ const styles = StyleSheet.create({
   },
   root: { flex: 1, backgroundColor: COLORS.canvas },
   topBar: {
-    height: 54,
-    paddingHorizontal: 16,
+    height: 58,
+    paddingHorizontal: 20,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
   },
   backBtn: {
     width: 34,
@@ -681,8 +684,8 @@ const styles = StyleSheet.create({
   progText: { fontSize: 11.5, fontWeight: '700', color: COLORS.inkTertiary, width: 36, textAlign: 'right' },
   skipBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: RADIUS.pill, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderDefault },
   skipTxt: { fontSize: 12, fontWeight: '700', color: COLORS.ink },
-  scroll: { padding: 18, paddingBottom: 28 },
-  slide: { gap: 13 },
+  scroll: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 32 },
+  slide: { gap: 16 },
   langDeck: { gap: 8, marginTop: 2 },
   langList: { gap: 8 },
   langCard: {
@@ -740,15 +743,14 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.foundationsSoft,
   },
   choiceTitle: { fontSize: 15, lineHeight: 22, fontWeight: '700', color: COLORS.ink },
-  grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
+  grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   trackTile: {
-    width: '48.5%',
-    padding: 14,
+    padding: 15,
     borderRadius: RADIUS.md,
     backgroundColor: COLORS.elevated,
     borderWidth: 1.5,
     borderColor: COLORS.borderSubtle,
-    gap: 4,
+    gap: 5,
   },
   miniSub: { fontSize: 12, color: COLORS.inkSecondary, lineHeight: 18 },
   okCard: { borderColor: COLORS.home, backgroundColor: COLORS.homeSoft },
@@ -781,8 +783,8 @@ const styles = StyleSheet.create({
   guestCloudLink: { alignItems: 'center', paddingVertical: 4 },
   guestCloudTxt: { fontSize: 12.5, fontWeight: '600', color: COLORS.inkTertiary },
   footer: {
-    paddingHorizontal: 18,
-    paddingVertical: 12,
+    paddingHorizontal: 20,
+    paddingVertical: 14,
     borderTopWidth: 1,
     borderTopColor: COLORS.borderSubtle,
     backgroundColor: COLORS.canvas,

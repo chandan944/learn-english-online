@@ -8,6 +8,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { AmbientMintGlow } from '../components/BotanicalVisuals';
 import {
   IconCheck,
   IconChevronRight,
@@ -267,11 +268,13 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
       quizScore.total > 0 ? Math.round((quizScore.correct / quizScore.total) * 100) : null;
 
     return (
-      <ScrollView
-        style={styles.screen}
-        contentContainerStyle={styles.quizScroll}
-        showsVerticalScrollIndicator={false}
-      >
+      <View style={styles.screen}>
+        <AmbientMintGlow height={175} />
+        <ScrollView
+          style={styles.scrollFlex}
+          contentContainerStyle={styles.quizScroll}
+          showsVerticalScrollIndicator={false}
+        >
         <View style={[ui.card, styles.quizCard]}>
           <View style={styles.rowBetween}>
             <View style={[styles.topicTagPill, { backgroundColor: quizCat.soft }]}>
@@ -366,6 +369,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
           ) : null}
         </View>
       </ScrollView>
+      </View>
     );
   }
 
@@ -527,9 +531,11 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
     );
 
     return (
-      <FlatList
-        style={styles.screen}
-        data={topicWords}
+      <View style={styles.screen}>
+        <AmbientMintGlow height={175} />
+        <FlatList
+          style={styles.scrollFlex}
+          data={topicWords}
         keyExtractor={(item) => item.id}
         ListHeaderComponent={renderTopicHeader}
         ListFooterComponent={
@@ -612,6 +618,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
         maxToRenderPerBatch={20}
         showsVerticalScrollIndicator={false}
       />
+      </View>
     );
   }
 
@@ -748,9 +755,11 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
 
   if (isSearching) {
     return (
-      <FlatList
-        style={styles.screen}
-        data={searchMatches}
+      <View style={styles.screen}>
+        <AmbientMintGlow height={175} />
+        <FlatList
+          style={styles.scrollFlex}
+          data={searchMatches}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.pathScroll}
         showsVerticalScrollIndicator={false}
@@ -810,13 +819,16 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
           );
         }}
       />
+      </View>
     );
   }
 
   return (
-    <FlatList
-      style={styles.screen}
-      data={visibleStages}
+    <View style={styles.screen}>
+      <AmbientMintGlow height={175} />
+      <FlatList
+        style={styles.scrollFlex}
+        data={visibleStages}
       keyExtractor={(group) => String(group.wave)}
       contentContainerStyle={styles.pathScroll}
       showsVerticalScrollIndicator={false}
@@ -947,12 +959,14 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
         );
       }}
     />
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.canvas },
-  pathScroll: { padding: 16, paddingBottom: 36, gap: 14 },
+  scrollFlex: { flex: 1 },
+  pathScroll: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 36, gap: 18 },
   pathHeroCard: { gap: 10 },
   rowBetween: {
     flexDirection: 'row',
@@ -997,7 +1011,7 @@ const styles = StyleSheet.create({
   clearBtnText: { fontSize: 12, fontWeight: '700', color: COLORS.inkSecondary },
   stageChipsRow: { flexDirection: 'row', gap: 7, paddingVertical: 2 },
   stageChipDot: { width: 7, height: 7, borderRadius: 3.5 },
-  waveBlock: { gap: 10, marginTop: 6 },
+  waveBlock: { gap: 12, marginTop: 8 },
   waveHeading: {
     fontSize: 12,
     fontWeight: '800',
@@ -1006,7 +1020,7 @@ const styles = StyleSheet.create({
     color: COLORS.inkTertiary,
   },
   pathRail: { gap: 0 },
-  railRowWrap: { flexDirection: 'row', alignItems: 'stretch', gap: 10 },
+  railRowWrap: { flexDirection: 'row', alignItems: 'stretch', gap: 12 },
   railCol: { width: 34, alignItems: 'center' },
   pathNode: {
     width: 32,
@@ -1030,13 +1044,13 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
     backgroundColor: COLORS.elevated,
     borderRadius: RADIUS.lg,
     borderWidth: 1.5,
     borderColor: COLORS.borderSubtle,
-    padding: 11,
-    marginBottom: 10,
+    padding: 14,
+    marginBottom: 12,
   },
   stepContent: { flex: 1, gap: 6 },
   stepTitle: { flex: 1, fontSize: 14.5, fontWeight: '800', color: COLORS.ink },
@@ -1074,7 +1088,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     marginTop: 1,
   },
-  listContent: { padding: 16, paddingBottom: 36, gap: 10 },
+  listContent: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 36, gap: 12 },
   topicHeaderStack: { gap: 12, marginBottom: 4 },
   spotlightCard: { gap: 12 },
   topicTagPill: {

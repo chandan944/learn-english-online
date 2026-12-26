@@ -177,13 +177,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 {t('pathUnitWord')} {currentUnit.code} · {unitLoc.nativeTitle ?? currentUnit.title}
               </Text>
 
-              <View style={styles.darkProgWrap}>
+              <View style={styles.darkProgRow}>
                 <View style={styles.darkProgTrack}>
-                  <View style={[styles.darkProgFill, { width: `${chPct}%` }]}>
-                    <View style={styles.darkPctBadge}>
-                      <Text style={styles.darkPctTxt}>{chPct}%</Text>
-                    </View>
-                  </View>
+                  <View style={[styles.darkProgFill, { width: `${chPct}%` }]} />
+                </View>
+                <View style={styles.darkPctBadge}>
+                  <Text style={styles.darkPctTxt}>{chPct}%</Text>
                 </View>
               </View>
 
@@ -199,7 +198,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </View>
 
             <View style={styles.dialogueArtWrap}>
-              <ContinueDialogueSvg width={104} height={82} />
+              <ContinueDialogueSvg width={100} height={80} />
             </View>
           </View>
         </View>
@@ -317,16 +316,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: COLORS.canvas },
-  scroll: { padding: 16, paddingBottom: 24, gap: 14 },
+  scroll: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 32, gap: 18 },
   greetingRow: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
+    alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 10,
-    paddingHorizontal: 2,
-    marginBottom: -4,
+    gap: 12,
   },
-  greetingText: { flex: 1, gap: 2, paddingBottom: 6 },
+  greetingText: { flex: 1, gap: 3 },
   heyTitle: {
     fontSize: 24,
     lineHeight: 32,
@@ -340,17 +337,19 @@ const styles = StyleSheet.create({
     color: COLORS.inkSecondary,
     fontWeight: '500',
   },
-  statGrid: { flexDirection: 'row', gap: 9 },
+  statGrid: { flexDirection: 'row', gap: 10 },
   statCard: {
     flex: 1,
+    minHeight: 112,
     backgroundColor: COLORS.elevated,
     borderRadius: RADIUS.lg,
     borderWidth: 1,
     borderColor: COLORS.borderSubtle,
-    paddingVertical: 12,
-    paddingHorizontal: 8,
+    paddingVertical: 14,
+    paddingHorizontal: 10,
     alignItems: 'center',
-    gap: 3,
+    justifyContent: 'center',
+    gap: 4,
     shadowColor: '#0F291E',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.04,
@@ -364,7 +363,7 @@ const styles = StyleSheet.create({
   darkHeroCard: {
     backgroundColor: COLORS.forestDark,
     borderRadius: RADIUS.xl,
-    padding: 16,
+    padding: 18,
     borderWidth: 1,
     borderColor: COLORS.forestBorder,
     shadowColor: '#0F291E',
@@ -374,52 +373,48 @@ const styles = StyleSheet.create({
     elevation: 4,
     overflow: 'hidden',
   },
-  darkHeroContent: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
+  darkHeroContent: { flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
   darkOverline: { fontSize: 11.5, lineHeight: 16, fontWeight: '600', color: '#A7D7BE' },
   darkTitle: { fontSize: 19, lineHeight: 25, fontWeight: '800', color: '#FFFFFF', letterSpacing: -0.2 },
   darkSub: { fontSize: 12.5, lineHeight: 18, color: '#CFE8DA' },
-  darkProgWrap: { marginVertical: 4 },
+  darkProgRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginVertical: 4 },
   darkProgTrack: {
-    height: 11,
-    borderRadius: 6,
+    flex: 1,
+    height: 10,
+    borderRadius: 5,
     backgroundColor: 'rgba(255,255,255,0.2)',
-    overflow: 'visible',
-    justifyContent: 'center',
+    overflow: 'hidden',
   },
   darkProgFill: {
-    height: 11,
-    borderRadius: 6,
+    height: 10,
+    borderRadius: 5,
     backgroundColor: '#22C55E',
-    justifyContent: 'center',
-    alignItems: 'flex-end',
   },
   darkPctBadge: {
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: 6,
-    paddingVertical: 1,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
     borderRadius: 8,
-    marginRight: -6,
   },
-  darkPctTxt: { fontSize: 9.5, fontWeight: '800', color: COLORS.forestDark },
+  darkPctTxt: { fontSize: 10, lineHeight: 13, fontWeight: '800', color: COLORS.forestDark },
   darkContinueBtn: {
     alignSelf: 'flex-start',
     marginTop: 4,
     paddingHorizontal: 18,
-    paddingVertical: 8,
+    paddingVertical: 9,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.emeraldBtn,
     borderBottomWidth: 2.5,
     borderBottomColor: COLORS.emeraldBtnEdge,
   },
   darkContinueTxt: { fontSize: 13.5, lineHeight: 19, fontWeight: '800', color: '#FFFFFF' },
-  dialogueArtWrap: { marginRight: -6, marginBottom: -12 },
+  dialogueArtWrap: { marginRight: -4, marginBottom: -10 },
 
   sectionHead: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 2,
-    paddingHorizontal: 2,
+    marginTop: 4,
   },
   sectionTitle: { fontSize: 16, lineHeight: 22, fontWeight: '800', color: COLORS.ink },
   sectionLink: { fontSize: 13, lineHeight: 18, fontWeight: '700', color: COLORS.emeraldBtn },
@@ -427,9 +422,9 @@ const styles = StyleSheet.create({
   goalCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
+    gap: 14,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
   },
   goalClockBadge: {
     width: 42,
@@ -444,8 +439,8 @@ const styles = StyleSheet.create({
 
   wotdCard: {
     borderColor: COLORS.foundationsBorder,
-    padding: 14,
-    gap: 10,
+    padding: 16,
+    gap: 12,
   },
   wotdTopRow: {
     flexDirection: 'row',

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AmbientMintGlow } from '../components/BotanicalVisuals';
 import { IconChevronRight, IconVolume } from '../components/Icons';
 import { IllustratedWordSvg, type WordIconRef } from '../components/IllustratedWord';
 import { speakText, tapHaptic } from '../core/adapters';
@@ -65,7 +66,9 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
   if (openBook) {
     const openLoc = libLoc.books[openBook.id as BookId];
     return (
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      <View style={styles.screen}>
+        <AmbientMintGlow height={175} />
+        <ScrollView style={styles.scrollFlex} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         {!activeSubCode ? (
           <View style={styles.studioHero}>
             <Image source={BOOK_COVER_ART[openBook.id] ?? HERO_ART} style={styles.heroImg} resizeMode="cover" />
@@ -115,11 +118,14 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
           />
         )}
       </ScrollView>
+      </View>
     );
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+    <View style={styles.screen}>
+      <AmbientMintGlow height={175} />
+      <ScrollView style={styles.scrollFlex} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
       {LIBRARY_BOOKS.map((book) => {
         const bLoc = libLoc.books[book.id as BookId];
         return (
@@ -152,14 +158,17 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
         );
       })}
     </ScrollView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  scroll: { padding: 16, paddingBottom: 30, gap: 13 },
+  screen: { flex: 1, backgroundColor: COLORS.canvas },
+  scrollFlex: { flex: 1 },
+  scroll: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 32, gap: 16 },
   bookCard: { backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderSubtle, borderRadius: RADIUS.xl, overflow: 'hidden' },
   cardCover: { width: '100%', height: 96 },
-  cardBody: { flexDirection: 'row', alignItems: 'center', padding: 13, gap: 11 },
+  cardBody: { flexDirection: 'row', alignItems: 'center', padding: 15, gap: 12 },
   title: { fontSize: 16, lineHeight: 23, fontWeight: '700', color: COLORS.ink },
   sub: { fontSize: 13, color: COLORS.inkSecondary, lineHeight: 19 },
   backPill: { alignSelf: 'flex-start', paddingHorizontal: 13, paddingVertical: 7, borderRadius: RADIUS.pill, backgroundColor: COLORS.elevated, borderWidth: 1, borderColor: COLORS.borderDefault },

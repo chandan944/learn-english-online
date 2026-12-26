@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { FlatList, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { AmbientMintGlow } from '../components/BotanicalVisuals';
 import {
   Unit06SceneBanner,
   Unit07SceneBanner,
@@ -365,6 +366,8 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
   onMarkComplete,
   onPracticeInChat,
 }) => {
+  const { width: winW } = useWindowDimensions();
+  const arcadeCardW = Math.floor((winW - 40 - 12) / 2);
   const { t, sourceLang, showNativeHints } = useI18n();
   const arcadeLoc = resolveArcadeLocale(sourceLang);
   const [doneCode, setDoneCode] = useState<string | null>(null);
@@ -393,7 +396,9 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
     const next = idx >= 0 ? HUB_ITEMS[idx + 1] : undefined;
     const nextOv = next ? getLocalizedUnitOverlay(next.code, sourceLang, showNativeHints) : null;
     return (
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <View style={styles.screen}>
+        <AmbientMintGlow height={175} />
+        <ScrollView style={styles.scrollFlex} contentContainerStyle={styles.scroll}>
         <View style={styles.doneCard}>
           <View style={styles.doneCircle}>
             <IconCheck size={26} color="#FFFFFF" strokeWidth={2.6} />
@@ -435,13 +440,17 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
           </View>
         </View>
       </ScrollView>
+      </View>
     );
   }
 
   if (!active) {
     return (
-      <FlatList
-        data={visibleItems}
+      <View style={styles.screen}>
+        <AmbientMintGlow height={175} />
+        <FlatList
+          style={styles.scrollFlex}
+          data={visibleItems}
         keyExtractor={(item) => item.code}
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
@@ -514,7 +523,7 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
                             setDoneCode(null);
                             onSelectCode(g.code);
                           }}
-                          style={[styles.arcadeGridCard, isDone && { borderColor: COLORS.foundations }]}
+                          style={[styles.arcadeGridCard, { width: arcadeCardW }, isDone && { borderColor: COLORS.foundations }]}
                         >
                           {g.source === 'toy' ? (
                             <KidsToyBannerSvg kind={g.kind as ToyBannerKind} height={72} />
@@ -569,6 +578,7 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
           );
         }}
       />
+      </View>
     );
   }
 
@@ -582,7 +592,9 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+    <View style={styles.screen}>
+      <AmbientMintGlow height={175} />
+      <ScrollView style={styles.scrollFlex} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
 
       {active === 'ARCADE-ODD' && <OddOneOutGame onFinish={() => finish('ARCADE-ODD')} />}
       {active === 'ARCADE-PEEK' && <AnimalPeekabooGame onFinish={() => finish('ARCADE-PEEK')} />}
@@ -665,11 +677,14 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
       {active === 'L4-04' && <L4Game04ParticiplesSubjunctive onFinish={() => finish('L4-04')} />}
       {active === 'L4-05' && <L4Game05CritiqueIdioms onFinish={() => finish('L4-05')} />}
     </ScrollView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  scroll: { padding: 16, paddingBottom: 30, gap: 13 },
+  screen: { flex: 1, backgroundColor: COLORS.canvas },
+  scrollFlex: { flex: 1 },
+  scroll: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 32, gap: 16 },
   simFeatureCard: {
     borderRadius: RADIUS.xl,
     backgroundColor: COLORS.elevated,
@@ -677,16 +692,15 @@ const styles = StyleSheet.create({
     borderColor: COLORS.foundationsBorder,
     overflow: 'hidden',
   },
-  simCardBody: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 13 },
-  arcadeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  simCardBody: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
+  arcadeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   arcadeGridCard: {
-    width: '48.3%',
     borderRadius: RADIUS.lg,
     backgroundColor: COLORS.elevated,
     borderWidth: 1.5,
     borderColor: COLORS.borderSubtle,
-    padding: 10,
-    gap: 6,
+    padding: 12,
+    gap: 8,
   },
   arcadeTitle: { fontSize: 14, lineHeight: 20, fontWeight: '800', color: COLORS.ink },
   arcadeSub: { fontSize: 11.5, color: COLORS.inkSecondary, lineHeight: 17 },

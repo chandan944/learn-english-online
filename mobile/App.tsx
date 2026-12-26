@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, BackHandler, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { AvatarSvg, type AvatarId } from './src/components/AvatarSvg';
 import {
@@ -122,6 +122,8 @@ const peersEqual = (a: PeerProfile[], b: PeerProfile[]): boolean => {
 };
 
 export default function App() {
+  const { width: winW } = useWindowDimensions();
+  const menuCardW = Math.floor((winW - 40 - 12) / 2);
   const [tab, setTab] = useState<TabId>('home');
   const [menuOpen, setMenuOpen] = useState(false);
   const [completed, setCompleted] = useState<string[]>([]);
@@ -1131,7 +1133,7 @@ export default function App() {
                 ].map((item) => (
                   <Pressable
                     key={item.id}
-                    style={styles.menuCard}
+                    style={[styles.menuCard, { width: menuCardW }]}
                     onPress={() => {
                       tapHaptic('light');
                       setMenuOpen(false);
@@ -1158,8 +1160,8 @@ export default function App() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: COLORS.canvas },
   header: {
-    height: 54,
-    paddingHorizontal: 16,
+    height: 58,
+    paddingHorizontal: 20,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -1260,9 +1262,9 @@ const styles = StyleSheet.create({
   statHeaderSep: { width: 1, height: 14, backgroundColor: COLORS.borderSubtle, marginHorizontal: 2 },
   body: { flex: 1 },
   floatingNavTray: {
-    paddingHorizontal: 12,
-    paddingTop: 4,
-    paddingBottom: 10,
+    paddingHorizontal: 16,
+    paddingTop: 6,
+    paddingBottom: 12,
     backgroundColor: COLORS.canvas,
   },
   floatingNavPill: {
@@ -1272,7 +1274,7 @@ const styles = StyleSheet.create({
     borderRadius: 32,
     borderWidth: 1,
     borderColor: COLORS.borderSubtle,
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
     shadowColor: '#0F291E',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.1,
@@ -1292,20 +1294,19 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 26,
     borderTopRightRadius: 26,
     padding: 20,
-    paddingBottom: 28,
-    gap: 14,
+    paddingBottom: 32,
+    gap: 16,
   },
   menuHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   menuTitle: { fontSize: 18, fontWeight: '800', color: COLORS.ink },
-  menuGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  menuGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   menuCard: {
-    width: '48.3%',
     backgroundColor: COLORS.canvas,
     borderRadius: RADIUS.lg,
     borderWidth: 1,
     borderColor: COLORS.borderSubtle,
-    padding: 13,
-    gap: 6,
+    padding: 15,
+    gap: 8,
   },
   menuIconWrap: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   menuCardTitle: { fontSize: 14, lineHeight: 20, fontWeight: '800', color: COLORS.ink },

@@ -1,17 +1,27 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Dimensions,
   FlatList,
+  Image,
   Modal,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { AmbientMintGlow, GoalChestSvg, MeadowHorizonSvg } from '../components/BotanicalVisuals';
+import {
+  AmbientMintGlow,
+  GoalChestSvg,
+  MeadowHorizonSvg,
+  PathBiomePropSvg,
+  PipPeekSvg,
+  type PathBiomeKind,
+} from '../components/BotanicalVisuals';
+import { Unit48SceneBanner } from '../components/Chapter7Visuals';
+import { Unit36SceneBanner } from '../components/Chapter6Visuals';
 import {
   IconBook,
   IconCheck,
@@ -26,6 +36,7 @@ import {
   IconSyllabus,
   IconVolume,
 } from '../components/Icons';
+import { Unit20SceneBanner } from '../components/TownVisuals';
 import { UnitBridgeCard } from '../components/UnitBridgeCard';
 import { speakText, tapHaptic } from '../core/adapters';
 import { LEVEL_1_CHAPTERS, LEVEL_1_UNITS } from '../data/level1';
@@ -56,10 +67,21 @@ for (const u of LEVEL_1_UNITS) {
   else UNITS_BY_CHAPTER.set(u.chapterId, [u]);
 }
 
-const SCREEN_W = Dimensions.get('window').width;
-const TRAIL_CENTER_X = Math.max(150, (SCREEN_W - 32) / 2);
-const WAVE_OFFSETS = [0, -48, -72, -48, 0, 48, 72, 48];
-const NODE_ROW_HEIGHT = 96;
+const UNIT01_ART = require('../../assets/illustrations/unit01-intro.jpg');
+const CH2_ART = require('../../assets/illustrations/ch2-routines.jpg');
+const CH3_ART = require('../../assets/illustrations/ch3-questions.jpg');
+const CH5_ART = require('../../assets/illustrations/ch5-home-food.jpg');
+
+const WAVE_OFFSETS = [0, -52, -74, -52, 0, 52, 74, 52];
+const NODE_ROW_HEIGHT = 112;
+const BIOME_CYCLE: PathBiomeKind[] = [
+  'tree_mound',
+  'flower_bush',
+  'signpost',
+  'butterfly_cloud',
+  'cozy_bench',
+  'sun_sprout',
+];
 
 interface PathScreenProps {
   completedCodes: string[];
@@ -70,6 +92,28 @@ interface PathScreenProps {
   onPracticeInChat?: (phrase?: string) => void;
 }
 
+const renderChapterBannerVisual = (chapterId: ChapterId) => {
+  if (chapterId === 'foundations') {
+    return <Image source={UNIT01_ART} style={styles.chapterHeroImg} resizeMode="cover" />;
+  }
+  if (chapterId === 'routines') {
+    return <Image source={CH2_ART} style={styles.chapterHeroImg} resizeMode="cover" />;
+  }
+  if (chapterId === 'questions') {
+    return <Image source={CH3_ART} style={styles.chapterHeroImg} resizeMode="cover" />;
+  }
+  if (chapterId === 'town') {
+    return <Unit20SceneBanner height={106} />;
+  }
+  if (chapterId === 'home') {
+    return <Image source={CH5_ART} style={styles.chapterHeroImg} resizeMode="cover" />;
+  }
+  if (chapterId === 'hobbies') {
+    return <Unit36SceneBanner height={106} />;
+  }
+  return <Unit48SceneBanner height={106} />;
+};
+
 export const PathScreen: React.FC<PathScreenProps> = ({
   completedCodes,
   searchOpen,
@@ -78,6 +122,10 @@ export const PathScreen: React.FC<PathScreenProps> = ({
   onLaunchUnitGame,
   onPracticeInChat,
 }) => {
+  const { width: winW } = useWindowDimensions();
+  const trailWidth = Math.max(280, winW - 40);
+  const trailCenterX = trailWidth / 2;
+
   const { t, sourceLang, showNativeHints, speakTarget, speakNative } = useI18n();
   const [filter, setFilter] = useState<ChapterId | 'all'>('all');
   const [chapterModalOpen, setChapterModalOpen] = useState(false);
@@ -115,7 +163,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
 
   return (
     <View style={styles.screenRoot}>
-      <AmbientMintGlow height={190} />
+      <AmbientMintGlow height={200} />
       <FlatList
         style={{ flex: 1 }}
         data={visibleChapters}
@@ -127,7 +175,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
         windowSize={3}
         ListHeaderComponent={
           <View style={styles.headerBannerWrap}>
-            {/* Dark Forest Chapter Selector Card matching Mockup Screen 3 */}
+            {/* Dark Botanical Chapter Selector Banner */}
             <View style={styles.chapterHeroCard}>
               <Pressable
                 style={styles.chapterSelectorBtn}
@@ -161,7 +209,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
               </Pressable>
             </View>
 
-            {/* Quick Interactive Simulation Strip */}
+            {/* Clean Real-World Conversation Shortcut Card */}
             <Pressable
               style={styles.simPillRow}
               onPress={() => {
@@ -170,17 +218,19 @@ export const PathScreen: React.FC<PathScreenProps> = ({
               }}
             >
               <View style={styles.simDot} />
-              <Text style={styles.simPillTitle} numberOfLines={1}>
-                {t('interactiveSimTitle')}
-              </Text>
-              <Text style={styles.simPillSub} numberOfLines={1}>
-                {t('interactiveSimBadge')}
-              </Text>
-              <IconChevronRight size={15} color={COLORS.emeraldBtn} />
+              <View style={{ flex: 1, gap: 1 }}>
+                <Text style={styles.simPillTitle} numberOfLines={1}>
+                  {t('interactiveSimTitle')}
+                </Text>
+                <Text style={styles.simPillSub} numberOfLines={1}>
+                  {t('interactiveSimSub')}
+                </Text>
+              </View>
+              <IconChevronRight size={17} color={COLORS.emeraldBtn} />
             </Pressable>
           </View>
         }
-        ListFooterComponent={<MeadowHorizonSvg height={110} />}
+        ListFooterComponent={<MeadowHorizonSvg height={116} />}
         renderItem={({ item: ch }) => {
           const chTheme = resolveChapterColor(ch.id);
           const chLoc = getLocalizedChapter(ch, sourceLang, showNativeHints);
@@ -190,13 +240,19 @@ export const PathScreen: React.FC<PathScreenProps> = ({
           if (viewMode === 'list') {
             return (
               <View style={styles.listChapterSection}>
-                <View style={styles.rowBetween}>
-                  <Text style={styles.listChapterTitle}>
-                    {ch.index}. {chLoc.title}
-                  </Text>
-                  <Text style={styles.monoMeta}>{done}/{list.length}</Text>
+                <View style={styles.listBannerCard}>
+                  {renderChapterBannerVisual(ch.id)}
+                  <View style={styles.listBannerOverlay}>
+                    <Text style={styles.listBannerTitle} numberOfLines={1}>
+                      {ch.index}. {chLoc.title}
+                    </Text>
+                    <View style={styles.chapterProgressPill}>
+                      <Text style={styles.chapterProgressTxt}>{done}/{list.length}</Text>
+                    </View>
+                  </View>
                 </View>
-                <View style={{ gap: 8 }}>
+
+                <View style={{ gap: 10 }}>
                   {list.map((unit) => {
                     const isDone = doneSet.has(unit.code);
                     const isNext = unit.code === currentUnit.code && !isDone;
@@ -204,26 +260,37 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                     return (
                       <Pressable
                         key={unit.code}
-                        style={[styles.unitCard, isNext && { borderColor: COLORS.emeraldBtn, backgroundColor: COLORS.foundationsSoft }]}
+                        style={[
+                          styles.unitCard,
+                          isNext && { borderColor: COLORS.emeraldBtn, backgroundColor: COLORS.foundationsSoft },
+                        ]}
                         onPress={() => {
                           tapHaptic('light');
                           setSelected(unit);
                         }}
                       >
-                        <View style={[styles.listNode, isDone && styles.listNodeDone, isNext && styles.listNodeNext]}>
+                        <View
+                          style={[
+                            styles.listNode,
+                            isDone && styles.listNodeDone,
+                            isNext && styles.listNodeNext,
+                          ]}
+                        >
                           {isDone ? (
-                            <IconCheck size={13} color="#FFFFFF" />
+                            <IconCheck size={14} color="#FFFFFF" />
                           ) : (
-                            <Text style={[styles.nodeText, isNext && { color: '#FFFFFF' }]}>{unit.code}</Text>
+                            <Text style={[styles.nodeText, isNext && { color: '#FFFFFF' }]}>
+                              {unit.code}
+                            </Text>
                           )}
                         </View>
-                        <View style={{ flex: 1 }}>
+                        <View style={{ flex: 1, gap: 2 }}>
                           <Text style={styles.unitTitle}>{unit.title}</Text>
                           <Text style={styles.unitSub} numberOfLines={1}>
                             {unitLoc.nativeTitle ?? unit.subtitle}
                           </Text>
                         </View>
-                        <IconChevronRight size={15} color={COLORS.inkMuted} />
+                        <IconChevronRight size={16} color={COLORS.inkMuted} />
                       </Pressable>
                     );
                   })}
@@ -232,13 +299,13 @@ export const PathScreen: React.FC<PathScreenProps> = ({
             );
           }
 
-          // Winding S-Curve Stepping-Stone Trail (Screen 3 visual architecture)
-          const pathHeight = list.length * NODE_ROW_HEIGHT + 78;
+          // Storybook Biome Winding S-Curve Trail with Exact Mathematical Center Alignment
+          const pathHeight = list.length * NODE_ROW_HEIGHT + 92;
           const points = list.map((_, idx) => ({
-            x: TRAIL_CENTER_X + WAVE_OFFSETS[idx % WAVE_OFFSETS.length],
-            y: idx * NODE_ROW_HEIGHT + 44,
+            x: trailCenterX + WAVE_OFFSETS[idx % WAVE_OFFSETS.length],
+            y: idx * NODE_ROW_HEIGHT + 52,
           }));
-          points.push({ x: TRAIL_CENTER_X, y: list.length * NODE_ROW_HEIGHT + 44 });
+          points.push({ x: trailCenterX, y: list.length * NODE_ROW_HEIGHT + 46 });
 
           let svgPath = '';
           for (let i = 0; i < points.length; i += 1) {
@@ -253,45 +320,83 @@ export const PathScreen: React.FC<PathScreenProps> = ({
 
           return (
             <View style={styles.trailChapterWrap}>
-              {/* Chapter Section Divider Banner */}
-              <View style={styles.chapterDividerRow}>
-                <View style={styles.chapterDividerLine} />
-                <Text style={styles.chapterDividerText}>
-                  {t('pathUnitWord').toUpperCase()} {ch.index} · {chLoc.shortTitle.toUpperCase()} ({done}/{list.length})
-                </Text>
-                <View style={styles.chapterDividerLine} />
+              {/* Illustrated Scenic Chapter Artwork Banner */}
+              <View style={styles.chapterArtCard}>
+                {renderChapterBannerVisual(ch.id)}
+                <View style={styles.chapterArtScrim}>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={styles.chapterArtKicker}>
+                      {t('pathUnitWord').toUpperCase()} {ch.index}
+                    </Text>
+                    <Text style={styles.chapterArtTitle} numberOfLines={1}>
+                      {chLoc.title}
+                    </Text>
+                  </View>
+                  <View style={styles.chapterProgressPill}>
+                    <Text style={styles.chapterProgressTxt}>
+                      {done}/{list.length}
+                    </Text>
+                  </View>
+                </View>
               </View>
 
-              <View style={[styles.trailCanvas, { height: pathHeight }]}>
+              <View style={[styles.trailCanvas, { width: trailWidth, height: pathHeight }]}>
                 <Svg
-                  width={SCREEN_W - 32}
+                  width={trailWidth}
                   height={pathHeight}
                   style={StyleSheet.absoluteFill}
                   pointerEvents="none"
                 >
+                  {/* Soft Sage Meadow Road Track + Dashed Emerald Centerline */}
                   <Path
                     d={svgPath}
                     fill="none"
-                    stroke="#C5DFD0"
-                    strokeWidth={8}
+                    stroke="#E1F2E7"
+                    strokeWidth={24}
                     strokeLinecap="round"
-                    strokeDasharray="10 10"
+                  />
+                  <Path
+                    d={svgPath}
+                    fill="none"
+                    stroke="#86CFA3"
+                    strokeWidth={4}
+                    strokeLinecap="round"
+                    strokeDasharray="10 12"
                   />
                 </Svg>
+
+                {/* Alternating Storybook Scenic Biome Props tucked into opposing whitespace */}
+                {list.map((_, idx) => {
+                  if (idx % 2 === 1) return null;
+                  const pt = points[idx];
+                  const propKind = BIOME_CYCLE[(ch.index + idx) % BIOME_CYCLE.length];
+                  const placeLeft = pt.x > trailCenterX + 10;
+                  const propLeft = placeLeft
+                    ? Math.max(4, trailCenterX - 118)
+                    : Math.min(trailWidth - 82, trailCenterX + 46);
+                  return (
+                    <View
+                      key={`prop-${idx}`}
+                      pointerEvents="none"
+                      style={[styles.biomeProp, { top: pt.y - 26, left: propLeft }]}
+                    >
+                      <PathBiomePropSvg kind={propKind} size={76} />
+                    </View>
+                  );
+                })}
 
                 {list.map((unit, idx) => {
                   const pt = points[idx];
                   const isDone = doneSet.has(unit.code);
                   const isNext = unit.code === currentUnit.code && !isDone;
-                  const unitLoc = getLocalizedUnit(unit, sourceLang, showNativeHints);
                   const iconVariant = idx % 3;
 
                   return (
                     <View
                       key={unit.code}
                       style={[
-                        styles.stoneSlot,
-                        { top: pt.y - 34, left: pt.x - 42 },
+                        styles.stoneBox,
+                        { top: pt.y - 38, left: pt.x - 38 },
                       ]}
                     >
                       {isNext ? (
@@ -345,17 +450,38 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                         </View>
                       </Pressable>
 
-                      <View style={styles.stoneLabelPill}>
-                        <Text style={styles.stoneLabelCode}>{unit.code}</Text>
-                        <Text style={styles.stoneLabelTitle} numberOfLines={1}>
-                          {unitLoc.nativeTitle ?? unit.title}
+                      <View style={[styles.unitNumChip, isNext && styles.unitNumChipActive]}>
+                        <Text style={[styles.unitNumTxt, isNext && styles.unitNumTxtActive]}>
+                          {unit.code}
                         </Text>
                       </View>
                     </View>
                   );
                 })}
 
-                {/* Chapter Milestone Reward Chest */}
+                {/* Peeking Mascot Beside Current Active Step */}
+                {(() => {
+                  const nextIdx = list.findIndex((u) => u.code === currentUnit.code && !doneSet.has(u.code));
+                  if (nextIdx < 0) return null;
+                  const pt = points[nextIdx];
+                  const showOnLeft = pt.x >= trailCenterX;
+                  return (
+                    <View
+                      pointerEvents="none"
+                      style={[
+                        styles.guidePipSlot,
+                        {
+                          top: pt.y - 30,
+                          left: showOnLeft ? Math.max(8, pt.x - 112) : Math.min(trailWidth - 68, pt.x + 48),
+                        },
+                      ]}
+                    >
+                      <PipPeekSvg size={54} />
+                    </View>
+                  );
+                })()}
+
+                {/* Centered Chapter Reward Treasure Chest */}
                 <Pressable
                   onPress={() => {
                     tapHaptic('light');
@@ -365,13 +491,13 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                   style={[
                     styles.chestMilestone,
                     {
-                      top: points[list.length].y - 30,
-                      left: points[list.length].x - 30,
+                      top: points[list.length].y - 32,
+                      left: points[list.length].x - 32,
                     },
                   ]}
                 >
                   <View style={styles.chestBadge}>
-                    <GoalChestSvg size={42} />
+                    <GoalChestSvg size={44} />
                   </View>
                 </Pressable>
               </View>
@@ -397,7 +523,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                 <IconClose size={20} color={COLORS.ink} />
               </Pressable>
             </View>
-            <ScrollView contentContainerStyle={{ gap: 8, paddingBottom: 14 }}>
+            <ScrollView contentContainerStyle={{ gap: 10, paddingBottom: 18 }}>
               <Pressable
                 style={[styles.chapterDropItem, filter === 'all' && styles.chapterDropActive]}
                 onPress={() => {
@@ -423,7 +549,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                       setChapterModalOpen(false);
                     }}
                   >
-                    <View style={{ flex: 1 }}>
+                    <View style={{ flex: 1, gap: 2 }}>
                       <Text style={styles.unitTitle}>{c.index}. {cLoc.title}</Text>
                       <Text style={styles.unitSub}>{cLoc.summary}</Text>
                     </View>
@@ -463,15 +589,13 @@ export const PathScreen: React.FC<PathScreenProps> = ({
 
                 <ScrollView
                   showsVerticalScrollIndicator={false}
-                  contentContainerStyle={{ gap: 11, paddingBottom: 6 }}
+                  contentContainerStyle={{ gap: 12, paddingBottom: 8 }}
                 >
                   <View style={styles.rowBetween}>
-                    <View style={{ flex: 1, gap: 2 }}>
+                    <View style={{ flex: 1, gap: 3 }}>
                       <Text style={styles.sheetTitle}>{selected.title}</Text>
                       {selLoc.nativeTitle && (
-                        <Text style={[styles.heroNative, { fontSize: 15, lineHeight: 22 }]}>
-                          {selLoc.nativeTitle}
-                        </Text>
+                        <Text style={styles.heroNative}>{selLoc.nativeTitle}</Text>
                       )}
                     </View>
                     <Pressable
@@ -583,7 +707,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                 autoFocus
               />
             </View>
-            <ScrollView contentContainerStyle={{ gap: 6, paddingBottom: 20 }}>
+            <ScrollView contentContainerStyle={{ gap: 8, paddingBottom: 24 }}>
               {searchResults.map((u) => {
                 const uTheme = resolveChapterColor(u.chapterId);
                 const uLoc = getLocalizedUnit(u, sourceLang, showNativeHints);
@@ -618,8 +742,8 @@ export const PathScreen: React.FC<PathScreenProps> = ({
 
 const styles = StyleSheet.create({
   screenRoot: { flex: 1, backgroundColor: COLORS.canvas },
-  scroll: { paddingTop: 12, paddingBottom: 92 },
-  headerBannerWrap: { paddingHorizontal: 16, gap: 10, marginBottom: 8 },
+  scroll: { paddingTop: 14, paddingBottom: 32, gap: 18 },
+  headerBannerWrap: { paddingHorizontal: 20, gap: 12 },
   chapterHeroCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -627,8 +751,8 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.lg,
     borderWidth: 1,
     borderColor: COLORS.forestBorder,
-    paddingVertical: 13,
-    paddingHorizontal: 15,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
     gap: 12,
     shadowColor: '#0F291E',
     shadowOffset: { width: 0, height: 5 },
@@ -642,14 +766,14 @@ const styles = StyleSheet.create({
   chapterHeroTitle: { fontSize: 15.5, lineHeight: 22, fontWeight: '800', color: '#FFFFFF' },
   dashedDivider: {
     width: 1,
-    height: 34,
+    height: 36,
     borderLeftWidth: 1.5,
     borderColor: 'rgba(255,255,255,0.28)',
     borderStyle: 'dashed',
   },
   syllabusBtn: {
-    width: 38,
-    height: 38,
+    width: 40,
+    height: 40,
     borderRadius: 12,
     backgroundColor: COLORS.forestCard,
     alignItems: 'center',
@@ -658,32 +782,70 @@ const styles = StyleSheet.create({
   simPillRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 12,
     backgroundColor: COLORS.elevated,
     borderWidth: 1,
     borderColor: COLORS.foundationsBorder,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 13,
-    paddingVertical: 8,
+    borderRadius: RADIUS.lg,
+    paddingHorizontal: 15,
+    paddingVertical: 12,
+    shadowColor: '#0F291E',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
   },
-  simDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: COLORS.emeraldBtn },
-  simPillTitle: { fontSize: 12.5, fontWeight: '800', color: COLORS.ink },
-  simPillSub: { flex: 1, fontSize: 11, color: COLORS.inkTertiary },
+  simDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: COLORS.emeraldBtn },
+  simPillTitle: { fontSize: 14, lineHeight: 19, fontWeight: '800', color: COLORS.ink },
+  simPillSub: { fontSize: 12, lineHeight: 17, color: COLORS.inkSecondary },
 
-  trailChapterWrap: { paddingHorizontal: 16, marginTop: 10 },
-  chapterDividerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6 },
-  chapterDividerLine: { flex: 1, height: 1, backgroundColor: COLORS.borderSubtle },
-  chapterDividerText: { fontSize: 10.5, fontWeight: '800', letterSpacing: 0.7, color: COLORS.inkTertiary },
-  trailCanvas: { position: 'relative', width: '100%' },
-  stoneSlot: {
-    position: 'absolute',
-    width: 84,
+  trailChapterWrap: { paddingHorizontal: 20, gap: 12 },
+  chapterArtCard: {
+    borderRadius: RADIUS.xl,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+    backgroundColor: COLORS.elevated,
+    shadowColor: '#0F291E',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  chapterHeroImg: { width: '100%', height: 106 },
+  chapterArtScrim: {
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 10,
+    paddingHorizontal: 15,
+    paddingVertical: 11,
+    backgroundColor: COLORS.elevated,
+  },
+  chapterArtKicker: { fontSize: 10.5, fontWeight: '800', letterSpacing: 0.7, color: COLORS.emeraldBtn },
+  chapterArtTitle: { fontSize: 16, lineHeight: 22, fontWeight: '800', color: COLORS.ink },
+  chapterProgressPill: {
+    backgroundColor: COLORS.foundationsSoft,
+    borderWidth: 1,
+    borderColor: COLORS.foundationsBorder,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: RADIUS.pill,
+  },
+  chapterProgressTxt: { fontSize: 12, fontWeight: '800', color: COLORS.emeraldBtnEdge },
+
+  trailCanvas: { position: 'relative' },
+  biomeProp: { position: 'absolute', width: 76, height: 76 },
+  guidePipSlot: { position: 'absolute', width: 54, height: 54 },
+  stoneBox: {
+    position: 'absolute',
+    width: 76,
+    height: 76,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   startCallout: {
     position: 'absolute',
-    top: -34,
+    top: -32,
     backgroundColor: COLORS.elevated,
     paddingHorizontal: 12,
     paddingVertical: 4,
@@ -711,63 +873,54 @@ const styles = StyleSheet.create({
     borderColor: COLORS.borderSubtle,
   },
   stoneOuterRing: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+    width: 76,
+    height: 76,
+    borderRadius: 38,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stoneNextHalo: {
-    backgroundColor: 'rgba(34, 197, 94, 0.22)',
-  },
+  stoneNextHalo: { backgroundColor: 'rgba(34, 197, 94, 0.22)' },
   stoneCircle: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    width: 62,
+    height: 62,
+    borderRadius: 31,
     alignItems: 'center',
     justifyContent: 'center',
-    borderBottomWidth: 4,
+    borderBottomWidth: 4.5,
   },
-  stoneDone: {
-    backgroundColor: COLORS.emeraldBtn,
-    borderBottomColor: COLORS.emeraldBtnEdge,
-  },
-  stoneNext: {
-    backgroundColor: '#22C55E',
-    borderBottomColor: '#15803D',
-  },
+  stoneDone: { backgroundColor: COLORS.emeraldBtn, borderBottomColor: COLORS.emeraldBtnEdge },
+  stoneNext: { backgroundColor: '#22C55E', borderBottomColor: '#15803D' },
   stoneUpcoming: {
     backgroundColor: COLORS.elevated,
     borderWidth: 2,
     borderColor: COLORS.borderDefault,
-    borderBottomWidth: 4,
+    borderBottomWidth: 4.5,
     borderBottomColor: COLORS.borderStrong,
   },
-  stoneLabelPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    backgroundColor: 'rgba(255,255,255,0.92)',
+  unitNumChip: {
+    position: 'absolute',
+    bottom: -6,
+    backgroundColor: COLORS.elevated,
     paddingHorizontal: 7,
-    paddingVertical: 2,
+    paddingVertical: 1,
     borderRadius: RADIUS.pill,
     borderWidth: 1,
     borderColor: COLORS.borderSubtle,
-    maxWidth: 108,
   },
-  stoneLabelCode: { fontSize: 10, fontWeight: '800', color: COLORS.emeraldBtn },
-  stoneLabelTitle: { fontSize: 10, fontWeight: '600', color: COLORS.ink, flexShrink: 1 },
+  unitNumChipActive: { backgroundColor: COLORS.forestDark, borderColor: COLORS.forestDark },
+  unitNumTxt: { fontSize: 10, fontWeight: '800', color: COLORS.inkSecondary },
+  unitNumTxtActive: { color: '#FFFFFF' },
   chestMilestone: {
     position: 'absolute',
-    width: 60,
-    height: 60,
+    width: 64,
+    height: 64,
     alignItems: 'center',
     justifyContent: 'center',
   },
   chestBadge: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
+    width: 58,
+    height: 58,
+    borderRadius: 29,
     backgroundColor: '#FEF3C7',
     borderWidth: 2,
     borderColor: '#F59E0B',
@@ -775,12 +928,28 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 
-  listChapterSection: { paddingHorizontal: 16, marginTop: 14, gap: 8 },
+  listChapterSection: { paddingHorizontal: 20, gap: 12 },
+  listBannerCard: {
+    borderRadius: RADIUS.xl,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+    backgroundColor: COLORS.elevated,
+  },
+  listBannerOverlay: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  listBannerTitle: { flex: 1, fontSize: 15.5, lineHeight: 22, fontWeight: '800', color: COLORS.ink },
   listChapterTitle: { fontSize: 16.5, lineHeight: 24, fontWeight: '800', color: COLORS.ink },
   listNode: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     borderWidth: 1.5,
     borderColor: COLORS.borderDefault,
     backgroundColor: COLORS.canvas,
@@ -793,8 +962,8 @@ const styles = StyleSheet.create({
   unitCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    padding: 12,
+    gap: 12,
+    padding: 14,
     borderRadius: RADIUS.md,
     backgroundColor: COLORS.elevated,
     borderWidth: 1,
@@ -803,15 +972,15 @@ const styles = StyleSheet.create({
   unitTitle: { fontSize: 14.5, lineHeight: 20, fontWeight: '700', color: COLORS.ink },
   unitSub: { fontSize: 12, lineHeight: 17, color: COLORS.inkSecondary },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  monoMeta: { fontSize: 11.5, fontWeight: '700', color: COLORS.inkTertiary },
+  monoMeta: { fontSize: 12, fontWeight: '700', color: COLORS.inkTertiary },
   eyebrow: { fontSize: 10.5, fontWeight: '800', letterSpacing: 0.7 },
-  heroNative: { fontSize: 14.5, lineHeight: 22, fontWeight: '600', color: COLORS.inkSecondary },
+  heroNative: { fontSize: 15, lineHeight: 22, fontWeight: '600', color: COLORS.inkSecondary },
   chapterDropItem: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
-    padding: 13,
+    padding: 14,
     borderRadius: RADIUS.md,
     backgroundColor: COLORS.canvas,
     borderWidth: 1.5,
@@ -825,23 +994,23 @@ const styles = StyleSheet.create({
   sheet: {
     maxHeight: '86%',
     backgroundColor: COLORS.elevated,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingHorizontal: 18,
-    paddingTop: 10,
-    paddingBottom: 22,
-    gap: 12,
+    borderTopLeftRadius: 26,
+    borderTopRightRadius: 26,
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 24,
+    gap: 14,
   },
-  handle: { alignSelf: 'center', width: 38, height: 4, borderRadius: 2, backgroundColor: COLORS.borderStrong, marginBottom: 4 },
+  handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: COLORS.borderStrong, marginBottom: 4 },
   sheetHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   sheetTitle: { fontSize: 21, lineHeight: 28, fontWeight: '800', color: COLORS.ink, letterSpacing: -0.3 },
   speakBtn: { width: 42, height: 42, borderRadius: 21, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  promptBox: { padding: 14, borderRadius: RADIUS.md, borderWidth: 1, gap: 6 },
+  promptBox: { padding: 15, borderRadius: RADIUS.md, borderWidth: 1, gap: 6 },
   promptQuote: { fontSize: 14.5, color: COLORS.ink, lineHeight: 22, fontWeight: '600' },
   promptEngSub: { fontSize: 12.5, fontStyle: 'italic', color: COLORS.inkTertiary, lineHeight: 18 },
-  sheetActions: { flexDirection: 'row', gap: 10, paddingTop: 6, borderTopWidth: 1, borderTopColor: COLORS.borderSubtle },
-  searchBar: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, paddingHorizontal: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderDefault },
-  searchItem: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas },
-  searchCode: { width: 32, height: 32, borderRadius: 8, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  sheetActions: { flexDirection: 'row', gap: 10, paddingTop: 8, borderTopWidth: 1, borderTopColor: COLORS.borderSubtle },
+  searchBar: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 46, paddingHorizontal: 14, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderDefault },
+  searchItem: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas },
+  searchCode: { width: 34, height: 34, borderRadius: 10, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   tileCode: { fontSize: 11.5, fontWeight: '800' },
 });

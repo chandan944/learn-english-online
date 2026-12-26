@@ -5,8 +5,10 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
+import { AmbientMintGlow } from '../components/BotanicalVisuals';
 import {
   IconCheck,
   IconChevronRight,
@@ -116,6 +118,8 @@ const KidsMemoryGame: React.FC<{ onReward: () => void; onBack: () => void }> = (
   onReward,
   onBack,
 }) => {
+  const { width: winW } = useWindowDimensions();
+  const flipCardW = Math.floor((winW - 70 - 10) / 2);
   const loc = useKidsBaseLocale();
   const lessons = useKidsLessonsLocale();
   const [seed, setSeed] = useState(1);
@@ -210,6 +214,7 @@ const KidsMemoryGame: React.FC<{ onReward: () => void; onBack: () => void }> = (
               onPress={() => flip(idx)}
               style={[
                 styles.kidFlipCard,
+                { width: flipCardW },
                 isOpen && styles.kidFlipOpen,
                 isMatch && { borderColor: COLORS.foundations, backgroundColor: COLORS.foundationsSoft },
               ]}
@@ -396,6 +401,16 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
   onCompleteStep,
   onEarnXp,
 }) => {
+  const { width: winW } = useWindowDimensions();
+  const abcTileW = Math.floor((winW - 40 - 16) / 3);
+  const tile2OuterW = Math.floor((winW - 40 - 10) / 2);
+  const tile2InCardW = Math.floor((winW - 70 - 10) / 2);
+  const withGlow = (node: React.ReactNode) => (
+    <View style={styles.screen}>
+      <AmbientMintGlow height={175} />
+      {node}
+    </View>
+  );
   const loc = useKidsBaseLocale();
   const lessons = useKidsLessonsLocale();
   const doneSet = useMemo(() => new Set(completedCodes), [completedCodes]);
@@ -439,8 +454,8 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
   // ============================================================
   if (view?.mode === 'game') {
     if (view.gameId === 'memory_flip') {
-      return (
-        <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+      return withGlow(
+        <ScrollView style={styles.scrollFlex} contentContainerStyle={styles.scroll}>
           <KidsMemoryGame
             onReward={() => onEarnXp?.(40)}
             onBack={() => onChangeView(null)}
@@ -449,8 +464,8 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
       );
     }
     if (view.gameId === 'kid_scramble') {
-      return (
-        <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+      return withGlow(
+        <ScrollView style={styles.scrollFlex} contentContainerStyle={styles.scroll}>
           <KidsScrambleGame
             onReward={() => onEarnXp?.(40)}
             onBack={() => onChangeView(null)}
@@ -459,8 +474,8 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
       );
     }
     if (view.gameId === 'balloon_pop') {
-      return (
-        <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+      return withGlow(
+        <ScrollView style={styles.scrollFlex} contentContainerStyle={styles.scroll}>
           <InteractiveBalloonPop
             onFinish={() => {
               onEarnXp?.(40);
@@ -471,8 +486,8 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
       );
     }
     if (view.gameId === 'picture_hunt') {
-      return (
-        <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+      return withGlow(
+        <ScrollView style={styles.scrollFlex} contentContainerStyle={styles.scroll}>
           <InteractivePictureHunt
             onFinish={() => {
               onEarnXp?.(40);
@@ -483,8 +498,8 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
       );
     }
     if (view.gameId === 'feed_monster') {
-      return (
-        <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+      return withGlow(
+        <ScrollView style={styles.scrollFlex} contentContainerStyle={styles.scroll}>
           <FeedMonsterGame
             onFinish={() => {
               onEarnXp?.(45);
@@ -495,8 +510,8 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
       );
     }
     if (view.gameId === 'paint_trace') {
-      return (
-        <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+      return withGlow(
+        <ScrollView style={styles.scrollFlex} contentContainerStyle={styles.scroll}>
           <PaintTraceGame
             onFinish={() => {
               onEarnXp?.(45);
@@ -507,8 +522,8 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
       );
     }
     if (view.gameId === 'rocket_launch') {
-      return (
-        <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+      return withGlow(
+        <ScrollView style={styles.scrollFlex} contentContainerStyle={styles.scroll}>
           <RocketLaunchGame
             onFinish={() => {
               onEarnXp?.(45);
@@ -519,8 +534,8 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
       );
     }
     if (view.gameId === 'magic_garden') {
-      return (
-        <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+      return withGlow(
+        <ScrollView style={styles.scrollFlex} contentContainerStyle={styles.scroll}>
           <MagicGardenGame
             onFinish={() => {
               onEarnXp?.(45);
@@ -531,8 +546,8 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
       );
     }
     if (view.gameId === 'odd_one_out') {
-      return (
-        <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+      return withGlow(
+        <ScrollView style={styles.scrollFlex} contentContainerStyle={styles.scroll}>
           <OddOneOutGame
             onFinish={() => {
               onEarnXp?.(45);
@@ -543,8 +558,8 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
       );
     }
     if (view.gameId === 'peekaboo') {
-      return (
-        <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+      return withGlow(
+        <ScrollView style={styles.scrollFlex} contentContainerStyle={styles.scroll}>
           <AnimalPeekabooGame
             onFinish={() => {
               onEarnXp?.(45);
@@ -555,8 +570,8 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
       );
     }
     if (view.gameId === 'musical_xylophone') {
-      return (
-        <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+      return withGlow(
+        <ScrollView style={styles.scrollFlex} contentContainerStyle={styles.scroll}>
           <MusicalXylophoneGame
             onFinish={() => {
               onEarnXp?.(45);
@@ -570,8 +585,8 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
     const TOTAL_ROUNDS = 8;
 
     if (finishedGame) {
-      return (
-        <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+      return withGlow(
+        <ScrollView style={styles.scrollFlex} contentContainerStyle={styles.scroll}>
           <View style={styles.rewardCard}>
             <KidsTrophyStarSvg size={78} />
             <Text style={ui.kicker}>{loc.quiz.superStarKicker}</Text>
@@ -783,8 +798,8 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
       ].sort((a, b) => a.label.localeCompare(b.label));
     }
 
-    return (
-      <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+    return withGlow(
+      <ScrollView style={styles.scrollFlex} contentContainerStyle={styles.scroll}>
         <View style={[ui.card, styles.gameCard]}>
           <View style={styles.rowBetween}>
             <Text style={ui.kicker}>{loc.quiz.roundWord} {round + 1} {loc.quiz.ofWord} {TOTAL_ROUNDS}</Text>
@@ -825,7 +840,7 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
                 <Pressable
                   key={c.key}
                   onPress={() => handlePick(c.key, correctKey, c.speakLabel ?? c.label)}
-                  style={[styles.gameChoiceTile, { backgroundColor: bg, borderColor: bd }]}
+                  style={[styles.gameChoiceTile, { width: tile2InCardW, backgroundColor: bg, borderColor: bd }]}
                 >
                   {c.visual}
                   <Text style={styles.gameChoiceTxt}>{c.label}</Text>
@@ -857,9 +872,9 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
     const isStepDone = doneSet.has(`K-${step.id}`);
     const currentAbc = KIDS_ABC[abcSelectedIdx] ?? KIDS_ABC[0];
 
-    return (
+    return withGlow(
       <ScrollView
-        style={styles.screen}
+        style={styles.scrollFlex}
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
       >
@@ -920,6 +935,7 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
                     }}
                     style={[
                       styles.abcTile,
+                      { width: abcTileW },
                       active && { borderColor: item.color, backgroundColor: item.bg, borderWidth: 2 },
                     ]}
                   >
@@ -968,7 +984,7 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
                   {grp.words.map((w) => (
                     <Pressable
                       key={w.word}
-                      style={styles.phonicsWordBoxHalf}
+                      style={[styles.phonicsWordBoxHalf, { width: tile2InCardW }]}
                       onPress={() => {
                         tapHaptic('light');
                         speakText(w.clue);
@@ -1037,7 +1053,7 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
               return (
                 <Pressable
                   key={cs.id}
-                  style={[styles.csTile, { borderColor: cs.hex, backgroundColor: cs.soft }]}
+                  style={[styles.csTile, { width: tile2OuterW, borderColor: cs.hex, backgroundColor: cs.soft }]}
                   onPress={() => {
                     tapHaptic('light');
                     speakText(`${cs.name}. ${cs.sentence}`);
@@ -1094,7 +1110,7 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
               return (
                 <Pressable
                   key={f.id}
-                  style={[styles.csTile, { borderColor: f.color, backgroundColor: f.bg }]}
+                  style={[styles.csTile, { width: tile2OuterW, borderColor: f.color, backgroundColor: f.bg }]}
                   onPress={() => {
                     tapHaptic('light');
                     speakText(`${f.name}. ${f.sentence}`);
@@ -1153,7 +1169,7 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
               return (
                 <Pressable
                   key={item.id}
-                  style={[styles.csTile, { borderColor: item.color, backgroundColor: item.bg }]}
+                  style={[styles.csTile, { width: tile2OuterW, borderColor: item.color, backgroundColor: item.bg }]}
                   onPress={() => {
                     tapHaptic('light');
                     speakText(`${item.name}. ${item.sentence}`);
@@ -1176,7 +1192,7 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
               return (
                 <Pressable
                   key={item.id}
-                  style={[styles.csTile, { borderColor: item.color, backgroundColor: item.bg }]}
+                  style={[styles.csTile, { width: tile2OuterW, borderColor: item.color, backgroundColor: item.bg }]}
                   onPress={() => {
                     tapHaptic('light');
                     speakText(`${item.name}. ${item.sentence}`);
@@ -1330,7 +1346,7 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
               return (
                 <Pressable
                   key={item.id}
-                  style={[styles.csTile, { borderColor: item.color, backgroundColor: item.bg }]}
+                  style={[styles.csTile, { width: tile2OuterW, borderColor: item.color, backgroundColor: item.bg }]}
                   onPress={() => {
                     tapHaptic('light');
                     speakText(`${item.name}. ${item.sentence}`);
@@ -1442,9 +1458,9 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
   const progressPct = Math.round((completedStepsCount / KIDS_STEPS.length) * 100);
   const nextStepLoc = loc.steps[nextStep.id];
 
-  return (
+  return withGlow(
     <FlatList
-      style={styles.screen}
+      style={styles.scrollFlex}
       data={KIDS_STEPS}
       keyExtractor={(s) => s.id}
       contentContainerStyle={styles.scroll}
@@ -1574,7 +1590,8 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.canvas },
-  scroll: { padding: 16, paddingBottom: 36, gap: 16 },
+  scrollFlex: { flex: 1 },
+  scroll: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 36, gap: 20 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   rowThree: { flexDirection: 'row', gap: 8 },
   spotlightRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -1614,13 +1631,13 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
     backgroundColor: COLORS.elevated,
     borderRadius: RADIUS.lg,
     borderWidth: 1.5,
     borderColor: COLORS.borderSubtle,
-    padding: 12,
-    marginBottom: 10,
+    padding: 14,
+    marginBottom: 12,
   },
   cardTitle: { fontSize: 15.5, fontWeight: '800', color: COLORS.ink, lineHeight: 22 },
   abcBigBox: {
@@ -1646,7 +1663,6 @@ const styles = StyleSheet.create({
   },
   abcGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   abcTile: {
-    width: '31.5%',
     backgroundColor: COLORS.elevated,
     borderRadius: RADIUS.md,
     borderWidth: 1,
@@ -1672,14 +1688,13 @@ const styles = StyleSheet.create({
   },
   hearPillTxt: { fontSize: 12.5, fontWeight: '700', color: COLORS.town },
   phonicsWordBoxHalf: {
-    width: '48.2%',
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: COLORS.canvas,
     borderRadius: RADIUS.md,
     borderWidth: 1,
     borderColor: COLORS.borderSubtle,
-    padding: 8,
+    padding: 10,
     gap: 8,
   },
   phonicsWordTxt: { fontSize: 14, fontWeight: '800', color: COLORS.ink },
@@ -1689,12 +1704,11 @@ const styles = StyleSheet.create({
   numBigDigit: { fontSize: 21, fontWeight: '800', color: '#FFFFFF' },
   grid2Col: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   csTile: {
-    width: '48.2%',
     borderRadius: RADIUS.lg,
     borderWidth: 1.5,
-    padding: 12,
+    padding: 14,
     alignItems: 'center',
-    gap: 5,
+    gap: 6,
   },
   csSub: { fontSize: 11.5, fontWeight: '600', color: COLORS.inkSecondary, textAlign: 'center' },
   animalCard: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -1745,7 +1759,6 @@ const styles = StyleSheet.create({
   bigLetterText: { fontSize: 42, fontWeight: '800' },
   grid2x2: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   gameChoiceTile: {
-    width: '48.2%',
     borderRadius: RADIUS.lg,
     borderWidth: 2,
     paddingVertical: 14,
@@ -1768,7 +1781,6 @@ const styles = StyleSheet.create({
   },
   rewardTitle: { fontSize: 22, fontWeight: '800', color: COLORS.ink },
   kidFlipCard: {
-    width: '48.2%',
     minHeight: 96,
     paddingVertical: 8,
     paddingHorizontal: 4,

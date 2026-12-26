@@ -6,8 +6,10 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
 } from 'react-native';
+import { AmbientMintGlow } from '../components/BotanicalVisuals';
 import { ALL_AVATARS, AvatarSvg, type AvatarId } from '../components/AvatarSvg';
 import { AchievementBadgeSvg, StreakFlameSvg, type BadgeId } from '../components/BadgeSvg';
 import { IconCheck, IconClose, IconCloud, IconMessage, IconPlus, IconRefresh, IconSearch, IconVolume } from '../components/Icons';
@@ -56,6 +58,8 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
   onSignOut,
   onSearchCloud,
 }) => {
+  const { width: winW } = useWindowDimensions();
+  const badgeW = Math.floor((winW - 70 - 20) / 3);
   const {
     sourceLang,
     showNativeHints,
@@ -140,8 +144,9 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
   };
 
   return (
-    <>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+    <View style={styles.screen}>
+      <AmbientMintGlow height={175} />
+      <ScrollView style={styles.scrollFlex} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <View style={[ui.card, { gap: 12 }]}>
           <View style={styles.row}>
             <AvatarSvg id={profile.avatarId} size={54} />
@@ -317,7 +322,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
           <Text style={styles.sectionLabel}>{loc.badgesHeading}</Text>
           <View style={styles.badgeGrid}>
             {badges.map((b) => (
-              <View key={b.id} style={styles.badgeItem}>
+              <View key={b.id} style={[styles.badgeItem, { width: badgeW }]}>
                 <AchievementBadgeSvg id={b.id} unlocked={b.ok} size={46} />
                 <Text style={[styles.badgeLbl, !b.ok && { opacity: 0.5 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
                   {b.label}
@@ -563,12 +568,14 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
           </View>
         </View>
       </Modal>
-    </>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  scroll: { padding: 16, paddingBottom: 28, gap: 16 },
+  screen: { flex: 1, backgroundColor: COLORS.canvas },
+  scrollFlex: { flex: 1 },
+  scroll: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 32, gap: 18 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   name: { fontSize: 17, fontWeight: '700', color: COLORS.ink },
   handle: { fontSize: 12.5, color: COLORS.inkTertiary },
@@ -595,8 +602,8 @@ const styles = StyleSheet.create({
   avatarRow: { flexDirection: 'row', justifyContent: 'space-between' },
   avatarOpt: { borderRadius: 14, borderWidth: 2, borderColor: 'transparent', padding: 2 },
   avatarOptActive: { borderColor: COLORS.ink },
-  badgeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  badgeItem: { width: '31%', alignItems: 'center', gap: 4, paddingVertical: 6 },
+  badgeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  badgeItem: { alignItems: 'center', gap: 5, paddingVertical: 6 },
   langPillRow: { flexDirection: 'row', gap: 8 },
   langTrackBtn: {
     flex: 1,

@@ -269,6 +269,96 @@ export const MeadowHorizonSvg: React.FC<{ height?: number }> = ({ height = 110 }
   </View>
 );
 
+export type PathBiomeKind =
+  | 'flower_bush'
+  | 'tree_mound'
+  | 'signpost'
+  | 'butterfly_cloud'
+  | 'cozy_bench'
+  | 'sun_sprout';
+
+/** Decorative storybook biome illustrations placed along the open side of the S-curve trail. */
+export const PathBiomePropSvg: React.FC<{ kind: PathBiomeKind; size?: number }> = ({
+  kind,
+  size = 76,
+}) => {
+  if (kind === 'tree_mound') {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 80 80" fill="none">
+        <Ellipse cx="40" cy="68" rx="30" ry="7" fill="#BBF7D0" />
+        <Rect x="36" y="40" width="8" height="28" rx="4" fill="#78350F" />
+        <Circle cx="40" cy="30" r="20" fill="#22C55E" />
+        <Circle cx="26" cy="38" r="13" fill="#16A34A" />
+        <Circle cx="53" cy="39" r="12" fill="#4ADE80" />
+        <Circle cx="34" cy="24" r="3" fill="#FDE047" />
+        <Circle cx="48" cy="32" r="2.5" fill="#FDE047" />
+      </Svg>
+    );
+  }
+  if (kind === 'signpost') {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 80 80" fill="none">
+        <Ellipse cx="40" cy="69" rx="26" ry="6" fill="#DDF0E4" />
+        <Rect x="37" y="24" width="6" height="44" rx="3" fill="#92400E" />
+        <Path d="M18 26 H54 L62 33 L54 40 H18 Z" fill="#F59E0B" stroke="#B45309" strokeWidth="1.5" />
+        <Path d="M24 31 H48" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
+        <Circle cx="22" cy="64" r="6" fill="#4ADE80" />
+        <Circle cx="56" cy="63" r="7" fill="#22C55E" />
+      </Svg>
+    );
+  }
+  if (kind === 'butterfly_cloud') {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 80 80" fill="none">
+        <Circle cx="34" cy="26" r="12" fill="#FFFFFF" />
+        <Circle cx="48" cy="24" r="14" fill="#FFFFFF" />
+        <Circle cx="58" cy="28" r="10" fill="#FFFFFF" />
+        <Ellipse cx="34" cy="54" rx="9" ry="7" fill="#F472B6" transform="rotate(-18 34 54)" />
+        <Ellipse cx="48" cy="54" rx="9" ry="7" fill="#EC4899" transform="rotate(18 48 54)" />
+        <Rect x="39.5" y="47" width="3" height="15" rx="1.5" fill="#1F2937" />
+        <Circle cx="20" cy="64" r="3" fill="#FACC15" />
+      </Svg>
+    );
+  }
+  if (kind === 'cozy_bench') {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 80 80" fill="none">
+        <Ellipse cx="40" cy="68" rx="30" ry="6" fill="#BBF7D0" />
+        <Rect x="18" y="42" width="44" height="7" rx="3" fill="#D97706" />
+        <Rect x="16" y="52" width="48" height="5" rx="2.5" fill="#B45309" />
+        <Rect x="22" y="40" width="4" height="26" rx="2" fill="#78350F" />
+        <Rect x="54" y="40" width="4" height="26" rx="2" fill="#78350F" />
+        <Circle cx="64" cy="62" r="5" fill="#4ADE80" />
+        <Circle cx="16" cy="63" r="4" fill="#22C55E" />
+      </Svg>
+    );
+  }
+  if (kind === 'sun_sprout') {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 80 80" fill="none">
+        <Circle cx="44" cy="24" r="14" fill="#FDE047" />
+        <Circle cx="44" cy="24" r="9" fill="#FACC15" />
+        <Ellipse cx="40" cy="67" rx="24" ry="6" fill="#BBF7D0" />
+        <Path d="M40 66 V46" stroke="#15803D" strokeWidth="3.5" strokeLinecap="round" />
+        <Path d="M40 50 Q26 38 22 48 Q28 58 40 52 Z" fill="#4ADE80" />
+        <Path d="M40 48 Q54 36 58 46 Q52 56 40 50 Z" fill="#22C55E" />
+      </Svg>
+    );
+  }
+  // Default: flower_bush
+  return (
+    <Svg width={size} height={size} viewBox="0 0 80 80" fill="none">
+      <Ellipse cx="40" cy="68" rx="30" ry="6" fill="#BBF7D0" />
+      <Circle cx="26" cy="54" r="13" fill="#4ADE80" />
+      <Circle cx="52" cy="55" r="12" fill="#22C55E" />
+      <Circle cx="39" cy="48" r="16" fill="#16A34A" />
+      <Circle cx="31" cy="46" r="3.5" fill="#FDE047" />
+      <Circle cx="48" cy="49" r="3" fill="#FDA4AF" />
+      <Circle cx="39" cy="56" r="3" fill="#FFFFFF" />
+    </Svg>
+  );
+};
+
 const styles = StyleSheet.create({
   glowWrap: {
     position: 'absolute',
