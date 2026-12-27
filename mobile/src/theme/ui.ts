@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, RADIUS } from '../theme/tokens';
+import { COLORS, FONTS, RADIUS } from '../theme/tokens';
 
 export const ui = StyleSheet.create({
   card: {
@@ -29,10 +29,10 @@ export const ui = StyleSheet.create({
     paddingVertical: 9,
   },
   btnPrimaryText: {
+    fontFamily: FONTS.sansBold,
     color: COLORS.inkInverse,
     fontSize: 14.5,
     lineHeight: 20,
-    fontWeight: '700',
     flexShrink: 1,
     textAlign: 'center',
   },
@@ -51,10 +51,10 @@ export const ui = StyleSheet.create({
     paddingVertical: 8,
   },
   btnSecondaryText: {
-    color: COLORS.ink,
+    fontFamily: FONTS.sansBold,
+    color: COLORS.inkHeading,
     fontSize: 14,
     lineHeight: 20,
-    fontWeight: '700',
     flexShrink: 1,
     textAlign: 'center',
   },
@@ -65,20 +65,21 @@ export const ui = StyleSheet.create({
     borderRadius: RADIUS.sm,
   },
   kicker: {
-    fontSize: 11,
-    fontWeight: '700',
+    fontFamily: FONTS.sansExtra,
+    fontSize: 10.5,
     textTransform: 'uppercase',
-    letterSpacing: 0.8,
+    letterSpacing: 0.9,
     color: COLORS.foundations,
   },
   screenTitle: {
+    fontFamily: FONTS.display,
     fontSize: 28,
     lineHeight: 36,
-    fontWeight: '700',
-    letterSpacing: -0.6,
-    color: COLORS.ink,
+    letterSpacing: -0.5,
+    color: COLORS.inkHeading,
   },
   screenSub: {
+    fontFamily: FONTS.sansMed,
     fontSize: 13.5,
     lineHeight: 20,
     color: COLORS.inkSecondary,
@@ -102,12 +103,13 @@ export const ui = StyleSheet.create({
   },
   chipText: {
     flexShrink: 1,
+    fontFamily: FONTS.sansSemi,
     fontSize: 12,
     lineHeight: 17,
-    fontWeight: '600',
     color: COLORS.inkSecondary,
   },
   chipTextActive: {
+    fontFamily: FONTS.sansBold,
     color: COLORS.inkInverse,
   },
   feedbackOk: {
@@ -134,14 +136,16 @@ export const ui = StyleSheet.create({
   },
   feedbackTextOk: {
     flex: 1,
+    fontFamily: FONTS.sansSemi,
     fontSize: 13,
-    fontWeight: '600',
+    lineHeight: 18,
     color: COLORS.foundations,
   },
   feedbackTextWarn: {
     flex: 1,
+    fontFamily: FONTS.sansSemi,
     fontSize: 13,
-    fontWeight: '600',
+    lineHeight: 18,
     color: COLORS.questions,
   },
   badge: {
@@ -153,8 +157,8 @@ export const ui = StyleSheet.create({
     borderColor: COLORS.borderSubtle,
   },
   badgeText: {
+    fontFamily: FONTS.mono,
     fontSize: 10.5,
-    fontWeight: '600',
     color: COLORS.inkSecondary,
   },
   input: {
@@ -166,6 +170,7 @@ export const ui = StyleSheet.create({
     borderColor: COLORS.borderDefault,
     backgroundColor: COLORS.canvas,
     color: COLORS.ink,
+    fontFamily: FONTS.sans,
     fontSize: 14,
   },
 });

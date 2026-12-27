@@ -23,25 +23,25 @@ import {
   PipPeekSvg,
   type PathBiomeKind,
 } from '../components/BotanicalVisuals';
-import { Unit48SceneBanner } from '../components/Chapter7Visuals';
-import { Unit36SceneBanner } from '../components/Chapter6Visuals';
 import {
-  IconBook,
   IconCheck,
   IconChevronDown,
   IconChevronRight,
   IconClose,
-  IconHeadphones,
   IconMessage,
   IconPlay,
   IconSearch,
-  IconSwapSpeak,
   IconSyllabus,
   IconVolume,
 } from '../components/Icons';
-import { Unit20SceneBanner } from '../components/TownVisuals';
+import {
+  EpisodeVisualArt,
+  MechanicTagChip,
+} from '../components/path/EpisodeVisualArt';
+import { FormulaJigsawStrip } from '../components/path/GrammarVisualLabs';
 import { speakText, tapHaptic } from '../core/adapters';
 import { GRAMMAR_120_CHAPTERS, GRAMMAR_120_UNITS } from '../data/path120';
+import { PATH_CHAPTER_BANNERS } from '../data/path120/pathArt';
 import type { GrammarLevelUnit } from '../data/path120/types';
 import type { GrammarChapterId } from '../data/pathTypes';
 import {
@@ -49,7 +49,7 @@ import {
   getLocalizedPath120Unit,
 } from '../i18n/curriculum/resolvePath120';
 import { useI18n } from '../i18n/I18nContext';
-import { COLORS, RADIUS } from '../theme/tokens';
+import { CEFR_PALETTE, COLORS, FONTS, RADIUS } from '../theme/tokens';
 import { resolveChapterColor, ui } from '../theme/ui';
 
 const UNITS_BY_CHAPTER = new Map<GrammarChapterId, GrammarLevelUnit[]>();
@@ -59,13 +59,9 @@ for (const u of GRAMMAR_120_UNITS) {
   else UNITS_BY_CHAPTER.set(u.chapterId, [u]);
 }
 
-const UNIT01_ART = require('../../assets/illustrations/unit01-intro.jpg');
-const CH2_ART = require('../../assets/illustrations/ch2-routines.jpg');
-const CH3_ART = require('../../assets/illustrations/ch3-questions.jpg');
-const CH5_ART = require('../../assets/illustrations/ch5-home-food.jpg');
-
-const WAVE_OFFSETS = [0, -52, -74, -52, 0, 52, 74, 52];
-const NODE_ROW_HEIGHT = 112;
+// Asymmetric S-curve keeping every node off dead-center so adjacent Episode Callout Cards never clip
+const WAVE_OFFSETS = [-56, -70, -48, 56, 70, 48, 60, -48];
+const NODE_ROW_HEIGHT = 132;
 const BIOME_CYCLE: PathBiomeKind[] = [
   'tree_mound',
   'flower_bush',
@@ -84,31 +80,6 @@ interface PathScreenProps {
   onPracticeInChat?: (phrase?: string) => void;
 }
 
-const renderChapterBannerVisual = (chapterId: GrammarChapterId) => {
-  switch (chapterId) {
-    case 'g_present':
-    case 'g_prep_discourse':
-      return <Image source={UNIT01_ART} style={styles.chapterHeroImg} resizeMode="cover" />;
-    case 'g_past':
-      return <Image source={CH2_ART} style={styles.chapterHeroImg} resizeMode="cover" />;
-    case 'g_future':
-    case 'g_pronouns_rel':
-      return <Unit20SceneBanner height={106} />;
-    case 'g_conditionals':
-    case 'g_questions':
-      return <Image source={CH3_ART} style={styles.chapterHeroImg} resizeMode="cover" />;
-    case 'g_passive':
-    case 'g_nouns_det':
-      return <Image source={CH5_ART} style={styles.chapterHeroImg} resizeMode="cover" />;
-    case 'g_reported':
-    case 'g_adj_adv':
-      return <Unit36SceneBanner height={106} />;
-    case 'g_verbs_modals':
-    default:
-      return <Unit48SceneBanner height={106} />;
-  }
-};
-
 export const PathScreen: React.FC<PathScreenProps> = ({
   completedCodes,
   searchOpen,
@@ -119,10 +90,10 @@ export const PathScreen: React.FC<PathScreenProps> = ({
 }) => {
   const { width: winW } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const trailWidth = Math.max(280, winW - 40);
+  const trailWidth = Math.max(280, winW - 36);
   const trailCenterX = trailWidth / 2;
 
-  const { t, sourceLang, showNativeHints, speakTarget } = useI18n();
+  const { t, sourceLang, showNativeHints, nativeTextStyle, speakTarget } = useI18n();
   const [filter, setFilter] = useState<GrammarChapterId | 'all'>('all');
   const [chapterModalOpen, setChapterModalOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
@@ -163,7 +134,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
 
   return (
     <View style={styles.screenRoot}>
-      <AmbientMintGlow height={200} />
+      <AmbientMintGlow height={210} />
       <FlatList
         style={{ flex: 1 }}
         data={visibleChapters}
@@ -175,7 +146,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
         windowSize={3}
         ListHeaderComponent={
           <View style={styles.headerBannerWrap}>
-            {/* Dark Botanical Chapter Selector Banner */}
+            {/* Dark Botanical Hero Selector Card */}
             <View style={styles.chapterHeroCard}>
               <Pressable
                 style={styles.chapterSelectorBtn}
@@ -184,15 +155,20 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                   setChapterModalOpen(true);
                 }}
               >
-                <View style={styles.levelBadgeRow}>
-                  <Text style={styles.chapterOverline}>
-                    {t('pathLevelLabel')} · {activeChapter.cefrRange} · {completed120Count}/120
-                  </Text>
-                  <IconChevronDown size={15} color="#FFFFFF" />
+                <View style={styles.heroLeftRow}>
+                  <EpisodeVisualArt visual={currentUnit.heroVisual} size={46} borderRadius={14} />
+                  <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                    <View style={styles.levelBadgeRow}>
+                      <Text style={styles.chapterOverline}>
+                        {t('pathLevelLabel')} · {activeChapter.cefrRange} · {completed120Count}/120
+                      </Text>
+                      <IconChevronDown size={14} color="#FFFFFF" />
+                    </View>
+                    <Text style={[styles.chapterHeroTitle, nativeTextStyle]} numberOfLines={2}>
+                      {currentUnit.code} · {currentLoc?.title ?? currentUnit.title}
+                    </Text>
+                  </View>
                 </View>
-                <Text style={styles.chapterHeroTitle} numberOfLines={2}>
-                  {t('pathUnitWord')} {currentUnit.code} · {currentLoc?.title ?? currentUnit.title}
-                </Text>
               </Pressable>
 
               <View style={styles.dashedDivider} />
@@ -209,7 +185,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
               </Pressable>
             </View>
 
-            {/* Clean Real-World Conversation Shortcut Card */}
+            {/* Real-World Conversation Shortcut Card */}
             <Pressable
               style={styles.simPillRow}
               onPress={() => {
@@ -236,18 +212,24 @@ export const PathScreen: React.FC<PathScreenProps> = ({
           const chLoc = getLocalizedGrammarChapter(ch, sourceLang, showNativeHints);
           const list = UNITS_BY_CHAPTER.get(ch.id) ?? [];
           const done = list.filter((u) => doneSet.has(u.code)).length;
+          const bannerSrc = PATH_CHAPTER_BANNERS[ch.id];
 
           if (viewMode === 'list') {
             return (
               <View style={styles.listChapterSection}>
-                <View style={styles.listBannerCard}>
-                  {renderChapterBannerVisual(ch.id)}
+                <View style={[styles.listBannerCard, { borderColor: chTheme.bd }]}>
+                  <Image source={bannerSrc} style={styles.chapterHeroImg} resizeMode="cover" />
                   <View style={styles.listBannerOverlay}>
-                    <Text style={styles.listBannerTitle} numberOfLines={1}>
-                      {ch.index}. {chLoc.title}
-                    </Text>
-                    <View style={styles.chapterProgressPill}>
-                      <Text style={styles.chapterProgressTxt}>{done}/{list.length}</Text>
+                    <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                      <Text style={[styles.chapterArtKicker, { color: chTheme.fg }]}>
+                        {t('pathUnitWord').toUpperCase()} {ch.index} · {ch.cefrRange}
+                      </Text>
+                      <Text style={[styles.listBannerTitle, nativeTextStyle]} numberOfLines={2}>
+                        {chLoc.title}
+                      </Text>
+                    </View>
+                    <View style={[styles.chapterProgressPill, { backgroundColor: chTheme.bg, borderColor: chTheme.bd }]}>
+                      <Text style={[styles.chapterProgressTxt, { color: chTheme.fg }]}>{done}/{list.length}</Text>
                     </View>
                   </View>
                 </View>
@@ -257,43 +239,39 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                     const isDone = doneSet.has(unit.code);
                     const isNext = unit.code === currentUnit.code && !isDone;
                     const unitLoc = getLocalizedPath120Unit(unit, sourceLang, showNativeHints);
+                    const cefrCol = CEFR_PALETTE[unit.cefr];
                     return (
                       <Pressable
                         key={unit.code}
                         style={[
                           styles.unitCard,
-                          isNext && { borderColor: COLORS.emeraldBtn, backgroundColor: COLORS.foundationsSoft },
+                          isNext && { borderColor: chTheme.fg, backgroundColor: chTheme.bg },
                         ]}
                         onPress={() => {
                           tapHaptic('light');
                           setSelected(unit);
                         }}
                       >
-                        <View
-                          style={[
-                            styles.listNode,
-                            isDone && styles.listNodeDone,
-                            isNext && styles.listNodeNext,
-                          ]}
-                        >
+                        <View style={styles.listArtWrap}>
+                          <EpisodeVisualArt visual={unit.heroVisual} size={52} borderRadius={14} />
                           {isDone ? (
-                            <IconCheck size={14} color="#FFFFFF" />
-                          ) : (
-                            <Text style={[styles.nodeText, isNext && { color: '#FFFFFF' }]}>
-                              {String(unit.num).padStart(2, '0')}
-                            </Text>
-                          )}
-                        </View>
-                        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                            <Text style={[styles.unitTitle, { flexShrink: 1 }]} numberOfLines={1}>
-                              {unit.title}
-                            </Text>
-                            <View style={styles.cefrMiniBadge}>
-                              <Text style={styles.cefrMiniTxt}>{unit.cefr}</Text>
+                            <View style={styles.listDoneMiniBadge}>
+                              <IconCheck size={10} color="#FFFFFF" strokeWidth={2.8} />
                             </View>
+                          ) : null}
+                        </View>
+                        <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                            <Text style={[styles.monoCodePill, { color: chTheme.fg }]}>{unit.code}</Text>
+                            <View style={[styles.cefrMiniBadge, { backgroundColor: cefrCol.bg, borderColor: cefrCol.bd }]}>
+                              <Text style={[styles.cefrMiniTxt, { color: cefrCol.fg }]}>{unit.cefr}</Text>
+                            </View>
+                            <MechanicTagChip mechanic={unit.mechanic} />
                           </View>
-                          <Text style={styles.unitSub} numberOfLines={2}>
+                          <Text style={[styles.unitTitle, { flexShrink: 1 }]} numberOfLines={1}>
+                            {unit.title}
+                          </Text>
+                          <Text style={[styles.unitSub, nativeTextStyle]} numberOfLines={2}>
                             {unitLoc?.title ?? unit.subtitle}
                           </Text>
                         </View>
@@ -306,13 +284,13 @@ export const PathScreen: React.FC<PathScreenProps> = ({
             );
           }
 
-          // Storybook Biome Winding S-Curve Trail with Exact Mathematical Center Alignment
-          const pathHeight = list.length * NODE_ROW_HEIGHT + 92;
+          // Storybook Biome Winding S-Curve Trail with Unique Illustrated Medallions + Adjacent Episode Cards
+          const pathHeight = list.length * NODE_ROW_HEIGHT + 98;
           const points = list.map((_, idx) => ({
             x: trailCenterX + WAVE_OFFSETS[idx % WAVE_OFFSETS.length],
-            y: idx * NODE_ROW_HEIGHT + 52,
+            y: idx * NODE_ROW_HEIGHT + 64,
           }));
-          points.push({ x: trailCenterX, y: list.length * NODE_ROW_HEIGHT + 46 });
+          points.push({ x: trailCenterX, y: list.length * NODE_ROW_HEIGHT + 52 });
 
           let svgPath = '';
           for (let i = 0; i < points.length; i += 1) {
@@ -329,20 +307,23 @@ export const PathScreen: React.FC<PathScreenProps> = ({
 
           return (
             <View style={styles.trailChapterWrap}>
-              {/* Illustrated Scenic Chapter Artwork Banner */}
-              <View style={styles.chapterArtCard}>
-                {renderChapterBannerVisual(ch.id)}
+              {/* Unique Panoramic Illustrated Chapter Artwork Banner */}
+              <View style={[styles.chapterArtCard, { borderColor: chTheme.bd }]}>
+                <Image source={bannerSrc} style={styles.chapterHeroImg} resizeMode="cover" />
                 <View style={styles.chapterArtScrim}>
                   <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                    <Text style={styles.chapterArtKicker}>
-                      {t('pathUnitWord').toUpperCase()} {ch.index}
+                    <Text style={[styles.chapterArtKicker, { color: chTheme.fg }]}>
+                      {t('pathUnitWord').toUpperCase()} {ch.index} · {ch.cefrRange} · {ch.unitRange}
                     </Text>
-                    <Text style={styles.chapterArtTitle} numberOfLines={2}>
+                    <Text style={[styles.chapterArtTitle, nativeTextStyle]} numberOfLines={2}>
                       {chLoc.title}
                     </Text>
+                    <Text style={[styles.chapterArtSummary, nativeTextStyle]} numberOfLines={2}>
+                      {chLoc.summary}
+                    </Text>
                   </View>
-                  <View style={styles.chapterProgressPill}>
-                    <Text style={styles.chapterProgressTxt}>
+                  <View style={[styles.chapterProgressPill, { backgroundColor: chTheme.bg, borderColor: chTheme.bd }]}>
+                    <Text style={[styles.chapterProgressTxt, { color: chTheme.fg }]}>
                       {done}/{list.length}
                     </Text>
                   </View>
@@ -356,39 +337,40 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                   style={StyleSheet.absoluteFill}
                   pointerEvents="none"
                 >
-                  {/* Soft Sage Meadow Road Track + Dashed Emerald Centerline */}
+                  {/* Chapter-Tinted Winding Track + Dashed Centerline */}
                   <Path
                     d={svgPath}
                     fill="none"
-                    stroke="#E1F2E7"
-                    strokeWidth={24}
+                    stroke={chTheme.bg}
+                    strokeWidth={26}
                     strokeLinecap="round"
                   />
                   <Path
                     d={svgPath}
                     fill="none"
-                    stroke="#86CFA3"
+                    stroke={chTheme.bd}
                     strokeWidth={4}
                     strokeLinecap="round"
                     strokeDasharray="10 12"
                   />
                 </Svg>
 
-                {/* Alternating Storybook Scenic Biome Props tucked into opposing whitespace */}
+                {/* Scenic Biome Props tucked cleanly below alternating outer trail bends */}
                 {list.map((_, idx) => {
                   if (idx % 2 === 1 || idx === nextIdxInCh) return null;
                   const pt = points[idx];
                   const propKind = BIOME_CYCLE[(ch.index + idx) % BIOME_CYCLE.length];
-                  const placeLeft = pt.x > trailCenterX + 10;
-                  const propSize = 68;
-                  const propLeft = placeLeft
-                    ? Math.max(4, Math.min(pt.x - 38 - propSize - 10, trailCenterX - 106))
-                    : Math.min(trailWidth - propSize - 4, Math.max(pt.x + 38 + 10, trailCenterX + 46));
+                  const onLeft = pt.x < trailCenterX;
+                  const propSize = 52;
+                  const propLeft = onLeft ? 2 : trailWidth - propSize - 2;
                   return (
                     <View
                       key={`prop-${idx}`}
                       pointerEvents="none"
-                      style={[styles.biomeProp, { top: pt.y - 24, left: propLeft, width: propSize, height: propSize }]}
+                      style={[
+                        styles.biomeProp,
+                        { top: pt.y + 34, left: propLeft, width: propSize, height: propSize },
+                      ]}
                     >
                       <PathBiomePropSvg kind={propKind} size={propSize} />
                     </View>
@@ -399,95 +381,127 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                   const pt = points[idx];
                   const isDone = doneSet.has(unit.code);
                   const isNext = unit.code === currentUnit.code && !isDone;
-                  const iconVariant = idx % 3;
+                  const unitLoc = getLocalizedPath120Unit(unit, sourceLang, showNativeHints);
+                  const cefrCol = CEFR_PALETTE[unit.cefr];
+
+                  // Anchor episode info card on the opposite side of the node with guaranteed clearance
+                  const cardOnRight = pt.x <= trailCenterX;
+                  const cardWidth = Math.min(186, Math.max(142, trailWidth - 134));
+                  const cardLeft = cardOnRight
+                    ? Math.min(trailWidth - cardWidth - 2, pt.x + 44)
+                    : Math.max(2, pt.x - 44 - cardWidth);
 
                   return (
-                    <View
-                      key={unit.code}
-                      style={[
-                        styles.stoneBox,
-                        { top: pt.y - 38, left: pt.x - 38 },
-                      ]}
-                    >
-                      {isNext ? (
-                        <View style={styles.startCallout}>
-                          <Text style={styles.startCalloutText}>{t('pathStartBubble')}</Text>
-                          <View style={styles.startCalloutArrow} />
-                        </View>
-                      ) : null}
-
+                    <React.Fragment key={unit.code}>
+                      {/* Alternating Adjacent Episode Title + Tag Pill Card */}
                       <Pressable
                         onPress={() => {
                           tapHaptic('light');
                           setSelected(unit);
                         }}
                         style={[
-                          styles.stoneOuterRing,
-                          isNext && styles.stoneNextHalo,
+                          styles.episodeCalloutCard,
+                          {
+                            top: pt.y - 34,
+                            left: cardLeft,
+                            width: cardWidth,
+                            borderColor: isNext ? chTheme.fg : isDone ? COLORS.foundationsBorder : COLORS.borderSubtle,
+                          },
+                          isNext && { backgroundColor: chTheme.bg },
                         ]}
                       >
-                        <View
-                          style={[
-                            styles.stoneCircle,
-                            isDone
-                              ? styles.stoneDone
-                              : isNext
-                              ? styles.stoneNext
-                              : styles.stoneUpcoming,
-                          ]}
-                        >
-                          {isDone ? (
-                            <IconCheck size={24} color="#FFFFFF" strokeWidth={2.8} />
-                          ) : iconVariant === 0 ? (
-                            <IconBook
-                              size={22}
-                              color={isNext ? '#FFFFFF' : chTheme.fg}
-                              strokeWidth={2.1}
-                            />
-                          ) : iconVariant === 1 ? (
-                            <IconHeadphones
-                              size={22}
-                              color={isNext ? '#FFFFFF' : chTheme.fg}
-                              strokeWidth={2.1}
-                            />
-                          ) : (
-                            <IconSwapSpeak
-                              size={22}
-                              color={isNext ? '#FFFFFF' : chTheme.fg}
-                              strokeWidth={2.1}
-                            />
-                          )}
+                        <View style={styles.calloutTopRow}>
+                          <Text style={[styles.calloutCode, { color: chTheme.fg }]}>{unit.code}</Text>
+                          <View style={[styles.cefrMiniBadge, { backgroundColor: cefrCol.bg, borderColor: cefrCol.bd }]}>
+                            <Text style={[styles.cefrMiniTxt, { color: cefrCol.fg }]}>{unit.cefr}</Text>
+                          </View>
+                          <MechanicTagChip mechanic={unit.mechanic} />
                         </View>
+                        <Text style={[styles.calloutTitle, nativeTextStyle]} numberOfLines={2}>
+                          {unitLoc?.title ?? unit.title}
+                        </Text>
                       </Pressable>
 
-                      <View style={[styles.unitNumChip, isNext && styles.unitNumChipActive]}>
-                        <Text style={[styles.unitNumTxt, isNext && styles.unitNumTxtActive]}>
-                          {unit.code}
-                        </Text>
+                      {/* Unique Illustrated Circular Episode Medallion */}
+                      <View
+                        style={[
+                          styles.stoneBox,
+                          { top: pt.y - 40, left: pt.x - 40 },
+                        ]}
+                      >
+                        {isNext ? (
+                          <View style={[styles.startCallout, { borderColor: chTheme.bd }]}>
+                            <Text style={[styles.startCalloutText, { color: chTheme.fg }]}>
+                              {t('pathStartBubble')}
+                            </Text>
+                            <View style={styles.startCalloutArrow} />
+                          </View>
+                        ) : null}
+
+                        <Pressable
+                          onPress={() => {
+                            tapHaptic('light');
+                            setSelected(unit);
+                          }}
+                          style={[
+                            styles.stoneOuterRing,
+                            isNext && { backgroundColor: `${chTheme.fg}29` },
+                          ]}
+                        >
+                          <View
+                            style={[
+                              styles.stoneCircle,
+                              isDone
+                                ? styles.stoneDone
+                                : isNext
+                                  ? { backgroundColor: chTheme.fg, borderColor: chTheme.fg, borderBottomColor: COLORS.forestDark }
+                                  : { backgroundColor: '#FFFFFF', borderColor: chTheme.bd, borderBottomColor: chTheme.fg },
+                            ]}
+                          >
+                            <EpisodeVisualArt
+                              visual={unit.heroVisual}
+                              size={52}
+                              borderRadius={26}
+                              style={{ borderWidth: 0 }}
+                            />
+                          </View>
+
+                          {/* Corner Completion Star/Check Badge so artwork stays visible */}
+                          {isDone ? (
+                            <View style={styles.doneCornerBadge}>
+                              <IconCheck size={12} color="#FFFFFF" strokeWidth={3} />
+                            </View>
+                          ) : null}
+                        </Pressable>
+
+                        <View
+                          style={[
+                            styles.unitNumChip,
+                            { borderColor: isNext ? chTheme.fg : COLORS.borderSubtle },
+                            isNext && { backgroundColor: chTheme.fg },
+                          ]}
+                        >
+                          <Text style={[styles.unitNumTxt, isNext && styles.unitNumTxtActive]}>
+                            {String(unit.num).padStart(2, '0')}
+                          </Text>
+                        </View>
                       </View>
-                    </View>
+                    </React.Fragment>
                   );
                 })}
 
-                {/* Peeking Mascot Beside Current Active Step */}
+                {/* Peeking Pip Mascot perched near Active Next Step */}
                 {nextIdxInCh >= 0 ? (() => {
                   const pt = points[nextIdxInCh];
-                  const showOnLeft = pt.x >= trailCenterX;
-                  const pipSize = 50;
-                  const pipLeft = showOnLeft
-                    ? Math.max(4, pt.x - 38 - pipSize - 10)
-                    : Math.min(trailWidth - pipSize - 4, pt.x + 38 + 10);
+                  const showOnLeft = pt.x > trailCenterX;
+                  const pipSize = 44;
+                  const pipLeft = showOnLeft ? Math.max(0, pt.x - 42) : Math.min(trailWidth - pipSize, pt.x + 20);
                   return (
                     <View
                       pointerEvents="none"
                       style={[
                         styles.guidePipSlot,
-                        {
-                          top: pt.y - 24,
-                          left: pipLeft,
-                          width: pipSize,
-                          height: pipSize,
-                        },
+                        { top: pt.y + 30, left: pipLeft, width: pipSize, height: pipSize },
                       ]}
                     >
                       <PipPeekSvg size={pipSize} />
@@ -553,6 +567,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
               </Pressable>
               {GRAMMAR_120_CHAPTERS.map((c) => {
                 const cLoc = getLocalizedGrammarChapter(c, sourceLang, showNativeHints);
+                const cTheme = resolveChapterColor(c.id);
                 const list = UNITS_BY_CHAPTER.get(c.id) ?? [];
                 const cDone = list.filter((u) => doneSet.has(u.code)).length;
                 return (
@@ -565,13 +580,20 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                       setChapterModalOpen(false);
                     }}
                   >
+                    <Image
+                      source={PATH_CHAPTER_BANNERS[c.id]}
+                      style={{ width: 58, height: 38, borderRadius: 10 }}
+                      resizeMode="cover"
+                    />
                     <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                      <Text style={styles.unitTitle}>
+                      <Text style={[styles.unitTitle, nativeTextStyle]}>
                         {c.index}. {cLoc.title} ({c.cefrRange})
                       </Text>
-                      <Text style={styles.unitSub}>{cLoc.summary}</Text>
+                      <Text style={[styles.unitSub, nativeTextStyle]} numberOfLines={2}>
+                        {cLoc.summary}
+                      </Text>
                     </View>
-                    <Text style={styles.monoMeta}>{cDone}/{list.length}</Text>
+                    <Text style={[styles.monoMeta, { color: cTheme.fg }]}>{cDone}/{list.length}</Text>
                   </Pressable>
                 );
               })}
@@ -580,7 +602,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
         </View>
       </Modal>
 
-      {/* Unit Preview Bottom Sheet */}
+      {/* Rich Unit Preview Bottom Sheet */}
       <Modal
         visible={Boolean(selected)}
         transparent
@@ -591,15 +613,23 @@ export const PathScreen: React.FC<PathScreenProps> = ({
           <Pressable style={{ flex: 1 }} onPress={() => setSelected(null)} />
           {selected && (() => {
             const selTheme = resolveChapterColor(selected.chapterId);
+            const cefrCol = CEFR_PALETTE[selected.cefr];
             const isDone = doneSet.has(selected.code);
             const selLoc = getLocalizedPath120Unit(selected, sourceLang, showNativeHints);
             return (
               <View style={[styles.sheet, { paddingBottom: Math.max(24, insets.bottom + 12) }]}>
                 <View style={styles.handle} />
                 <View style={styles.sheetHead}>
-                  <Text style={[styles.eyebrow, { flex: 1, flexShrink: 1, color: selTheme.fg }]}>
-                    {t('pathLessonBadge')} {selected.code} · {selected.cefr} · {selected.pdfPages}
-                  </Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, minWidth: 0, flexWrap: 'wrap' }}>
+                    <Text style={[styles.eyebrow, { color: selTheme.fg }]}>
+                      {t('pathLessonBadge')} {selected.code}
+                    </Text>
+                    <View style={[styles.cefrMiniBadge, { backgroundColor: cefrCol.bg, borderColor: cefrCol.bd }]}>
+                      <Text style={[styles.cefrMiniTxt, { color: cefrCol.fg }]}>{selected.cefr}</Text>
+                    </View>
+                    <MechanicTagChip mechanic={selected.mechanic} />
+                    <Text style={styles.monoMeta}>{selected.pdfPages}</Text>
+                  </View>
                   <Pressable onPress={() => setSelected(null)} hitSlop={10}>
                     <IconClose size={20} color={COLORS.ink} />
                   </Pressable>
@@ -610,10 +640,11 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                   contentContainerStyle={{ gap: 12, paddingBottom: 8 }}
                 >
                   <View style={styles.rowBetween}>
+                    <EpisodeVisualArt visual={selected.heroVisual} size={72} borderRadius={18} />
                     <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
                       <Text style={styles.sheetTitle}>{selected.title}</Text>
                       {selLoc ? (
-                        <Text style={styles.heroNative}>{selLoc.title}</Text>
+                        <Text style={[styles.heroNative, nativeTextStyle]}>{selLoc.title}</Text>
                       ) : null}
                     </View>
                     <Pressable
@@ -626,14 +657,17 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                       <IconVolume size={18} color={selTheme.fg} />
                     </Pressable>
                   </View>
+
                   <Text style={ui.screenSub}>
                     {selLoc?.subtitle ?? selected.subtitle}
                   </Text>
 
+                  <FormulaJigsawStrip tiles={selected.formulaTiles} />
+
                   <View style={styles.rulePreviewBox}>
                     <Text style={styles.rulePreviewTxt}>{selected.ruleSummary}</Text>
                     {selLoc?.bridgeNote ? (
-                      <Text style={styles.ruleBridgeTxt}>{selLoc.bridgeNote}</Text>
+                      <Text style={[styles.ruleBridgeTxt, nativeTextStyle]}>{selLoc.bridgeNote}</Text>
                     ) : null}
                   </View>
 
@@ -672,7 +706,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
 
                 <View style={styles.sheetActions}>
                   <Pressable
-                    style={[ui.btnSecondary, { flex: 0.44 }]}
+                    style={[ui.btnSecondary, { flex: 0.42 }]}
                     onPress={() => {
                       tapHaptic(isDone ? 'light' : 'success');
                       onToggleComplete(selected.code);
@@ -684,7 +718,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                     </Text>
                   </Pressable>
                   <Pressable
-                    style={[ui.btnPrimary, { flex: 0.56 }]}
+                    style={[ui.btnPrimary, { flex: 0.58, backgroundColor: selTheme.fg, borderBottomColor: COLORS.forestDark }]}
                     onPress={() => {
                       const target = selected.code;
                       setSelected(null);
@@ -724,7 +758,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
             <View style={styles.searchBar}>
               <IconSearch size={16} color={COLORS.inkTertiary} />
               <TextInput
-                style={{ flex: 1, fontSize: 14, color: COLORS.ink, paddingVertical: 0 }}
+                style={{ flex: 1, fontFamily: FONTS.sans, fontSize: 14, color: COLORS.ink, paddingVertical: 0 }}
                 placeholder={t('pathSearchPlaceholder')}
                 placeholderTextColor={COLORS.inkMuted}
                 value={query}
@@ -745,12 +779,14 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                       setSelected(u);
                     }}
                   >
-                    <View style={[styles.searchCode, { backgroundColor: uTheme.bg, borderColor: uTheme.bd }]}>
-                      <Text style={[styles.tileCode, { color: uTheme.fg }]}>{u.code}</Text>
-                    </View>
-                    <View style={{ flex: 1, minWidth: 0 }}>
+                    <EpisodeVisualArt visual={u.heroVisual} size={46} borderRadius={12} />
+                    <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                        <Text style={[styles.tileCode, { color: uTheme.fg }]}>{u.code}</Text>
+                        <MechanicTagChip mechanic={u.mechanic} />
+                      </View>
                       <Text style={styles.unitTitle}>{u.title} ({u.cefr})</Text>
-                      <Text style={styles.unitSub} numberOfLines={2}>
+                      <Text style={[styles.unitSub, nativeTextStyle]} numberOfLines={2}>
                         {uLoc?.title ?? u.subtitle}
                       </Text>
                     </View>
@@ -774,7 +810,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.borderSubtle,
   },
-  cefrMiniTxt: { fontSize: 10, fontWeight: '800', color: COLORS.inkSecondary },
+  cefrMiniTxt: { fontFamily: FONTS.monoBold, fontSize: 9.5, color: COLORS.inkSecondary },
   rulePreviewBox: {
     backgroundColor: COLORS.canvas,
     borderRadius: RADIUS.md,
@@ -783,11 +819,11 @@ const styles = StyleSheet.create({
     padding: 12,
     gap: 5,
   },
-  rulePreviewTxt: { fontSize: 13, lineHeight: 19, color: COLORS.ink },
-  ruleBridgeTxt: { fontSize: 12, lineHeight: 17, color: COLORS.foundations, fontWeight: '600' },
+  rulePreviewTxt: { fontFamily: FONTS.sans, fontSize: 13, lineHeight: 19, color: COLORS.inkBody },
+  ruleBridgeTxt: { fontFamily: FONTS.sansSemi, fontSize: 12, lineHeight: 17, color: COLORS.foundations },
   screenRoot: { flex: 1, backgroundColor: COLORS.canvas },
-  scroll: { paddingTop: 14, paddingBottom: 32, gap: 18 },
-  headerBannerWrap: { paddingHorizontal: 20, gap: 12 },
+  scroll: { paddingTop: 14, paddingBottom: 32, gap: 20 },
+  headerBannerWrap: { paddingHorizontal: 18, gap: 12 },
   chapterHeroCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -795,19 +831,20 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.lg,
     borderWidth: 1,
     borderColor: COLORS.forestBorder,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    gap: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    gap: 10,
     shadowColor: '#0F291E',
     shadowOffset: { width: 0, height: 5 },
     shadowOpacity: 0.14,
     shadowRadius: 10,
     elevation: 4,
   },
-  chapterSelectorBtn: { flex: 1, minWidth: 0, gap: 3 },
+  chapterSelectorBtn: { flex: 1, minWidth: 0 },
+  heroLeftRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   levelBadgeRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  chapterOverline: { flexShrink: 1, fontSize: 12, lineHeight: 17, fontWeight: '700', color: '#D1FAE5' },
-  chapterHeroTitle: { fontSize: 15.5, lineHeight: 22, fontWeight: '800', color: '#FFFFFF' },
+  chapterOverline: { flexShrink: 1, fontFamily: FONTS.monoBold, fontSize: 10.5, lineHeight: 15, color: '#9CE7C1' },
+  chapterHeroTitle: { fontFamily: FONTS.display, fontSize: 16, lineHeight: 21, color: '#FFFFFF' },
   dashedDivider: {
     width: 1,
     height: 36,
@@ -840,15 +877,14 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   simDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: COLORS.emeraldBtn },
-  simPillTitle: { fontSize: 14, lineHeight: 19, fontWeight: '800', color: COLORS.ink },
-  simPillSub: { fontSize: 12, lineHeight: 17, color: COLORS.inkSecondary },
+  simPillTitle: { fontFamily: FONTS.sansExtra, fontSize: 14, lineHeight: 19, color: COLORS.inkHeading },
+  simPillSub: { fontFamily: FONTS.sans, fontSize: 12, lineHeight: 17, color: COLORS.inkSecondary },
 
-  trailChapterWrap: { paddingHorizontal: 20, gap: 12 },
+  trailChapterWrap: { paddingHorizontal: 18, gap: 12 },
   chapterArtCard: {
     borderRadius: RADIUS.xl,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
+    borderWidth: 1.5,
     backgroundColor: COLORS.elevated,
     shadowColor: '#0F291E',
     shadowOffset: { width: 0, height: 3 },
@@ -856,61 +892,77 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 3,
   },
-  chapterHeroImg: { width: '100%', height: 106 },
+  chapterHeroImg: { width: '100%', height: 112 },
   chapterArtScrim: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     paddingHorizontal: 15,
-    paddingVertical: 11,
+    paddingVertical: 12,
     backgroundColor: COLORS.elevated,
   },
-  chapterArtKicker: { fontSize: 10.5, fontWeight: '800', letterSpacing: 0.7, color: COLORS.emeraldBtn },
-  chapterArtTitle: { fontSize: 16, lineHeight: 22, fontWeight: '800', color: COLORS.ink },
+  chapterArtKicker: { fontFamily: FONTS.monoBold, fontSize: 10, letterSpacing: 0.6 },
+  chapterArtTitle: { fontFamily: FONTS.display, fontSize: 17.5, lineHeight: 23, color: COLORS.inkHeading },
+  chapterArtSummary: { fontFamily: FONTS.sans, fontSize: 12, lineHeight: 17, color: COLORS.inkSecondary },
   chapterProgressPill: {
-    backgroundColor: COLORS.foundationsSoft,
     borderWidth: 1,
-    borderColor: COLORS.foundationsBorder,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: RADIUS.pill,
     flexShrink: 0,
   },
-  chapterProgressTxt: { fontSize: 12, fontWeight: '800', color: COLORS.emeraldBtnEdge },
+  chapterProgressTxt: { fontFamily: FONTS.monoBold, fontSize: 12 },
 
   trailCanvas: { position: 'relative' },
-  biomeProp: { position: 'absolute', width: 76, height: 76 },
-  guidePipSlot: { position: 'absolute', width: 54, height: 54 },
+  biomeProp: { position: 'absolute', opacity: 0.92 },
+  guidePipSlot: { position: 'absolute' },
+  episodeCalloutCard: {
+    position: 'absolute',
+    backgroundColor: COLORS.elevated,
+    borderRadius: RADIUS.md,
+    borderWidth: 1.3,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    gap: 4,
+    shadowColor: '#0F291E',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 5,
+    elevation: 2,
+  },
+  calloutTopRow: { flexDirection: 'row', alignItems: 'center', gap: 5, flexWrap: 'wrap' },
+  calloutCode: { fontFamily: FONTS.monoBold, fontSize: 10.5 },
+  calloutTitle: { fontFamily: FONTS.sansBold, fontSize: 12, lineHeight: 16, color: COLORS.inkHeading },
+
   stoneBox: {
     position: 'absolute',
-    width: 76,
-    height: 76,
+    width: 80,
+    height: 80,
     alignItems: 'center',
     justifyContent: 'center',
   },
   startCallout: {
     position: 'absolute',
-    top: -32,
+    top: -30,
     backgroundColor: COLORS.elevated,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
+    paddingHorizontal: 11,
+    paddingVertical: 3.5,
     borderRadius: RADIUS.sm,
     borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
     alignItems: 'center',
     shadowColor: '#0F291E',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 5,
-    elevation: 3,
+    elevation: 4,
     zIndex: 5,
   },
-  startCalloutText: { fontSize: 11.5, fontWeight: '800', color: COLORS.emeraldBtn },
+  startCalloutText: { fontFamily: FONTS.sansExtra, fontSize: 11 },
   startCalloutArrow: {
     position: 'absolute',
-    bottom: -5,
-    width: 8,
-    height: 8,
+    bottom: -4.5,
+    width: 7,
+    height: 7,
     backgroundColor: COLORS.elevated,
     transform: [{ rotate: '45deg' }],
     borderRightWidth: 1,
@@ -918,42 +970,51 @@ const styles = StyleSheet.create({
     borderColor: COLORS.borderSubtle,
   },
   stoneOuterRing: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
+    width: 78,
+    height: 78,
+    borderRadius: 39,
     alignItems: 'center',
     justifyContent: 'center',
+    position: 'relative',
   },
-  stoneNextHalo: { backgroundColor: 'rgba(34, 197, 94, 0.22)' },
   stoneCircle: {
-    width: 62,
-    height: 62,
-    borderRadius: 31,
+    width: 66,
+    height: 66,
+    borderRadius: 33,
+    borderWidth: 2,
+    borderBottomWidth: 5,
     alignItems: 'center',
     justifyContent: 'center',
-    borderBottomWidth: 4.5,
+    overflow: 'hidden',
   },
-  stoneDone: { backgroundColor: COLORS.emeraldBtn, borderBottomColor: COLORS.emeraldBtnEdge },
-  stoneNext: { backgroundColor: '#22C55E', borderBottomColor: '#15803D' },
-  stoneUpcoming: {
-    backgroundColor: COLORS.elevated,
+  stoneDone: {
+    backgroundColor: '#FFFFFF',
+    borderColor: COLORS.emeraldBtn,
+    borderBottomColor: COLORS.emeraldBtnEdge,
+  },
+  doneCornerBadge: {
+    position: 'absolute',
+    top: 2,
+    right: 2,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: COLORS.emeraldBtn,
     borderWidth: 2,
-    borderColor: COLORS.borderDefault,
-    borderBottomWidth: 4.5,
-    borderBottomColor: COLORS.borderStrong,
+    borderColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   unitNumChip: {
     position: 'absolute',
-    bottom: -6,
+    bottom: -5,
     backgroundColor: COLORS.elevated,
     paddingHorizontal: 7,
     paddingVertical: 1,
     borderRadius: RADIUS.pill,
     borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
   },
-  unitNumChipActive: { backgroundColor: COLORS.forestDark, borderColor: COLORS.forestDark },
-  unitNumTxt: { fontSize: 10, fontWeight: '800', color: COLORS.inkSecondary },
+  unitNumTxt: { fontFamily: FONTS.monoBold, fontSize: 9.5, color: COLORS.inkSecondary },
   unitNumTxtActive: { color: '#FFFFFF' },
   chestMilestone: {
     position: 'absolute',
@@ -973,12 +1034,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 
-  listChapterSection: { paddingHorizontal: 20, gap: 12 },
+  listChapterSection: { paddingHorizontal: 18, gap: 12 },
   listBannerCard: {
     borderRadius: RADIUS.xl,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
+    borderWidth: 1.5,
     backgroundColor: COLORS.elevated,
   },
   listBannerOverlay: {
@@ -987,45 +1047,47 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 10,
     paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingVertical: 11,
   },
-  listBannerTitle: { flex: 1, fontSize: 15.5, lineHeight: 22, fontWeight: '800', color: COLORS.ink },
-  listChapterTitle: { fontSize: 16.5, lineHeight: 24, fontWeight: '800', color: COLORS.ink },
-  listNode: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+  listBannerTitle: { flex: 1, fontFamily: FONTS.display, fontSize: 16.5, lineHeight: 22, color: COLORS.inkHeading },
+  listChapterTitle: { fontFamily: FONTS.display, fontSize: 18, lineHeight: 24, color: COLORS.inkHeading },
+  listArtWrap: { position: 'relative' },
+  listDoneMiniBadge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: COLORS.emeraldBtn,
     borderWidth: 1.5,
-    borderColor: COLORS.borderDefault,
-    backgroundColor: COLORS.canvas,
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  listNodeDone: { backgroundColor: COLORS.emeraldBtn, borderColor: COLORS.emeraldBtnEdge },
-  listNodeNext: { backgroundColor: '#22C55E', borderColor: COLORS.emeraldBtnEdge },
-  nodeText: { fontSize: 11, fontWeight: '700', color: COLORS.inkSecondary },
+  monoCodePill: { fontFamily: FONTS.monoBold, fontSize: 11 },
   unitCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    padding: 14,
+    padding: 13,
     borderRadius: RADIUS.md,
     backgroundColor: COLORS.elevated,
     borderWidth: 1,
     borderColor: COLORS.borderSubtle,
   },
-  unitTitle: { fontSize: 14.5, lineHeight: 20, fontWeight: '700', color: COLORS.ink },
-  unitSub: { fontSize: 12, lineHeight: 17, color: COLORS.inkSecondary },
+  unitTitle: { fontFamily: FONTS.sansBold, fontSize: 14.5, lineHeight: 20, color: COLORS.inkHeading },
+  unitSub: { fontFamily: FONTS.sans, fontSize: 12, lineHeight: 17, color: COLORS.inkSecondary },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  monoMeta: { fontSize: 12, fontWeight: '700', color: COLORS.inkTertiary, flexShrink: 0 },
-  eyebrow: { fontSize: 10.5, fontWeight: '800', letterSpacing: 0.7 },
-  heroNative: { fontSize: 15, lineHeight: 22, fontWeight: '600', color: COLORS.inkSecondary },
+  monoMeta: { fontFamily: FONTS.monoBold, fontSize: 11.5, color: COLORS.inkTertiary, flexShrink: 0 },
+  eyebrow: { fontFamily: FONTS.monoBold, fontSize: 10.5, letterSpacing: 0.7 },
+  heroNative: { fontFamily: FONTS.sansBold, fontSize: 14.5, lineHeight: 21, color: COLORS.inkSecondary },
   chapterDropItem: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
-    padding: 14,
+    padding: 12,
     borderRadius: RADIUS.md,
     backgroundColor: COLORS.canvas,
     borderWidth: 1.5,
@@ -1035,9 +1097,9 @@ const styles = StyleSheet.create({
     borderColor: COLORS.emeraldBtn,
     backgroundColor: COLORS.foundationsSoft,
   },
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(15,41,30,0.42)', justifyContent: 'flex-end' },
+  modalBackdrop: { flex: 1, backgroundColor: 'rgba(15,41,30,0.44)', justifyContent: 'flex-end' },
   sheet: {
-    maxHeight: '86%',
+    maxHeight: '88%',
     backgroundColor: COLORS.elevated,
     borderTopLeftRadius: 26,
     borderTopRightRadius: 26,
@@ -1048,14 +1110,13 @@ const styles = StyleSheet.create({
   },
   handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: COLORS.borderStrong, marginBottom: 4 },
   sheetHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  sheetTitle: { fontSize: 21, lineHeight: 28, fontWeight: '800', color: COLORS.ink, letterSpacing: -0.3 },
+  sheetTitle: { fontFamily: FONTS.display, fontSize: 21, lineHeight: 27, color: COLORS.inkHeading, letterSpacing: -0.2 },
   speakBtn: { width: 42, height: 42, borderRadius: 21, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   promptBox: { padding: 15, borderRadius: RADIUS.md, borderWidth: 1, gap: 6 },
-  promptQuote: { fontSize: 14.5, color: COLORS.ink, lineHeight: 22, fontWeight: '600' },
-  promptEngSub: { fontSize: 12.5, fontStyle: 'italic', color: COLORS.inkTertiary, lineHeight: 18 },
+  promptQuote: { fontFamily: FONTS.sansSemi, fontSize: 14.5, color: COLORS.inkHeading, lineHeight: 22 },
+  promptEngSub: { fontFamily: FONTS.sans, fontSize: 12.5, fontStyle: 'italic', color: COLORS.inkTertiary, lineHeight: 18 },
   sheetActions: { flexDirection: 'row', gap: 10, paddingTop: 8, borderTopWidth: 1, borderTopColor: COLORS.borderSubtle },
   searchBar: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 46, paddingHorizontal: 14, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas, borderWidth: 1, borderColor: COLORS.borderDefault },
   searchItem: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: RADIUS.md, backgroundColor: COLORS.canvas },
-  searchCode: { width: 34, height: 34, borderRadius: 10, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  tileCode: { fontSize: 11.5, fontWeight: '800' },
+  tileCode: { fontFamily: FONTS.monoBold, fontSize: 11.5 },
 });

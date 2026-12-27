@@ -25,7 +25,7 @@ import { getLocalizedGrammarChapter, getLocalizedPath120Unit } from '../i18n/cur
 import { useI18n } from '../i18n/I18nContext';
 import { CATEGORY_TITLES_LOCALIZED } from '../i18n/vocabs/registry.localized';
 import { formatGlossTitle, getVocabGloss } from '../i18n/vocabs/resolveVocab';
-import { COLORS, RADIUS } from '../theme/tokens';
+import { COLORS, FONTS, RADIUS } from '../theme/tokens';
 import { ui } from '../theme/ui';
 
 interface HomeScreenProps {
@@ -325,17 +325,17 @@ const styles = StyleSheet.create({
   },
   greetingText: { flex: 1, minWidth: 0, gap: 3 },
   heyTitle: {
-    fontSize: 24,
-    lineHeight: 32,
-    fontWeight: '800',
-    color: COLORS.ink,
+    fontFamily: FONTS.display,
+    fontSize: 25,
+    lineHeight: 33,
+    color: COLORS.inkHeading,
     letterSpacing: -0.4,
   },
   heySub: {
+    fontFamily: FONTS.sansMed,
     fontSize: 13.5,
     lineHeight: 19,
     color: COLORS.inkSecondary,
-    fontWeight: '500',
   },
   statGrid: { flexDirection: 'row', gap: 10 },
   statCard: {
@@ -357,9 +357,9 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 2,
   },
-  statLbl: { fontSize: 12, lineHeight: 17, fontWeight: '600', color: COLORS.inkSecondary, marginTop: 2 },
-  statBig: { fontSize: 20, lineHeight: 28, fontWeight: '800', color: COLORS.ink },
-  statSub: { fontSize: 10.5, lineHeight: 15, color: COLORS.inkTertiary, fontWeight: '600' },
+  statLbl: { fontFamily: FONTS.sansSemi, fontSize: 12, lineHeight: 17, color: COLORS.inkSecondary, marginTop: 2 },
+  statBig: { fontFamily: FONTS.display, fontSize: 21, lineHeight: 28, color: COLORS.inkHeading },
+  statSub: { fontFamily: FONTS.sansSemi, fontSize: 10.5, lineHeight: 15, color: COLORS.inkTertiary },
 
   darkHeroCard: {
     backgroundColor: COLORS.forestDark,
@@ -375,9 +375,9 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   darkHeroContent: { flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
-  darkOverline: { fontSize: 11.5, lineHeight: 16, fontWeight: '600', color: '#A7D7BE' },
-  darkTitle: { fontSize: 19, lineHeight: 25, fontWeight: '800', color: '#FFFFFF', letterSpacing: -0.2 },
-  darkSub: { fontSize: 12.5, lineHeight: 18, color: '#CFE8DA' },
+  darkOverline: { fontFamily: FONTS.monoBold, fontSize: 11, lineHeight: 16, letterSpacing: 0.4, color: '#9CE7C1' },
+  darkTitle: { fontFamily: FONTS.display, fontSize: 20, lineHeight: 26, color: '#FFFFFF', letterSpacing: -0.2 },
+  darkSub: { fontFamily: FONTS.sansMed, fontSize: 12.5, lineHeight: 18, color: '#CFE8DA' },
   darkProgRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginVertical: 4 },
   darkProgTrack: {
     flex: 1,
@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: 8,
   },
-  darkPctTxt: { fontSize: 10, lineHeight: 13, fontWeight: '800', color: COLORS.forestDark },
+  darkPctTxt: { fontFamily: FONTS.monoBold, fontSize: 10, lineHeight: 13, color: COLORS.forestDark },
   darkContinueBtn: {
     alignSelf: 'flex-start',
     marginTop: 4,
@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 2.5,
     borderBottomColor: COLORS.emeraldBtnEdge,
   },
-  darkContinueTxt: { fontSize: 13.5, lineHeight: 19, fontWeight: '800', color: '#FFFFFF' },
+  darkContinueTxt: { fontFamily: FONTS.sansExtra, fontSize: 13.5, lineHeight: 19, color: '#FFFFFF' },
   dialogueArtWrap: { marginRight: 0, marginBottom: -4, flexShrink: 0 },
 
   sectionHead: {
@@ -418,8 +418,8 @@ const styles = StyleSheet.create({
     gap: 10,
     marginTop: 4,
   },
-  sectionTitle: { flex: 1, flexShrink: 1, fontSize: 16, lineHeight: 22, fontWeight: '800', color: COLORS.ink },
-  sectionLink: { fontSize: 13, lineHeight: 18, fontWeight: '700', color: COLORS.emeraldBtn },
+  sectionTitle: { fontFamily: FONTS.displaySemi, flex: 1, flexShrink: 1, fontSize: 17, lineHeight: 23, color: COLORS.inkHeading },
+  sectionLink: { fontFamily: FONTS.sansBold, fontSize: 13, lineHeight: 18, color: COLORS.emeraldBtn },
   nextWordBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, flexShrink: 0 },
   goalCard: {
     flexDirection: 'row',
@@ -474,9 +474,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  wotdWord: { fontSize: 19.5, lineHeight: 26, fontWeight: '800', color: COLORS.ink },
-  wotdNative: { fontSize: 14, lineHeight: 20, fontWeight: '700', color: COLORS.emeraldBtnEdge },
-  wotdHint: { fontSize: 12.5, lineHeight: 18, color: COLORS.inkSecondary },
+  wotdWord: { fontFamily: FONTS.display, fontSize: 20.5, lineHeight: 27, color: COLORS.inkHeading },
+  wotdNative: { fontFamily: FONTS.sansBold, fontSize: 14, lineHeight: 20, color: COLORS.emeraldBtnEdge },
+  wotdHint: { fontFamily: FONTS.sans, fontSize: 12.5, lineHeight: 18, color: COLORS.inkSecondary },
   wotdSpeakBtn: {
     width: 40,
     height: 40,

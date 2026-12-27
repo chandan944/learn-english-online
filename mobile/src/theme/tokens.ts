@@ -1,31 +1,33 @@
 export const COLORS = {
-  canvas: '#F4FAF6',
+  canvas: '#F3F9F5',
   elevated: '#FFFFFF',
-  subtle: '#EAF5EE',
+  subtle: '#E9F4ED',
   muted: '#DDF0E4',
+  inkHeading: '#0B241A',
   ink: '#0F291E',
-  inkSecondary: '#446052',
-  inkTertiary: '#678475',
-  inkMuted: '#8FA99C',
+  inkBody: '#1F3A2F',
+  inkSecondary: '#415E50',
+  inkTertiary: '#5E7C6D',
+  inkMuted: '#88A395',
   inkInverse: '#FFFFFF',
-  borderSubtle: '#DCECE2',
-  borderDefault: '#C6E0D0',
-  borderStrong: '#9EC8B0',
-  // Primary Botanical Accent (kept under existing semantic key for cross-screen harmony)
-  foundations: '#16A34A',
+  borderSubtle: '#DAEBE0',
+  borderDefault: '#C1DEC9',
+  borderStrong: '#94C3A8',
+  // Primary Botanical Accent
+  foundations: '#15803D',
   foundationsSoft: '#E6F8EC',
   foundationsBorder: '#A3E4BA',
   // Brand Botanical Hero Surfaces & Accents
-  forestDark: '#103728',
+  forestDark: '#0D3324',
   forestCard: '#144431',
   forestBorder: '#1E5941',
   emeraldBtn: '#16A34A',
   emeraldBtnEdge: '#15803D',
   mintGlow: '#DCFCE7',
-  gold: '#F59E0B',
+  gold: '#D97706',
   goldSoft: '#FEF3C7',
   goldBorder: '#FCD34D',
-  flame: '#F97316',
+  flame: '#EA580C',
   // Chapter Accents
   routines: '#4D7C0F',
   routinesSoft: '#EFF6E3',
@@ -45,6 +47,38 @@ export const COLORS = {
   abilities: '#BE123C',
   abilitiesSoft: '#FCEDF0',
   abilitiesBorder: '#F0BDC9',
+} as const;
+
+export const FONTS = {
+  displaySemi: 'Fraunces_600SemiBold',
+  display: 'Fraunces_700Bold',
+  displayExtra: 'Fraunces_800ExtraBold',
+  sans: 'PlusJakartaSans_400Regular',
+  sansMed: 'PlusJakartaSans_500Medium',
+  sansSemi: 'PlusJakartaSans_600SemiBold',
+  sansBold: 'PlusJakartaSans_700Bold',
+  sansExtra: 'PlusJakartaSans_800ExtraBold',
+  mono: 'JetBrainsMono_600SemiBold',
+  monoBold: 'JetBrainsMono_700Bold',
+} as const;
+
+/** DK English for Everyone semantic grammar syntax color tokens */
+export const SYNTAX_COLORS = {
+  subj: { fg: '#0F766E', bg: '#E6F7F2', bd: '#99DFD3' },
+  aux: { fg: '#1D4ED8', bg: '#E8F0FE', bd: '#B6CEFA' },
+  verb: { fg: '#C2410C', bg: '#FFF1E8', bd: '#F7C6A8' },
+  obj: { fg: '#6D28D9', bg: '#F1ECFE', bd: '#D1C1FA' },
+  time: { fg: '#B45309', bg: '#FEF5DC', bd: '#F9DA8B' },
+  mod: { fg: '#BE123C', bg: '#FDECEF', bd: '#F5B9C5' },
+} as const;
+
+/** CEFR tier color accents across Path 120 */
+export const CEFR_PALETTE = {
+  A1: { fg: '#047857', bg: '#DCFCE7', bd: '#86EFAC', label: 'A1 Starter' },
+  A2: { fg: '#0369A1', bg: '#E0F2FE', bd: '#7DD3FC', label: 'A2 Elementary' },
+  B1: { fg: '#B45309', bg: '#FEF3C7', bd: '#FCD34D', label: 'B1 Intermediate' },
+  B2: { fg: '#6D28D9', bg: '#EDE9FE', bd: '#C4B5FD', label: 'B2 Upper-Int' },
+  C1: { fg: '#BE123C', bg: '#FFE4E6', bd: '#FDA4AF', label: 'C1 Advanced' },
 } as const;
 
 export const RADIUS = {

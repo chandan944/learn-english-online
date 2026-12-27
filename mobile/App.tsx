@@ -1,3 +1,20 @@
+import { useFonts } from 'expo-font';
+import {
+  Fraunces_600SemiBold,
+  Fraunces_700Bold,
+  Fraunces_800ExtraBold,
+} from '@expo-google-fonts/fraunces';
+import {
+  JetBrainsMono_600SemiBold,
+  JetBrainsMono_700Bold,
+} from '@expo-google-fonts/jetbrains-mono';
+import {
+  PlusJakartaSans_400Regular,
+  PlusJakartaSans_500Medium,
+  PlusJakartaSans_600SemiBold,
+  PlusJakartaSans_700Bold,
+  PlusJakartaSans_800ExtraBold,
+} from '@expo-google-fonts/plus-jakarta-sans';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, BackHandler, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -72,7 +89,7 @@ import { getUiBundle, I18nProvider } from './src/i18n/I18nContext';
 import { resolveLibraryBaseLocale, type BookId } from './src/i18n/curriculum/library.base';
 import { resolveFriendsLocale, resolveSocialChatLocale } from './src/i18n/social.localized';
 import { CATEGORY_TITLES_LOCALIZED } from './src/i18n/vocabs/registry.localized';
-import { COLORS, RADIUS } from './src/theme/tokens';
+import { COLORS, FONTS, RADIUS } from './src/theme/tokens';
 
 type TabId = 'home' | 'path' | 'kids' | 'games' | 'vocabs' | 'friends' | 'chat' | 'books';
 
@@ -126,6 +143,18 @@ const peersEqual = (a: PeerProfile[], b: PeerProfile[]): boolean => {
 };
 
 export default function App() {
+  useFonts({
+    Fraunces_600SemiBold,
+    Fraunces_700Bold,
+    Fraunces_800ExtraBold,
+    PlusJakartaSans_400Regular,
+    PlusJakartaSans_500Medium,
+    PlusJakartaSans_600SemiBold,
+    PlusJakartaSans_700Bold,
+    PlusJakartaSans_800ExtraBold,
+    JetBrainsMono_600SemiBold,
+    JetBrainsMono_700Bold,
+  });
   const { width: winW } = useWindowDimensions();
   const menuCardW = Math.floor((winW - 40 - 12) / 2);
   const [tab, setTab] = useState<TabId>('home');
@@ -1354,8 +1383,8 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: '#FFFFFF',
   },
-  headerTitle: { flexShrink: 1, fontSize: 17, fontWeight: '800', letterSpacing: -0.3, color: COLORS.ink },
-  headerSub: { fontSize: 11, fontWeight: '500', color: COLORS.inkSecondary, marginTop: 0.5 },
+  headerTitle: { fontFamily: FONTS.sansExtra, flexShrink: 1, fontSize: 17, letterSpacing: -0.3, color: COLORS.inkHeading },
+  headerSub: { fontFamily: FONTS.sansMed, fontSize: 11, color: COLORS.inkSecondary, marginTop: 0.5 },
   headerAvatarWrap: { position: 'relative' },
   headerOnlineDot: {
     position: 'absolute',
@@ -1401,7 +1430,7 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 2,
   },
-  statHeaderTxt: { fontSize: 13.5, fontWeight: '800', color: COLORS.ink },
+  statHeaderTxt: { fontFamily: FONTS.monoBold, fontSize: 13, color: COLORS.inkHeading },
   statHeaderSep: { width: 1, height: 14, backgroundColor: COLORS.borderSubtle, marginHorizontal: 2 },
   body: { flex: 1 },
   floatingNavTray: {
@@ -1428,10 +1457,10 @@ const styles = StyleSheet.create({
   tabBtn: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 2 },
   tabIconWrap: { width: 42, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   tabIconActive: { backgroundColor: COLORS.foundationsSoft },
-  tabLabel: { fontSize: 10.5, lineHeight: 14, fontWeight: '600', color: COLORS.inkTertiary, textAlign: 'center' },
-  tabLabelActive: { fontWeight: '800', color: COLORS.emeraldBtn },
+  tabLabel: { fontFamily: FONTS.sansSemi, fontSize: 10.5, lineHeight: 14, color: COLORS.inkTertiary, textAlign: 'center' },
+  tabLabelActive: { fontFamily: FONTS.sansExtra, color: COLORS.emeraldBtnEdge },
   badge: { position: 'absolute', top: -3, right: 0, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 4, backgroundColor: COLORS.emeraldBtn, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: COLORS.elevated },
-  badgeText: { color: '#FFFFFF', fontSize: 9, fontWeight: '700' },
+  badgeText: { fontFamily: FONTS.monoBold, color: '#FFFFFF', fontSize: 9 },
   menuBackdrop: { flex: 1, backgroundColor: 'rgba(15,41,30,0.42)', justifyContent: 'flex-end' },
   menuSheet: {
     maxHeight: '85%',
@@ -1443,7 +1472,7 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   menuHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  menuTitle: { fontSize: 18, fontWeight: '800', color: COLORS.ink },
+  menuTitle: { fontFamily: FONTS.display, fontSize: 20, color: COLORS.inkHeading },
   menuGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   menuCard: {
     backgroundColor: COLORS.canvas,
@@ -1454,6 +1483,6 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   menuIconWrap: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  menuCardTitle: { fontSize: 14, lineHeight: 20, fontWeight: '800', color: COLORS.ink },
-  menuCardSub: { fontSize: 11.5, lineHeight: 16, color: COLORS.inkSecondary },
+  menuCardTitle: { fontFamily: FONTS.sansExtra, fontSize: 14, lineHeight: 20, color: COLORS.inkHeading },
+  menuCardSub: { fontFamily: FONTS.sans, fontSize: 11.5, lineHeight: 16, color: COLORS.inkSecondary },
 });
