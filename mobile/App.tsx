@@ -77,7 +77,7 @@ import {
 } from './src/data/social';
 import { VOCAB_CATEGORIES } from './src/data/vocabs/registry';
 import { ChatScreen } from './src/screens/ChatScreen';
-import { FriendsScreen } from './src/screens/FriendsScreen';
+import { FriendsScreen, type FriendsSection } from './src/screens/FriendsScreen';
 import { GameHubScreen, getGameTitle } from './src/screens/GameHubScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { getKidsTitle, KidsScreen, type KidsView } from './src/screens/KidsScreen';
@@ -158,6 +158,7 @@ export default function App() {
   const { width: winW } = useWindowDimensions();
   const menuCardW = Math.floor((winW - 40 - 12) / 2);
   const [tab, setTab] = useState<TabId>('home');
+  const [friendsSection, setFriendsSection] = useState<FriendsSection>('friends');
   const [menuOpen, setMenuOpen] = useState(false);
   const [completed, setCompleted] = useState<string[]>([]);
   const [social, setSocial] = useState<SocialData>(INITIAL_SOCIAL);
@@ -791,6 +792,11 @@ export default function App() {
     void runLightweightPull();
   };
 
+  const openFriendsTab = (section: FriendsSection = 'friends') => {
+    setFriendsSection(section);
+    setTab('friends');
+  };
+
   let subHeader: {
     title: string;
     subtitle?: string;
@@ -1016,7 +1022,7 @@ export default function App() {
                       style={styles.statHeaderPill}
                       onPress={() => {
                         tapHaptic('light');
-                        setTab('friends');
+                        openFriendsTab('ranks');
                       }}
                     >
                       <IconFlame size={16} />
@@ -1030,7 +1036,7 @@ export default function App() {
                       style={styles.gemPill}
                       onPress={() => {
                         tapHaptic('light');
-                        setTab('friends');
+                        openFriendsTab('ranks');
                       }}
                     >
                       <IconGem size={15} />
@@ -1056,7 +1062,7 @@ export default function App() {
                       style={styles.circleUtilityBtn}
                       onPress={() => {
                         tapHaptic('light');
-                        setTab('friends');
+                        openFriendsTab('friends');
                       }}
                       hitSlop={6}
                     >
@@ -1079,7 +1085,7 @@ export default function App() {
                 setGameTarget(code);
                 setTab('games');
               }}
-              onOpenFriends={() => setTab('friends')}
+              onOpenFriends={(section) => openFriendsTab(section ?? 'friends')}
               onOpenVocabTopic={(catId) => {
                 setVocabView({ mode: 'topic', catId });
                 setTab('vocabs');
@@ -1139,6 +1145,8 @@ export default function App() {
               cloudStatus={cloudStatus}
               cloudError={cloudError}
               cloudSearchPeers={cloudSearchPeers}
+              activeSection={friendsSection}
+              onChangeSection={setFriendsSection}
               onSaveProfile={saveProfile}
               onRelationChange={changeRelation}
               onOpenChat={openChat}
@@ -1166,7 +1174,7 @@ export default function App() {
                 void runLightweightPull();
               }}
               onClearPrompt={() => setChatPrompt(null)}
-              onOpenFriends={() => setTab('friends')}
+              onOpenFriends={() => openFriendsTab('friends')}
               onSelectPeer={openChat}
               onSend={sendMessage}
             />
@@ -1297,7 +1305,7 @@ export default function App() {
                       bg: '#FCE7F3',
                       fg: '#BE185D',
                       icon: <IconUsers size={20} color="#BE185D" />,
-                      onPress: () => setTab('friends'),
+                      onPress: () => openFriendsTab('friends'),
                     },
                   ].map((item) => (
                     <Pressable

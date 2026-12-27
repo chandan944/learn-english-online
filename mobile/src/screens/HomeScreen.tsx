@@ -18,6 +18,7 @@ import { VocabArtwork } from '../components/vocabs/VocabArtwork';
 import { tapHaptic } from '../core/adapters';
 import { GRAMMAR_120_CHAPTERS, GRAMMAR_120_UNITS } from '../data/path120';
 import type { MyProfile } from '../data/social';
+import type { FriendsSection } from './FriendsScreen';
 import { ALL_VOCAB_WORDS } from '../data/vocabs/allWords';
 import { VOCAB_CATEGORIES } from '../data/vocabs/registry';
 import type { VocabCatId } from '../data/vocabs/types';
@@ -32,7 +33,7 @@ interface HomeScreenProps {
   profile: MyProfile;
   completedCodes: string[];
   onContinueLesson: (unitCode: string) => void;
-  onOpenFriends: () => void;
+  onOpenFriends: (section?: FriendsSection) => void;
   onOpenVocabTopic: (catId: VocabCatId) => void;
   onOpenPath: () => void;
 }
@@ -127,7 +128,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             style={styles.statCard}
             onPress={() => {
               tapHaptic('light');
-              onOpenFriends();
+              onOpenFriends('ranks');
             }}
           >
             <IconFlame size={25} />
@@ -140,7 +141,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             style={styles.statCard}
             onPress={() => {
               tapHaptic('light');
-              onOpenFriends();
+              onOpenFriends('ranks');
             }}
           >
             <IconTarget size={25} />
@@ -153,7 +154,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             style={styles.statCard}
             onPress={() => {
               tapHaptic('light');
-              onOpenFriends();
+              onOpenFriends('ranks');
             }}
           >
             <IconMedal size={25} />
@@ -209,7 +210,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <Pressable
             onPress={() => {
               tapHaptic('light');
-              onOpenFriends();
+              onOpenFriends('account');
             }}
             hitSlop={8}
           >

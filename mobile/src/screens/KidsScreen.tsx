@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  FlatList,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -10,9 +9,12 @@ import {
 } from 'react-native';
 import { AmbientMintGlow } from '../components/BotanicalVisuals';
 import {
+  IconBook,
   IconCheck,
   IconChevronRight,
   IconPlay,
+  IconPuzzle,
+  IconRoute,
   IconVolume,
 } from '../components/Icons';
 import {
@@ -44,6 +46,7 @@ import {
 } from '../i18n/curriculum/kidsDict.localized';
 import { resolveKidsBaseLocale, useKidsBaseLocale } from '../i18n/curriculum/kids.base';
 import { useKidsLessonsLocale } from '../i18n/curriculum/kids.lessons';
+import { useI18n } from '../i18n/I18nContext';
 import type { SourceLanguage } from '../i18n/types';
 import {
   KIDS_ABC,
@@ -83,8 +86,169 @@ import {
   RocketLaunchGame,
   type ToyBannerKind,
 } from './games/KidsPlayGames';
-import { COLORS, RADIUS } from '../theme/tokens';
+import { COLORS, FONTS, RADIUS } from '../theme/tokens';
 import { ui } from '../theme/ui';
+
+type KidsHubSection = 'lessons' | 'pictures' | 'games';
+
+interface KidsHubUiExt {
+  tabLessons: string;
+  tabPictures: string;
+  tabGames: string;
+  world1Title: string;
+  world2Title: string;
+  world3Title: string;
+  arcadeToysTitle: string;
+  arcadeLettersTitle: string;
+  arcadeWorldTitle: string;
+  stepPlayBtn: string;
+}
+
+const KIDS_HUB_UI_EXT: Record<SourceLanguage, KidsHubUiExt> = {
+  en: {
+    tabLessons: 'Lessons',
+    tabPictures: 'Pictures',
+    tabGames: 'Games',
+    world1Title: 'WORLD 1 · FIRST WORDS & NUMBERS',
+    world2Title: 'WORLD 2 · EVERYDAY FUN',
+    world3Title: 'WORLD 3 · STORIES & HEROES',
+    arcadeToysTitle: 'CREATIVE PLAYGROUND TOYS (7)',
+    arcadeLettersTitle: 'LETTERS, PHONICS & WORDS (6)',
+    arcadeWorldTitle: 'NUMBERS, COLORS & ANIMALS (6)',
+    stepPlayBtn: 'Play',
+  },
+  hi: {
+    tabLessons: 'पाठ पथ',
+    tabPictures: 'चित्र कोश',
+    tabGames: 'खेल ज़ोन',
+    world1Title: 'भाग 1 · पहले शब्द और गिनती',
+    world2Title: 'भाग 2 · रोज़ की दुनिया',
+    world3Title: 'भाग 3 · कहानियाँ और मददगार',
+    arcadeToysTitle: 'मज़ेदार रचनात्मक खिलौने (7)',
+    arcadeLettersTitle: 'अक्षर, ध्वनि और शब्द खेल (6)',
+    arcadeWorldTitle: 'गिनती, रंग और जीव-जंतु (6)',
+    stepPlayBtn: 'खेलें',
+  },
+  de: {
+    tabLessons: 'Lektionen',
+    tabPictures: 'Bildwörter',
+    tabGames: 'Spiele',
+    world1Title: 'WELT 1 · ERSTE WÖRTER & ZAHLEN',
+    world2Title: 'WELT 2 · ALLTAG & NATUR',
+    world3Title: 'WELT 3 · GESCHICHTEN & HELDEN',
+    arcadeToysTitle: 'KREATIVE ENTDECKER-SPIELE (7)',
+    arcadeLettersTitle: 'BUCHSTABEN, LAUTE & WÖRTER (6)',
+    arcadeWorldTitle: 'ZAHLEN, FARBEN & TIERWELT (6)',
+    stepPlayBtn: 'Spielen',
+  },
+  es: {
+    tabLessons: 'Lecciones',
+    tabPictures: 'Imágenes',
+    tabGames: 'Juegos',
+    world1Title: 'MUNDO 1 · PRIMERAS PALABRAS',
+    world2Title: 'MUNDO 2 · VIDA DIARIA Y NATURALEZA',
+    world3Title: 'MUNDO 3 · CUENTOS Y HÉROES',
+    arcadeToysTitle: 'JUGUETES CREATIVOS (7)',
+    arcadeLettersTitle: 'LETRAS, SONIDOS Y PALABRAS (6)',
+    arcadeWorldTitle: 'NÚMEROS, COLORES Y ANIMALES (6)',
+    stepPlayBtn: 'Jugar',
+  },
+  ar: {
+    tabLessons: 'الدروس',
+    tabPictures: 'القاموس المصوّر',
+    tabGames: 'الألعاب',
+    world1Title: 'العالم 1 · الكلمات الأولى والأرقام',
+    world2Title: 'العالم 2 · حياتنا اليومية والطبيعة',
+    world3Title: 'العالم 3 · القصص والأبطال',
+    arcadeToysTitle: 'ألعاب تفاعلية مبدعة (7)',
+    arcadeLettersTitle: 'الحروف والأصوات والكلمات (6)',
+    arcadeWorldTitle: 'الأرقام والألوان والحيوانات (6)',
+    stepPlayBtn: 'العب',
+  },
+  fr: {
+    tabLessons: 'Leçons',
+    tabPictures: 'Imagier',
+    tabGames: 'Jeux',
+    world1Title: 'MONDE 1 · PREMIERS MOTS & CHIFFRES',
+    world2Title: 'MONDE 2 · QUOTIDIEN & NATURE',
+    world3Title: 'MONDE 3 · HISTOIRES & HÉROS',
+    arcadeToysTitle: 'JEUX CRÉATIFS D’ÉVEIL (7)',
+    arcadeLettersTitle: 'LETTRES, SONS & MOTS (6)',
+    arcadeWorldTitle: 'CHIFFRES, COULEURS & ANIMAUX (6)',
+    stepPlayBtn: 'Jouer',
+  },
+  zh: {
+    tabLessons: '启蒙课程',
+    tabPictures: '图文词典',
+    tabGames: '趣味游戏',
+    world1Title: '第 1 站 · 字母、自然拼读与数字',
+    world2Title: '第 2 站 · 日常食物、天气与出行',
+    world3Title: '第 3 站 · 绘本故事、情绪与职业',
+    arcadeToysTitle: '创意互动小玩具（7 款）',
+    arcadeLettersTitle: '字母拼读与识词闯关（6 款）',
+    arcadeWorldTitle: '数字、颜色与动物世界（6 款）',
+    stepPlayBtn: '玩一下',
+  },
+};
+
+const KIDS_GAME_BY_ID = new Map(KIDS_GAMES.map((g) => [g.id, g]));
+
+const ARCADE_GROUPS: {
+  titleKey: 'arcadeToysTitle' | 'arcadeLettersTitle' | 'arcadeWorldTitle';
+  ids: KidsGameId[];
+}[] = [
+  {
+    titleKey: 'arcadeToysTitle',
+    ids: ['odd_one_out', 'peekaboo', 'paint_trace', 'feed_monster', 'rocket_launch', 'magic_garden', 'musical_xylophone'],
+  },
+  {
+    titleKey: 'arcadeLettersTitle',
+    ids: ['pop_letter', 'spell_word', 'kid_scramble', 'balloon_pop', 'memory_flip', 'picture_hunt'],
+  },
+  {
+    titleKey: 'arcadeWorldTitle',
+    ids: ['count_stars', 'color_shape', 'animal_sound', 'opposite_match', 'vehicle_ride', 'weather_pick'],
+  },
+];
+
+function renderKidsGameThumb(gameId: KidsGameId): React.ReactNode {
+  const toyKind = TOY_BANNER_KIND[gameId];
+  if (toyKind) {
+    return (
+      <View style={{ width: '100%' }}>
+        <KidsToyBannerSvg kind={toyKind} height={60} />
+      </View>
+    );
+  }
+  switch (gameId) {
+    case 'pop_letter':
+      return <KidsAbcPictureSvg letter="A" size={50} />;
+    case 'spell_word':
+      return <KidsStepBannerSvg lessonId="phonics" size={50} />;
+    case 'kid_scramble':
+      return <KidsAbcPictureSvg letter="B" size={50} />;
+    case 'balloon_pop':
+      return <KidsStepBannerSvg lessonId="abc" size={50} />;
+    case 'memory_flip':
+      return <KidsAnimalSvg animalId="lion" size={50} />;
+    case 'picture_hunt':
+      return <KidsStepBannerSvg lessonId="stories" size={50} />;
+    case 'count_stars':
+      return <KidsStepBannerSvg lessonId="numbers" size={50} />;
+    case 'color_shape':
+      return <KidsStepBannerSvg lessonId="colors_shapes" size={50} />;
+    case 'animal_sound':
+      return <KidsAnimalSvg animalId="frog" size={50} />;
+    case 'opposite_match':
+      return <KidsStepBannerSvg lessonId="opposites" size={50} />;
+    case 'vehicle_ride':
+      return <KidsStepBannerSvg lessonId="vehicles" size={50} />;
+    case 'weather_pick':
+      return <KidsStepBannerSvg lessonId="weather_nature" size={50} />;
+    default:
+      return <KidsTrophyStarSvg size={44} />;
+  }
+}
 
 const TOY_BANNER_KIND: Partial<Record<KidsGameId, ToyBannerKind>> = {
   odd_one_out: 'odd',
@@ -452,6 +616,12 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
   );
   const loc = useKidsBaseLocale();
   const lessons = useKidsLessonsLocale();
+  const { sourceLang, showNativeHints, nativeTextStyle } = useI18n();
+  const hubExt = useMemo(
+    () => (showNativeHints || sourceLang === 'en' ? KIDS_HUB_UI_EXT[sourceLang] ?? KIDS_HUB_UI_EXT.en : KIDS_HUB_UI_EXT.en),
+    [sourceLang, showNativeHints]
+  );
+  const [hubSection, setHubSection] = useState<KidsHubSection>('lessons');
   const doneSet = useMemo(() => new Set(completedCodes), [completedCodes]);
 
   const [abcSelectedIdx, setAbcSelectedIdx] = useState(0);
@@ -1523,60 +1693,173 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
   }
 
   // ============================================================
-  // MAIN KIDS TAB: 15-STEP LEARNING PATH + 19 VISUAL GAMES
+  // MAIN KIDS TAB: 3 CLEAR ROOMS (LESSONS | PICTURE BOOK | GAMES)
   // ============================================================
   const completedStepsCount = KIDS_STEPS.filter((s) => doneSet.has(`K-${s.id}`)).length;
   const nextStep = KIDS_STEPS.find((s) => !doneSet.has(`K-${s.id}`)) ?? KIDS_STEPS[0];
   const progressPct = Math.round((completedStepsCount / KIDS_STEPS.length) * 100);
   const nextStepLoc = loc.steps[nextStep.id];
 
-  return withGlow(
-    <FlatList
-      style={styles.scrollFlex}
-      data={KIDS_STEPS}
-      keyExtractor={(s) => s.id}
-      contentContainerStyle={styles.scroll}
-      showsVerticalScrollIndicator={false}
-      initialNumToRender={5}
-      maxToRenderPerBatch={4}
-      windowSize={5}
-      removeClippedSubviews
-      ListHeaderComponent={
-        <View style={{ gap: 16 }}>
-          <View style={[ui.card, { borderColor: nextStep.color, backgroundColor: nextStep.soft, gap: 10 }]}>
-            <View style={styles.rowBetween}>
-              <Text style={[ui.kicker, { color: nextStep.color }]}>
-                {loc.hub.stepWord} {nextStep.num} {loc.hub.ofWord} {KIDS_STEPS.length}
-              </Text>
-              <Text style={[styles.countLabel, { color: nextStep.color }]}>
-                {completedStepsCount} / {KIDS_STEPS.length} {loc.hub.starsWord}
-              </Text>
-            </View>
-            <View style={styles.spotlightRow}>
-              <KidsStepBannerSvg lessonId={nextStep.id} size={56} />
-              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                <Text style={styles.heroTitle}>{nextStepLoc.title}</Text>
-                <Text style={styles.subText}>{nextStepLoc.shortDesc}</Text>
-              </View>
-            </View>
-            <View style={styles.track}>
-              <View
-                style={[
-                  styles.trackFill,
-                  {
-                    backgroundColor: nextStep.color,
-                    width: `${Math.max(progressPct, completedStepsCount > 0 ? 6 : 4)}%`,
-                  },
-                ]}
-              />
-            </View>
-            <Pressable style={ui.btnPrimary} onPress={() => openLesson(nextStep.id)}>
-              <IconPlay size={13} color="#FFFFFF" />
-              <Text style={ui.btnPrimaryText}>{loc.hub.startPrefix} {nextStepLoc.title}</Text>
-            </Pressable>
-          </View>
+  const lessonWorlds = [
+    { title: hubExt.world1Title, steps: KIDS_STEPS.slice(0, 5) },
+    { title: hubExt.world2Title, steps: KIDS_STEPS.slice(5, 10) },
+    { title: hubExt.world3Title, steps: KIDS_STEPS.slice(10, 15) },
+  ];
 
+  return withGlow(
+    <View style={styles.scrollFlex}>
+      {/* Sticky 3-Room Switcher eliminating mixed carousels & clutter */}
+      <View style={styles.kidsSegWrap}>
+        <View style={styles.kidsSegBar}>
+          <Pressable
+            onPress={() => {
+              tapHaptic('light');
+              setHubSection('lessons');
+            }}
+            style={[styles.kidsSegBtn, hubSection === 'lessons' && styles.kidsSegBtnActive]}
+          >
+            <IconRoute size={15} color={hubSection === 'lessons' ? COLORS.foundations : COLORS.inkSecondary} />
+            <Text
+              style={[styles.kidsSegTxt, hubSection === 'lessons' && styles.kidsSegTxtActive, nativeTextStyle]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.78}
+            >
+              {hubExt.tabLessons}
+            </Text>
+          </Pressable>
+
+          <Pressable
+            onPress={() => {
+              tapHaptic('light');
+              setHubSection('pictures');
+            }}
+            style={[styles.kidsSegBtn, hubSection === 'pictures' && styles.kidsSegBtnActive]}
+          >
+            <IconBook size={15} color={hubSection === 'pictures' ? COLORS.town : COLORS.inkSecondary} />
+            <Text
+              style={[styles.kidsSegTxt, hubSection === 'pictures' && { color: COLORS.town }, nativeTextStyle]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.78}
+            >
+              {hubExt.tabPictures}
+            </Text>
+          </Pressable>
+
+          <Pressable
+            onPress={() => {
+              tapHaptic('light');
+              setHubSection('games');
+            }}
+            style={[styles.kidsSegBtn, hubSection === 'games' && styles.kidsSegBtnActive]}
+          >
+            <IconPuzzle size={15} color={hubSection === 'games' ? '#7C3AED' : COLORS.inkSecondary} />
+            <Text
+              style={[styles.kidsSegTxt, hubSection === 'games' && { color: '#7C3AED' }, nativeTextStyle]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.78}
+            >
+              {hubExt.tabGames}
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+
+      <ScrollView
+        style={styles.scrollFlex}
+        contentContainerStyle={styles.kidsHubScroll}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        {/* ROOM 1: 15-STEP GUIDED LESSONS */}
+        {hubSection === 'lessons' ? (
+          <View style={{ gap: 18 }}>
+            <View style={[ui.card, { borderColor: nextStep.color, backgroundColor: nextStep.soft, gap: 12 }]}>
+              <View style={styles.rowBetween}>
+                <Text style={[ui.kicker, { color: nextStep.color }]}>
+                  {loc.hub.stepWord} {nextStep.num} {loc.hub.ofWord} {KIDS_STEPS.length}
+                </Text>
+                <View style={styles.starPill}>
+                  <Text style={[styles.countLabel, { color: nextStep.color }]}>
+                    {completedStepsCount} / {KIDS_STEPS.length} {loc.hub.starsWord}
+                  </Text>
+                </View>
+              </View>
+              <View style={styles.spotlightRow}>
+                <KidsStepBannerSvg lessonId={nextStep.id} size={60} />
+                <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+                  <Text style={styles.heroTitle}>{nextStepLoc.title}</Text>
+                  <Text style={styles.subText}>{nextStepLoc.shortDesc}</Text>
+                </View>
+              </View>
+              <View style={styles.track}>
+                <View
+                  style={[
+                    styles.trackFill,
+                    {
+                      backgroundColor: nextStep.color,
+                      width: `${Math.max(progressPct, completedStepsCount > 0 ? 6 : 4)}%`,
+                    },
+                  ]}
+                />
+              </View>
+              <Pressable style={ui.btnPrimary} onPress={() => openLesson(nextStep.id)}>
+                <IconPlay size={13} color="#FFFFFF" />
+                <Text style={ui.btnPrimaryText}>{loc.hub.startPrefix} {nextStepLoc.title}</Text>
+              </Pressable>
+            </View>
+
+            {lessonWorlds.map((world) => (
+              <View key={world.title} style={{ gap: 10 }}>
+                <Text style={[styles.sectionLabel, nativeTextStyle]}>{world.title}</Text>
+                {world.steps.map((step) => {
+                  const isDone = doneSet.has(`K-${step.id}`);
+                  const isNext = step.id === nextStep.id && !isDone;
+                  const stepLoc = loc.steps[step.id];
+                  return (
+                    <Pressable
+                      key={step.id}
+                      onPress={() => openLesson(step.id)}
+                      style={[
+                        styles.kidWorldStepCard,
+                        isNext && { borderColor: step.color, backgroundColor: step.soft },
+                      ]}
+                    >
+                      <View
+                        style={[
+                          styles.stepNumBadge,
+                          isDone && { backgroundColor: step.soft, borderColor: step.color },
+                          isNext && { backgroundColor: step.color, borderColor: step.color },
+                        ]}
+                      >
+                        {isDone ? (
+                          <IconCheck size={14} color={step.color} />
+                        ) : (
+                          <Text style={[styles.pathNodeNum, isNext && { color: '#FFFFFF' }]}>
+                            {step.num}
+                          </Text>
+                        )}
+                      </View>
+                      <KidsStepBannerSvg lessonId={step.id} size={48} />
+                      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                        <Text style={styles.cardTitle}>{stepLoc.title}</Text>
+                        <Text style={styles.subText} numberOfLines={2}>{stepLoc.shortDesc}</Text>
+                      </View>
+                      <IconChevronRight size={17} color={COLORS.inkMuted} />
+                    </Pressable>
+                  );
+                })}
+              </View>
+            ))}
+          </View>
+        ) : null}
+
+        {/* ROOM 2: ILLUSTRATED PICTURE BOOK (SEARCH + 2-COL GRID) */}
+        {hubSection === 'pictures' ? (
           <KidsDictHubSectionShowcase
+            layout="grid"
             onOpenSection={(sectionId) =>
               onChangeView({ mode: 'dictSection', sectionId })
             }
@@ -1590,89 +1873,43 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
               })
             }
           />
+        ) : null}
 
-          <View style={{ gap: 8 }}>
-            <Text style={styles.sectionLabel}>{loc.hub.playGamesPrefix} ({KIDS_GAMES.length})</Text>
-            <FlatList
-              horizontal
-              data={KIDS_GAMES}
-              keyExtractor={(g) => g.id}
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ gap: 10, alignItems: 'stretch' }}
-              initialNumToRender={5}
-              maxToRenderPerBatch={4}
-              windowSize={5}
-              renderItem={({ item: g }) => {
-                const toyKind = TOY_BANNER_KIND[g.id];
-                const gLoc = loc.games[g.id];
-                return (
-                  <Pressable
-                    onPress={() => openGame(g.id)}
-                    style={[styles.gameHubCard, { backgroundColor: g.soft, borderColor: g.color }]}
-                  >
-                    {toyKind ? (
-                      <View style={{ width: '100%' }}>
-                        <KidsToyBannerSvg kind={toyKind} height={54} />
-                      </View>
-                    ) : (
-                      <KidsTrophyStarSvg size={38} />
-                    )}
-                    <Text style={styles.gameHubTitle}>{gLoc.title}</Text>
-                    <Text style={styles.gameHubSub} numberOfLines={3}>{gLoc.shortDesc}</Text>
-                  </Pressable>
-                );
-              }}
-            />
-          </View>
-
-          <Text style={styles.sectionLabel}>{loc.hub.pathTitle}</Text>
-        </View>
-      }
-      renderItem={({ item: step, index: idx }) => {
-        const isDone = doneSet.has(`K-${step.id}`);
-        const isNext = step.id === nextStep.id && !isDone;
-        const isLast = idx === KIDS_STEPS.length - 1;
-        const stepLoc = loc.steps[step.id];
-        return (
-          <View style={styles.railRowWrap}>
-            <View style={styles.railCol}>
-              <View style={[styles.railConnectorTop, idx === 0 && { opacity: 0 }]} />
-              <View
-                style={[
-                  styles.pathNode,
-                  isDone && { backgroundColor: step.soft, borderColor: step.color },
-                  isNext && { backgroundColor: step.color, borderColor: step.color },
-                ]}
-              >
-                {isDone ? (
-                  <IconCheck size={14} color={step.color} />
-                ) : (
-                  <Text style={[styles.pathNodeNum, isNext && { color: '#FFFFFF' }]}>
-                    {step.num}
-                  </Text>
-                )}
+        {/* ROOM 3: CATEGORIZED 19-GAME ARCADE */}
+        {hubSection === 'games' ? (
+          <View style={{ gap: 20 }}>
+            {ARCADE_GROUPS.map((grp) => (
+              <View key={grp.titleKey} style={{ gap: 10 }}>
+                <Text style={[styles.sectionLabel, nativeTextStyle]}>{hubExt[grp.titleKey]}</Text>
+                <View style={styles.grid2Col}>
+                  {grp.ids.map((gid) => {
+                    const g = KIDS_GAME_BY_ID.get(gid);
+                    if (!g) return null;
+                    const gLoc = loc.games[g.id];
+                    return (
+                      <Pressable
+                        key={g.id}
+                        onPress={() => openGame(g.id)}
+                        style={[
+                          styles.arcadeGridCard,
+                          { width: tile2OuterW, backgroundColor: g.soft, borderColor: g.color },
+                        ]}
+                      >
+                        <View style={styles.arcadeArtWrap}>{renderKidsGameThumb(g.id)}</View>
+                        <Text style={styles.arcadeCardTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
+                          {gLoc.title}
+                        </Text>
+                        <Text style={styles.gameHubSub} numberOfLines={2}>{gLoc.shortDesc}</Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
               </View>
-              {!isLast ? <View style={styles.railConnector} /> : null}
-            </View>
-
-            <Pressable
-              onPress={() => openLesson(step.id)}
-              style={[
-                styles.stepCard,
-                isNext && { borderColor: step.color, backgroundColor: step.soft },
-              ]}
-            >
-              <KidsStepBannerSvg lessonId={step.id} size={46} />
-              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                <Text style={styles.cardTitle}>{stepLoc.title}</Text>
-                <Text style={styles.subText} numberOfLines={2}>{stepLoc.shortDesc}</Text>
-              </View>
-              <IconChevronRight size={17} color={COLORS.inkMuted} />
-            </Pressable>
+            ))}
           </View>
-        );
-      }}
-    />
+        ) : null}
+      </ScrollView>
+    </View>
   );
 };
 
@@ -1680,15 +1917,95 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.canvas },
   scrollFlex: { flex: 1 },
   scroll: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 36, gap: 20 },
+  kidsHubScroll: { paddingHorizontal: 20, paddingTop: 6, paddingBottom: 36, gap: 18 },
+  kidsSegWrap: { paddingHorizontal: 20, paddingTop: 6, paddingBottom: 8 },
+  kidsSegBar: {
+    flexDirection: 'row',
+    backgroundColor: COLORS.elevated,
+    borderRadius: RADIUS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+    padding: 4,
+    gap: 4,
+    shadowColor: '#0F291E',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  kidsSegBtn: {
+    flex: 1,
+    minHeight: 40,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    borderRadius: RADIUS.md,
+    paddingHorizontal: 8,
+  },
+  kidsSegBtnActive: {
+    backgroundColor: COLORS.canvas,
+    borderWidth: 1,
+    borderColor: COLORS.borderDefault,
+  },
+  kidsSegTxt: { fontFamily: FONTS.sansBold, fontSize: 13, color: COLORS.inkSecondary },
+  kidsSegTxtActive: { color: COLORS.foundations },
+  starPill: {
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: RADIUS.pill,
+    backgroundColor: 'rgba(255,255,255,0.75)',
+  },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   rowThree: { flexDirection: 'row', gap: 8 },
   spotlightRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  countLabel: { fontSize: 12.5, fontWeight: '800' },
-  heroTitle: { fontSize: 20, lineHeight: 28, fontWeight: '800', color: COLORS.ink },
-  subText: { fontSize: 13, color: COLORS.inkSecondary, lineHeight: 19 },
-  track: { height: 6, borderRadius: RADIUS.pill, backgroundColor: 'rgba(23,23,20,0.1)', overflow: 'hidden' },
+  countLabel: { fontFamily: FONTS.sansExtra, fontSize: 12.5 },
+  heroTitle: { fontFamily: FONTS.display, fontSize: 21, lineHeight: 28, color: COLORS.inkHeading },
+  subText: { fontFamily: FONTS.sans, fontSize: 13, color: COLORS.inkSecondary, lineHeight: 19 },
+  track: { height: 7, borderRadius: RADIUS.pill, backgroundColor: 'rgba(23,23,20,0.1)', overflow: 'hidden' },
   trackFill: { height: '100%', borderRadius: RADIUS.pill },
-  sectionLabel: { fontSize: 11.5, fontWeight: '800', letterSpacing: 0.7, color: COLORS.inkTertiary },
+  sectionLabel: { fontFamily: FONTS.sansBold, fontSize: 11.5, letterSpacing: 0.7, color: COLORS.inkTertiary },
+  kidWorldStepCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: COLORS.elevated,
+    borderRadius: RADIUS.lg,
+    borderWidth: 1.5,
+    borderColor: COLORS.borderSubtle,
+    padding: 13,
+  },
+  stepNumBadge: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    borderWidth: 1.5,
+    borderColor: COLORS.borderDefault,
+    backgroundColor: COLORS.canvas,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  arcadeGridCard: {
+    borderRadius: RADIUS.lg,
+    borderWidth: 1.5,
+    padding: 12,
+    gap: 7,
+    alignItems: 'center',
+  },
+  arcadeArtWrap: {
+    width: '100%',
+    minHeight: 60,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  arcadeCardTitle: {
+    fontFamily: FONTS.sansBold,
+    fontSize: 14.5,
+    lineHeight: 20,
+    color: COLORS.inkHeading,
+    textAlign: 'center',
+  },
   gameHubCard: {
     width: 158,
     borderRadius: RADIUS.lg,

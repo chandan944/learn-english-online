@@ -41,10 +41,11 @@ import {
   resolveKidsDictWordGloss,
 } from '../../i18n/curriculum/kidsDict.localized';
 import { useI18n } from '../../i18n/I18nContext';
-import { COLORS, RADIUS } from '../../theme/tokens';
+import { COLORS, FONTS, RADIUS } from '../../theme/tokens';
 import { ui } from '../../theme/ui';
 
 export const KidsDictHubSectionShowcase: React.FC<{
+  layout?: 'carousel' | 'grid';
   onOpenSection: (sectionId: KidsDictSectionId) => void;
   onOpenChapter: (opts: {
     code: string;
@@ -52,7 +53,9 @@ export const KidsDictHubSectionShowcase: React.FC<{
     initialPage?: number;
     initialItemId?: string;
   }) => void;
-}> = ({ onOpenSection, onOpenChapter }) => {
+}> = ({ layout = 'carousel', onOpenSection, onOpenChapter }) => {
+  const { width: winW } = useWindowDimensions();
+  const gridCardW = Math.floor((winW - 40 - 10) / 2);
   const {
     sourceLang: activeLang,
     showNativeHints: showHints,
@@ -205,53 +208,94 @@ export const KidsDictHubSectionShowcase: React.FC<{
         ) : null}
       </View>
 
-      <View style={{ gap: 8 }}>
+      <View style={{ gap: 10 }}>
         <Text style={styles.sectionCapsLabel}>{loc.sectionsLabel}</Text>
-        <FlatList
-          horizontal
-          data={KIDS_DICT_SECTIONS}
-          keyExtractor={(s) => s.id}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: 10, paddingVertical: 2 }}
-          initialNumToRender={5}
-          maxToRenderPerBatch={5}
-          windowSize={5}
-          renderItem={({ item: sec }) => {
-            const secLoc = resolveKidsDictSectionLocale(sec.id, activeLang, {
-              title: sec.title,
-              subtitle: sec.subtitle,
-            });
-            const coverThumb = firstThumbBySection.get(sec.id);
-            return (
-              <Pressable
-                onPress={() => {
-                  tapHaptic('light');
-                  onOpenSection(sec.id);
-                }}
-                style={[
-                  styles.sectionHubCard,
-                  { backgroundColor: sec.soft, borderColor: sec.color },
-                ]}
-              >
-                <MediaImage
-                  cdnPath={coverThumb}
-                  width={136}
-                  height={78}
-                  borderRadius={10}
-                  contentFit="cover"
-                />
-                <View style={{ gap: 2, width: '100%' }}>
-                  <Text style={styles.sectionCardTitle} numberOfLines={2}>
-                    {showHints ? secLoc.title : sec.title}
-                  </Text>
-                  <Text style={styles.sectionCardMeta} numberOfLines={1}>
-                    {sec.chapterCount} {loc.chaptersWord} · {sec.itemCount} {loc.wordsWord}
-                  </Text>
-                </View>
-              </Pressable>
-            );
-          }}
-        />
+        {layout === 'grid' ? (
+          <View style={styles.sectionGridWrap}>
+            {KIDS_DICT_SECTIONS.map((sec) => {
+              const secLoc = resolveKidsDictSectionLocale(sec.id, activeLang, {
+                title: sec.title,
+                subtitle: sec.subtitle,
+              });
+              const coverThumb = firstThumbBySection.get(sec.id);
+              return (
+                <Pressable
+                  key={sec.id}
+                  onPress={() => {
+                    tapHaptic('light');
+                    onOpenSection(sec.id);
+                  }}
+                  style={[
+                    styles.sectionGridCard,
+                    { width: gridCardW, backgroundColor: sec.soft, borderColor: sec.color },
+                  ]}
+                >
+                  <MediaImage
+                    cdnPath={coverThumb}
+                    width={gridCardW - 22}
+                    height={92}
+                    borderRadius={12}
+                    contentFit="cover"
+                  />
+                  <View style={{ gap: 3, width: '100%' }}>
+                    <Text style={styles.sectionCardTitle} numberOfLines={2}>
+                      {showHints ? secLoc.title : sec.title}
+                    </Text>
+                    <Text style={styles.sectionCardMeta} numberOfLines={1}>
+                      {sec.chapterCount} {loc.chaptersWord} · {sec.itemCount} {loc.wordsWord}
+                    </Text>
+                  </View>
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : (
+          <FlatList
+            horizontal
+            data={KIDS_DICT_SECTIONS}
+            keyExtractor={(s) => s.id}
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: 10, paddingVertical: 2 }}
+            initialNumToRender={5}
+            maxToRenderPerBatch={5}
+            windowSize={5}
+            renderItem={({ item: sec }) => {
+              const secLoc = resolveKidsDictSectionLocale(sec.id, activeLang, {
+                title: sec.title,
+                subtitle: sec.subtitle,
+              });
+              const coverThumb = firstThumbBySection.get(sec.id);
+              return (
+                <Pressable
+                  onPress={() => {
+                    tapHaptic('light');
+                    onOpenSection(sec.id);
+                  }}
+                  style={[
+                    styles.sectionHubCard,
+                    { backgroundColor: sec.soft, borderColor: sec.color },
+                  ]}
+                >
+                  <MediaImage
+                    cdnPath={coverThumb}
+                    width={136}
+                    height={78}
+                    borderRadius={10}
+                    contentFit="cover"
+                  />
+                  <View style={{ gap: 2, width: '100%' }}>
+                    <Text style={styles.sectionCardTitle} numberOfLines={2}>
+                      {showHints ? secLoc.title : sec.title}
+                    </Text>
+                    <Text style={styles.sectionCardMeta} numberOfLines={1}>
+                      {sec.chapterCount} {loc.chaptersWord} · {sec.itemCount} {loc.wordsWord}
+                    </Text>
+                  </View>
+                </Pressable>
+              );
+            }}
+          />
+        )}
       </View>
     </View>
   );
@@ -1055,14 +1099,15 @@ const styles = StyleSheet.create({
     color: COLORS.town,
   },
   heroHeading: {
-    fontSize: 18,
-    lineHeight: 24,
-    fontWeight: '800',
-    color: COLORS.ink,
+    fontFamily: FONTS.display,
+    fontSize: 19,
+    lineHeight: 25,
+    color: COLORS.inkHeading,
   },
   heroSub: {
-    fontSize: 12.5,
-    lineHeight: 18,
+    fontFamily: FONTS.sans,
+    fontSize: 13,
+    lineHeight: 19,
     color: COLORS.inkSecondary,
   },
   searchBar: {
@@ -1121,6 +1166,18 @@ const styles = StyleSheet.create({
     letterSpacing: 0.7,
     color: COLORS.inkTertiary,
   },
+  sectionGridWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
+  sectionGridCard: {
+    borderRadius: RADIUS.lg,
+    borderWidth: 1.5,
+    padding: 11,
+    gap: 8,
+    alignItems: 'center',
+  },
   sectionHubCard: {
     width: 158,
     borderRadius: RADIUS.lg,
@@ -1130,14 +1187,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   sectionCardTitle: {
-    fontSize: 13.5,
-    lineHeight: 18,
-    fontWeight: '800',
-    color: COLORS.ink,
+    fontFamily: FONTS.sansBold,
+    fontSize: 14,
+    lineHeight: 19,
+    color: COLORS.inkHeading,
   },
   sectionCardMeta: {
-    fontSize: 11,
-    fontWeight: '600',
+    fontFamily: FONTS.sansSemi,
+    fontSize: 11.5,
     color: COLORS.inkSecondary,
   },
   chapterRowCard: {
