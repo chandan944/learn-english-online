@@ -105,7 +105,7 @@ export async function refreshEnglishVoices(): Promise<Speech.Voice[]> {
       if (savedIdx >= 0) manualVoiceIdx = savedIdx;
     }
 
-    for (const prefix of ['hi', 'de'] as const) {
+    for (const prefix of ['hi', 'de', 'zh', 'es', 'ar', 'fr'] as const) {
       const candidates = voices
         .filter((v) => (v.language || '').toLowerCase().startsWith(prefix))
         .sort((a, b) => {
@@ -181,7 +181,11 @@ function humanizeSpokenText(raw: string): string {
 function dispatchUtterance(
   seq: number,
   clean: string,
-  options?: { lang?: 'en-US' | 'en-GB' | 'hi-IN' | 'de-DE'; rate?: number; pitch?: number },
+  options?: {
+    lang?: 'en-US' | 'en-GB' | 'hi-IN' | 'de-DE' | 'zh-CN' | 'es-ES' | 'ar-SA' | 'fr-FR';
+    rate?: number;
+    pitch?: number;
+  },
 ): void {
   if (seq !== utteranceSeq) return;
   if (safetyResetTimer) {
@@ -233,7 +237,7 @@ function dispatchUtterance(
 export const speakText = (
   text: string,
   options?: {
-    lang?: 'en-US' | 'en-GB' | 'hi-IN' | 'de-DE';
+    lang?: 'en-US' | 'en-GB' | 'hi-IN' | 'de-DE' | 'zh-CN' | 'es-ES' | 'ar-SA' | 'fr-FR';
     rate?: number;
     pitch?: number;
     interrupt?: boolean;

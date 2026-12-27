@@ -1,5 +1,9 @@
 import { useI18n } from '../I18nContext';
 import type { SourceLanguage } from '../types';
+import { ZH_KIDS_PLAY } from './kids.playgames.zh';
+import { ES_KIDS_PLAY } from './kids.playgames.es';
+import { AR_KIDS_PLAY } from './kids.playgames.ar';
+import { FR_KIDS_PLAY } from './kids.playgames.fr';
 
 export interface KidsPlayLocale {
   monster: {
@@ -462,10 +466,14 @@ const DE_KIDS_PLAY: KidsPlayLocale = {
   },
 };
 
-const KIDS_PLAY_BUNDLES: Record<SourceLanguage, KidsPlayLocale> = {
+export const KIDS_PLAY_BUNDLES: Partial<Record<SourceLanguage, KidsPlayLocale>> = {
   en: EN_KIDS_PLAY,
   hi: HI_KIDS_PLAY,
   de: DE_KIDS_PLAY,
+  zh: ZH_KIDS_PLAY,
+  es: ES_KIDS_PLAY,
+  ar: AR_KIDS_PLAY,
+  fr: FR_KIDS_PLAY,
 };
 
 export function useKidsPlayLocale(): KidsPlayLocale {

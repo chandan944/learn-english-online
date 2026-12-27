@@ -47,6 +47,10 @@ export const DE_UI: Record<UiKey, string> = {
   nativeHintsDesc: 'Bedeutungen und Lerntipps direkt unter Englisch anzeigen',
   hindiTranslitLabel: 'Aussprachehilfe (Hindi)',
   hindiTranslitDesc: 'Lateinische Umschrift neben Devanagari anzeigen',
+  zhTranslitLabel: 'Pinyin-Aussprachehilfe',
+  zhTranslitDesc: 'Pinyin-Umschrift neben chinesischen Schriftzeichen anzeigen',
+  arTranslitLabel: 'Umschrift-Hilfe (Arabisch)',
+  arTranslitDesc: 'Lateinische Lautschrift neben arabischer Schrift anzeigen',
   voiceLabelPrefix: 'Stimme',
   switchVoice: 'Stimme wechseln',
 
@@ -106,6 +110,10 @@ export const DE_UI: Record<UiKey, string> = {
 
   unitBridgeBadgeHi: 'HINDI -> ENGLISCH TIPP',
   unitBridgeBadgeDe: 'DEUTSCH -> ENGLISCH TIPP',
+  unitBridgeBadgeZh: 'CHINESISCH -> ENGLISCH TIPP',
+  unitBridgeBadgeEs: 'SPANISCH -> ENGLISCH TIPP',
+  unitBridgeBadgeAr: 'ARABISCH -> ENGLISCH TIPP',
+  unitBridgeBadgeFr: 'FRANZÖSISCH -> ENGLISCH TIPP',
   unitCheckAnswer: 'Antwort prüfen',
   unitTryAgain: 'Noch einmal versuchen',
   unitNextStep: 'Nächster Schritt',

@@ -1,6 +1,10 @@
 import type { PlaceId, SceneryId } from '../../components/TownVisuals';
 import { useI18n } from '../I18nContext';
 import type { SourceLanguage } from '../types';
+import { ZH_CH04 } from './chapters14.zh';
+import { ES_CH04 } from './chapters14.es';
+import { AR_CH04 } from './chapters14.ar';
+import { FR_CH04 } from './chapters14.fr';
 
 export interface Ch04Locale {
   u20: {
@@ -523,10 +527,14 @@ const DE_CH04: Ch04Locale = {
   },
 };
 
-const CH04_BUNDLES: Record<SourceLanguage, Ch04Locale> = {
+export const CH04_BUNDLES: Partial<Record<SourceLanguage, Ch04Locale>> = {
   en: EN_CH04,
   hi: HI_CH04,
   de: DE_CH04,
+  zh: ZH_CH04,
+  es: ES_CH04,
+  ar: AR_CH04,
+  fr: FR_CH04,
 };
 
 export function useCh04Locale(): Ch04Locale {

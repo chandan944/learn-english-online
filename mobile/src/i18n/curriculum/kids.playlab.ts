@@ -1,5 +1,9 @@
 import { useI18n } from '../I18nContext';
 import type { SourceLanguage } from '../types';
+import { ZH_KIDS_PLAYLAB } from './kids.playlab.zh';
+import { ES_KIDS_PLAYLAB } from './kids.playlab.es';
+import { AR_KIDS_PLAYLAB } from './kids.playlab.ar';
+import { FR_KIDS_PLAYLAB } from './kids.playlab.fr';
 import { formatGlossTitle, getVocabGloss } from '../vocabs/resolveVocab';
 
 export type PlayLabSceneId = 'park' | 'kitchen' | 'harbor';
@@ -332,10 +336,14 @@ export const DE_KIDS_PLAYLAB: KidsPlayLabLocale = {
   },
 };
 
-const KIDS_PLAYLAB_BUNDLES: Record<SourceLanguage, KidsPlayLabLocale> = {
+export const KIDS_PLAYLAB_BUNDLES: Partial<Record<SourceLanguage, KidsPlayLabLocale>> = {
   en: EN_KIDS_PLAYLAB,
   hi: HI_KIDS_PLAYLAB,
   de: DE_KIDS_PLAYLAB,
+  zh: ZH_KIDS_PLAYLAB,
+  es: ES_KIDS_PLAYLAB,
+  ar: AR_KIDS_PLAYLAB,
+  fr: FR_KIDS_PLAYLAB,
 };
 
 export function resolveKidsPlayLabLocale(lang: SourceLanguage): KidsPlayLabLocale {

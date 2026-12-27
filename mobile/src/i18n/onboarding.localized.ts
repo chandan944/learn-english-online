@@ -1,4 +1,8 @@
 import { useI18n } from './I18nContext';
+import { ZH_ONBOARDING } from './onboarding.zh';
+import { ES_ONBOARDING } from './onboarding.es';
+import { AR_ONBOARDING } from './onboarding.ar';
+import { FR_ONBOARDING } from './onboarding.fr';
 import type { SourceLanguage } from './types';
 
 export interface OnboardingBookPreview {
@@ -432,10 +436,14 @@ export const DE_ONBOARDING: OnboardingLocale = {
   defaultLearnerName: 'Lernender',
 };
 
-const ONBOARDING_BUNDLES: Record<SourceLanguage, OnboardingLocale> = {
+export const ONBOARDING_BUNDLES: Partial<Record<SourceLanguage, OnboardingLocale>> = {
   en: EN_ONBOARDING,
   hi: HI_ONBOARDING,
   de: DE_ONBOARDING,
+  zh: ZH_ONBOARDING,
+  es: ES_ONBOARDING,
+  ar: AR_ONBOARDING,
+  fr: FR_ONBOARDING,
 };
 
 export function useOnboardingLocale(): OnboardingLocale {

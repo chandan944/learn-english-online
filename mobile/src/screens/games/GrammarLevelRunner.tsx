@@ -76,7 +76,7 @@ export const GrammarLevelRunner: React.FC<GrammarLevelRunnerProps> = ({
   onNextLevel,
   onBackToPath,
 }) => {
-  const { sourceLang, showNativeHints, t } = useI18n();
+  const { sourceLang, showNativeHints, nativeTextStyle, t } = useI18n();
   const [selectedOpts, setSelectedOpts] = useState<Record<number, string>>({});
   const [orderedWords, setOrderedWords] = useState<Record<number, string[]>>({});
   const [finishedNow, setFinishedNow] = useState(false);
@@ -134,6 +134,62 @@ export const GrammarLevelRunner: React.FC<GrammarLevelRunnerProps> = ({
         backToPath: 'Zurück zum Lernpfad',
       };
     }
+    if (sourceLang === 'zh') {
+      return {
+        ruleLabel: '语法规则 (Grammar Rule)',
+        formulaLabel: '句型结构',
+        examplesLabel: '正确例句与常见误区',
+        bridgeLabel: '中文 -> 英语对照',
+        practiceLabel: '互动练习',
+        tapWordsHint: '按正确语序点击下方单词组句：',
+        completeCta: completed ? '再次复习本关' : `完成第 ${unit.code} 关 (+50 XP)`,
+        bonusScene: '打开趣味场景小游戏',
+        nextLevel: '进入下一关',
+        backToPath: '返回 120 关学习路径',
+      };
+    }
+    if (sourceLang === 'es') {
+      return {
+        ruleLabel: 'REGLA GRAMATICAL',
+        formulaLabel: 'ESTRUCTURA DE LA ORACIÓN',
+        examplesLabel: 'EJEMPLOS Y ERRORES COMUNES',
+        bridgeLabel: 'PUENTE ESPAÑOL -> INGLÉS',
+        practiceLabel: 'PRÁCTICA INTERACTIVA',
+        tapWordsHint: 'Toca las palabras en orden para formar la frase:',
+        completeCta: completed ? 'Repasar de nuevo' : `Completar ${unit.code} (+50 XP)`,
+        bonusScene: 'Abrir escena visual extra',
+        nextLevel: 'Siguiente nivel',
+        backToPath: 'Volver a la ruta de 120 niveles',
+      };
+    }
+    if (sourceLang === 'ar') {
+      return {
+        ruleLabel: 'القاعدة النحوية (Grammar Rule)',
+        formulaLabel: 'بنية الجملة',
+        examplesLabel: 'أمثلة صحيحة وأخطاء شائعة',
+        bridgeLabel: 'مقارنة: العربية -> الإنجليزية',
+        practiceLabel: 'تدريبات تفاعلية',
+        tapWordsHint: 'اضغط على الكلمات بالترتيب الصحيح لتكوين الجملة:',
+        completeCta: completed ? 'إعادة مراجعة المستوى' : `إتمام المستوى ${unit.code} (+50 XP)`,
+        bonusScene: 'تشغيل لعبة المشهد الإضافية',
+        nextLevel: 'الانتقال إلى المستوى التالي',
+        backToPath: 'العودة إلى مسار 120 مستوى',
+      };
+    }
+    if (sourceLang === 'fr') {
+      return {
+        ruleLabel: 'RÈGLE DE GRAMMAIRE',
+        formulaLabel: 'STRUCTURE DE LA PHRASE',
+        examplesLabel: 'EXEMPLES ET PIÈGES COURANTS',
+        bridgeLabel: 'PONT FRANÇAIS -> ANGLAIS',
+        practiceLabel: 'EXERCICES INTERACTIFS',
+        tapWordsHint: 'Touchez les mots dans le bon ordre pour former la phrase :',
+        completeCta: completed ? 'Refaire la révision' : `Terminer ${unit.code} (+50 XP)`,
+        bonusScene: 'Ouvrir le jeu visuel bonus',
+        nextLevel: 'Niveau suivant',
+        backToPath: 'Retour au parcours (120 niveaux)',
+      };
+    }
     return {
       ruleLabel: 'GRAMMAR RULE',
       formulaLabel: 'SENTENCE PATTERN',
@@ -159,7 +215,7 @@ export const GrammarLevelRunner: React.FC<GrammarLevelRunnerProps> = ({
           {unit.code}: {unit.title}
         </Text>
         {showNativeHints && sourceLang !== 'en' && localized ? (
-          <Text style={styles.nativeTitleCenter}>{localized.title}</Text>
+          <Text style={[styles.nativeTitleCenter, nativeTextStyle]}>{localized.title}</Text>
         ) : null}
         <Text style={styles.doneSub}>{t('unitEarnedPoints')}</Text>
 
@@ -252,8 +308,8 @@ export const GrammarLevelRunner: React.FC<GrammarLevelRunnerProps> = ({
 
         {showNativeHints && sourceLang !== 'en' && localized ? (
           <View style={[styles.nativeBanner, { backgroundColor: palette.bg }]}>
-            <Text style={[styles.nativeTitle, { color: palette.fg }]}>{localized.title}</Text>
-            <Text style={styles.nativeSub}>{localized.subtitle}</Text>
+            <Text style={[styles.nativeTitle, nativeTextStyle, { color: palette.fg }]}>{localized.title}</Text>
+            <Text style={[styles.nativeSub, nativeTextStyle]}>{localized.subtitle}</Text>
           </View>
         ) : null}
 
@@ -262,7 +318,7 @@ export const GrammarLevelRunner: React.FC<GrammarLevelRunnerProps> = ({
           <Text style={[styles.kicker, { color: palette.fg }]}>{uiHints.ruleLabel}</Text>
           <Text style={styles.ruleTxt}>{unit.ruleSummary}</Text>
           {showNativeHints && sourceLang !== 'en' && localized?.ruleSummary ? (
-            <Text style={styles.nativeRule}>{localized.ruleSummary}</Text>
+            <Text style={[styles.nativeRule, nativeTextStyle]}>{localized.ruleSummary}</Text>
           ) : null}
         </View>
 
@@ -317,7 +373,7 @@ export const GrammarLevelRunner: React.FC<GrammarLevelRunnerProps> = ({
                 {localized.bridgeTitle ?? uiHints.bridgeLabel}
               </Text>
             </View>
-            <Text style={styles.bridgeTxt}>{localized.bridgeNote}</Text>
+            <Text style={[styles.bridgeTxt, nativeTextStyle]}>{localized.bridgeNote}</Text>
           </View>
         ) : null}
 

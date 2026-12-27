@@ -2,6 +2,26 @@ import type { RouteMode } from '../../components/PhrasesGrammarVisuals';
 import type { PhraseCard } from '../../data/multiBooks';
 import { useI18n } from '../I18nContext';
 import type { SourceLanguage } from '../types';
+import {
+  ZH_IDIOMS_LIST,
+  ZH_PHRASES_MAP,
+  ZH_PHRASES_UI,
+} from './library.phrases.zh';
+import {
+  ES_IDIOMS_LIST,
+  ES_PHRASES_MAP,
+  ES_PHRASES_UI,
+} from './library.phrases.es';
+import {
+  AR_IDIOMS_LIST,
+  AR_PHRASES_MAP,
+  AR_PHRASES_UI,
+} from './library.phrases.ar';
+import {
+  FR_IDIOMS_LIST,
+  FR_PHRASES_MAP,
+  FR_PHRASES_UI,
+} from './library.phrases.fr';
 
 export type PhraseScenarioKey = 'All' | PhraseCard['scenario'] | 'Idioms';
 
@@ -626,10 +646,14 @@ export const DE_IDIOMS_LIST: LocalizedIdiomGloss[] = [
   { meaning: 'wieder ganz von vorn anfangen', note: 'Noch einmal sorgfältig am Anfang starten.' },
 ];
 
-const PHRASES_UI_BUNDLES: Record<SourceLanguage, PhrasesStudioLocale> = {
+export const PHRASES_UI_BUNDLES: Partial<Record<SourceLanguage, PhrasesStudioLocale>> = {
   en: EN_PHRASES_UI,
   hi: HI_PHRASES_UI,
   de: DE_PHRASES_UI,
+  zh: ZH_PHRASES_UI,
+  es: ES_PHRASES_UI,
+  ar: AR_PHRASES_UI,
+  fr: FR_PHRASES_UI,
 };
 
 export function usePhrasesStudioLocale(): PhrasesStudioLocale {
@@ -640,11 +664,19 @@ export function usePhrasesStudioLocale(): PhrasesStudioLocale {
 export function getPhraseGloss(id: string, lang: SourceLanguage): LocalizedPhraseGloss | null {
   if (lang === 'hi') return HI_PHRASES_MAP[id] ?? null;
   if (lang === 'de') return DE_PHRASES_MAP[id] ?? null;
+  if (lang === 'zh') return ZH_PHRASES_MAP[id] ?? null;
+  if (lang === 'es') return ES_PHRASES_MAP[id] ?? null;
+  if (lang === 'ar') return AR_PHRASES_MAP[id] ?? null;
+  if (lang === 'fr') return FR_PHRASES_MAP[id] ?? null;
   return null;
 }
 
 export function getIdiomGloss(index: number, lang: SourceLanguage): LocalizedIdiomGloss | null {
   if (lang === 'hi') return HI_IDIOMS_LIST[index] ?? null;
   if (lang === 'de') return DE_IDIOMS_LIST[index] ?? null;
+  if (lang === 'zh') return ZH_IDIOMS_LIST[index] ?? null;
+  if (lang === 'es') return ES_IDIOMS_LIST[index] ?? null;
+  if (lang === 'ar') return AR_IDIOMS_LIST[index] ?? null;
+  if (lang === 'fr') return FR_IDIOMS_LIST[index] ?? null;
   return null;
 }

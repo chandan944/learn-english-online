@@ -47,6 +47,10 @@ export const HI_UI: Record<UiKey, string> = {
   nativeHintsDesc: 'अंग्रेज़ी शब्दों के साथ हिन्दी अर्थ और टिप्स दिखाएँ',
   hindiTranslitLabel: 'हिंग्लिश उच्चारण सहायता',
   hindiTranslitDesc: 'देवनागरी के साथ रोमन हिन्दी उच्चारण भी दिखाएँ',
+  zhTranslitLabel: 'पिनयिन उच्चारण सहायता',
+  zhTranslitDesc: 'चीनी अक्षरों के साथ पिनयिन उच्चारण दिखाएँ',
+  arTranslitLabel: 'रोमन उच्चारण सहायता',
+  arTranslitDesc: 'अरबी शब्दों के साथ रोमन उच्चारण दिखाएँ',
   voiceLabelPrefix: 'आवाज़',
   switchVoice: 'आवाज़ बदलें',
 
@@ -106,6 +110,10 @@ export const HI_UI: Record<UiKey, string> = {
 
   unitBridgeBadgeHi: 'हिन्दी -> अंग्रेज़ी नियम',
   unitBridgeBadgeDe: 'जर्मन -> अंग्रेज़ी नियम',
+  unitBridgeBadgeZh: 'मंदारिन -> अंग्रेज़ी नियम',
+  unitBridgeBadgeEs: 'स्पेनिश -> अंग्रेज़ी नियम',
+  unitBridgeBadgeAr: 'अरबी -> अंग्रेज़ी नियम',
+  unitBridgeBadgeFr: 'फ़्रेंच -> अंग्रेज़ी नियम',
   unitCheckAnswer: 'उत्तर जाँचें',
   unitTryAgain: 'फिर से प्रयास करें',
   unitNextStep: 'अगला चरण',

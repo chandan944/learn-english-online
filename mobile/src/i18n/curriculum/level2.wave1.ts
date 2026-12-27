@@ -2,6 +2,10 @@ import type { BodyZone, MoodId, TransportId, WeatherId } from '../../components/
 import type { GeoId } from '../../components/Level2Wave2Svg';
 import { useI18n } from '../I18nContext';
 import type { SourceLanguage } from '../types';
+import { ZH_L2_W1 } from './level2.zh';
+import { ES_L2_W1 } from './level2.es';
+import { AR_L2_W1 } from './level2.ar';
+import { FR_L2_W1 } from './level2.fr';
 
 export interface Level2Wave1Locale {
   u03: {
@@ -850,10 +854,14 @@ export const DE_L2_W1: Level2Wave1Locale = {
   },
 };
 
-const LEVEL2_WAVE1_BUNDLES: Record<SourceLanguage, Level2Wave1Locale> = {
+export const LEVEL2_WAVE1_BUNDLES: Partial<Record<SourceLanguage, Level2Wave1Locale>> = {
   en: EN_L2_W1,
   hi: HI_L2_W1,
   de: DE_L2_W1,
+  zh: ZH_L2_W1,
+  es: ES_L2_W1,
+  ar: AR_L2_W1,
+  fr: FR_L2_W1,
 };
 
 export function useLevel2Wave1Locale(): Level2Wave1Locale {

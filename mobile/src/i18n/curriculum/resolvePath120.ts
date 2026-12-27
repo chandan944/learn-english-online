@@ -4,6 +4,14 @@ import type { LocalizedPath120UnitHint } from '../../screens/games/GrammarLevelR
 import type { SourceLanguage } from '../types';
 import { PATH120_DE } from './path120.de';
 import { PATH120_HI } from './path120.hi';
+import { PATH120_ZH } from './path120.zh';
+import { PATH120_CHAPTERS_ZH } from './path120.zh.chapters';
+import { PATH120_ES } from './path120.es';
+import { PATH120_CHAPTERS_ES } from './path120.es.chapters';
+import { PATH120_AR } from './path120.ar';
+import { PATH120_CHAPTERS_AR } from './path120.ar.chapters';
+import { PATH120_FR } from './path120.fr';
+import { PATH120_CHAPTERS_FR } from './path120.fr.chapters';
 
 export interface LocalizedGrammarChapterText {
   title: string;
@@ -11,9 +19,11 @@ export interface LocalizedGrammarChapterText {
   summary: string;
 }
 
-export const PATH120_CHAPTERS_LOCALIZED: Record<
-  Exclude<SourceLanguage, 'en'>,
-  Record<GrammarChapterId, LocalizedGrammarChapterText>
+export const PATH120_CHAPTERS_LOCALIZED: Partial<
+  Record<
+    Exclude<SourceLanguage, 'en'>,
+    Record<GrammarChapterId, LocalizedGrammarChapterText>
+  >
 > = {
   hi: {
     g_present: {
@@ -139,21 +149,36 @@ export const PATH120_CHAPTERS_LOCALIZED: Record<
       summary: 'Orts-/Zeitpräpositionen, Konnektoren, Wortbildung und Gesprächsführung.',
     },
   },
+  zh: PATH120_CHAPTERS_ZH,
+  es: PATH120_CHAPTERS_ES,
+  ar: PATH120_CHAPTERS_AR,
+  fr: PATH120_CHAPTERS_FR,
 };
 
-export const PATH120_UNITS_LOCALIZED: Record<
-  Exclude<SourceLanguage, 'en'>,
-  Record<string, LocalizedPath120UnitHint>
+export const PATH120_UNITS_LOCALIZED: Partial<
+  Record<Exclude<SourceLanguage, 'en'>, Record<string, LocalizedPath120UnitHint>>
 > = {
   hi: { ...PATH120_HI },
   de: { ...PATH120_DE },
+  zh: { ...PATH120_ZH },
+  es: { ...PATH120_ES },
+  ar: { ...PATH120_AR },
+  fr: { ...PATH120_FR },
 };
+
+export function registerPath120ChapterLocalizations(
+  lang: Exclude<SourceLanguage, 'en'>,
+  chapters: Record<GrammarChapterId, LocalizedGrammarChapterText>
+) {
+  PATH120_CHAPTERS_LOCALIZED[lang] = chapters;
+}
 
 export function registerPath120Localizations(
   lang: Exclude<SourceLanguage, 'en'>,
   entries: Record<string, LocalizedPath120UnitHint>
 ) {
-  Object.assign(PATH120_UNITS_LOCALIZED[lang], entries);
+  const prev = PATH120_UNITS_LOCALIZED[lang] ?? {};
+  PATH120_UNITS_LOCALIZED[lang] = { ...prev, ...entries };
 }
 
 export function getLocalizedGrammarChapter(

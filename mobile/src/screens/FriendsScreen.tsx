@@ -19,7 +19,7 @@ import { IconCheck, IconClose, IconCloud, IconMessage, IconPlus, IconRefresh, Ic
 import { cyclePreferredVoice, getSelectedVoiceLabel, refreshEnglishVoices, speakText, tapHaptic } from '../core/adapters';
 import { useI18n } from '../i18n/I18nContext';
 import { useFriendsLocale } from '../i18n/social.localized';
-import { LANGUAGE_TRACKS, type SourceLanguage } from '../i18n/types';
+import { ALL_SOURCE_LANGUAGES, LANGUAGE_TRACKS } from '../i18n/types';
 import { LEGACY_BOT_IDS, type CloudSession, type MyProfile, type PeerProfile } from '../data/social';
 import { COLORS, RADIUS } from '../theme/tokens';
 import { ui } from '../theme/ui';
@@ -68,6 +68,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
     sourceLang,
     showNativeHints,
     showTranslit,
+    nativeTextStyle,
     setSourceLang,
     setShowNativeHints,
     setShowTranslit,
@@ -259,13 +260,14 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
         {/* Language Track & Bilingual Aids Card */}
         <View style={[ui.card, { gap: 10 }]}>
           <View style={{ gap: 2 }}>
-            <Text style={styles.sectionLabel}>{t('friendsTrackHeading')}</Text>
-            <Text style={ui.screenSub}>{t('friendsTrackSub')}</Text>
+            <Text style={[styles.sectionLabel, nativeTextStyle]}>{t('friendsTrackHeading')}</Text>
+            <Text style={[ui.screenSub, nativeTextStyle]}>{t('friendsTrackSub')}</Text>
           </View>
           <View style={styles.langPillRow}>
-            {(['en', 'hi', 'de'] as SourceLanguage[]).map((code) => {
+            {ALL_SOURCE_LANGUAGES.map((code) => {
               const meta = LANGUAGE_TRACKS[code];
               const active = sourceLang === code;
+              const isDirect = code === 'en';
               return (
                 <Pressable
                   key={code}
@@ -275,14 +277,20 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                   }}
                   style={[
                     styles.langTrackBtn,
+                    isDirect && styles.langTrackBtnFull,
                     active && { borderColor: meta.accent, backgroundColor: meta.soft },
                   ]}
                 >
                   <Text style={[styles.langTrackBadge, active && { color: meta.accent }]}>
                     {meta.badge}
                   </Text>
-                  <Text style={styles.langTrackName} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
-                    {code === 'en' ? 'English' : code === 'hi' ? 'हिन्दी' : 'Deutsch'}
+                  <Text
+                    style={[styles.langTrackName, active && { color: meta.accent }]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.78}
+                  >
+                    {meta.shortLabel}
                   </Text>
                 </Pressable>
               );
@@ -296,8 +304,8 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                 style={styles.toggleRow}
               >
                 <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text style={styles.toggleTitle}>{t('nativeHintsLabel')}</Text>
-                  <Text style={styles.peerSub}>{t('nativeHintsDesc')}</Text>
+                  <Text style={[styles.toggleTitle, nativeTextStyle]}>{t('nativeHintsLabel')}</Text>
+                  <Text style={[styles.peerSub, nativeTextStyle]}>{t('nativeHintsDesc')}</Text>
                 </View>
                 <View style={[styles.togglePill, showNativeHints && styles.togglePillOn]}>
                   <Text style={[styles.togglePillTxt, showNativeHints && { color: '#FFFFFF' }]}>
@@ -306,14 +314,26 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                 </View>
               </Pressable>
 
-              {sourceLang === 'hi' ? (
+              {LANGUAGE_TRACKS[sourceLang]?.supportsTranslit ? (
                 <Pressable
                   onPress={() => setShowTranslit(!showTranslit)}
                   style={styles.toggleRow}
                 >
                   <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text style={styles.toggleTitle}>{t('hindiTranslitLabel')}</Text>
-                    <Text style={styles.peerSub}>{t('hindiTranslitDesc')}</Text>
+                    <Text style={[styles.toggleTitle, nativeTextStyle]}>
+                      {sourceLang === 'zh'
+                        ? t('zhTranslitLabel')
+                        : sourceLang === 'ar'
+                        ? t('arTranslitLabel')
+                        : t('hindiTranslitLabel')}
+                    </Text>
+                    <Text style={[styles.peerSub, nativeTextStyle]}>
+                      {sourceLang === 'zh'
+                        ? t('zhTranslitDesc')
+                        : sourceLang === 'ar'
+                        ? t('arTranslitDesc')
+                        : t('hindiTranslitDesc')}
+                    </Text>
                   </View>
                   <View style={[styles.togglePill, showTranslit && styles.togglePillOn]}>
                     <Text style={[styles.togglePillTxt, showTranslit && { color: '#FFFFFF' }]}>
@@ -622,9 +642,10 @@ const styles = StyleSheet.create({
   avatarOptActive: { borderColor: COLORS.ink },
   badgeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   badgeItem: { alignItems: 'center', gap: 5, paddingVertical: 6 },
-  langPillRow: { flexDirection: 'row', gap: 8 },
+  langPillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between' },
   langTrackBtn: {
-    flex: 1,
+    width: '48.5%',
+    minWidth: 0,
     paddingVertical: 9,
     paddingHorizontal: 8,
     borderRadius: RADIUS.md,
@@ -633,6 +654,9 @@ const styles = StyleSheet.create({
     borderColor: COLORS.borderDefault,
     alignItems: 'center',
     gap: 2,
+  },
+  langTrackBtnFull: {
+    width: '100%',
   },
   langTrackBadge: { fontSize: 10.5, fontWeight: '800', color: COLORS.inkTertiary },
   langTrackName: { fontSize: 13, fontWeight: '800', color: COLORS.ink },

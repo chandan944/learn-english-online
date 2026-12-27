@@ -41,7 +41,7 @@ import { runGoogleSignInFlow } from '../core/googleAuth';
 import type { MyProfile } from '../data/social';
 import { useI18n } from '../i18n/I18nContext';
 import { useOnboardingLocale } from '../i18n/onboarding.localized';
-import { LANGUAGE_TRACKS, type SourceLanguage } from '../i18n/types';
+import { ALL_SOURCE_LANGUAGES, LANGUAGE_TRACKS } from '../i18n/types';
 import { COLORS, RADIUS } from '../theme/tokens';
 import { ui } from '../theme/ui';
 
@@ -287,9 +287,10 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
             <Text style={styles.splashSub}>{loc.splashSub}</Text>
 
             <View style={styles.splashTrackRow}>
-              {(['en', 'hi', 'de'] as SourceLanguage[]).map((code) => {
+              {ALL_SOURCE_LANGUAGES.map((code) => {
                 const meta = LANGUAGE_TRACKS[code];
                 const active = sourceLang === code;
+                const isDirect = code === 'en';
                 return (
                   <Pressable
                     key={code}
@@ -298,15 +299,25 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                       setSourceLang(code);
                       speakText(meta.sampleNative, { lang: meta.bcp47 });
                     }}
-                    style={[styles.splashTrackPill, active && styles.splashTrackPillActive]}
+                    style={[
+                      styles.splashTrackPill,
+                      isDirect && styles.splashTrackPillFull,
+                      active && styles.splashTrackPillActive,
+                    ]}
                   >
+                    <Text
+                      style={[styles.splashTrackBadge, active && styles.splashTrackTxtActive]}
+                      numberOfLines={1}
+                    >
+                      {meta.badge}
+                    </Text>
                     <Text
                       style={[styles.splashTrackTxt, active && styles.splashTrackTxtActive]}
                       numberOfLines={1}
                       adjustsFontSizeToFit
                       minimumFontScale={0.78}
                     >
-                      {code === 'en' ? 'English' : code === 'hi' ? 'हिन्दी' : 'Deutsch'}
+                      {meta.shortLabel}
                     </Text>
                   </Pressable>
                 );
@@ -1004,28 +1015,40 @@ const styles = StyleSheet.create({
   },
   splashTrackRow: {
     flexDirection: 'row',
-    gap: 10,
+    flexWrap: 'wrap',
+    gap: 8,
     marginTop: 2,
     width: '100%',
-    maxWidth: 330,
+    maxWidth: 344,
+    justifyContent: 'center',
   },
   splashTrackPill: {
-    flex: 1,
+    width: '48%',
     minWidth: 0,
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
     paddingVertical: 9,
-    borderRadius: RADIUS.pill,
+    borderRadius: RADIUS.lg,
     backgroundColor: COLORS.forestCard,
     borderWidth: 1.5,
     borderColor: COLORS.forestBorder,
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 2,
+  },
+  splashTrackPillFull: {
+    width: '100%',
   },
   splashTrackPillActive: {
     backgroundColor: '#1E5B42',
     borderColor: '#4ADE80',
   },
-  splashTrackTxt: { fontSize: 13, lineHeight: 18, fontWeight: '700', color: '#B8DAC8', textAlign: 'center' },
+  splashTrackBadge: {
+    fontSize: 9.5,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+    color: '#7DD3A8',
+  },
+  splashTrackTxt: { fontSize: 13.5, lineHeight: 19, fontWeight: '700', color: '#B8DAC8', textAlign: 'center' },
   splashTrackTxtActive: { color: '#FFFFFF' },
   splashStartBtn: {
     width: '100%',

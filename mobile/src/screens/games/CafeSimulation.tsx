@@ -536,7 +536,7 @@ export const CafeSimulation: React.FC<CafeSimulationProps> = ({
   onPracticeInChat,
 }) => {
   const { sourceLang, showNativeHints, t } = useI18n();
-  const loc = sourceLang !== 'en' && showNativeHints ? CAFE_LOCALES[sourceLang] : null;
+  const loc = sourceLang !== 'en' && showNativeHints ? CAFE_LOCALES[sourceLang] ?? null : null;
   const activeStepLabels = loc ? loc.stepLabels : STEP_LABELS;
 
   const [step, setStep] = useState(0);

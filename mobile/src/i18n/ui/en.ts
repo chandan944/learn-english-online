@@ -45,6 +45,10 @@ export const EN_UI = {
   nativeHintsDesc: 'Show bilingual explanations alongside English words',
   hindiTranslitLabel: 'Hinglish Reading Aid',
   hindiTranslitDesc: 'Show Romanized Hindi pronunciation next to Devanagari',
+  zhTranslitLabel: 'Pinyin Reading Aid',
+  zhTranslitDesc: 'Show tonal Pinyin next to Chinese characters',
+  arTranslitLabel: 'Romanized Reading Aid',
+  arTranslitDesc: 'Show Latin pronunciation next to Arabic script',
   voiceLabelPrefix: 'Voice',
   switchVoice: 'Switch Voice',
 
@@ -104,6 +108,10 @@ export const EN_UI = {
 
   unitBridgeBadgeHi: 'HINDI -> ENGLISH TIP',
   unitBridgeBadgeDe: 'GERMAN -> ENGLISH TIP',
+  unitBridgeBadgeZh: 'MANDARIN -> ENGLISH TIP',
+  unitBridgeBadgeEs: 'SPANISH -> ENGLISH TIP',
+  unitBridgeBadgeAr: 'ARABIC -> ENGLISH TIP',
+  unitBridgeBadgeFr: 'FRENCH -> ENGLISH TIP',
   unitCheckAnswer: 'Check Answer',
   unitTryAgain: 'Try Again',
   unitNextStep: 'Next Step',

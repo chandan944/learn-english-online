@@ -1,5 +1,25 @@
 import { useI18n } from '../I18nContext';
 import type { SourceLanguage } from '../types';
+import {
+  ZH_GRAMMAR_BLUEPRINTS,
+  ZH_GRAMMAR_SECTIONS,
+  ZH_GRAMMAR_UI,
+} from './library.grammar.zh';
+import {
+  ES_GRAMMAR_BLUEPRINTS,
+  ES_GRAMMAR_SECTIONS,
+  ES_GRAMMAR_UI,
+} from './library.grammar.es';
+import {
+  AR_GRAMMAR_BLUEPRINTS,
+  AR_GRAMMAR_SECTIONS,
+  AR_GRAMMAR_UI,
+} from './library.grammar.ar';
+import {
+  FR_GRAMMAR_BLUEPRINTS,
+  FR_GRAMMAR_SECTIONS,
+  FR_GRAMMAR_UI,
+} from './library.grammar.fr';
 
 export interface LocalizedGrammarBlueprint {
   title: string;
@@ -368,10 +388,14 @@ export const DE_GRAMMAR_SECTIONS: LocalizedGrammarSection[] = [
   { title: 'Adjektive, Verknüpfungen & Gesprächsfluss', summary: 'Vergleiche, Adverbien, Präpositionen und Gesprächsführung.' },
 ];
 
-const GRAMMAR_UI_BUNDLES: Record<SourceLanguage, GrammarStudioLocale> = {
+export const GRAMMAR_UI_BUNDLES: Partial<Record<SourceLanguage, GrammarStudioLocale>> = {
   en: EN_GRAMMAR_UI,
   hi: HI_GRAMMAR_UI,
   de: DE_GRAMMAR_UI,
+  zh: ZH_GRAMMAR_UI,
+  es: ES_GRAMMAR_UI,
+  ar: AR_GRAMMAR_UI,
+  fr: FR_GRAMMAR_UI,
 };
 
 export function useGrammarStudioLocale(): GrammarStudioLocale {
@@ -385,6 +409,10 @@ export function getGrammarBlueprintGloss(
 ): LocalizedGrammarBlueprint | null {
   if (lang === 'hi') return HI_GRAMMAR_BLUEPRINTS[id] ?? null;
   if (lang === 'de') return DE_GRAMMAR_BLUEPRINTS[id] ?? null;
+  if (lang === 'zh') return ZH_GRAMMAR_BLUEPRINTS[id] ?? null;
+  if (lang === 'es') return ES_GRAMMAR_BLUEPRINTS[id] ?? null;
+  if (lang === 'ar') return AR_GRAMMAR_BLUEPRINTS[id] ?? null;
+  if (lang === 'fr') return FR_GRAMMAR_BLUEPRINTS[id] ?? null;
   return null;
 }
 
@@ -394,5 +422,9 @@ export function getGrammarSectionGloss(
 ): LocalizedGrammarSection | null {
   if (lang === 'hi') return HI_GRAMMAR_SECTIONS[idx] ?? null;
   if (lang === 'de') return DE_GRAMMAR_SECTIONS[idx] ?? null;
+  if (lang === 'zh') return ZH_GRAMMAR_SECTIONS[idx] ?? null;
+  if (lang === 'es') return ES_GRAMMAR_SECTIONS[idx] ?? null;
+  if (lang === 'ar') return AR_GRAMMAR_SECTIONS[idx] ?? null;
+  if (lang === 'fr') return FR_GRAMMAR_SECTIONS[idx] ?? null;
   return null;
 }

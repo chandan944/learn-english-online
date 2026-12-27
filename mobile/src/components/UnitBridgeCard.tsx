@@ -12,7 +12,7 @@ interface UnitBridgeCardProps {
 }
 
 export const UnitBridgeCard: React.FC<UnitBridgeCardProps> = ({ code, compact = false }) => {
-  const { sourceLang, showNativeHints, t, speakTarget, speakNative } = useI18n();
+  const { sourceLang, showNativeHints, nativeTextStyle, t, speakTarget, speakNative } = useI18n();
   const [expanded, setExpanded] = useState(!compact);
 
   if (sourceLang === 'en' || !showNativeHints) return null;
@@ -21,7 +21,15 @@ export const UnitBridgeCard: React.FC<UnitBridgeCardProps> = ({ code, compact = 
   if (!bridge) return null;
 
   const meta = LANGUAGE_TRACKS[sourceLang];
-  const badge = sourceLang === 'hi' ? t('unitBridgeBadgeHi') : t('unitBridgeBadgeDe');
+  const badgeMap: Partial<Record<typeof sourceLang, string>> = {
+    hi: t('unitBridgeBadgeHi'),
+    de: t('unitBridgeBadgeDe'),
+    zh: t('unitBridgeBadgeZh'),
+    es: t('unitBridgeBadgeEs'),
+    ar: t('unitBridgeBadgeAr'),
+    fr: t('unitBridgeBadgeFr'),
+  };
+  const badge = badgeMap[sourceLang] ?? meta.badge;
 
   return (
     <View
@@ -40,7 +48,7 @@ export const UnitBridgeCard: React.FC<UnitBridgeCardProps> = ({ code, compact = 
       >
         <View style={{ flex: 1, gap: 3 }}>
           <Text style={[styles.badge, { color: meta.accent }]}>{badge}</Text>
-          <Text style={styles.title}>{bridge.title}</Text>
+          <Text style={[styles.title, nativeTextStyle]}>{bridge.title}</Text>
         </View>
         <Text style={[styles.toggleTxt, { color: meta.accent }]}>
           {expanded ? '−' : '+'}
@@ -49,7 +57,7 @@ export const UnitBridgeCard: React.FC<UnitBridgeCardProps> = ({ code, compact = 
 
       {expanded && (
         <View style={styles.body}>
-          <Text style={styles.rule}>{bridge.rule}</Text>
+          <Text style={[styles.rule, nativeTextStyle]}>{bridge.rule}</Text>
 
           <Pressable
             style={styles.exampleBox}
@@ -57,7 +65,7 @@ export const UnitBridgeCard: React.FC<UnitBridgeCardProps> = ({ code, compact = 
           >
             <View style={{ flex: 1, gap: 3 }}>
               <Text style={styles.exampleEn}>{bridge.exampleEn}</Text>
-              <Text style={[styles.exampleNative, { color: meta.accent }]}>
+              <Text style={[styles.exampleNative, nativeTextStyle, { color: meta.accent }]}>
                 {bridge.exampleNative}
               </Text>
             </View>

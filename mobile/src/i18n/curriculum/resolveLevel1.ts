@@ -8,7 +8,45 @@ import type {
 } from '../types';
 import { DE_CHAPTERS, DE_UNITS } from './level1.de';
 import { HI_CHAPTERS, HI_UNITS } from './level1.hi';
+import { ZH_CHAPTERS, ZH_UNITS } from './level1.zh';
+import { ES_CHAPTERS, ES_UNITS } from './level1.es';
+import { AR_CHAPTERS, AR_UNITS } from './level1.ar';
+import { FR_CHAPTERS, FR_UNITS } from './level1.fr';
 import { getL34HubOverlay } from './level34.base';
+
+const CHAPTERS_BY_LANG: Partial<
+  Record<SourceLanguage, Partial<Record<ChapterId, LocalizedChapterText>>>
+> = {
+  hi: HI_CHAPTERS,
+  de: DE_CHAPTERS,
+  zh: ZH_CHAPTERS,
+  es: ES_CHAPTERS,
+  ar: AR_CHAPTERS,
+  fr: FR_CHAPTERS,
+};
+
+const UNITS_BY_LANG: Partial<Record<SourceLanguage, Record<string, LocalizedUnitText>>> = {
+  hi: HI_UNITS,
+  de: DE_UNITS,
+  zh: ZH_UNITS,
+  es: ES_UNITS,
+  ar: AR_UNITS,
+  fr: FR_UNITS,
+};
+
+export function registerLevel1Chapters(
+  lang: Exclude<SourceLanguage, 'en'>,
+  chapters: Partial<Record<ChapterId, LocalizedChapterText>>
+): void {
+  CHAPTERS_BY_LANG[lang] = chapters;
+}
+
+export function registerLevel1Units(
+  lang: Exclude<SourceLanguage, 'en'>,
+  units: Record<string, LocalizedUnitText>
+): void {
+  UNITS_BY_LANG[lang] = { ...(UNITS_BY_LANG[lang] ?? {}), ...units };
+}
 
 export function getLocalizedChapter(
   chapter: Chapter,
@@ -22,12 +60,13 @@ export function getLocalizedChapter(
       summary: chapter.summary,
     };
   }
-  const map = lang === 'hi' ? HI_CHAPTERS : DE_CHAPTERS;
-  return map[chapter.id as ChapterId] ?? {
-    title: chapter.title,
-    shortTitle: chapter.shortTitle,
-    summary: chapter.summary,
-  };
+  return (
+    CHAPTERS_BY_LANG[lang]?.[chapter.id] ?? {
+      title: chapter.title,
+      shortTitle: chapter.shortTitle,
+      summary: chapter.summary,
+    }
+  );
 }
 
 export function getLocalizedUnitOverlay(
@@ -39,8 +78,7 @@ export function getLocalizedUnitOverlay(
   if (code.startsWith('L3-') || code.startsWith('L4-')) {
     return getL34HubOverlay(code, lang);
   }
-  const map = lang === 'hi' ? HI_UNITS : DE_UNITS;
-  return map[code] ?? null;
+  return UNITS_BY_LANG[lang]?.[code] ?? null;
 }
 
 export function getLocalizedUnit(

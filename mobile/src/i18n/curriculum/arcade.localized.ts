@@ -1,5 +1,9 @@
 import { useI18n } from '../I18nContext';
 import type { SourceLanguage } from '../types';
+import { ZH_ARCADE } from './arcade.zh';
+import { ES_ARCADE } from './arcade.es';
+import { AR_ARCADE } from './arcade.ar';
+import { FR_ARCADE } from './arcade.fr';
 
 export type ArcadeCode =
   | 'ARCADE-ODD'
@@ -280,10 +284,14 @@ export const DE_ARCADE: ArcadeLocale = {
   },
 };
 
-const ARCADE_BUNDLES: Record<SourceLanguage, ArcadeLocale> = {
+export const ARCADE_BUNDLES: Partial<Record<SourceLanguage, ArcadeLocale>> = {
   en: EN_ARCADE,
   hi: HI_ARCADE,
   de: DE_ARCADE,
+  zh: ZH_ARCADE,
+  es: ES_ARCADE,
+  ar: AR_ARCADE,
+  fr: FR_ARCADE,
 };
 
 export function resolveArcadeLocale(lang: SourceLanguage): ArcadeLocale {

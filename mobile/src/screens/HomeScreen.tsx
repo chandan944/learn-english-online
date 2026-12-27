@@ -45,7 +45,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onOpenVocabTopic,
   onOpenPath,
 }) => {
-  const { t, sourceLang, showNativeHints, showTranslit, speakTarget } = useI18n();
+  const { t, sourceLang, showNativeHints, showTranslit, nativeTextStyle, speakTarget } = useI18n();
   const [wordOffset, setWordOffset] = useState(0);
   const [dayIndex] = useState(() => Math.floor(Date.now() / 86_400_000));
 
@@ -170,10 +170,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <View style={styles.darkHeroContent}>
             <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
               <Text style={styles.darkOverline}>{t('homeContinueLearning')}</Text>
-              <Text style={styles.darkTitle} numberOfLines={2}>
+              <Text style={[styles.darkTitle, nativeTextStyle]} numberOfLines={2}>
                 {chLoc.title}
               </Text>
-              <Text style={styles.darkSub} numberOfLines={3}>
+              <Text style={[styles.darkSub, nativeTextStyle]} numberOfLines={3}>
                 {t('pathUnitWord')} {currentUnit.code} ({currentUnit.cefr}) · {unitLoc?.title ?? currentUnit.title}
               </Text>
 
@@ -288,11 +288,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
               <Text style={styles.wotdWord}>{wordOfDay.entry.word}</Text>
               {wordOfDay.nativeTitle ? (
-                <Text style={styles.wotdNative} numberOfLines={2}>
+                <Text style={[styles.wotdNative, nativeTextStyle]} numberOfLines={2}>
                   {wordOfDay.nativeTitle}
                 </Text>
               ) : null}
-              <Text style={styles.wotdHint} numberOfLines={3}>
+              <Text style={[styles.wotdHint, nativeTextStyle]} numberOfLines={3}>
                 {wordOfDay.hintLine}
               </Text>
             </View>

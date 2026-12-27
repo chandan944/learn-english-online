@@ -1,5 +1,9 @@
 import { useI18n } from '../I18nContext';
 import type { SourceLanguage } from '../types';
+import { ZH_LEVEL2_BASE } from './level2.zh';
+import { ES_LEVEL2_BASE } from './level2.es';
+import { AR_LEVEL2_BASE } from './level2.ar';
+import { FR_LEVEL2_BASE } from './level2.fr';
 
 export interface Level2CourseUnitText {
   title: string;
@@ -371,10 +375,14 @@ export const DE_LEVEL2_BASE: Level2BaseLocale = {
   },
 };
 
-const LEVEL2_BASE_BUNDLES: Record<SourceLanguage, Level2BaseLocale> = {
+export const LEVEL2_BASE_BUNDLES: Partial<Record<SourceLanguage, Level2BaseLocale>> = {
   en: EN_LEVEL2_BASE,
   hi: HI_LEVEL2_BASE,
   de: DE_LEVEL2_BASE,
+  zh: ZH_LEVEL2_BASE,
+  es: ES_LEVEL2_BASE,
+  ar: AR_LEVEL2_BASE,
+  fr: FR_LEVEL2_BASE,
 };
 
 export function resolveLevel2BaseLocale(lang: SourceLanguage): Level2BaseLocale {

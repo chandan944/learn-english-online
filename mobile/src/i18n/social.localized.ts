@@ -1,4 +1,8 @@
 import { useI18n } from './I18nContext';
+import { ZH_FRIENDS, ZH_SOCIAL_CHAT } from './social.zh';
+import { ES_FRIENDS, ES_SOCIAL_CHAT } from './social.es';
+import { AR_FRIENDS, AR_SOCIAL_CHAT } from './social.ar';
+import { FR_FRIENDS, FR_SOCIAL_CHAT } from './social.fr';
 import type { SourceLanguage } from './types';
 
 export interface ChatQuickStarter {
@@ -141,10 +145,14 @@ export const DE_SOCIAL_CHAT: SocialChatLocale = {
   ],
 };
 
-const SOCIAL_CHAT_BUNDLES: Record<SourceLanguage, SocialChatLocale> = {
+export const SOCIAL_CHAT_BUNDLES: Partial<Record<SourceLanguage, SocialChatLocale>> = {
   en: EN_SOCIAL_CHAT,
   hi: HI_SOCIAL_CHAT,
   de: DE_SOCIAL_CHAT,
+  zh: ZH_SOCIAL_CHAT,
+  es: ES_SOCIAL_CHAT,
+  ar: AR_SOCIAL_CHAT,
+  fr: FR_SOCIAL_CHAT,
 };
 
 export function resolveSocialChatLocale(lang: SourceLanguage): SocialChatLocale {
@@ -364,10 +372,14 @@ export const DE_FRIENDS: FriendsLocale = {
   appTitleFallback: 'Englisch lernen',
 };
 
-const FRIENDS_BUNDLES: Record<SourceLanguage, FriendsLocale> = {
+export const FRIENDS_BUNDLES: Partial<Record<SourceLanguage, FriendsLocale>> = {
   en: EN_FRIENDS,
   hi: HI_FRIENDS,
   de: DE_FRIENDS,
+  zh: ZH_FRIENDS,
+  es: ES_FRIENDS,
+  ar: AR_FRIENDS,
+  fr: FR_FRIENDS,
 };
 
 export function resolveFriendsLocale(lang: SourceLanguage): FriendsLocale {

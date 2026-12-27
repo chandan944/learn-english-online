@@ -1,6 +1,10 @@
 import type { AbilityId, SubjectId } from '../../components/Chapter7Visuals';
 import { useI18n } from '../I18nContext';
 import type { SourceLanguage } from '../types';
+import { ZH_CH07 } from './chapters57.zh';
+import { ES_CH07 } from './chapters57.es';
+import { AR_CH07 } from './chapters57.ar';
+import { FR_CH07 } from './chapters57.fr';
 
 export interface Ch07Locale {
   u43: {
@@ -410,10 +414,14 @@ const DE_CH07: Ch07Locale = {
   },
 };
 
-const CH07_BUNDLES: Record<SourceLanguage, Ch07Locale> = {
+export const CH07_BUNDLES: Partial<Record<SourceLanguage, Ch07Locale>> = {
   en: EN_CH07,
   hi: HI_CH07,
   de: DE_CH07,
+  zh: ZH_CH07,
+  es: ES_CH07,
+  ar: AR_CH07,
+  fr: FR_CH07,
 };
 
 export function useCh07Locale(): Ch07Locale {

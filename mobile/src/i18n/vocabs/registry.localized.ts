@@ -1,5 +1,9 @@
 import type { VocabCatId } from '../../data/vocabs/types';
 import type { SourceLanguage } from '../types';
+import { ZH_CATEGORY_TITLES, ZH_STAGE_META } from './registry.zh';
+import { ES_CATEGORY_TITLES, ES_STAGE_META } from './registry.es';
+import { AR_CATEGORY_TITLES, AR_STAGE_META } from './registry.ar';
+import { FR_CATEGORY_TITLES, FR_STAGE_META } from './registry.fr';
 
 export interface LocalizedStageText {
   short: string;
@@ -7,9 +11,8 @@ export interface LocalizedStageText {
   subtitle: string;
 }
 
-export const STAGE_META_LOCALIZED: Record<
-  Exclude<SourceLanguage, 'en'>,
-  Record<number, LocalizedStageText>
+export const STAGE_META_LOCALIZED: Partial<
+  Record<Exclude<SourceLanguage, 'en'>, Record<number, LocalizedStageText>>
 > = {
   hi: {
     1: { short: 'बुनियाद', title: 'बुनियादी बातें और लोग', subtitle: 'अभिवादन, संख्याएँ, समय और परिवार' },
@@ -63,11 +66,14 @@ export const STAGE_META_LOCALIZED: Record<
     23: { short: 'Vitalität', title: 'Krankheit, Therapie & Ernährung', subtitle: 'Symptome, Medizin & Fitness' },
     24: { short: 'Zukunft', title: 'Stadtviertel, Einkauf & Technik', subtitle: 'Geschäfte, Alltag & Wissenschaft' },
   },
+  zh: ZH_STAGE_META,
+  es: ES_STAGE_META,
+  ar: AR_STAGE_META,
+  fr: FR_STAGE_META,
 };
 
-export const CATEGORY_TITLES_LOCALIZED: Record<
-  Exclude<SourceLanguage, 'en'>,
-  Record<VocabCatId, string>
+export const CATEGORY_TITLES_LOCALIZED: Partial<
+  Record<Exclude<SourceLanguage, 'en'>, Record<VocabCatId, string>>
 > = {
   hi: {
     cat01: 'अभिवादन और बुनियादी शब्द',
@@ -217,4 +223,8 @@ export const CATEGORY_TITLES_LOCALIZED: Record<
     cat71: 'Supermarkt & Stadtleben',
     cat72: 'Technik, Zukunft & Wissenschaft',
   },
+  zh: ZH_CATEGORY_TITLES,
+  es: ES_CATEGORY_TITLES,
+  ar: AR_CATEGORY_TITLES,
+  fr: FR_CATEGORY_TITLES,
 };

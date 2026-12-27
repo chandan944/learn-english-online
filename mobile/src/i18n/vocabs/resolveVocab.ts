@@ -1,4 +1,4 @@
-import type { LocalizedVocabGloss, SourceLanguage } from '../types';
+import { LANGUAGE_TRACKS, type LocalizedVocabGloss, type SourceLanguage } from '../types';
 import { DE_WAVE_01 } from './de/wave01';
 import { DE_WAVE_02 } from './de/wave02';
 import { DE_WAVE_03 } from './de/wave03';
@@ -47,6 +47,10 @@ import { HI_WAVE_21 } from './hi/wave21';
 import { HI_WAVE_22 } from './hi/wave22';
 import { HI_WAVE_23 } from './hi/wave23';
 import { HI_WAVE_24 } from './hi/wave24';
+import { ZH_VOCAB_MAP } from './zh';
+import { ES_VOCAB_MAP } from './es';
+import { AR_VOCAB_MAP } from './ar';
+import { FR_VOCAB_MAP } from './fr';
 
 const HI_VOCAB_MAP: Record<string, LocalizedVocabGloss> = {
   ...HI_WAVE_01,
@@ -102,13 +106,30 @@ const DE_VOCAB_MAP: Record<string, LocalizedVocabGloss> = {
   ...DE_WAVE_24,
 };
 
+const VOCAB_MAPS: Partial<
+  Record<Exclude<SourceLanguage, 'en'>, Record<string, LocalizedVocabGloss>>
+> = {
+  hi: HI_VOCAB_MAP,
+  de: DE_VOCAB_MAP,
+  zh: ZH_VOCAB_MAP,
+  es: ES_VOCAB_MAP,
+  ar: AR_VOCAB_MAP,
+  fr: FR_VOCAB_MAP,
+};
+
+export function registerVocabEntries(
+  lang: Exclude<SourceLanguage, 'en'>,
+  entries: Record<string, LocalizedVocabGloss>,
+): void {
+  VOCAB_MAPS[lang] = { ...(VOCAB_MAPS[lang] ?? {}), ...entries };
+}
+
 export function getVocabGloss(
   wordId: string,
   lang: SourceLanguage,
 ): LocalizedVocabGloss | null {
-  if (lang === 'hi') return HI_VOCAB_MAP[wordId] ?? null;
-  if (lang === 'de') return DE_VOCAB_MAP[wordId] ?? null;
-  return null;
+  if (lang === 'en') return null;
+  return VOCAB_MAPS[lang]?.[wordId] ?? null;
 }
 
 export function formatGlossTitle(
@@ -117,7 +138,7 @@ export function formatGlossTitle(
   showTranslit: boolean,
 ): string | null {
   if (!gloss) return null;
-  if (lang === 'hi' && showTranslit && gloss.translit) {
+  if (LANGUAGE_TRACKS[lang]?.supportsTranslit && showTranslit && gloss.translit) {
     return `${gloss.native} · ${gloss.translit}`;
   }
   return gloss.native;

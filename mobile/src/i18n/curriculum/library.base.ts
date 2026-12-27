@@ -1,5 +1,9 @@
 import { useI18n } from '../I18nContext';
 import type { SourceLanguage } from '../types';
+import { ZH_LIBRARY_BASE } from './library.base.zh';
+import { ES_LIBRARY_BASE } from './library.base.es';
+import { AR_LIBRARY_BASE } from './library.base.ar';
+import { FR_LIBRARY_BASE } from './library.base.fr';
 
 export type BookId =
   | 'level-1'
@@ -277,10 +281,14 @@ export const DE_LIBRARY_BASE: LibraryBaseLocale = {
   },
 };
 
-const LIBRARY_BASE_BUNDLES: Record<SourceLanguage, LibraryBaseLocale> = {
+export const LIBRARY_BASE_BUNDLES: Partial<Record<SourceLanguage, LibraryBaseLocale>> = {
   en: EN_LIBRARY_BASE,
   hi: HI_LIBRARY_BASE,
   de: DE_LIBRARY_BASE,
+  zh: ZH_LIBRARY_BASE,
+  es: ES_LIBRARY_BASE,
+  ar: AR_LIBRARY_BASE,
+  fr: FR_LIBRARY_BASE,
 };
 
 export function resolveLibraryBaseLocale(lang: SourceLanguage): LibraryBaseLocale {

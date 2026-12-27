@@ -1,5 +1,9 @@
 import { useI18n } from '../I18nContext';
 import type { SourceLanguage } from '../types';
+import { ZH_CH02 } from './chapters14.zh';
+import { ES_CH02 } from './chapters14.es';
+import { AR_CH02 } from './chapters14.ar';
+import { FR_CH02 } from './chapters14.fr';
 
 export interface Ch02Locale {
   u09: {
@@ -552,10 +556,14 @@ const DE_CH02: Ch02Locale = {
   },
 };
 
-const CH02_BUNDLES: Record<SourceLanguage, Ch02Locale> = {
+export const CH02_BUNDLES: Partial<Record<SourceLanguage, Ch02Locale>> = {
   en: EN_CH02,
   hi: HI_CH02,
   de: DE_CH02,
+  zh: ZH_CH02,
+  es: ES_CH02,
+  ar: AR_CH02,
+  fr: FR_CH02,
 };
 
 export function useCh02Locale(): Ch02Locale {

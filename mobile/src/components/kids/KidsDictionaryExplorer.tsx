@@ -57,6 +57,7 @@ export const KidsDictHubSectionShowcase: React.FC<{
     sourceLang: activeLang,
     showNativeHints: showHints,
     showTranslit,
+    nativeTextStyle,
   } = useI18n();
   const loc = useMemo(() => resolveKidsDictUi(activeLang), [activeLang]);
   const [query, setQuery] = useState('');
@@ -188,7 +189,7 @@ export const KidsDictHubSectionShowcase: React.FC<{
                     <Text style={styles.searchRowTitle} numberOfLines={1}>
                       {hit.item.word}
                     </Text>
-                    <Text style={styles.searchRowSub} numberOfLines={1}>
+                    <Text style={[styles.searchRowSub, nativeTextStyle]} numberOfLines={1}>
                       {gloss ? `${gloss} · ` : ''}Ch. {hit.chapterNum} {chTitle}
                     </Text>
                   </View>
@@ -443,6 +444,7 @@ const KidsDictChapterInner: React.FC<{
     sourceLang: activeLang,
     showNativeHints: showHints,
     showTranslit,
+    nativeTextStyle,
   } = useI18n();
   const loc = useMemo(() => resolveKidsDictUi(activeLang), [activeLang]);
 
@@ -724,7 +726,7 @@ const KidsDictChapterInner: React.FC<{
                     {spotTarget.word}
                   </Text>
                   {spotTargetGloss ? (
-                    <Text style={styles.spotTargetGloss}>{spotTargetGloss}</Text>
+                    <Text style={[styles.spotTargetGloss, nativeTextStyle]}>{spotTargetGloss}</Text>
                   ) : null}
                 </View>
               ) : (
@@ -846,7 +848,7 @@ const KidsDictChapterInner: React.FC<{
                   </View>
                   <Text style={styles.selectedWordTitle}>{selectedItem.word}</Text>
                   {selectedGloss ? (
-                    <Text style={[styles.selectedGlossText, { color: accent }]}>
+                    <Text style={[styles.selectedGlossText, nativeTextStyle, { color: accent }]}>
                       {selectedGloss}
                     </Text>
                   ) : null}
@@ -916,7 +918,7 @@ const KidsDictChapterInner: React.FC<{
                         {it.word}
                       </Text>
                       {g ? (
-                        <Text style={[styles.gridCardGloss, { color: accent }]} numberOfLines={2}>
+                        <Text style={[styles.gridCardGloss, nativeTextStyle, { color: accent }]} numberOfLines={2}>
                           {g}
                         </Text>
                       ) : null}
@@ -953,7 +955,7 @@ const KidsDictChapterInner: React.FC<{
                       <View style={{ flexShrink: 1 }}>
                         <Text style={styles.diagramChipWord}>{it.word}</Text>
                         {g ? (
-                          <Text style={[styles.diagramChipGloss, { color: accent }]}>
+                          <Text style={[styles.diagramChipGloss, nativeTextStyle, { color: accent }]}>
                             {g}
                           </Text>
                         ) : null}

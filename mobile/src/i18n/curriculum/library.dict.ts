@@ -1,4 +1,8 @@
 import type { SourceLanguage } from '../types';
+import { ZH_VISUAL_DICT } from './library.dict.zh';
+import { ES_VISUAL_DICT } from './library.dict.es';
+import { AR_VISUAL_DICT } from './library.dict.ar';
+import { FR_VISUAL_DICT } from './library.dict.fr';
 
 export interface VisualDictGloss {
   native: string;
@@ -276,5 +280,9 @@ export const DE_VISUAL_DICT: Record<string, VisualDictGloss> = {
 export function getVisualDictGloss(word: string, lang: SourceLanguage): VisualDictGloss | null {
   if (lang === 'hi') return HI_VISUAL_DICT[word] ?? null;
   if (lang === 'de') return DE_VISUAL_DICT[word] ?? null;
+  if (lang === 'zh') return ZH_VISUAL_DICT[word] ?? null;
+  if (lang === 'es') return ES_VISUAL_DICT[word] ?? null;
+  if (lang === 'ar') return AR_VISUAL_DICT[word] ?? null;
+  if (lang === 'fr') return FR_VISUAL_DICT[word] ?? null;
   return null;
 }

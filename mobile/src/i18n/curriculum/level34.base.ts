@@ -1,5 +1,9 @@
 import { useI18n } from '../I18nContext';
 import type { LocalizedUnitText, SourceLanguage } from '../types';
+import { ZH_LEVEL34_BASE } from './level34.zh';
+import { ES_LEVEL34_BASE } from './level34.es';
+import { AR_LEVEL34_BASE } from './level34.ar';
+import { FR_LEVEL34_BASE } from './level34.fr';
 
 export type L34GameCode =
   | 'L3-01'
@@ -371,10 +375,14 @@ export const DE_LEVEL34_BASE: Level34StudioLocale = {
   },
 };
 
-const LEVEL34_BASE_BUNDLES: Record<SourceLanguage, Level34StudioLocale> = {
+export const LEVEL34_BASE_BUNDLES: Partial<Record<SourceLanguage, Level34StudioLocale>> = {
   en: EN_LEVEL34_BASE,
   hi: HI_LEVEL34_BASE,
   de: DE_LEVEL34_BASE,
+  zh: ZH_LEVEL34_BASE,
+  es: ES_LEVEL34_BASE,
+  ar: AR_LEVEL34_BASE,
+  fr: FR_LEVEL34_BASE,
 };
 
 export function resolveLevel34BaseLocale(lang: SourceLanguage): Level34StudioLocale {

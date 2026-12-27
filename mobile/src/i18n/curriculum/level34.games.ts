@@ -1,6 +1,10 @@
 import { useI18n } from '../I18nContext';
 import type { SourceLanguage } from '../types';
 import type { L34GameCode } from './level34.base';
+import { ZH_LEVEL34_GAMES } from './level34.zh';
+import { ES_LEVEL34_GAMES } from './level34.es';
+import { AR_LEVEL34_GAMES } from './level34.ar';
+import { FR_LEVEL34_GAMES } from './level34.fr';
 
 export interface Level34MissionLocale {
   badge: string;
@@ -436,10 +440,14 @@ export const DE_LEVEL34_GAMES: Level34GamesPack = {
   },
 };
 
-const L34_GAMES_BUNDLES: Record<SourceLanguage, Level34GamesPack> = {
+export const L34_GAMES_BUNDLES: Partial<Record<SourceLanguage, Level34GamesPack>> = {
   en: EN_LEVEL34_GAMES,
   hi: HI_LEVEL34_GAMES,
   de: DE_LEVEL34_GAMES,
+  zh: ZH_LEVEL34_GAMES,
+  es: ES_LEVEL34_GAMES,
+  ar: AR_LEVEL34_GAMES,
+  fr: FR_LEVEL34_GAMES,
 };
 
 export function useLevel34GameLocale(code: L34GameCode): Level34MissionLocale {

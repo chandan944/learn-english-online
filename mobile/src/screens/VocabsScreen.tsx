@@ -125,6 +125,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
     sourceLang,
     showNativeHints,
     showTranslit,
+    nativeTextStyle,
     trackMeta,
     speakTarget,
     speakNative,
@@ -302,7 +303,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
             <VocabArtwork entry={quizItem} size={126} fallbackSize={118} borderRadius={14} />
           </View>
 
-          <Text style={styles.quizHintText}>
+          <Text style={[styles.quizHintText, nativeTextStyle]}>
             {quizGloss ? quizGloss.hint : quizItem.hint}
           </Text>
 
@@ -467,13 +468,13 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
                   }}
                   style={[styles.nativeGlossPill, { backgroundColor: trackMeta.soft, borderColor: `${trackMeta.accent}44` }]}
                 >
-                  <Text style={[styles.nativeGlossTxt, { color: trackMeta.accent }]}>
+                  <Text style={[styles.nativeGlossTxt, nativeTextStyle, { color: trackMeta.accent }]}>
                     {spotNativeLine}
                   </Text>
                   <IconVolume size={13} color={trackMeta.accent} />
                 </Pressable>
               ) : null}
-              <Text style={styles.spotlightHint}>
+              <Text style={[styles.spotlightHint, nativeTextStyle]}>
                 {spotGloss ? spotGloss.hint : spotlight.hint}
               </Text>
             </View>
@@ -481,10 +482,10 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
 
           {spotGloss?.bridge ? (
             <View style={[styles.bridgeTipBox, { backgroundColor: trackMeta.soft, borderColor: `${trackMeta.accent}40` }]}>
-              <Text style={[styles.bridgeTipLabel, { color: trackMeta.accent }]}>
+              <Text style={[styles.bridgeTipLabel, nativeTextStyle, { color: trackMeta.accent }]}>
                 {t('vocabBridgeTip')}:
               </Text>
-              <Text style={styles.bridgeTipText}>{spotGloss.bridge}</Text>
+              <Text style={[styles.bridgeTipText, nativeTextStyle]}>{spotGloss.bridge}</Text>
             </View>
           ) : null}
 
@@ -590,12 +591,12 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
                 <View style={styles.wordNameRow}>
                   <Text style={styles.wordName}>{item.word}</Text>
                   {rowNative ? (
-                    <Text style={[styles.wordNativeInline, { color: trackMeta.accent }]} numberOfLines={2}>
+                    <Text style={[styles.wordNativeInline, nativeTextStyle, { color: trackMeta.accent }]} numberOfLines={2}>
                       {rowNative}
                     </Text>
                   ) : null}
                 </View>
-                <Text style={styles.wordHintText} numberOfLines={3}>
+                <Text style={[styles.wordHintText, nativeTextStyle]} numberOfLines={3}>
                   {rowGloss ? rowGloss.hint : item.hint}
                 </Text>
               </View>
@@ -803,12 +804,12 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
                 <View style={styles.wordNameRow}>
                   <Text style={styles.wordName}>{item.word}</Text>
                   {searchNative ? (
-                    <Text style={[styles.wordNativeInline, { color: trackMeta.accent }]} numberOfLines={2}>
+                    <Text style={[styles.wordNativeInline, nativeTextStyle, { color: trackMeta.accent }]} numberOfLines={2}>
                       {searchNative}
                     </Text>
                   ) : null}
                 </View>
-                <Text style={styles.wordHintText} numberOfLines={2}>
+                <Text style={[styles.wordHintText, nativeTextStyle]} numberOfLines={2}>
                   {cat.num} {catLabel(cat)} · {searchGloss ? searchGloss.hint : item.hint}
                 </Text>
               </View>

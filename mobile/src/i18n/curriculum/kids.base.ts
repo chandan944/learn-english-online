@@ -1,6 +1,10 @@
 import type { KidsGameId, KidsLessonId } from '../../data/kids';
 import { useI18n } from '../I18nContext';
 import type { SourceLanguage } from '../types';
+import { ZH_KIDS_BASE } from './kids.base.zh';
+import { ES_KIDS_BASE } from './kids.base.es';
+import { AR_KIDS_BASE } from './kids.base.ar';
+import { FR_KIDS_BASE } from './kids.base.fr';
 
 export interface KidsBaseLocale {
   titleZone: string;
@@ -382,10 +386,14 @@ export const DE_KIDS_BASE: KidsBaseLocale = {
   },
 };
 
-const KIDS_BASE_BUNDLES: Record<SourceLanguage, KidsBaseLocale> = {
+export const KIDS_BASE_BUNDLES: Partial<Record<SourceLanguage, KidsBaseLocale>> = {
   en: EN_KIDS_BASE,
   hi: HI_KIDS_BASE,
   de: DE_KIDS_BASE,
+  zh: ZH_KIDS_BASE,
+  es: ES_KIDS_BASE,
+  ar: AR_KIDS_BASE,
+  fr: FR_KIDS_BASE,
 };
 
 export function resolveKidsBaseLocale(

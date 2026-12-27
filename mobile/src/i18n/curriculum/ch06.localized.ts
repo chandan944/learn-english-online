@@ -1,6 +1,10 @@
 import type { HobbyId, InstrumentId, SportId, VenueId } from '../../components/Chapter6Visuals';
 import { useI18n } from '../I18nContext';
 import type { SourceLanguage } from '../types';
+import { ZH_CH06 } from './chapters57.zh';
+import { ES_CH06 } from './chapters57.es';
+import { AR_CH06 } from './chapters57.ar';
+import { FR_CH06 } from './chapters57.fr';
 
 export interface Ch06Locale {
   u36: {
@@ -596,10 +600,14 @@ const DE_CH06: Ch06Locale = {
   },
 };
 
-const CH06_BUNDLES: Record<SourceLanguage, Ch06Locale> = {
+export const CH06_BUNDLES: Partial<Record<SourceLanguage, Ch06Locale>> = {
   en: EN_CH06,
   hi: HI_CH06,
   de: DE_CH06,
+  zh: ZH_CH06,
+  es: ES_CH06,
+  ar: AR_CH06,
+  fr: FR_CH06,
 };
 
 export function useCh06Locale(): Ch06Locale {

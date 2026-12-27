@@ -2,6 +2,10 @@ import type { ClothingId, MaterialId } from '../../components/ClothesShopVisuals
 import type { ContainerId, FoodId, HomeItemId, RoomKey } from '../../components/HomeFoodVisuals';
 import { useI18n } from '../I18nContext';
 import type { SourceLanguage } from '../types';
+import { ZH_CH05 } from './chapters57.zh';
+import { ES_CH05 } from './chapters57.es';
+import { AR_CH05 } from './chapters57.ar';
+import { FR_CH05 } from './chapters57.fr';
 
 export interface Ch05Locale {
   u27: {
@@ -993,10 +997,14 @@ const DE_CH05: Ch05Locale = {
   },
 };
 
-const CH05_BUNDLES: Record<SourceLanguage, Ch05Locale> = {
+export const CH05_BUNDLES: Partial<Record<SourceLanguage, Ch05Locale>> = {
   en: EN_CH05,
   hi: HI_CH05,
   de: DE_CH05,
+  zh: ZH_CH05,
+  es: ES_CH05,
+  ar: AR_CH05,
+  fr: FR_CH05,
 };
 
 export function useCh05Locale(): Ch05Locale {

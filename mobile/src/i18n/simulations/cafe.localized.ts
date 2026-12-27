@@ -1,4 +1,8 @@
 import type { SourceLanguage } from '../types';
+import { ZH_CAFE_LOCALE } from './cafe.zh';
+import { ES_CAFE_LOCALE } from './cafe.es';
+import { AR_CAFE_LOCALE } from './cafe.ar';
+import { FR_CAFE_LOCALE } from './cafe.fr';
 
 export interface CafeLocalePack {
   stepLabels: [string, string, string, string, string, string];
@@ -44,7 +48,7 @@ export interface CafeLocalePack {
   shareChatBtn: string;
 }
 
-export const CAFE_LOCALES: Record<Exclude<SourceLanguage, 'en'>, CafeLocalePack> = {
+export const CAFE_LOCALES: Partial<Record<Exclude<SourceLanguage, 'en'>, CafeLocalePack>> = {
   hi: {
     stepLabels: ['नमस्ते', 'पेय', 'आकार', 'नाश्ता', 'भुगतान', 'पूरा'],
     roleTitle: 'माया · बरिस्ता',
@@ -163,4 +167,8 @@ export const CAFE_LOCALES: Record<Exclude<SourceLanguage, 'en'>, CafeLocalePack>
     newSimBtn: 'Neue Simulation',
     shareChatBtn: 'Im Chat teilen',
   },
+  zh: ZH_CAFE_LOCALE,
+  es: ES_CAFE_LOCALE,
+  ar: AR_CAFE_LOCALE,
+  fr: FR_CAFE_LOCALE,
 };

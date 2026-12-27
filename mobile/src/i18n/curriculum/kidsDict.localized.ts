@@ -1,6 +1,6 @@
 import { ALL_VOCAB_WORDS } from '../../data/vocabs/allWords';
 import type { KidsDictSectionId } from '../../data/kidsDict';
-import type { SourceLanguage } from '../types';
+import { LANGUAGE_TRACKS, type SourceLanguage } from '../types';
 import { getVocabGloss } from '../vocabs/resolveVocab';
 import { getVisualDictGloss } from './library.dict';
 import {
@@ -11,6 +11,30 @@ import {
   KIDS_DICT_EXTRA_WORDS_DE,
   KIDS_DICT_EXTRA_WORDS_HI,
 } from './kidsDict.words.localized';
+import {
+  KIDS_DICT_CHAPTER_TITLES_ZH,
+  KIDS_DICT_EXTRA_WORDS_ZH,
+  KIDS_DICT_SECTIONS_ZH,
+  KIDS_DICT_UI_ZH,
+} from './kidsDict.zh';
+import {
+  KIDS_DICT_CHAPTER_TITLES_ES,
+  KIDS_DICT_EXTRA_WORDS_ES,
+  KIDS_DICT_SECTIONS_ES,
+  KIDS_DICT_UI_ES,
+} from './kidsDict.es';
+import {
+  KIDS_DICT_CHAPTER_TITLES_AR,
+  KIDS_DICT_EXTRA_WORDS_AR,
+  KIDS_DICT_SECTIONS_AR,
+  KIDS_DICT_UI_AR,
+} from './kidsDict.ar';
+import {
+  KIDS_DICT_CHAPTER_TITLES_FR,
+  KIDS_DICT_EXTRA_WORDS_FR,
+  KIDS_DICT_SECTIONS_FR,
+  KIDS_DICT_UI_FR,
+} from './kidsDict.fr';
 
 export interface KidsDictSectionLocale {
   title: string;
@@ -50,39 +74,41 @@ export interface KidsDictUiLocale {
   diagramLabelsTitle: string;
 }
 
-const UI_STRINGS: Record<SourceLanguage, KidsDictUiLocale> = {
-  en: {
-    hubBannerKicker: 'ILLUSTRATED DICTIONARY · 178 TOPICS',
-    hubBannerTitle: 'Picture World Explorer',
-    hubBannerSub: 'Tap any object inside colorful scenes, hear natural speech & play Spot-It',
-    searchPlaceholder: 'Search 10,000+ picture words (e.g. tiger, violin)...',
-    searchEmpty: 'No matching picture words found. Try another word!',
-    searchClear: 'Clear',
-    sectionsLabel: 'PICTURE DICTIONARY WORLDS (14)',
-    chaptersWord: 'topics',
-    wordsWord: 'words',
-    pagesWord: 'Page',
-    exploreMode: 'Explore Scene',
-    spotMode: 'Spot It Game',
-    cardsMode: 'Picture Cards',
-    pinsShow: 'Show Pins',
-    pinsHide: 'Hide Pins',
-    speakBtn: 'Hear Word',
-    tapPinHint: 'Tap any numbered pin on the scene above to hear & learn the word',
-    spotPromptPrefix: 'Find & tap on the picture:',
-    spotRoundOf: 'of',
-    spotScoreWord: 'Score',
-    spotWonTitle: 'Sharp Eyes! Round Complete',
-    spotWonSub: 'You spotted every word on this illustrated scene.',
-    spotPlayAgain: 'New Spot Round',
-    spotTooFewPins: 'Switch to Explore or Picture Cards to study this scene.',
-    offlineSectionPrefix: 'Save section offline',
-    offlineChapterPrefix: 'Save scene offline',
-    prevChapter: 'Prev Topic',
-    nextChapter: 'Next Topic',
-    allCardsTitle: 'Illustrated Word Cards',
-    diagramLabelsTitle: 'Scene Labels',
-  },
+const EN_KIDS_DICT_UI: KidsDictUiLocale = {
+  hubBannerKicker: 'ILLUSTRATED DICTIONARY · 178 TOPICS',
+  hubBannerTitle: 'Picture World Explorer',
+  hubBannerSub: 'Tap any object inside colorful scenes, hear natural speech & play Spot-It',
+  searchPlaceholder: 'Search 10,000+ picture words (e.g. tiger, violin)...',
+  searchEmpty: 'No matching picture words found. Try another word!',
+  searchClear: 'Clear',
+  sectionsLabel: 'PICTURE DICTIONARY WORLDS (14)',
+  chaptersWord: 'topics',
+  wordsWord: 'words',
+  pagesWord: 'Page',
+  exploreMode: 'Explore Scene',
+  spotMode: 'Spot It Game',
+  cardsMode: 'Picture Cards',
+  pinsShow: 'Show Pins',
+  pinsHide: 'Hide Pins',
+  speakBtn: 'Hear Word',
+  tapPinHint: 'Tap any numbered pin on the scene above to hear & learn the word',
+  spotPromptPrefix: 'Find & tap on the picture:',
+  spotRoundOf: 'of',
+  spotScoreWord: 'Score',
+  spotWonTitle: 'Sharp Eyes! Round Complete',
+  spotWonSub: 'You spotted every word on this illustrated scene.',
+  spotPlayAgain: 'New Spot Round',
+  spotTooFewPins: 'Switch to Explore or Picture Cards to study this scene.',
+  offlineSectionPrefix: 'Save section offline',
+  offlineChapterPrefix: 'Save scene offline',
+  prevChapter: 'Prev Topic',
+  nextChapter: 'Next Topic',
+  allCardsTitle: 'Illustrated Word Cards',
+  diagramLabelsTitle: 'Scene Labels',
+};
+
+const UI_STRINGS: Partial<Record<SourceLanguage, KidsDictUiLocale>> = {
+  en: EN_KIDS_DICT_UI,
   hi: {
     hubBannerKicker: 'सचित्र शब्दकोश · 178 विषय',
     hubBannerTitle: 'तस्वीरों की दुनिया (Picture World)',
@@ -147,11 +173,14 @@ const UI_STRINGS: Record<SourceLanguage, KidsDictUiLocale> = {
     allCardsTitle: 'Illustrierte Wortkarten',
     diagramLabelsTitle: 'Szene-Begriffe',
   },
+  zh: KIDS_DICT_UI_ZH,
+  es: KIDS_DICT_UI_ES,
+  ar: KIDS_DICT_UI_AR,
+  fr: KIDS_DICT_UI_FR,
 };
 
-export const KIDS_DICT_SECTION_LOCALES: Record<
-  Exclude<SourceLanguage, 'en'>,
-  Record<KidsDictSectionId, KidsDictSectionLocale>
+export const KIDS_DICT_SECTION_LOCALES: Partial<
+  Record<Exclude<SourceLanguage, 'en'>, Record<KidsDictSectionId, KidsDictSectionLocale>>
 > = {
   hi: {
     people: { title: 'लोग और जीवन', subtitle: 'परिवार, भावनाएँ और दिनचर्या' },
@@ -185,40 +214,67 @@ export const KIDS_DICT_SECTION_LOCALES: Record<
     natural_world: { title: 'Tiere & Pflanzen', subtitle: 'Haustiere, Wildtiere, Blumen & Bäume' },
     reference: { title: 'Welt & Redewendungen', subtitle: 'Länder, Zeit, Zahlen & Ausdrücke' },
   },
+  zh: KIDS_DICT_SECTIONS_ZH,
+  es: KIDS_DICT_SECTIONS_ES,
+  ar: KIDS_DICT_SECTIONS_AR,
+  fr: KIDS_DICT_SECTIONS_FR,
 };
 
-const CHAPTER_TITLE_REGISTRY: Record<
-  Exclude<SourceLanguage, 'en'>,
-  Record<string, string>
+const CHAPTER_TITLE_REGISTRY: Partial<
+  Record<Exclude<SourceLanguage, 'en'>, Record<string, string>>
 > = {
   hi: { ...KIDS_DICT_CHAPTER_TITLES_HI },
   de: { ...KIDS_DICT_CHAPTER_TITLES_DE },
+  zh: { ...KIDS_DICT_CHAPTER_TITLES_ZH },
+  es: { ...KIDS_DICT_CHAPTER_TITLES_ES },
+  ar: { ...KIDS_DICT_CHAPTER_TITLES_AR },
+  fr: { ...KIDS_DICT_CHAPTER_TITLES_FR },
 };
 
-const EXTRA_DICT_WORD_GLOSSES: Record<
-  Exclude<SourceLanguage, 'en'>,
-  Record<string, { native: string; translit?: string }>
+const EXTRA_DICT_WORD_GLOSSES: Partial<
+  Record<
+    Exclude<SourceLanguage, 'en'>,
+    Record<string, { native: string; translit?: string }>
+  >
 > = {
   hi: { ...KIDS_DICT_EXTRA_WORDS_HI },
   de: { ...KIDS_DICT_EXTRA_WORDS_DE },
+  zh: { ...KIDS_DICT_EXTRA_WORDS_ZH },
+  es: { ...KIDS_DICT_EXTRA_WORDS_ES },
+  ar: { ...KIDS_DICT_EXTRA_WORDS_AR },
+  fr: { ...KIDS_DICT_EXTRA_WORDS_FR },
 };
+
+export function registerKidsDictUi(
+  lang: SourceLanguage,
+  ui: KidsDictUiLocale,
+): void {
+  UI_STRINGS[lang] = ui;
+}
+
+export function registerKidsDictSectionLocales(
+  lang: Exclude<SourceLanguage, 'en'>,
+  sections: Record<KidsDictSectionId, KidsDictSectionLocale>,
+): void {
+  KIDS_DICT_SECTION_LOCALES[lang] = sections;
+}
 
 export function registerKidsDictChapterTitles(
   lang: Exclude<SourceLanguage, 'en'>,
   titles: Record<string, string>,
 ): void {
-  Object.assign(CHAPTER_TITLE_REGISTRY[lang], titles);
+  CHAPTER_TITLE_REGISTRY[lang] = { ...(CHAPTER_TITLE_REGISTRY[lang] ?? {}), ...titles };
 }
 
 export function registerKidsDictWordGlosses(
   lang: Exclude<SourceLanguage, 'en'>,
   glosses: Record<string, { native: string; translit?: string }>,
 ): void {
-  Object.assign(EXTRA_DICT_WORD_GLOSSES[lang], glosses);
+  EXTRA_DICT_WORD_GLOSSES[lang] = { ...(EXTRA_DICT_WORD_GLOSSES[lang] ?? {}), ...glosses };
 }
 
 export function resolveKidsDictUi(lang: SourceLanguage): KidsDictUiLocale {
-  return UI_STRINGS[lang] ?? UI_STRINGS.en;
+  return UI_STRINGS[lang] ?? EN_KIDS_DICT_UI;
 }
 
 export function resolveKidsDictSectionLocale(
@@ -275,11 +331,13 @@ export function resolveKidsDictWordGloss(
     candidates.push(`${lower}s`);
   }
 
+  const allowTranslit = Boolean(LANGUAGE_TRACKS[lang]?.supportsTranslit && showTranslit);
+
   // 1. Direct Kids Dictionary curated map
   for (const cand of candidates) {
     const extra = EXTRA_DICT_WORD_GLOSSES[lang]?.[cand];
     if (extra) {
-      return lang === 'hi' && showTranslit && extra.translit
+      return allowTranslit && extra.translit
         ? `${extra.native} · ${extra.translit}`
         : extra.native;
     }
@@ -291,7 +349,7 @@ export function resolveKidsDictWordGloss(
     if (vocabId) {
       const g = getVocabGloss(vocabId, lang);
       if (g) {
-        return lang === 'hi' && showTranslit && g.translit
+        return allowTranslit && g.translit
           ? `${g.native} · ${g.translit}`
           : g.native;
       }

@@ -87,7 +87,7 @@ const ALL_DICT_ENTRIES: DictEntry[] = (() => {
 
 export const DictionaryStudio: React.FC = () => {
   const lib = useLibraryBaseLocale();
-  const { sourceLang, showNativeHints, showTranslit } = useI18n();
+  const { sourceLang, showNativeHints, showTranslit, nativeTextStyle } = useI18n();
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<string>('All');
   const [limit, setLimit] = useState(24);
@@ -200,10 +200,10 @@ export const DictionaryStudio: React.FC = () => {
             <Text style={styles.eyebrow}>{selectedMeta.categoryTitle}</Text>
             <Text style={styles.spotTitle}>{selected.word}</Text>
             {selectedMeta.nativeTitle ? (
-              <Text style={styles.nativeSpot}>{selectedMeta.nativeTitle}</Text>
+              <Text style={[styles.nativeSpot, nativeTextStyle]}>{selectedMeta.nativeTitle}</Text>
             ) : null}
             {selected.uk ? <Text style={styles.uk}>{lib.dictionary.ukPrefix} {selected.uk}</Text> : null}
-            <Text style={ui.screenSub}>{selectedMeta.hintText}</Text>
+            <Text style={[ui.screenSub, nativeTextStyle]}>{selectedMeta.hintText}</Text>
           </View>
           <Pressable
             style={styles.speakBtn}
@@ -235,7 +235,7 @@ export const DictionaryStudio: React.FC = () => {
                 <VocabWordSvg svgKey={entry.svgKey || 'c01:hello'} size={50} />
               )}
               <Text style={styles.word} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>{entry.word}</Text>
-              <Text style={styles.cat} numberOfLines={2}>
+              <Text style={[styles.cat, nativeTextStyle]} numberOfLines={2}>
                 {entryMeta.nativeTitle ?? entryMeta.categoryTitle}
               </Text>
             </Pressable>

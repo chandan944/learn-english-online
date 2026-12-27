@@ -1,6 +1,10 @@
 import type { ToolId } from '../../components/Level2Wave3Svg';
 import { useI18n } from '../I18nContext';
 import type { SourceLanguage } from '../types';
+import { ZH_L2_W2 } from './level2.zh';
+import { ES_L2_W2 } from './level2.es';
+import { AR_L2_W2 } from './level2.ar';
+import { FR_L2_W2 } from './level2.fr';
 
 export interface Level2Wave2Locale {
   u23: {
@@ -649,10 +653,14 @@ export const DE_L2_W2: Level2Wave2Locale = {
   },
 };
 
-const LEVEL2_WAVE2_BUNDLES: Record<SourceLanguage, Level2Wave2Locale> = {
+export const LEVEL2_WAVE2_BUNDLES: Partial<Record<SourceLanguage, Level2Wave2Locale>> = {
   en: EN_L2_W2,
   hi: HI_L2_W2,
   de: DE_L2_W2,
+  zh: ZH_L2_W2,
+  es: ES_L2_W2,
+  ar: AR_L2_W2,
+  fr: FR_L2_W2,
 };
 
 export function useLevel2Wave2Locale(): Level2Wave2Locale {
