@@ -27,7 +27,21 @@ import {
   KidsThemedVisualSvg,
   KidsTrophyStarSvg,
 } from '../components/kids/KidsVisuals';
+import {
+  KidsDictChapterView,
+  KidsDictHubSectionShowcase,
+  KidsDictSectionView,
+} from '../components/kids/KidsDictionaryExplorer';
 import { speakText, tapHaptic } from '../core/adapters';
+import {
+  getKidsDictChapter,
+  getKidsDictSection,
+  type KidsDictSectionId,
+} from '../data/kidsDict';
+import {
+  resolveKidsDictChapterTitle,
+  resolveKidsDictSectionLocale,
+} from '../i18n/curriculum/kidsDict.localized';
 import { resolveKidsBaseLocale, useKidsBaseLocale } from '../i18n/curriculum/kids.base';
 import { useKidsLessonsLocale } from '../i18n/curriculum/kids.lessons';
 import type { SourceLanguage } from '../i18n/types';
@@ -85,7 +99,15 @@ const TOY_BANNER_KIND: Partial<Record<KidsGameId, ToyBannerKind>> = {
 export type KidsView =
   | null
   | { mode: 'lesson'; lessonId: KidsLessonId }
-  | { mode: 'game'; gameId: KidsGameId };
+  | { mode: 'game'; gameId: KidsGameId }
+  | { mode: 'dictSection'; sectionId: KidsDictSectionId }
+  | {
+      mode: 'dictChapter';
+      code: string;
+      fromSectionId?: KidsDictSectionId;
+      initialPage?: number;
+      initialItemId?: string;
+    };
 
 export function getKidsTitle(
   view: KidsView,
@@ -98,6 +120,21 @@ export function getKidsTitle(
     const step = KIDS_STEPS.find((s) => s.id === view.lessonId);
     const title = loc.steps[view.lessonId]?.title ?? step?.title;
     return step && title ? `${step.num} ${title}` : loc.titleLessonFallback;
+  }
+  if (view.mode === 'dictSection') {
+    const sec = getKidsDictSection(view.sectionId);
+    if (!sec) return loc.titleZone;
+    const secLoc = resolveKidsDictSectionLocale(sec.id, lang, {
+      title: sec.title,
+      subtitle: sec.subtitle,
+    });
+    return showNativeHints ? secLoc.title : sec.title;
+  }
+  if (view.mode === 'dictChapter') {
+    const ch = getKidsDictChapter(view.code);
+    if (!ch) return loc.titleZone;
+    const chTitle = resolveKidsDictChapterTitle(ch.code, ch.title, lang, showNativeHints);
+    return `Ch. ${ch.num} ${chTitle}`;
   }
   const game = KIDS_GAMES.find((g) => g.id === view.gameId);
   return loc.games[view.gameId]?.title ?? game?.title ?? loc.titleGameFallback;
@@ -249,7 +286,7 @@ const KidsScrambleGame: React.FC<{ onReward: () => void; onBack: () => void }> =
   const [done, setDone] = useState(false);
 
   const cur = KID_SCRAMBLE_WORDS[round % KID_SCRAMBLE_WORDS.length];
-  const letters = cur.word.split('');
+  const letters = useMemo(() => cur.word.split(''), [cur.word]);
 
   const scrambled = useMemo(() => {
     const arr = letters.map((ch, i) => ({ ch, i }));
@@ -265,7 +302,7 @@ const KidsScrambleGame: React.FC<{ onReward: () => void; onBack: () => void }> =
       arr[arr.length - 1] = t;
     }
     return arr;
-  }, [round, cur.word]);
+  }, [round, cur.word, letters]);
 
   const formed = picked.map((idx) => scrambled[idx].ch).join('');
   const complete = formed.length === letters.length;
@@ -450,6 +487,39 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
       onChangeView(null);
     }
   };
+
+  if (view?.mode === 'dictSection') {
+    return withGlow(
+      <KidsDictSectionView
+        sectionId={view.sectionId}
+        onOpenChapter={(code) =>
+          onChangeView({
+            mode: 'dictChapter',
+            code,
+            fromSectionId: view.sectionId,
+          })
+        }
+      />
+    );
+  }
+
+  if (view?.mode === 'dictChapter') {
+    return withGlow(
+      <KidsDictChapterView
+        code={view.code}
+        initialPage={view.initialPage}
+        initialItemId={view.initialItemId}
+        onOpenChapter={(nextCode) =>
+          onChangeView({
+            mode: 'dictChapter',
+            code: nextCode,
+            fromSectionId:
+              getKidsDictChapter(nextCode)?.sectionId ?? view.fromSectionId,
+          })
+        }
+      />
+    );
+  }
 
   // ============================================================
   // GAME MODE (8 Visual Mini-Games x 8 Rounds Each)
@@ -1505,6 +1575,21 @@ export const KidsScreen: React.FC<KidsScreenProps> = ({
               <Text style={ui.btnPrimaryText}>{loc.hub.startPrefix} {nextStepLoc.title}</Text>
             </Pressable>
           </View>
+
+          <KidsDictHubSectionShowcase
+            onOpenSection={(sectionId) =>
+              onChangeView({ mode: 'dictSection', sectionId })
+            }
+            onOpenChapter={(opts) =>
+              onChangeView({
+                mode: 'dictChapter',
+                code: opts.code,
+                fromSectionId: opts.fromSectionId,
+                initialPage: opts.initialPage,
+                initialItemId: opts.initialItemId,
+              })
+            }
+          />
 
           <View style={{ gap: 8 }}>
             <Text style={styles.sectionLabel}>{loc.hub.playGamesPrefix} ({KIDS_GAMES.length})</Text>

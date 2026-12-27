@@ -773,7 +773,12 @@ export default function App() {
   if (tab === 'kids' && kidsView) {
     subHeader = {
       title: getKidsTitle(kidsView, activeLang, showHints),
-      onBack: () => setKidsView(null),
+      onBack: () =>
+        setKidsView((prev) =>
+          prev?.mode === 'dictChapter' && prev.fromSectionId
+            ? { mode: 'dictSection', sectionId: prev.fromSectionId }
+            : null
+        ),
     };
   } else if (tab === 'vocabs' && vocabView) {
     if (vocabView.mode === 'quiz') {
@@ -792,7 +797,11 @@ export default function App() {
   } else if (tab === 'games' && gameTarget) {
     subHeader = {
       title: getGameTitle(gameTarget, activeLang, showHints),
-      onBack: () => setGameTarget(null),
+      onBack: () => {
+        const isGrammarNode = gameTarget.startsWith('G');
+        setGameTarget(null);
+        if (isGrammarNode) setTab('path');
+      },
     };
   } else if (tab === 'chat' && chatPeerId) {
     const peer = social.peers.find((p) => p.id === chatPeerId);
@@ -1078,6 +1087,10 @@ export default function App() {
               onSelectCode={setGameTarget}
               onMarkComplete={markComplete}
               onPracticeInChat={(phrase) => openChat(firstFriendId, phrase)}
+              onExitToPath={() => {
+                setGameTarget(null);
+                setTab('path');
+              }}
             />
           )}
           {tab === 'vocabs' && (

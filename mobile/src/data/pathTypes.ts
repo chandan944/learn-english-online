@@ -7,6 +7,20 @@ export type ChapterId =
   | 'hobbies'
   | 'abilities';
 
+export type GrammarChapterId =
+  | 'g_present'
+  | 'g_past'
+  | 'g_future'
+  | 'g_passive'
+  | 'g_conditionals'
+  | 'g_questions'
+  | 'g_reported'
+  | 'g_verbs_modals'
+  | 'g_nouns_det'
+  | 'g_pronouns_rel'
+  | 'g_adj_adv'
+  | 'g_prep_discourse';
+
 export type UnitKind = 'core' | 'vocabulary';
 
 export type UnitStatus = 'current' | 'available' | 'completed';

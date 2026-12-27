@@ -2,12 +2,13 @@ import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { IconSearch, IconVolume } from '../../components/Icons';
 import { IllustratedWordSvg, type WordIconRef } from '../../components/IllustratedWord';
+import { VocabArtwork } from '../../components/vocabs/VocabArtwork';
 import { VocabWordSvg } from '../../components/vocabs/VocabWordSvg';
 import { speakText, tapHaptic } from '../../core/adapters';
 import { VISUAL_DICTIONARY_WORDS } from '../../data/multiBooks';
 import { ALL_VOCAB_WORDS } from '../../data/vocabs/allWords';
 import { VOCAB_CATEGORIES } from '../../data/vocabs/registry';
-import type { VocabCatId } from '../../data/vocabs/types';
+import type { ModularVocabEntry, VocabCatId } from '../../data/vocabs/types';
 import { useI18n } from '../../i18n/I18nContext';
 import {
   useLibraryBaseLocale,
@@ -30,6 +31,7 @@ type DictEntry = {
   kind: 'atlas' | 'vocab';
   icon?: WordIconRef;
   svgKey?: string;
+  vocabEntry?: ModularVocabEntry;
 };
 
 function mapCatToGroup(catId: string): string {
@@ -77,6 +79,7 @@ const ALL_DICT_ENTRIES: DictEntry[] = (() => {
       hint: w.hint,
       kind: 'vocab',
       svgKey: w.svg,
+      vocabEntry: w,
     });
   }
   return combined;
@@ -188,6 +191,8 @@ export const DictionaryStudio: React.FC = () => {
         <View style={styles.spot}>
           {selected.kind === 'atlas' && selected.icon ? (
             <IllustratedWordSvg icon={selected.icon} size={82} />
+          ) : selected.vocabEntry ? (
+            <VocabArtwork entry={selected.vocabEntry} size={82} borderRadius={12} />
           ) : (
             <VocabWordSvg svgKey={selected.svgKey || 'c01:hello'} size={82} />
           )}
@@ -224,6 +229,8 @@ export const DictionaryStudio: React.FC = () => {
             >
               {entry.kind === 'atlas' && entry.icon ? (
                 <IllustratedWordSvg icon={entry.icon} size={50} />
+              ) : entry.vocabEntry ? (
+                <VocabArtwork entry={entry.vocabEntry} size={50} borderRadius={9} />
               ) : (
                 <VocabWordSvg svgKey={entry.svgKey || 'c01:hello'} size={50} />
               )}

@@ -16,6 +16,8 @@ import {
   IconSearch,
   IconVolume,
 } from '../components/Icons';
+import { OfflinePackBar } from '../components/OfflinePackBar';
+import { VocabArtwork } from '../components/vocabs/VocabArtwork';
 import { VocabCategoryDiagramCard } from '../components/vocabs/VocabDiagramRenderer';
 import {
   getStageMeta,
@@ -24,12 +26,12 @@ import {
   VocabStageBanner,
   VocabWordBackdrop,
 } from '../components/vocabs/VocabPathVisuals';
-import { VocabWordSvg } from '../components/vocabs/VocabWordSvg';
 import { speakText, tapHaptic } from '../core/adapters';
 import { useI18n } from '../i18n/I18nContext';
 import { CATEGORY_TITLES_LOCALIZED } from '../i18n/vocabs/registry.localized';
 import { formatGlossTitle, getVocabGloss } from '../i18n/vocabs/resolveVocab';
 import { ALL_VOCAB_WORDS } from '../data/vocabs/allWords';
+import { resolveVocabImage } from '../data/vocabs/mediaIndex';
 import { VOCAB_CATEGORIES } from '../data/vocabs/registry';
 import type {
   ModularVocabEntry,
@@ -97,7 +99,7 @@ for (const w of ALL_VOCAB_WORDS) {
 }
 
 const WAVE_GROUPS: { wave: number; categories: VocabCategorySpec[] }[] = [];
-for (let wave = 1; wave <= 12; wave += 1) {
+for (let wave = 1; wave <= 24; wave += 1) {
   WAVE_GROUPS.push({
     wave,
     categories: VOCAB_CATEGORIES.filter((cat) => cat.wave === wave),
@@ -105,7 +107,6 @@ for (let wave = 1; wave <= 12; wave += 1) {
 }
 
 const CAT_PREVIEW_ENTRIES: Record<string, ModularVocabEntry[]> = {};
-const CAT_PREVIEW_KEYS: Record<string, string[]> = {};
 for (const cat of VOCAB_CATEGORIES) {
   const fromDiagram = cat.diagramWords
     .map((w) => WORD_BY_LOWER.get(w.toLowerCase()))
@@ -113,7 +114,6 @@ for (const cat of VOCAB_CATEGORIES) {
   const fallback = WORDS_BY_CAT.get(cat.id) ?? [];
   const chosen = fromDiagram.length >= 3 ? fromDiagram.slice(0, 3) : fallback.slice(0, 3);
   CAT_PREVIEW_ENTRIES[cat.id] = chosen;
-  CAT_PREVIEW_KEYS[cat.id] = chosen.map((item) => item.svg);
 }
 
 export const VocabsScreen: React.FC<VocabsScreenProps> = ({
@@ -299,7 +299,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
             ]}
           >
             <VocabWordBackdrop catId={quizCat.id} color={quizCat.color} size={156} />
-            <VocabWordSvg svgKey={quizItem.svg} size={118} />
+            <VocabArtwork entry={quizItem} size={126} fallbackSize={118} borderRadius={14} />
           </View>
 
           <Text style={styles.quizHintText}>
@@ -403,6 +403,13 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
           onSelectWord={handleSelectWordName}
         />
 
+        <OfflinePackBar
+          packId={`vocab-${activeCategory.id}`}
+          label={catLabel(activeCategory)}
+          paths={topicWords.map((w) => resolveVocabImage(w))}
+          accentColor={activeCategory.color}
+        />
+
         <View
           style={[
             ui.card,
@@ -441,7 +448,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
                 color={activeCategory.color}
                 size={106}
               />
-              <VocabWordSvg svgKey={spotlight.svg} size={86} />
+              <VocabArtwork entry={spotlight} size={92} fallbackSize={86} borderRadius={12} />
             </View>
             <View style={styles.spotlightInfo}>
               <View style={styles.wordTitleRow}>
@@ -577,7 +584,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
                   },
                 ]}
               >
-                <VocabWordSvg svgKey={item.svg} size={52} />
+                <VocabArtwork entry={item} size={52} borderRadius={10} />
               </View>
               <View style={styles.wordTextCol}>
                 <View style={styles.wordNameRow}>
@@ -790,7 +797,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
                   { backgroundColor: cat.soft, borderColor: `${cat.color}30` },
                 ]}
               >
-                <VocabWordSvg svgKey={item.svg} size={50} />
+                <VocabArtwork entry={item} size={50} borderRadius={10} />
               </View>
               <View style={styles.wordTextCol}>
                 <View style={styles.wordNameRow}>
@@ -868,7 +875,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
                 const pct = Math.round((learned / Math.max(1, total)) * 100);
                 const isLastInStage = idx === group.categories.length - 1;
                 const previews = CAT_PREVIEW_ENTRIES[cat.id] ?? [];
-                const heroKey = previews[0]?.svg;
+                const heroEntry = previews[0];
                 const miniChips = previews.slice(1, 3);
 
                 return (
@@ -914,7 +921,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
                     >
                       <VocabLevelArtwork
                         cat={cat}
-                        heroSvgKey={heroKey}
+                        heroEntry={heroEntry}
                         size={54}
                         isDone={isDone}
                         isNext={isNext}
@@ -935,7 +942,7 @@ export const VocabsScreen: React.FC<VocabsScreenProps> = ({
                         <View style={styles.stepVisualRow}>
                           {miniChips.map((chip) => (
                             <View key={chip.id} style={styles.miniWordPill}>
-                              <VocabWordSvg svgKey={chip.svg} size={15} />
+                              <VocabArtwork entry={chip} size={18} fallbackSize={15} borderRadius={4} />
                               <Text style={styles.miniWordText} numberOfLines={1}>
                                 {chip.word}
                               </Text>

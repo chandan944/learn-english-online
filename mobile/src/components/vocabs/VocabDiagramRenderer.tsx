@@ -12,6 +12,7 @@ import Svg, {
   Text as SvgText,
 } from 'react-native-svg';
 import { IconVolume } from '../Icons';
+import { VocabArtwork } from './VocabArtwork';
 import { VocabWordSvg } from './VocabWordSvg';
 import { speakText, tapHaptic } from '../../core/adapters';
 import { useI18n } from '../../i18n/I18nContext';
@@ -2454,10 +2455,10 @@ const Cat30WeatherGardenActionsDiagram: React.FC<{
   </Svg>
 );
 
-export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> = memo(({
+export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> = memo(function VocabCategoryDiagramCard({
   category,
   onSelectWord,
-}) => {
+}) {
   const { sourceLang, showNativeHints, t } = useI18n();
   const handlePick = (word: string) => speakAndSelect(word, onSelectWord);
 
@@ -2538,13 +2539,29 @@ export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> =
         ) ? (
           <ExtraVocabCategoryDiagram catId={category.id} onPick={handlePick} />
         ) : (
-          <View style={uiCardBox.comingBox}>
-            <Text style={uiCardBox.comingTitle}>
-              Scheduled for Wave {category.wave}
-            </Text>
-            <Text style={uiCardBox.comingSub}>
-              Each topic receives its own bespoke scene diagram and 50 custom illustrations.
-            </Text>
+          <View style={uiCardBox.sceneGridWrap}>
+            {category.diagramWords.map((w) => {
+              const entry = DIAGRAM_ENTRY_BY_WORD.get(w.toLowerCase());
+              return (
+                <Pressable
+                  key={w}
+                  onPress={() => handlePick(w)}
+                  style={({ pressed }) => [
+                    uiCardBox.sceneTile,
+                    { borderColor: `${category.color}30`, opacity: pressed ? 0.8 : 1 },
+                  ]}
+                >
+                  {entry ? (
+                    <VocabArtwork entry={entry} size={58} fallbackSize={50} borderRadius={10} />
+                  ) : (
+                    <VocabWordSvg svgKey="c1:hello" size={48} />
+                  )}
+                  <Text style={uiCardBox.sceneTileWord} numberOfLines={2}>
+                    {w}
+                  </Text>
+                </Pressable>
+              );
+            })}
           </View>
         )}
       </View>
@@ -2570,7 +2587,11 @@ export const VocabCategoryDiagramCard: React.FC<VocabCategoryDiagramCardProps> =
                 },
               ]}
             >
-              {iconKey ? <VocabWordSvg svgKey={iconKey} size={18} /> : null}
+              {entry ? (
+                <VocabArtwork entry={entry} size={20} fallbackSize={18} borderRadius={5} />
+              ) : iconKey ? (
+                <VocabWordSvg svgKey={iconKey} size={18} />
+              ) : null}
               <Text style={[uiCardBox.wordChipText, { color: category.color }]} numberOfLines={1}>
                 {word}
                 {gloss ? ` · ${gloss.native}` : ''}
@@ -2644,6 +2665,30 @@ const uiCardBox = StyleSheet.create({
     flexShrink: 1,
     fontSize: 12.5,
     fontWeight: '700',
+  },
+  sceneGridWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    padding: 8,
+    justifyContent: 'space-between',
+  },
+  sceneTile: {
+    width: '31%',
+    backgroundColor: COLORS.elevated,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 6,
+    alignItems: 'center',
+    gap: 6,
+  },
+  sceneTileWord: {
+    fontSize: 11.5,
+    lineHeight: 15,
+    fontWeight: '700',
+    color: COLORS.ink,
+    textAlign: 'center',
   },
   comingBox: {
     padding: 20,

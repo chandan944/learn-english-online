@@ -14,14 +14,14 @@ import {
   IconTarget,
   IconVolume,
 } from '../components/Icons';
-import { VocabWordSvg } from '../components/vocabs/VocabWordSvg';
+import { VocabArtwork } from '../components/vocabs/VocabArtwork';
 import { tapHaptic } from '../core/adapters';
-import { LEVEL_1_CHAPTERS, LEVEL_1_UNITS } from '../data/level1';
+import { GRAMMAR_120_CHAPTERS, GRAMMAR_120_UNITS } from '../data/path120';
 import type { MyProfile } from '../data/social';
 import { ALL_VOCAB_WORDS } from '../data/vocabs/allWords';
 import { VOCAB_CATEGORIES } from '../data/vocabs/registry';
 import type { VocabCatId } from '../data/vocabs/types';
-import { getLocalizedChapter, getLocalizedUnit } from '../i18n/curriculum/resolveLevel1';
+import { getLocalizedGrammarChapter, getLocalizedPath120Unit } from '../i18n/curriculum/resolvePath120';
 import { useI18n } from '../i18n/I18nContext';
 import { CATEGORY_TITLES_LOCALIZED } from '../i18n/vocabs/registry.localized';
 import { formatGlossTitle, getVocabGloss } from '../i18n/vocabs/resolveVocab';
@@ -47,17 +47,18 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 }) => {
   const { t, sourceLang, showNativeHints, showTranslit, speakTarget } = useI18n();
   const [wordOffset, setWordOffset] = useState(0);
+  const [dayIndex] = useState(() => Math.floor(Date.now() / 86_400_000));
 
   const doneSet = new Set(completedCodes);
   const currentUnit =
-    LEVEL_1_UNITS.find((u) => !doneSet.has(u.code)) ?? LEVEL_1_UNITS[LEVEL_1_UNITS.length - 1];
+    GRAMMAR_120_UNITS.find((u) => !doneSet.has(u.code)) ?? GRAMMAR_120_UNITS[GRAMMAR_120_UNITS.length - 1];
   const currentCh =
-    LEVEL_1_CHAPTERS.find((c) => c.id === currentUnit.chapterId) ?? LEVEL_1_CHAPTERS[0];
+    GRAMMAR_120_CHAPTERS.find((c) => c.id === currentUnit.chapterId) ?? GRAMMAR_120_CHAPTERS[0];
 
-  const unitLoc = getLocalizedUnit(currentUnit, sourceLang, showNativeHints);
-  const chLoc = getLocalizedChapter(currentCh, sourceLang, showNativeHints);
+  const unitLoc = getLocalizedPath120Unit(currentUnit, sourceLang, showNativeHints);
+  const chLoc = getLocalizedGrammarChapter(currentCh, sourceLang, showNativeHints);
 
-  const chapterUnits = LEVEL_1_UNITS.filter((u) => u.chapterId === currentCh.id);
+  const chapterUnits = GRAMMAR_120_UNITS.filter((u) => u.chapterId === currentCh.id);
   const chapterDoneCount = chapterUnits.filter((u) => doneSet.has(u.code)).length;
   const chPct = Math.max(
     12,
@@ -77,7 +78,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       : t('homeLeagueBronze');
 
   const wordOfDay = useMemo(() => {
-    const dayIndex = Math.floor(Date.now() / 86_400_000);
     const pickIdx = (dayIndex * 137 + wordOffset * 29) % ALL_VOCAB_WORDS.length;
     const entry = ALL_VOCAB_WORDS[pickIdx] ?? ALL_VOCAB_WORDS[0];
     const cat = VOCAB_CATEGORIES.find((c) => c.id === entry.catId) ?? VOCAB_CATEGORIES[0];
@@ -93,7 +93,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     const hintLine =
       sourceLang !== 'en' && showNativeHints && gloss?.hint ? gloss.hint : entry.hint;
     return { entry, cat, catLabel, nativeTitle, hintLine };
-  }, [wordOffset, sourceLang, showNativeHints, showTranslit]);
+  }, [dayIndex, wordOffset, sourceLang, showNativeHints, showTranslit]);
 
   return (
     <View style={styles.root}>
@@ -174,7 +174,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 {chLoc.title}
               </Text>
               <Text style={styles.darkSub} numberOfLines={3}>
-                {t('pathUnitWord')} {currentUnit.code} · {unitLoc.nativeTitle ?? currentUnit.title}
+                {t('pathUnitWord')} {currentUnit.code} ({currentUnit.cefr}) · {unitLoc?.title ?? currentUnit.title}
               </Text>
 
               <View style={styles.darkProgRow}>
@@ -282,7 +282,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 speakTarget(wordOfDay.entry.word);
               }}
             >
-              <VocabWordSvg svgKey={wordOfDay.entry.svg} size={62} />
+              <VocabArtwork entry={wordOfDay.entry} size={62} borderRadius={12} />
             </Pressable>
 
             <View style={{ flex: 1, minWidth: 0, gap: 3 }}>

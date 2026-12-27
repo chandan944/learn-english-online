@@ -10,12 +10,12 @@ import Svg, {
   Polyline,
   Rect,
 } from 'react-native-svg';
-import { VocabWordSvg } from './VocabWordSvg';
+import { VocabArtwork } from './VocabArtwork';
+import type { ModularVocabEntry, VocabCatId, VocabCategorySpec } from '../../data/vocabs/types';
+import { COLORS, RADIUS } from '../../theme/tokens';
 import { useI18n } from '../../i18n/I18nContext';
 import type { SourceLanguage } from '../../i18n/types';
 import { STAGE_META_LOCALIZED } from '../../i18n/vocabs/registry.localized';
-import type { VocabCatId, VocabCategorySpec } from '../../data/vocabs/types';
-import { COLORS, RADIUS } from '../../theme/tokens';
 
 export interface StageMeta {
   short: string;
@@ -39,6 +39,18 @@ export const VOCAB_STAGE_META: Record<number, StageMeta> = {
   10: { short: 'Nature', title: 'Tech, Wildlife & Earth', subtitle: 'Devices, animals & sky seasons', accent: '#047857', bg: '#E6F5EE', border: '#B3DEC8' },
   11: { short: 'Play & Art', title: 'Sports, Arts & Craft', subtitle: 'Games, music & workshop tools', accent: '#7C3AED', bg: '#F2EBFE', border: '#D5C3FA' },
   12: { short: 'Cosmos', title: 'Space, Joy & Actions', subtitle: 'Planets, festivals & daily verbs', accent: '#4338CA', bg: '#EBEFFD', border: '#C1C9F7' },
+  13: { short: 'World', title: 'World, Time & Daily Facts', subtitle: 'Countries, numbers & descriptions', accent: '#0F766E', bg: '#E6F4F1', border: '#B5DDD5' },
+  14: { short: 'Living', title: 'Chores, Phrases & Renting', subtitle: 'Idioms, home care & tools', accent: '#C2410C', bg: '#FDF0E6', border: '#F4C9AE' },
+  15: { short: 'People', title: 'Style, Traits & Family', subtitle: 'Appearance, emotions & bonds', accent: '#BE123C', bg: '#FCECEF', border: '#F2C2CE' },
+  16: { short: 'Society', title: 'Childhood, Study & Law', subtitle: 'Toys, languages & courts', accent: '#1D4ED8', bg: '#EAF1FE', border: '#BFCFFA' },
+  17: { short: 'Cuisine', title: 'Produce, Bakery & Dining', subtitle: 'Ingredients, sweets & menus', accent: '#047857', bg: '#E6F6EE', border: '#B2DFC8' },
+  18: { short: 'Careers', title: 'Jobs, Office & Management', subtitle: 'Industries, banking & hiring', accent: '#6D28D9', bg: '#F2ECFD', border: '#D4C2F8' },
+  19: { short: 'Journeys', title: 'Traffic, Hotels & Shore', subtitle: 'Driving, sightseeing & camp', accent: '#0369A1', bg: '#E7F2FA', border: '#B4D6EE' },
+  20: { short: 'Earth', title: 'Climate, Pets & Wildlife', subtitle: 'Weather, landforms & ocean', accent: '#4D7C0F', bg: '#EEF6E2', border: '#CAE0AA' },
+  21: { short: 'Active', title: 'Leisure, Sports & Gear', subtitle: 'Hobbies, matches & venues', accent: '#7C3AED', bg: '#F2EBFE', border: '#D5C3FA' },
+  22: { short: 'Culture', title: 'Books, Stage & Media', subtitle: 'Literature, music & TV', accent: '#BE185D', bg: '#FCE7F3', border: '#F5C2DC' },
+  23: { short: 'Vitality', title: 'Health, Care & Fitness', subtitle: 'Illness, clinics & workouts', accent: '#0F766E', bg: '#E5F5F3', border: '#B2DDD6' },
+  24: { short: 'City Lab', title: 'Town Shops & Tech Lab', subtitle: 'Retail aisles, suburbs & sci', accent: '#4338CA', bg: '#EBEFFD', border: '#C1C9F7' },
 };
 
 export function getStageMeta(wave: number, lang: SourceLanguage = 'en'): StageMeta {
@@ -50,7 +62,7 @@ export function getStageMeta(wave: number, lang: SourceLanguage = 'en'): StageMe
 }
 
 // ============================================================
-// UNIQUE PER-LEVEL CONTEXTUAL BACKDROP MOTIF (cat01..cat36)
+// UNIQUE PER-LEVEL CONTEXTUAL BACKDROP MOTIF (cat01..cat72)
 // ============================================================
 type MotifKind =
   | 'sunburst' | 'dial' | 'hearts' | 'pulse' | 'sense' | 'cross'
@@ -97,13 +109,49 @@ const LEVEL_MOTIF: Record<VocabCatId, MotifKind> = {
   cat34: 'orbit',
   cat35: 'confetti',
   cat36: 'motion',
+  cat37: 'compass',
+  cat38: 'dial',
+  cat39: 'sunburst',
+  cat40: 'signal',
+  cat41: 'gable',
+  cat42: 'cogs',
+  cat43: 'hanger',
+  cat44: 'sparkle',
+  cat45: 'hearts',
+  cat46: 'confetti',
+  cat47: 'ruled',
+  cat48: 'crest',
+  cat49: 'garden_grid',
+  cat50: 'plate',
+  cat51: 'cup_arc',
+  cat52: 'badge',
+  cat53: 'coins',
+  cat54: 'chart_grid',
+  cat55: 'road',
+  cat56: 'flight_arc',
+  cat57: 'ripples',
+  cat58: 'cloud_rays',
+  cat59: 'paw_orbit',
+  cat60: 'leaf',
+  cat61: 'motion',
+  cat62: 'stadium',
+  cat63: 'frame',
+  cat64: 'ruled',
+  cat65: 'staff_notes',
+  cat66: 'signal',
+  cat67: 'pulse',
+  cat68: 'cross',
+  cat69: 'hearts',
+  cat70: 'awning',
+  cat71: 'skyline',
+  cat72: 'orbit',
 };
 
-const LevelBackdropSvg: React.FC<{ kind: MotifKind; color: string; size?: number }> = memo(({
+const LevelBackdropSvg: React.FC<{ kind: MotifKind; color: string; size?: number }> = memo(function LevelBackdropSvg({
   kind,
   color,
   size = 64,
-}) => {
+}) {
   const renderMotif = () => {
     switch (kind) {
       case 'sunburst':
@@ -383,17 +431,17 @@ export const VocabWordBackdrop: React.FC<{
   catId: VocabCatId;
   color: string;
   size?: number;
-}> = memo(({ catId, color, size = 64 }) => (
-  <LevelBackdropSvg kind={LEVEL_MOTIF[catId] ?? 'sunburst'} color={color} size={size} />
-));
+}> = memo(function VocabWordBackdrop({ catId, color, size = 64 }) {
+  return <LevelBackdropSvg kind={LEVEL_MOTIF[catId] ?? 'sunburst'} color={color} size={size} />;
+});
 
 export const VocabLevelArtwork: React.FC<{
   cat: VocabCategorySpec;
-  heroSvgKey?: string;
+  heroEntry?: Pick<ModularVocabEntry, 'id' | 'svg' | 'img'>;
   size?: number;
   isDone?: boolean;
   isNext?: boolean;
-}> = memo(({ cat, heroSvgKey, size = 62, isDone, isNext }) => {
+}> = memo(function VocabLevelArtwork({ cat, heroEntry, size = 62, isDone, isNext }) {
   const motif = LEVEL_MOTIF[cat.id] ?? 'sunburst';
   return (
     <View
@@ -408,7 +456,9 @@ export const VocabLevelArtwork: React.FC<{
       ]}
     >
       <LevelBackdropSvg kind={motif} color={cat.color} size={size} />
-      {heroSvgKey ? <VocabWordSvg svgKey={heroSvgKey} size={Math.round(size * 0.72)} /> : null}
+      {heroEntry ? (
+        <VocabArtwork entry={heroEntry} size={Math.round(size * 0.8)} fallbackSize={Math.round(size * 0.72)} borderRadius={9} />
+      ) : null}
     </View>
   );
 });
@@ -416,13 +466,13 @@ export const VocabLevelArtwork: React.FC<{
 // ============================================================
 // 12 UNIQUE SCENIC STAGE PANORAMAS (Right-anchored in banner)
 // ============================================================
-const StageSceneSvg: React.FC<{ wave: number; accent: string; height?: number }> = memo(({
+const StageSceneSvg: React.FC<{ wave: number; accent: string; height?: number }> = memo(function StageSceneSvg({
   wave,
   accent,
-  height = 86,
-}) => {
+}) {
   const renderScene = () => {
-    switch (wave) {
+    const patternWave = ((wave - 1) % 12) + 1;
+    switch (patternWave) {
       case 1: // Foundations & People: sunrise hill, arch door & clock
         return (
           <G>
@@ -582,7 +632,7 @@ export const VocabStageBanner: React.FC<{
   learnedInStage: number;
   totalInStage: number;
   catDots?: { id: string; done: boolean; started: boolean }[];
-}> = memo(({ wave, learnedInStage, totalInStage, catDots }) => {
+}> = memo(function VocabStageBanner({ wave, learnedInStage, totalInStage, catDots }) {
   const { sourceLang, t } = useI18n();
   const meta = getStageMeta(wave, sourceLang);
   return (
@@ -639,9 +689,9 @@ export const VocabStageBanner: React.FC<{
 // ============================================================
 export const VocabHeroVisualBanner: React.FC<{
   topic: VocabCategorySpec;
-  previewItems: { word: string; svg: string }[];
+  previewItems: Pick<ModularVocabEntry, 'id' | 'word' | 'svg' | 'img'>[];
   onPressWord?: (word: string) => void;
-}> = memo(({ topic, previewItems, onPressWord }) => {
+}> = memo(function VocabHeroVisualBanner({ topic, previewItems, onPressWord }) {
   const { sourceLang, t } = useI18n();
   const mainItem = previewItems[0];
   const sideA = previewItems[1];
@@ -657,7 +707,7 @@ export const VocabHeroVisualBanner: React.FC<{
           disabled={!sideA || !onPressWord}
           style={({ pressed }) => [styles.heroSideOrb, pressed && { opacity: 0.78 }]}
         >
-          {sideA ? <VocabWordSvg svgKey={sideA.svg} size={28} /> : null}
+          {sideA ? <VocabArtwork entry={sideA} size={32} fallbackSize={28} borderRadius={8} /> : null}
         </Pressable>
         <Pressable
           onPress={() => mainItem && onPressWord?.(mainItem.word)}
@@ -669,14 +719,14 @@ export const VocabHeroVisualBanner: React.FC<{
           ]}
         >
           <LevelBackdropSvg kind={LEVEL_MOTIF[topic.id] ?? 'sunburst'} color={topic.color} size={68} />
-          {mainItem ? <VocabWordSvg svgKey={mainItem.svg} size={48} /> : null}
+          {mainItem ? <VocabArtwork entry={mainItem} size={54} fallbackSize={48} borderRadius={12} /> : null}
         </Pressable>
         <Pressable
           onPress={() => sideB && onPressWord?.(sideB.word)}
           disabled={!sideB || !onPressWord}
           style={({ pressed }) => [styles.heroSideOrb, pressed && { opacity: 0.78 }]}
         >
-          {sideB ? <VocabWordSvg svgKey={sideB.svg} size={28} /> : null}
+          {sideB ? <VocabArtwork entry={sideB} size={32} fallbackSize={28} borderRadius={8} /> : null}
         </Pressable>
       </View>
       <View style={styles.heroMetaPill}>

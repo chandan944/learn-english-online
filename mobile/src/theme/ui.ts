@@ -180,17 +180,34 @@ export const calcGridTileWidth = (
 export const resolveChapterColor = (chapterId: string) => {
   switch (chapterId) {
     case 'routines':
+    case 'g_past':
       return { fg: COLORS.routines, bg: COLORS.routinesSoft, bd: COLORS.routinesBorder };
     case 'questions':
+    case 'g_questions':
       return { fg: COLORS.questions, bg: COLORS.questionsSoft, bd: COLORS.questionsBorder };
     case 'town':
+    case 'g_future':
       return { fg: COLORS.town, bg: COLORS.townSoft, bd: COLORS.townBorder };
     case 'home':
+    case 'g_nouns_det':
       return { fg: COLORS.home, bg: COLORS.homeSoft, bd: COLORS.homeBorder };
     case 'hobbies':
+    case 'g_adj_adv':
       return { fg: COLORS.hobbies, bg: COLORS.hobbiesSoft, bd: COLORS.hobbiesBorder };
     case 'abilities':
+    case 'g_verbs_modals':
       return { fg: COLORS.abilities, bg: COLORS.abilitiesSoft, bd: COLORS.abilitiesBorder };
+    case 'g_passive':
+      return { fg: '#0F766E', bg: '#CCFBF1', bd: '#99F6E4' };
+    case 'g_conditionals':
+      return { fg: '#B45309', bg: '#FEF3C7', bd: '#FDE68A' };
+    case 'g_reported':
+      return { fg: '#7C3AED', bg: '#EDE9FE', bd: '#DDD6FE' };
+    case 'g_pronouns_rel':
+      return { fg: '#BE185D', bg: '#FCE7F3', bd: '#FBCFE8' };
+    case 'g_prep_discourse':
+      return { fg: '#1D4ED8', bg: '#DBEAFE', bd: '#BFDBFE' };
+    case 'g_present':
     default:
       return { fg: COLORS.foundations, bg: COLORS.foundationsSoft, bd: COLORS.foundationsBorder };
   }

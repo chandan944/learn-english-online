@@ -40,31 +40,20 @@ import {
   IconVolume,
 } from '../components/Icons';
 import { Unit20SceneBanner } from '../components/TownVisuals';
-import { UnitBridgeCard } from '../components/UnitBridgeCard';
 import { speakText, tapHaptic } from '../core/adapters';
-import { LEVEL_1_CHAPTERS, LEVEL_1_UNITS } from '../data/level1';
-import type { ChapterId, CurriculumUnit } from '../data/pathTypes';
+import { GRAMMAR_120_CHAPTERS, GRAMMAR_120_UNITS } from '../data/path120';
+import type { GrammarLevelUnit } from '../data/path120/types';
+import type { GrammarChapterId } from '../data/pathTypes';
 import {
-  getLocalizedChapter,
-  getLocalizedUnit,
-  getLocalizedUnitOverlay,
-} from '../i18n/curriculum/resolveLevel1';
+  getLocalizedGrammarChapter,
+  getLocalizedPath120Unit,
+} from '../i18n/curriculum/resolvePath120';
 import { useI18n } from '../i18n/I18nContext';
 import { COLORS, RADIUS } from '../theme/tokens';
 import { resolveChapterColor, ui } from '../theme/ui';
 
-const PLAYABLE = new Set([
-  '01', '02', '03', '04', '05', '06', '07', '08',
-  '09', '10', '11', '12', '13', '14',
-  '15', '16', '17', '18', '19',
-  '20', '21', '22', '23', '24', '25', '26',
-  '27', '28', '29', '30', '31', '32', '33', '34', '35',
-  '36', '37', '38', '39', '40', '41', '42',
-  '43', '44', '45', '46', '47', '48',
-]);
-
-const UNITS_BY_CHAPTER = new Map<ChapterId, CurriculumUnit[]>();
-for (const u of LEVEL_1_UNITS) {
+const UNITS_BY_CHAPTER = new Map<GrammarChapterId, GrammarLevelUnit[]>();
+for (const u of GRAMMAR_120_UNITS) {
   const list = UNITS_BY_CHAPTER.get(u.chapterId);
   if (list) list.push(u);
   else UNITS_BY_CHAPTER.set(u.chapterId, [u]);
@@ -95,26 +84,29 @@ interface PathScreenProps {
   onPracticeInChat?: (phrase?: string) => void;
 }
 
-const renderChapterBannerVisual = (chapterId: ChapterId) => {
-  if (chapterId === 'foundations') {
-    return <Image source={UNIT01_ART} style={styles.chapterHeroImg} resizeMode="cover" />;
+const renderChapterBannerVisual = (chapterId: GrammarChapterId) => {
+  switch (chapterId) {
+    case 'g_present':
+    case 'g_prep_discourse':
+      return <Image source={UNIT01_ART} style={styles.chapterHeroImg} resizeMode="cover" />;
+    case 'g_past':
+      return <Image source={CH2_ART} style={styles.chapterHeroImg} resizeMode="cover" />;
+    case 'g_future':
+    case 'g_pronouns_rel':
+      return <Unit20SceneBanner height={106} />;
+    case 'g_conditionals':
+    case 'g_questions':
+      return <Image source={CH3_ART} style={styles.chapterHeroImg} resizeMode="cover" />;
+    case 'g_passive':
+    case 'g_nouns_det':
+      return <Image source={CH5_ART} style={styles.chapterHeroImg} resizeMode="cover" />;
+    case 'g_reported':
+    case 'g_adj_adv':
+      return <Unit36SceneBanner height={106} />;
+    case 'g_verbs_modals':
+    default:
+      return <Unit48SceneBanner height={106} />;
   }
-  if (chapterId === 'routines') {
-    return <Image source={CH2_ART} style={styles.chapterHeroImg} resizeMode="cover" />;
-  }
-  if (chapterId === 'questions') {
-    return <Image source={CH3_ART} style={styles.chapterHeroImg} resizeMode="cover" />;
-  }
-  if (chapterId === 'town') {
-    return <Unit20SceneBanner height={106} />;
-  }
-  if (chapterId === 'home') {
-    return <Image source={CH5_ART} style={styles.chapterHeroImg} resizeMode="cover" />;
-  }
-  if (chapterId === 'hobbies') {
-    return <Unit36SceneBanner height={106} />;
-  }
-  return <Unit48SceneBanner height={106} />;
 };
 
 export const PathScreen: React.FC<PathScreenProps> = ({
@@ -130,39 +122,43 @@ export const PathScreen: React.FC<PathScreenProps> = ({
   const trailWidth = Math.max(280, winW - 40);
   const trailCenterX = trailWidth / 2;
 
-  const { t, sourceLang, showNativeHints, speakTarget, speakNative } = useI18n();
-  const [filter, setFilter] = useState<ChapterId | 'all'>('all');
+  const { t, sourceLang, showNativeHints, speakTarget } = useI18n();
+  const [filter, setFilter] = useState<GrammarChapterId | 'all'>('all');
   const [chapterModalOpen, setChapterModalOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
-  const [selected, setSelected] = useState<CurriculumUnit | null>(null);
+  const [selected, setSelected] = useState<GrammarLevelUnit | null>(null);
   const [query, setQuery] = useState('');
 
   const doneSet = useMemo(() => new Set(completedCodes), [completedCodes]);
   const currentUnit =
-    LEVEL_1_UNITS.find((u) => !doneSet.has(u.code)) ?? LEVEL_1_UNITS[LEVEL_1_UNITS.length - 1];
+    GRAMMAR_120_UNITS.find((u) => !doneSet.has(u.code)) ??
+    GRAMMAR_120_UNITS[GRAMMAR_120_UNITS.length - 1];
   const activeChapter =
-    LEVEL_1_CHAPTERS.find((c) => c.id === (filter === 'all' ? currentUnit.chapterId : filter)) ??
-    LEVEL_1_CHAPTERS[0];
-  const activeChapterLoc = getLocalizedChapter(activeChapter, sourceLang, showNativeHints);
-  const currentLoc = getLocalizedUnit(currentUnit, sourceLang, showNativeHints);
+    GRAMMAR_120_CHAPTERS.find(
+      (c) => c.id === (filter === 'all' ? currentUnit.chapterId : filter)
+    ) ?? GRAMMAR_120_CHAPTERS[0];
+  const currentLoc = getLocalizedPath120Unit(currentUnit, sourceLang, showNativeHints);
+  const completed120Count = GRAMMAR_120_UNITS.filter((u) => doneSet.has(u.code)).length;
 
   const visibleChapters =
     filter === 'all'
-      ? LEVEL_1_CHAPTERS
-      : LEVEL_1_CHAPTERS.filter((c) => c.id === filter);
+      ? GRAMMAR_120_CHAPTERS
+      : GRAMMAR_120_CHAPTERS.filter((c) => c.id === filter);
 
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return LEVEL_1_UNITS.slice(0, 14);
-    return LEVEL_1_UNITS.filter((u) => {
-      const ov = getLocalizedUnitOverlay(u.code, sourceLang, true);
+    if (!q) return GRAMMAR_120_UNITS.slice(0, 18);
+    return GRAMMAR_120_UNITS.filter((u) => {
+      const ov = getLocalizedPath120Unit(u, sourceLang, true);
       return (
-        u.code.includes(q) ||
+        u.code.toLowerCase().includes(q) ||
+        String(u.num) === q ||
+        u.cefr.toLowerCase() === q ||
         u.title.toLowerCase().includes(q) ||
         u.subtitle.toLowerCase().includes(q) ||
         (ov ? ov.title.toLowerCase().includes(q) || ov.subtitle.toLowerCase().includes(q) : false)
       );
-    }).slice(0, 18);
+    }).slice(0, 24);
   }, [query, sourceLang]);
 
   return (
@@ -190,12 +186,12 @@ export const PathScreen: React.FC<PathScreenProps> = ({
               >
                 <View style={styles.levelBadgeRow}>
                   <Text style={styles.chapterOverline}>
-                    {t('pathLevelLabel')} · {activeChapterLoc.shortTitle}
+                    {t('pathLevelLabel')} · {activeChapter.cefrRange} · {completed120Count}/120
                   </Text>
                   <IconChevronDown size={15} color="#FFFFFF" />
                 </View>
                 <Text style={styles.chapterHeroTitle} numberOfLines={2}>
-                  {t('pathUnitWord')} {currentUnit.code} · {currentLoc.nativeTitle ?? currentUnit.title}
+                  {t('pathUnitWord')} {currentUnit.code} · {currentLoc?.title ?? currentUnit.title}
                 </Text>
               </Pressable>
 
@@ -237,7 +233,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
         ListFooterComponent={<MeadowHorizonSvg height={116} />}
         renderItem={({ item: ch }) => {
           const chTheme = resolveChapterColor(ch.id);
-          const chLoc = getLocalizedChapter(ch, sourceLang, showNativeHints);
+          const chLoc = getLocalizedGrammarChapter(ch, sourceLang, showNativeHints);
           const list = UNITS_BY_CHAPTER.get(ch.id) ?? [];
           const done = list.filter((u) => doneSet.has(u.code)).length;
 
@@ -260,7 +256,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                   {list.map((unit) => {
                     const isDone = doneSet.has(unit.code);
                     const isNext = unit.code === currentUnit.code && !isDone;
-                    const unitLoc = getLocalizedUnit(unit, sourceLang, showNativeHints);
+                    const unitLoc = getLocalizedPath120Unit(unit, sourceLang, showNativeHints);
                     return (
                       <Pressable
                         key={unit.code}
@@ -284,14 +280,21 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                             <IconCheck size={14} color="#FFFFFF" />
                           ) : (
                             <Text style={[styles.nodeText, isNext && { color: '#FFFFFF' }]}>
-                              {unit.code}
+                              {String(unit.num).padStart(2, '0')}
                             </Text>
                           )}
                         </View>
                         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                          <Text style={styles.unitTitle}>{unit.title}</Text>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                            <Text style={[styles.unitTitle, { flexShrink: 1 }]} numberOfLines={1}>
+                              {unit.title}
+                            </Text>
+                            <View style={styles.cefrMiniBadge}>
+                              <Text style={styles.cefrMiniTxt}>{unit.cefr}</Text>
+                            </View>
+                          </View>
                           <Text style={styles.unitSub} numberOfLines={2}>
-                            {unitLoc.nativeTitle ?? unit.subtitle}
+                            {unitLoc?.title ?? unit.subtitle}
                           </Text>
                         </View>
                         <IconChevronRight size={16} color={COLORS.inkMuted} />
@@ -543,11 +546,13 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                   setChapterModalOpen(false);
                 }}
               >
-                <Text style={[styles.unitTitle, { flex: 1, flexShrink: 1 }]}>{t('pathFilterAll')} (48 {t('homeLessonsWord')})</Text>
+                <Text style={[styles.unitTitle, { flex: 1, flexShrink: 1 }]}>
+                  {t('pathFilterAll')} (120 {t('homeLessonsWord')})
+                </Text>
                 {filter === 'all' ? <IconCheck size={16} color={COLORS.emeraldBtn} /> : null}
               </Pressable>
-              {LEVEL_1_CHAPTERS.map((c) => {
-                const cLoc = getLocalizedChapter(c, sourceLang, showNativeHints);
+              {GRAMMAR_120_CHAPTERS.map((c) => {
+                const cLoc = getLocalizedGrammarChapter(c, sourceLang, showNativeHints);
                 const list = UNITS_BY_CHAPTER.get(c.id) ?? [];
                 const cDone = list.filter((u) => doneSet.has(u.code)).length;
                 return (
@@ -561,7 +566,9 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                     }}
                   >
                     <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                      <Text style={styles.unitTitle}>{c.index}. {cLoc.title}</Text>
+                      <Text style={styles.unitTitle}>
+                        {c.index}. {cLoc.title} ({c.cefrRange})
+                      </Text>
                       <Text style={styles.unitSub}>{cLoc.summary}</Text>
                     </View>
                     <Text style={styles.monoMeta}>{cDone}/{list.length}</Text>
@@ -585,13 +592,13 @@ export const PathScreen: React.FC<PathScreenProps> = ({
           {selected && (() => {
             const selTheme = resolveChapterColor(selected.chapterId);
             const isDone = doneSet.has(selected.code);
-            const selLoc = getLocalizedUnit(selected, sourceLang, showNativeHints);
+            const selLoc = getLocalizedPath120Unit(selected, sourceLang, showNativeHints);
             return (
               <View style={[styles.sheet, { paddingBottom: Math.max(24, insets.bottom + 12) }]}>
                 <View style={styles.handle} />
                 <View style={styles.sheetHead}>
                   <Text style={[styles.eyebrow, { flex: 1, flexShrink: 1, color: selTheme.fg }]}>
-                    {t('pathLessonBadge')} {selected.code}
+                    {t('pathLessonBadge')} {selected.code} · {selected.cefr} · {selected.pdfPages}
                   </Text>
                   <Pressable onPress={() => setSelected(null)} hitSlop={10}>
                     <IconClose size={20} color={COLORS.ink} />
@@ -605,38 +612,41 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                   <View style={styles.rowBetween}>
                     <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
                       <Text style={styles.sheetTitle}>{selected.title}</Text>
-                      {selLoc.nativeTitle && (
-                        <Text style={styles.heroNative}>{selLoc.nativeTitle}</Text>
-                      )}
+                      {selLoc ? (
+                        <Text style={styles.heroNative}>{selLoc.title}</Text>
+                      ) : null}
                     </View>
                     <Pressable
                       style={[styles.speakBtn, { backgroundColor: selTheme.bg, borderColor: selTheme.bd }]}
                       onPress={() => {
                         tapHaptic('light');
-                        speakTarget(`${selected.title}. ${selected.chatPrompt}`);
+                        speakTarget(`${selected.title}. ${selected.examples[0]?.ok ?? selected.chatPrompt}`);
                       }}
                     >
                       <IconVolume size={18} color={selTheme.fg} />
                     </Pressable>
                   </View>
                   <Text style={ui.screenSub}>
-                    {selLoc.nativeSubtitle ?? selected.subtitle}
+                    {selLoc?.subtitle ?? selected.subtitle}
                   </Text>
 
-                  <UnitBridgeCard code={selected.code} compact />
+                  <View style={styles.rulePreviewBox}>
+                    <Text style={styles.rulePreviewTxt}>{selected.ruleSummary}</Text>
+                    {selLoc?.bridgeNote ? (
+                      <Text style={styles.ruleBridgeTxt}>{selLoc.bridgeNote}</Text>
+                    ) : null}
+                  </View>
 
                   <Pressable
                     style={[styles.promptBox, { backgroundColor: selTheme.bg, borderColor: selTheme.bd }]}
-                    onPress={() =>
-                      selLoc.nativeChatPrompt
-                        ? speakNative(selLoc.nativeChatPrompt)
-                        : speakText(selected.chatPrompt)
-                    }
+                    onPress={() => speakText(selected.chatPrompt)}
                   >
                     <View style={styles.rowBetween}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, minWidth: 0 }}>
                         <IconMessage size={13} color={selTheme.fg} />
-                        <Text style={[styles.eyebrow, { color: selTheme.fg, flexShrink: 1 }]} numberOfLines={1}>{t('pathTrySaying')}</Text>
+                        <Text style={[styles.eyebrow, { color: selTheme.fg, flexShrink: 1 }]} numberOfLines={1}>
+                          {t('pathTrySaying')}
+                        </Text>
                       </View>
                       {onPracticeInChat && (
                         <Pressable
@@ -652,11 +662,11 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                       )}
                     </View>
                     <Text style={styles.promptQuote}>
-                      “{selLoc.nativeChatPrompt ?? selected.chatPrompt}”
+                      “{selLoc?.chatPrompt ?? selected.chatPrompt}”
                     </Text>
-                    {selLoc.nativeChatPrompt && (
+                    {selLoc?.chatPrompt ? (
                       <Text style={styles.promptEngSub}>{selected.chatPrompt}</Text>
-                    )}
+                    ) : null}
                   </Pressable>
                 </ScrollView>
 
@@ -676,7 +686,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                   <Pressable
                     style={[ui.btnPrimary, { flex: 0.56 }]}
                     onPress={() => {
-                      const target = PLAYABLE.has(selected.code) ? selected.code : null;
+                      const target = selected.code;
                       setSelected(null);
                       onLaunchUnitGame(target);
                     }}
@@ -725,7 +735,7 @@ export const PathScreen: React.FC<PathScreenProps> = ({
             <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 8, paddingBottom: 24 }}>
               {searchResults.map((u) => {
                 const uTheme = resolveChapterColor(u.chapterId);
-                const uLoc = getLocalizedUnit(u, sourceLang, showNativeHints);
+                const uLoc = getLocalizedPath120Unit(u, sourceLang, showNativeHints);
                 return (
                   <Pressable
                     key={u.code}
@@ -739,9 +749,9 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                       <Text style={[styles.tileCode, { color: uTheme.fg }]}>{u.code}</Text>
                     </View>
                     <View style={{ flex: 1, minWidth: 0 }}>
-                      <Text style={styles.unitTitle}>{u.title}</Text>
+                      <Text style={styles.unitTitle}>{u.title} ({u.cefr})</Text>
                       <Text style={styles.unitSub} numberOfLines={2}>
-                        {uLoc.nativeTitle ?? u.subtitle}
+                        {uLoc?.title ?? u.subtitle}
                       </Text>
                     </View>
                   </Pressable>
@@ -756,6 +766,25 @@ export const PathScreen: React.FC<PathScreenProps> = ({
 };
 
 const styles = StyleSheet.create({
+  cefrMiniBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 1.5,
+    borderRadius: 99,
+    backgroundColor: COLORS.subtle,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+  },
+  cefrMiniTxt: { fontSize: 10, fontWeight: '800', color: COLORS.inkSecondary },
+  rulePreviewBox: {
+    backgroundColor: COLORS.canvas,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+    padding: 12,
+    gap: 5,
+  },
+  rulePreviewTxt: { fontSize: 13, lineHeight: 19, color: COLORS.ink },
+  ruleBridgeTxt: { fontSize: 12, lineHeight: 17, color: COLORS.foundations, fontWeight: '600' },
   screenRoot: { flex: 1, backgroundColor: COLORS.canvas },
   scroll: { paddingTop: 14, paddingBottom: 32, gap: 18 },
   headerBannerWrap: { paddingHorizontal: 20, gap: 12 },

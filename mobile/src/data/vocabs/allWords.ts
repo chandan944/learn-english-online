@@ -11,6 +11,18 @@ import { WAVE_09_WORDS } from './wave09';
 import { WAVE_10_WORDS } from './wave10';
 import { WAVE_11_WORDS } from './wave11';
 import { WAVE_12_WORDS } from './wave12';
+import { WAVE_13_WORDS } from './wave13';
+import { WAVE_14_WORDS } from './wave14';
+import { WAVE_15_WORDS } from './wave15';
+import { WAVE_16_WORDS } from './wave16';
+import { WAVE_17_WORDS } from './wave17';
+import { WAVE_18_WORDS } from './wave18';
+import { WAVE_19_WORDS } from './wave19';
+import { WAVE_20_WORDS } from './wave20';
+import { WAVE_21_WORDS } from './wave21';
+import { WAVE_22_WORDS } from './wave22';
+import { WAVE_23_WORDS } from './wave23';
+import { WAVE_24_WORDS } from './wave24';
 
 export const ALL_VOCAB_WORDS: ModularVocabEntry[] = [
   ...WAVE_01_WORDS,
@@ -25,4 +37,16 @@ export const ALL_VOCAB_WORDS: ModularVocabEntry[] = [
   ...WAVE_10_WORDS,
   ...WAVE_11_WORDS,
   ...WAVE_12_WORDS,
+  ...WAVE_13_WORDS,
+  ...WAVE_14_WORDS,
+  ...WAVE_15_WORDS,
+  ...WAVE_16_WORDS,
+  ...WAVE_17_WORDS,
+  ...WAVE_18_WORDS,
+  ...WAVE_19_WORDS,
+  ...WAVE_20_WORDS,
+  ...WAVE_21_WORDS,
+  ...WAVE_22_WORDS,
+  ...WAVE_23_WORDS,
+  ...WAVE_24_WORDS,
 ];

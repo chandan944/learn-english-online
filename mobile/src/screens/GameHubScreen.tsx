@@ -163,13 +163,16 @@ import {
   type ToyBannerKind,
 } from './games/KidsPlayGames';
 import { CafeBannerSvg, CafeSimulation } from './games/CafeSimulation';
+import { GrammarLevelRunner } from './games/GrammarLevelRunner';
+import { resolveGrammarNextCode, resolveGrammarUnit } from '../data/path120';
+import { formatGrammarUnitTitle, getLocalizedPath120Unit } from '../i18n/curriculum/resolvePath120';
 import { UnitBridgeCard } from '../components/UnitBridgeCard';
 import { resolveArcadeLocale, type ArcadeCode } from '../i18n/curriculum/arcade.localized';
 import { getLocalizedUnitOverlay } from '../i18n/curriculum/resolveLevel1';
 import { getUiBundle, useI18n } from '../i18n/I18nContext';
 import type { SourceLanguage } from '../i18n/types';
 
-const ARCADE_GAMES: Array<{
+const ARCADE_GAMES: {
   code: string;
   kind:
     | 'balloon'
@@ -185,7 +188,7 @@ const ARCADE_GAMES: Array<{
   source: 'lab' | 'arcade' | 'toy';
   title: string;
   sub: string;
-}> = [
+}[] = [
   { code: 'ARCADE-ODD', kind: 'odd', source: 'toy', title: 'Odd One Out', sub: '1-tap fun: spot the card that looks different' },
   { code: 'ARCADE-PEEK', kind: 'peekaboo', source: 'toy', title: 'Peekaboo Box', sub: 'Listen to a clue and open the surprise box' },
   { code: 'ARCADE-PAINT', kind: 'paint', source: 'toy', title: 'Color Splash', sub: 'Tap bright paint pots to color fun pictures' },
@@ -343,6 +346,8 @@ export function getGameTitle(
   const uiTxt = getUiBundle(lang);
   const arcadeLoc = resolveArcadeLocale(lang);
   if (code === 'SIM-CAFE') return uiTxt.interactiveSimTitle;
+  const grammarUnit = resolveGrammarUnit(code);
+  if (grammarUnit) return formatGrammarUnitTitle(grammarUnit, lang, showNativeHints);
   const arcade = ARCADE_GAMES.find((a) => a.code === code);
   if (arcade) return arcadeLoc.cards[arcade.code as ArcadeCode]?.title ?? arcade.title;
   const item = HUB_ITEMS.find((x) => x.code === code);
@@ -357,6 +362,7 @@ interface GameHubScreenProps {
   onSelectCode: (code: string | null) => void;
   onMarkComplete: (code: string) => void;
   onPracticeInChat: (phrase?: string) => void;
+  onExitToPath?: () => void;
 }
 
 export const GameHubScreen: React.FC<GameHubScreenProps> = ({
@@ -365,6 +371,7 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
   onSelectCode,
   onMarkComplete,
   onPracticeInChat,
+  onExitToPath,
 }) => {
   const { width: winW } = useWindowDimensions();
   const arcadeCardW = Math.floor((winW - 40 - 12) / 2);
@@ -588,6 +595,30 @@ export const GameHubScreen: React.FC<GameHubScreenProps> = ({
         onFinish={() => onMarkComplete('SIM-CAFE')}
         onPracticeInChat={(phrase) => onPracticeInChat(phrase)}
       />
+    );
+  }
+
+  const grammarUnit = resolveGrammarUnit(active);
+  if (grammarUnit) {
+    const localized = getLocalizedPath120Unit(grammarUnit, sourceLang, showNativeHints);
+    const nextCode = resolveGrammarNextCode(grammarUnit.code);
+    return (
+      <View style={styles.screen}>
+        <AmbientMintGlow height={175} />
+        <ScrollView style={styles.scrollFlex} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+          <GrammarLevelRunner
+            key={grammarUnit.code}
+            unit={grammarUnit}
+            completed={doneSet.has(grammarUnit.code)}
+            localized={localized}
+            onComplete={(c) => onMarkComplete(c)}
+            onPracticeInChat={(phrase) => onPracticeInChat(phrase)}
+            onOpenLinkedScene={(sc) => onSelectCode(sc)}
+            onNextLevel={nextCode ? () => onSelectCode(nextCode) : undefined}
+            onBackToPath={() => (onExitToPath ? onExitToPath() : onSelectCode(null))}
+          />
+        </ScrollView>
+      </View>
     );
   }
 
