@@ -59,8 +59,7 @@ for (const u of GRAMMAR_120_UNITS) {
   else UNITS_BY_CHAPTER.set(u.chapterId, [u]);
 }
 
-// Asymmetric S-curve keeping every node off dead-center so adjacent Episode Callout Cards never clip
-const WAVE_OFFSETS = [-56, -70, -48, 56, 70, 48, 60, -48];
+// Geometry in renderItem adapts S-curve offsets cleanly to trailWidth so nodes & cards never collide
 const NODE_ROW_HEIGHT = 132;
 const BIOME_CYCLE: PathBiomeKind[] = [
   'tree_mound',
@@ -285,12 +284,21 @@ export const PathScreen: React.FC<PathScreenProps> = ({
           }
 
           // Storybook Biome Winding S-Curve Trail with Unique Illustrated Medallions + Adjacent Episode Cards
-          const pathHeight = list.length * NODE_ROW_HEIGHT + 98;
-          const points = list.map((_, idx) => ({
-            x: trailCenterX + WAVE_OFFSETS[idx % WAVE_OFFSETS.length],
-            y: idx * NODE_ROW_HEIGHT + 64,
-          }));
-          points.push({ x: trailCenterX, y: list.length * NODE_ROW_HEIGHT + 52 });
+          const pathHeight = list.length * NODE_ROW_HEIGHT + 110;
+          const nodeMargin = Math.max(46, Math.min(76, Math.round(trailWidth * 0.2)));
+          const waveShape = [-1, -1.08, -0.92, 1, 1.08, 0.92, 1, -0.94];
+          const points = list.map((_, idx) => {
+            const wv = waveShape[idx % waveShape.length];
+            const rawX =
+              wv < 0
+                ? nodeMargin + (Math.abs(wv) - 1) * 14
+                : trailWidth - nodeMargin - (Math.abs(wv) - 1) * 14;
+            return {
+              x: Math.round(Math.max(44, Math.min(trailWidth - 44, rawX))),
+              y: idx * NODE_ROW_HEIGHT + 66,
+            };
+          });
+          points.push({ x: Math.round(trailCenterX), y: list.length * NODE_ROW_HEIGHT + 56 });
 
           let svgPath = '';
           for (let i = 0; i < points.length; i += 1) {
@@ -355,21 +363,21 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                   />
                 </Svg>
 
-                {/* Scenic Biome Props tucked cleanly below alternating outer trail bends */}
+                {/* Scenic Biome Props tucked cleanly below alternating card outer shoulders */}
                 {list.map((_, idx) => {
                   if (idx % 2 === 1 || idx === nextIdxInCh) return null;
                   const pt = points[idx];
                   const propKind = BIOME_CYCLE[(ch.index + idx) % BIOME_CYCLE.length];
-                  const onLeft = pt.x < trailCenterX;
-                  const propSize = 52;
-                  const propLeft = onLeft ? 2 : trailWidth - propSize - 2;
+                  const nodeOnLeft = pt.x <= trailCenterX;
+                  const propSize = 48;
+                  const propLeft = nodeOnLeft ? trailWidth - propSize - 6 : 6;
                   return (
                     <View
                       key={`prop-${idx}`}
                       pointerEvents="none"
                       style={[
                         styles.biomeProp,
-                        { top: pt.y + 34, left: propLeft, width: propSize, height: propSize },
+                        { top: pt.y + 44, left: propLeft, width: propSize, height: propSize },
                       ]}
                     >
                       <PathBiomePropSvg kind={propKind} size={propSize} />
@@ -384,12 +392,14 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                   const unitLoc = getLocalizedPath120Unit(unit, sourceLang, showNativeHints);
                   const cefrCol = CEFR_PALETTE[unit.cefr];
 
-                  // Anchor episode info card on the opposite side of the node with guaranteed clearance
+                  // Guarantee strict non-overlapping 12px gutter between 80px medallion and callout card
                   const cardOnRight = pt.x <= trailCenterX;
-                  const cardWidth = Math.min(186, Math.max(142, trailWidth - 134));
-                  const cardLeft = cardOnRight
-                    ? Math.min(trailWidth - cardWidth - 2, pt.x + 44)
-                    : Math.max(2, pt.x - 44 - cardWidth);
+                  const gutter = 12;
+                  const cardLeft = cardOnRight ? Math.round(pt.x + 40 + gutter) : 4;
+                  const cardWidth = Math.max(
+                    136,
+                    cardOnRight ? Math.round(trailWidth - cardLeft - 4) : Math.round(pt.x - 40 - gutter - 4)
+                  );
 
                   return (
                     <React.Fragment key={unit.code}>
@@ -402,9 +412,11 @@ export const PathScreen: React.FC<PathScreenProps> = ({
                         style={[
                           styles.episodeCalloutCard,
                           {
-                            top: pt.y - 34,
+                            top: pt.y - 38,
                             left: cardLeft,
                             width: cardWidth,
+                            minHeight: 76,
+                            justifyContent: 'center',
                             borderColor: isNext ? chTheme.fg : isDone ? COLORS.foundationsBorder : COLORS.borderSubtle,
                           },
                           isNext && { backgroundColor: chTheme.bg },

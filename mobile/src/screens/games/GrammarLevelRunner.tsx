@@ -24,7 +24,7 @@ import {
 import { speakText, tapHaptic } from '../../core/adapters';
 import { GRAMMAR_120_CHAPTER_MAP } from '../../data/path120';
 import { PATH_CHAPTER_BANNERS } from '../../data/path120/pathArt';
-import type { GrammarDrill, GrammarLevelUnit } from '../../data/path120/types';
+import type { GrammarDrill, GrammarLevelUnit, PicMatchChoice } from '../../data/path120/types';
 import { useI18n } from '../../i18n/I18nContext';
 import type { SourceLanguage } from '../../i18n/types';
 import { CEFR_PALETTE, COLORS, FONTS, RADIUS } from '../../theme/tokens';
@@ -48,6 +48,10 @@ interface GrammarLevelRunnerProps {
   onOpenLinkedScene?: (sceneCode: string) => void;
   onNextLevel?: () => void;
   onBackToPath?: () => void;
+}
+
+function shouldStackChoices(choices: PicMatchChoice[]): boolean {
+  return choices.length === 3 || choices.some((c) => c.text.length > 22);
 }
 
 function deterministicShuffle(words: string[], seedStr: string): string[] {
@@ -401,6 +405,7 @@ export const GrammarLevelRunner: React.FC<GrammarLevelRunnerProps> = ({
 }) => {
   const { sourceLang, showNativeHints, nativeTextStyle, t } = useI18n();
   const [phase, setPhase] = useState<'discover' | 'lab' | 'practice'>('discover');
+  const [practiceSet, setPracticeSet] = useState<'part1' | 'part2' | 'all'>('part1');
   const [selectedOpts, setSelectedOpts] = useState<Record<number, string>>({});
   const [orderedWords, setOrderedWords] = useState<Record<number, string[]>>({});
   const [finishedNow, setFinishedNow] = useState(false);
@@ -459,6 +464,7 @@ export const GrammarLevelRunner: React.FC<GrammarLevelRunnerProps> = ({
                 tapHaptic('light');
                 setFinishedNow(false);
                 setPhase('discover');
+                setPracticeSet('part1');
                 setSelectedOpts({});
                 setOrderedWords({});
                 onNextLevel();
@@ -721,8 +727,25 @@ export const GrammarLevelRunner: React.FC<GrammarLevelRunnerProps> = ({
         </View>
       ) : null}
 
-      {/* PHASE 3: PRACTICE ARENA (6+ Varied Visual Drills) */}
-      {phase === 'practice' ? (
+          {/* PHASE 3: PRACTICE ARENA (Up to 16 Visual Drills) */}
+      {phase === 'practice' ? (() => {
+        const hasSplit = unit.drills.length > 8;
+        const splitIdx = 8;
+        const part1Total = hasSplit ? splitIdx : unit.drills.length;
+        const part2Total = hasSplit ? unit.drills.length - splitIdx : 0;
+        const part1Solved = unit.drills.slice(0, part1Total).filter((d, k) => isDrillSolved(d, k)).length;
+        const part2Solved = hasSplit
+          ? unit.drills.slice(splitIdx).filter((d, k) => isDrillSolved(d, splitIdx + k)).length
+          : 0;
+
+        const visibleIndices = unit.drills
+          .map((_, k) => k)
+          .filter((k) => {
+            if (!hasSplit || practiceSet === 'all') return true;
+            return practiceSet === 'part1' ? k < splitIdx : k >= splitIdx;
+          });
+
+        return (
         <View style={styles.drillsCard}>
           <View style={styles.drillHeadRow}>
             <Text style={[styles.kicker, { color: palette.fg, flex: 1 }]}>{hints.practiceLabel}</Text>
@@ -737,7 +760,72 @@ export const GrammarLevelRunner: React.FC<GrammarLevelRunnerProps> = ({
             <View style={[styles.progFill, { width: `${Math.max(5, practicePct)}%`, backgroundColor: palette.fg }]} />
           </View>
 
-          {unit.drills.map((d, idx) => {
+          {/* Question Status Dots Strip */}
+          <View style={styles.dotsStrip}>
+            {unit.drills.map((d, k) => {
+              const ok = isDrillSolved(d, k);
+              const inView = visibleIndices.includes(k);
+              return (
+                <Pressable
+                  key={`dot-${k}`}
+                  style={[
+                    styles.qDot,
+                    inView && { borderColor: palette.fg },
+                    ok && { backgroundColor: COLORS.foundations, borderColor: COLORS.foundations },
+                  ]}
+                  onPress={() => {
+                    if (!hasSplit) return;
+                    tapHaptic('light');
+                    setPracticeSet(k < splitIdx ? 'part1' : 'part2');
+                  }}
+                >
+                  <Text style={[styles.qDotTxt, ok && { color: '#FFFFFF' }]}>{k + 1}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          {/* Clean Paged Round Tabs for 16-Question Episodes */}
+          {hasSplit ? (
+            <View style={styles.setTabsRow}>
+              <Pressable
+                style={[styles.setTabBtn, practiceSet === 'part1' && { backgroundColor: palette.fg, borderColor: palette.fg }]}
+                onPress={() => {
+                  tapHaptic('light');
+                  setPracticeSet('part1');
+                }}
+              >
+                <Text style={[styles.setTabTxt, practiceSet === 'part1' && { color: '#FFFFFF' }]}>
+                  Q1–Q{splitIdx} ({part1Solved}/{part1Total})
+                </Text>
+              </Pressable>
+              <Pressable
+                style={[styles.setTabBtn, practiceSet === 'part2' && { backgroundColor: palette.fg, borderColor: palette.fg }]}
+                onPress={() => {
+                  tapHaptic('light');
+                  setPracticeSet('part2');
+                }}
+              >
+                <Text style={[styles.setTabTxt, practiceSet === 'part2' && { color: '#FFFFFF' }]}>
+                  Q{splitIdx + 1}–Q{unit.drills.length} ({part2Solved}/{part2Total})
+                </Text>
+              </Pressable>
+              <Pressable
+                style={[styles.setTabBtn, { flex: 0.72 }, practiceSet === 'all' && { backgroundColor: palette.fg, borderColor: palette.fg }]}
+                onPress={() => {
+                  tapHaptic('light');
+                  setPracticeSet('all');
+                }}
+              >
+                <Text style={[styles.setTabTxt, practiceSet === 'all' && { color: '#FFFFFF' }]}>
+                  All ({unit.drills.length})
+                </Text>
+              </Pressable>
+            </View>
+          ) : null}
+
+          {visibleIndices.map((idx) => {
+            const d = unit.drills[idx];
             const solved = isDrillSolved(d, idx);
             const picked = selectedOpts[idx];
             const isWrong = Boolean(picked && picked !== d.answer);
@@ -852,8 +940,9 @@ export const GrammarLevelRunner: React.FC<GrammarLevelRunnerProps> = ({
                     </View>
                   )}
 
-                  <View style={styles.picGrid}>
+                  <View style={shouldStackChoices(d.choices) ? styles.picRowList : styles.picGrid}>
                     {d.choices.map((ch) => {
+                      const rowMode = shouldStackChoices(d.choices);
                       const chosen = picked === ch.text;
                       const ok = chosen && ch.text === d.answer;
                       const bad = chosen && ch.text !== d.answer;
@@ -861,7 +950,7 @@ export const GrammarLevelRunner: React.FC<GrammarLevelRunnerProps> = ({
                         <Pressable
                           key={ch.text}
                           style={[
-                            styles.picChoiceCard,
+                            rowMode ? styles.picChoiceRowCard : styles.picChoiceCard,
                             ok && styles.optBtnOk,
                             bad && styles.optBtnBad,
                           ]}
@@ -873,12 +962,12 @@ export const GrammarLevelRunner: React.FC<GrammarLevelRunnerProps> = ({
                         >
                           <EpisodeVisualArt
                             visual={{ scene: ch.scene, svg: ch.svg ?? 'obj:book', cdnImg: ch.cdnImg }}
-                            size={54}
+                            size={rowMode ? 50 : 54}
                             borderRadius={12}
                           />
                           <Text
                             style={[
-                              styles.picChoiceTxt,
+                              rowMode ? styles.picChoiceRowTxt : styles.picChoiceTxt,
                               ok && { color: COLORS.foundations },
                               bad && { color: COLORS.questions },
                             ]}
@@ -958,7 +1047,7 @@ export const GrammarLevelRunner: React.FC<GrammarLevelRunnerProps> = ({
                             }
                           }}
                         >
-                          <Text style={[styles.optTxt, ok && { color: COLORS.foundations }, bad && { color: COLORS.questions }]}>
+                          <Text style={[styles.optTxt, { textAlign: 'center' }, ok && { color: COLORS.foundations }, bad && { color: COLORS.questions }]}>
                             {opt}
                           </Text>
                         </Pressable>
@@ -1086,6 +1175,21 @@ export const GrammarLevelRunner: React.FC<GrammarLevelRunnerProps> = ({
             );
           })}
 
+          {hasSplit && practiceSet === 'part1' ? (
+            <Pressable
+              style={[ui.btnSecondary, { borderColor: palette.bd, backgroundColor: palette.bg, marginTop: 2 }]}
+              onPress={() => {
+                tapHaptic('light');
+                setPracticeSet('part2');
+              }}
+            >
+              <Text style={[ui.btnSecondaryText, { color: palette.fg }]}>
+                Continue to Q{splitIdx + 1}–Q{unit.drills.length} ({part2Solved}/{part2Total})
+              </Text>
+              <IconChevronRight size={16} color={palette.fg} />
+            </Pressable>
+          ) : null}
+
           <Pressable
             style={[
               ui.btnPrimary,
@@ -1102,7 +1206,8 @@ export const GrammarLevelRunner: React.FC<GrammarLevelRunnerProps> = ({
             <Text style={ui.btnPrimaryText}>{hints.completeCta}</Text>
           </Pressable>
         </View>
-      ) : null}
+        );
+      })() : null}
     </View>
   );
 };
@@ -1163,13 +1268,13 @@ const styles = StyleSheet.create({
 
   exCard: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: 11,
     backgroundColor: COLORS.canvas,
     borderRadius: RADIUS.md,
     borderWidth: 1,
     borderColor: COLORS.borderSubtle,
-    padding: 10,
+    padding: 11,
   },
   exRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 7 },
   exBad: { fontFamily: FONTS.sansSemi, fontSize: 12, lineHeight: 17, color: COLORS.abilities },
@@ -1222,22 +1327,68 @@ const styles = StyleSheet.create({
   drillTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   drillNum: { fontFamily: FONTS.monoBold, fontSize: 10.5, textTransform: 'uppercase', letterSpacing: 0.5 },
   resetTxt: { fontFamily: FONTS.sansBold, fontSize: 11.5, color: COLORS.inkSecondary },
-  drillPromptWithArt: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  dotsStrip: { flexDirection: 'row', flexWrap: 'wrap', gap: 5 },
+  qDot: {
+    minWidth: 26,
+    height: 24,
+    paddingHorizontal: 4,
+    borderRadius: 8,
+    backgroundColor: COLORS.canvas,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  qDotTxt: { fontFamily: FONTS.monoBold, fontSize: 10, color: COLORS.inkSecondary },
+  setTabsRow: { flexDirection: 'row', gap: 6 },
+  setTabBtn: {
+    flex: 1,
+    minHeight: 34,
+    borderRadius: RADIUS.md,
+    borderWidth: 1.2,
+    borderColor: COLORS.borderDefault,
+    backgroundColor: COLORS.canvas,
+    paddingHorizontal: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  setTabTxt: { fontFamily: FONTS.sansBold, fontSize: 11.5, color: COLORS.inkHeading, textAlign: 'center' },
+
+  drillPromptWithArt: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   drillPrompt: { fontFamily: FONTS.sansBold, fontSize: 14.5, lineHeight: 21, color: COLORS.inkHeading },
   gapHighlight: { fontFamily: FONTS.sansExtra, color: COLORS.town },
   fixStrike: { fontFamily: FONTS.sansExtra, color: COLORS.abilities, textDecorationLine: 'line-through' },
   fixSentence: { fontFamily: FONTS.sansMed, fontSize: 13.5, lineHeight: 19, color: COLORS.inkSecondary, fontStyle: 'italic' },
 
-  picGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  picChoiceCard: {
-    width: '48%',
-    flexGrow: 1,
-    minHeight: 108,
+  picRowList: { gap: 8 },
+  picChoiceRowCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 11,
     borderRadius: RADIUS.md,
     borderWidth: 1.3,
     borderColor: COLORS.borderDefault,
     backgroundColor: COLORS.elevated,
-    padding: 9,
+    padding: 10,
+  },
+  picChoiceRowTxt: {
+    flex: 1,
+    minWidth: 0,
+    fontFamily: FONTS.sansBold,
+    fontSize: 13.2,
+    lineHeight: 19,
+    color: COLORS.inkHeading,
+  },
+  picGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 },
+  picChoiceCard: {
+    width: '48.2%',
+    flexGrow: 0,
+    minHeight: 106,
+    borderRadius: RADIUS.md,
+    borderWidth: 1.3,
+    borderColor: COLORS.borderDefault,
+    backgroundColor: COLORS.elevated,
+    padding: 10,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 7,
@@ -1269,7 +1420,7 @@ const styles = StyleSheet.create({
   optRowWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   optPillBtn: {
     flex: 1,
-    minWidth: 86,
+    minWidth: '30%',
     paddingHorizontal: 10,
     paddingVertical: 10,
     borderRadius: RADIUS.md,
@@ -1277,6 +1428,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.3,
     borderColor: COLORS.borderDefault,
     alignItems: 'center',
+    justifyContent: 'center',
   },
 
   transformSource: { borderRadius: RADIUS.md, borderWidth: 1, padding: 10, gap: 4 },
@@ -1334,7 +1486,6 @@ const styles = StyleSheet.create({
     borderRadius: 23,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: -22,
     borderWidth: 3,
     borderColor: '#FFFFFF',
   },

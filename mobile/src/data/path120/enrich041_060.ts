@@ -759,11 +759,11 @@ export const ENRICH_G041_060: Record<string, GrammarUnitEnrichment> = {
       {
         kind: 'word_spot',
         prompt: 'Tap the broken negative order and choose the fix:',
-        tokens: ['Paul’s', 'mom', 'told', 'him', 'to', 'don’t', 'draw', 'there.'],
-        bugIndex: 5,
+        tokens: ['Paul’s', 'mom', 'told', 'him', 'don’t', 'draw', 'there.'],
+        bugIndex: 4,
         options: ['not to', 'never to', 'didn’t'],
         answer: 'not to',
-        explain: 'Wait—replace “to don’t” cleanly with “not to” (or put “not” before “to”)! Wait: look at token 4 vs 5—let’s keep it ultra crisp: use “not” in place of “don’t”? No, “to not” vs “not to” — even cleaner: tokens: [\'Mom\', \'told\', \'him\', \'to\', \'not\', \'touch\', \'the\', \'stove.\']? Wait: better yet, tokens: [\'Mom\', \'told\', \'him\', \'don’t\', \'draw\', \'on\', \'walls.\'] with bugIndex 3 -> answer \'not to\'!',
+        explain: 'Negative reported orders use `told + object + not to + base verb` (`told him not to draw`).',
         visual: { svg: 'abil:draw' },
       },
       {
@@ -2075,12 +2075,12 @@ export const ENRICH_G041_060: Record<string, GrammarUnitEnrichment> = {
     drills: [
       {
         kind: 'word_spot',
-        prompt: 'Spot the extra forbidden word after modal “should” and fix it:',
-        tokens: ['You', 'should', 'always', 'to', 'bring', 'a', 'spare', 'pen.'],
-        bugIndex: 3,
-        options: ['quietly', 'never', 'only'],
-        answer: 'quietly',
-        explain: 'Wait—dropping “to” leaves “You should always bring”; putting “quietly” alters meaning! Make it a direct 1-token fix: tokens: [\'My\', \'brother\', \'cans\', \'speak\', \'three\', \'languages.\'] -> bugIndex: 2 (\'cans\'), options: [\'can\', \'is can\', \'canned\'], answer: \'can\'! That is 100% surgical and exact!',
+        prompt: 'Spot the extra `-s` mistakenly tacked onto modal “can” and fix it:',
+        tokens: ['My', 'brother', 'cans', 'speak', 'three', 'languages.'],
+        bugIndex: 2,
+        options: ['can', 'is can', 'canned'],
+        answer: 'can',
+        explain: 'Modals never add `-s` for he/she/it (`My brother can speak...`).',
         visual: { svg: 'subj:english' },
       },
       {

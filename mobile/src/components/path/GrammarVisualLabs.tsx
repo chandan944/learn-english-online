@@ -295,27 +295,29 @@ export const InteractiveVisualLab: React.FC<{
             <SvgText x="22" y="96" fontSize="8.5" fontWeight="700" fill="#64748B">EARLIER PAST</SvgText>
             <SvgText x="296" y="96" textAnchor="end" fontSize="8.5" fontWeight="700" fill="#0F766E">FUTURE →</SvgText>
             {lab.points.map((item, idx) => {
-              const cx = 24 + (item.pos / 100) * 268;
-              const sc = SYNTAX_COLORS[item.tone];
-              const isAct = idx === activeIdx;
-              return (
-                <G key={`${item.tag}-${idx}`}>
-                  {item.isOngoing ? (
-                    <Rect x={Math.max(18, cx - 28)} y={46} width={56} height={16} rx={8} fill={sc.bg} stroke={sc.fg} strokeWidth={isAct ? 2.5 : 1.5} />
-                  ) : null}
-                  <Circle
-                    cx={cx}
-                    cy={54}
-                    r={isAct ? 13 : 9}
-                    fill={isAct ? sc.fg : '#FFFFFF'}
-                    stroke={sc.fg}
-                    strokeWidth={3}
-                  />
-                  <SvgText x={cx} y={24} textAnchor="middle" fontSize="9.2" fontWeight="800" fill={sc.fg}>
-                    {item.tag}
-                  </SvgText>
-                </G>
-              );
+                  const cx = 24 + (item.pos / 100) * 268;
+                  const sc = SYNTAX_COLORS[item.tone];
+                  const isAct = idx === activeIdx;
+                  const tagAnchor = cx < 64 ? 'start' : cx > 256 ? 'end' : 'middle';
+                  const tagX = cx < 64 ? Math.max(14, cx - 8) : cx > 256 ? Math.min(306, cx + 8) : cx;
+                  return (
+                    <G key={`${item.tag}-${idx}`}>
+                      {item.isOngoing ? (
+                        <Rect x={Math.max(18, cx - 28)} y={46} width={56} height={16} rx={8} fill={sc.bg} stroke={sc.fg} strokeWidth={isAct ? 2.5 : 1.5} />
+                      ) : null}
+                      <Circle
+                        cx={cx}
+                        cy={54}
+                        r={isAct ? 13 : 9}
+                        fill={isAct ? sc.fg : '#FFFFFF'}
+                        stroke={sc.fg}
+                        strokeWidth={3}
+                      />
+                      <SvgText x={tagX} y={24} textAnchor={tagAnchor} fontSize="8.6" fontWeight="800" fill={sc.fg}>
+                        {item.tag}
+                      </SvgText>
+                    </G>
+                  );
             })}
           </Svg>
         </View>
@@ -639,6 +641,7 @@ export const InteractiveVisualLab: React.FC<{
 
   // Default: 'scene_board' interactive visual card grid
   const activeCard = lab.cards[activeIdx] ?? lab.cards[0];
+  const cardBasis = lab.cards.length === 2 || lab.cards.length === 4 ? '48.2%' : '31.4%';
   return (
     <View style={styles.labCard}>
       {header}
@@ -650,6 +653,7 @@ export const InteractiveVisualLab: React.FC<{
               key={`${card.label}-${i}`}
               style={[
                 styles.sceneMiniCard,
+                { width: cardBasis },
                 isAct && { borderColor: accent, backgroundColor: accentSoft },
               ]}
               onPress={() => {
@@ -773,8 +777,8 @@ const styles = StyleSheet.create({
   comicRowRev: { flexDirection: 'row-reverse' },
   comicBubble: { flex: 1, minWidth: 0, borderRadius: RADIUS.md, borderWidth: 1.5, padding: 10, gap: 4 },
   comicGloss: { fontFamily: FONTS.sans, fontSize: 11.5, lineHeight: 16, color: COLORS.inkSecondary },
-  flowColsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  flowColBox: { flex: 1, minWidth: 100, borderRadius: RADIUS.md, borderWidth: 1, padding: 9, gap: 6 },
+  flowColsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 9, justifyContent: 'space-between' },
+  flowColBox: { flexGrow: 1, minWidth: '47%', borderRadius: RADIUS.md, borderWidth: 1, padding: 10, gap: 6 },
   flowOpt: {
     paddingHorizontal: 9,
     paddingVertical: 7,
@@ -784,16 +788,14 @@ const styles = StyleSheet.create({
     borderColor: COLORS.borderSubtle,
   },
   flowOptTxt: { fontFamily: FONTS.sansBold, fontSize: 12.2, color: COLORS.inkHeading },
-  sceneGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
+  sceneGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 9 },
   sceneMiniCard: {
-    width: '31%',
-    minWidth: 92,
-    flexGrow: 1,
+    flexGrow: 0,
     borderRadius: RADIUS.md,
     borderWidth: 1.5,
     borderColor: COLORS.borderSubtle,
     backgroundColor: COLORS.canvas,
-    padding: 8,
+    padding: 9,
     alignItems: 'center',
     gap: 5,
   },
